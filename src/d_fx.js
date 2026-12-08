@@ -97,11 +97,11 @@ function engineFx(s, dt) {
   if (boost) { c[0] *= 1.15; c[1] *= 1.15 }
   if (s.player && cockpitOn()) return;
   const d = cam.position.distanceToSquared(s.pos); if (d > 4500 * 4500) return;
-  const r = M.max(.55, s.w * .085), len = r * (2.2 + thr * 3.2 + (boost ? 4.5 : 0)) * (.9 + M.random() * .2);
+  const r = M.max(.55, s.w * .085) * (s.player ? .72 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * (.9 + M.random() * .2); // slim jets, not round blobs
   for (const e of s.eng) {
     _pv.copy(e).applyQuaternion(s.q).add(s.pos);
     flameAdd(_pv, s.q, r, len, c);
-    emit(_pv, null, .03, r * 1.5 * (boost ? 1.4 : 1), r * 1.2, [c[0] * .7, c[1] * .7, c[2] * .7], .55);
+    emit(_pv, null, .03, r * .9 * (boost ? 1.3 : 1), r * .7, [c[0] * .5, c[1] * .5, c[2] * .5], .4);
     if (d < 2600 * 2600) trailPush(s, s.eng.indexOf(e), _pv, s.player ? 1 : .6);
   }
 }
@@ -147,7 +147,7 @@ function muzzleFlash(p, c) { MUZZLE.position.copy(p); MUZZLE.color.setRGB(c[0], 
 const _bl = [];
 function updLights(dt) {
   // muzzle light flickers and fades between shots
-  muzzleT = M.max(0, muzzleT - dt * 14); MUZZLE.intensity = muzzleT * (GAME.mode !== 'title' && cockpitOn() ? 40 : 180) * (.8 + M.random() * .4);
+  muzzleT = M.max(0, muzzleT - dt * 14); MUZZLE.intensity = muzzleT * (GAME.mode !== 'title' && cockpitOn() ? 30 : 90) * (.8 + M.random() * .4);
   // light the bolts nearest the camera (big cannon bolts first), so lasers light up hulls as they pass
   _bl.length = 0; const c = cam.position;
   for (let i = 0; i < BOLTS.length; i++) { const b = BOLTS[i]; if (b.life > 1.62) continue; const d = b.p.distanceToSquared(c); if (d > 45 * 45 && d < 900 * 900) _bl.push([d / (b.big * b.big), b]) }
@@ -164,13 +164,15 @@ const shMat = () => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
   uniforms: { a: { value: 0 }, col: { value: new THREE.Color(.15, .5, 1) }, hit: { value: V3() }, t: { value: 0 } },
   vertexShader: `varying vec3 vN,vV,vP;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vP=normalize(position);gl_Position=projectionMatrix*mv;}`,
-  fragmentShader: `varying vec3 vN,vV,vP;uniform float a,t;uniform vec3 col,hit;void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);float h=max(dot(vP,normalize(hit)),0.);float ring=smoothstep(.0,.12,abs(fract(h*4.-t*3.)-.5))*.0+1.;float spot=pow(h,6.)*2.2;float hex=step(.82,fract(vP.x*9.+vP.y*5.))+step(.82,fract(vP.y*9.-vP.z*5.));gl_FragColor=vec4(col*(f*.4+spot*.7+hex*.2*spot)*a*.38,1.);}`,
+  // only the impact shows: a bright spot where the bolt struck plus one ripple running outward from it, fading fast.
+  // No glow over the rest of the hull (that read as a grey bubble around every ship).
+  fragmentShader: `varying vec3 vN,vV,vP;uniform float a,t;uniform vec3 col,hit;void main(){float h=max(dot(vP,normalize(hit)),0.);float d=1.-h;float spot=pow(h,18.)*1.6;float r=(1.-a)*.55;float ring=smoothstep(.07,0.,abs(d-r))*smoothstep(.75,.2,d);float f=pow(1.-abs(dot(vN,vV)),2.);float v=(spot+ring*.9)*(.55+f*.6)*a;if(v<.004)discard;gl_FragColor=vec4(col*v,1.);}`,
 });
 const SHB = []; const shGeo = new THREE.SphereGeometry(1, 24, 16);
 for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(shGeo, shMat()); m.visible = false; m.frustumCulled = false; scene.add(m); SHB.push({ m, s: null, t: 0 }) }
 function shieldFlash(s, at) {
   let e = SHB.find(x => x.s === s) || SHB.find(x => x.t <= 0) || SHB[0];
-  e.s = s; e.t = 1; e.m.visible = true; e.m.scale.set(s.w * .7 + 2, s.h * 1.3 + 2, s.l * .62 + 2);
+  e.s = s; e.t = 1; e.m.visible = true; e.m.scale.set(s.w * .58 + 1, s.h * 1.1 + 1, s.l * .56 + 1);
   _pv.copy(at).sub(s.pos).applyQuaternion(_q2.copy(s.q).invert()); e.m.material.uniforms.hit.value.copy(_pv);
 }
 function updShields(dt) {
@@ -205,7 +207,7 @@ const flameMat = new THREE.ShaderMaterial({
     void main(){vC=fcol;vL=-position.z;vec3 p=position;float w=sin(t*40.+float(gl_InstanceID)*3.1+vL*9.)*.06;p.xy*=1.+w;
     vec4 mv=modelViewMatrix*instanceMatrix*vec4(p,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
   fragmentShader: `varying vec3 vC;varying float vL;varying vec3 vN,vV;void main(){float core=pow(abs(dot(vN,vV)),1.6);float along=1.-vL;float a=pow(along,1.6)*(.25+core*.95);
-    vec3 col=mix(vC,vec3(1.,.97,.92),pow(along,6.)*core*.45)*1.15;a*=smoothstep(0.,.12,vL);gl_FragColor=vec4(col*a,a);}`,
+    vec3 col=mix(vC,vec3(1.,.97,.92),pow(along,8.)*core*.22)*1.;a*=smoothstep(0.,.12,vL);gl_FragColor=vec4(col*a,a);}`,
 });
 const flameIM = new THREE.InstancedMesh(flameGeo, flameMat, FLAME_MAX); flameIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); flameIM.frustumCulled = false;
 const flameCol = new THREE.InstancedBufferAttribute(new Float32Array(FLAME_MAX * 3), 3); flameCol.setUsage(THREE.DynamicDrawUsage); flameGeo.setAttribute('fcol', flameCol); flameIM.count = 0; scene.add(flameIM);

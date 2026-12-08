@@ -169,7 +169,7 @@ const boltMat = new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const boltIM = new THREE.InstancedMesh(boltGeo, boltMat, BOLT_MAX); boltIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); boltIM.frustumCulled = false;
 boltIM.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BOLT_MAX * 3), 3); boltIM.count = 0; scene.add(boltIM);
-const haloGeo = new THREE.CylinderGeometry(1.25, 1.25, 14, 10, 1); haloGeo.rotateX(M.PI / 2);
+const haloGeo = new THREE.CylinderGeometry(.75, .75, 14, 10, 1, true); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you haloGeo.rotateX(M.PI / 2);
 const haloIM = new THREE.InstancedMesh(haloGeo, new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader: `varying vec3 vN, vV, vC; varying float vY;
   void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 3.) * smoothstep(0., .7, vY) * vY * .42; gl_FragColor = vec4(vC * a, a); }`,
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), BOLT_MAX);
@@ -231,7 +231,7 @@ function shoot(s, aimAt) {
   const b = fireBolt(p, dir, (BOLT_V + s.spd) * (w ? w.v : 1), s.team, w ? dm * w.dmg * wmk(wk) : dm, s, col, s.player ? (ck0 ? .8 : 1.25) * (w.big || 1) : 1);
   if (w) { if (w.ion) b.ion = w.ion; if (w.knock) b.knock = 1; if (fitted('util') === 'mlaser') b.mine = 2 + wmk('mlaser') }
   const ck = s.player && cockpitOn();
-  if (ck) { flash(p, col, 1.1) } else { flash(p, col, s.player ? 3.4 : 3); if (s.player) emit(p, null, .04, 1.4, 3.2, [1.2, 1.2, 1.2], 1) }
+  if (ck) { flash(p, col, 1.1) } else { flash(p, col, s.player ? 1.6 : 1.5); if (s.player) emit(p, null, .035, .8, 1.3, [.9, .9, .9], .8) }
   if (s.player || p.distanceToSquared(cam.position) < 250000) muzzleFlash(_v3.copy(p).addScaledVector(dir, 4), col);
   if (s.player) { if (w.knock) sfx('cannon', .5, 1.1, null, .1); else sfx('laser', w.snd ? .32 : .42, w.snd || 1, null, .04) } else sfx('elaser', .5, 1, s.pos, .05);
 }

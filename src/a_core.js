@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 // ================= basics =================
 const M = Math, $ = id => document.getElementById(id), TAU = M.PI * 2;
@@ -39,6 +40,10 @@ const cam = new THREE.PerspectiveCamera(68, 1, .5, 120000);
 scene.add(cam);
 const composer = new EffectComposer(renderer);
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
+// guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
+// bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
+composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);gl_FragColor=vec4(min(c.rgb,vec3(40.)),c.a);}' }));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;

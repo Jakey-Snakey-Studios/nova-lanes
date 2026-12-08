@@ -57,14 +57,17 @@ function buildHangar() {
   }
   { // workshop: a second ship up on stands under repair, tool shelves, a workbench, parts crates, the welding arm
     const g = new THREE.Group(); g.position.set(22, 0, -3); S.add(g);
-    const d = SHIPS.challenger, sm = shipMesh(d, d.tex); sm.m.position.set(0, 4.2, 0); sm.m.rotation.set(.05, -2.6, -.04); g.add(sm.m);
-    for (const [x, z] of [[-2, -1], [4, -1], [-2, 5], [4, 5]]) prop(g, 'Prop_Barrel1', x, 0, z, 0, K * 1.1);
+    const d = SHIPS.omen, sm = shipMesh(d, d.tex); { const mt = sm.m.getObjectByProperty('isMesh', true).material.clone(); mt.envMapIntensity = .45; mt.clearcoat = .12; sm.m.traverse(o => { if (o.isMesh) o.material = mt }) } sm.m.position.set(0, 2.55, 0); sm.m.rotation.set(0, -2.6, 0); g.add(sm.m); // a bomber in for repairs
+    // two low cradles under the hull (crosswise to the ship), so it reads as up on stands rather than parked
+    for (const k of [-.3, .32]) { const ax = -2.6; prop(g, 'Prop_Crate_Large', M.sin(ax) * sm.l * k, 0, M.cos(ax) * sm.l * k, ax + M.PI / 2, K * .5) }
     prop(g, 'Prop_Shelves_WideTall', 10, 0, -6, -M.PI / 2); prop(g, 'Prop_Shelves_WideTall', 10, 0, 0, -M.PI / 2); prop(g, 'Prop_Shelves_ThinTall', 10, 0, 6, -M.PI / 2);
-    prop(g, 'Prop_Desk_L', 6, 0, -9, M.PI); prop(g, 'Prop_Crate_Tarp_Large', 7, 0, 9, -1.4);
-    prop(g, 'Prop_Ammo', 5.6, 2.85, -9.4, .2); prop(g, 'Prop_Ammo', 7, 2.85, -8.6, -.3);
-    const arm2 = new THREE.Group(); arm2.position.set(-5, 7, -1); g.add(arm2);
-    const fore = new THREE.Mesh(new THREE.BoxGeometry(7, .6, .6), new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: .4, metalness: .8 })); fore.position.x = 3.5; arm2.add(fore);
-    const tip = new THREE.Mesh(new THREE.SphereGeometry(.35, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .6, .2).multiplyScalar(2), toneMapped: false })); tip.position.x = 7; arm2.add(tip);
+    prop(g, 'Prop_Desk_L', 6, 0, -9.5, M.PI); prop(g, 'Prop_Crate_Tarp_Large', 7, 0, 9, -1.4);
+    prop(g, 'Prop_Ammo', 5.6, 2.85, -9.9, .2); prop(g, 'Prop_Ammo', 7, 2.85, -9.1, -.3);
+    for (const [x, z] of [[-7, -6], [-8.2, -4.8]]) prop(g, 'Prop_Barrel1', x, 0, z, 0, K * .8);
+    // welding point on the hull: an invisible pivot that sweeps a short arc, so the sparks walk along a seam
+    const arm2 = new THREE.Group(); arm2.position.set(-1.5, 3.6, 1.2); g.add(arm2);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .75, .35).multiplyScalar(3), toneMapped: false })); tip.position.x = 1.4; arm2.add(tip);
+    const weld = new THREE.PointLight(0xffb060, 5, 10, 2); weld.position.x = 1.4; arm2.add(weld);
     HOT.load = HOT.upg = { g, arm: arm2, at: V3(22, 10, -3), cam: [V3(6, 7, -22), V3(22, 4, -1)] };
   }
   { // cargo hold: stacked freight containers and a cargo hauler
