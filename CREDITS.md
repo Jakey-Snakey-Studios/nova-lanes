@@ -24,5 +24,8 @@ three.js (MIT, lib/THREE-LICENSE.txt). Russo One and Barlow (SIL Open Font Licen
 
 ## Hangar
 - Sci-Fi Modular MegaKit by Quaternius (quaternius.com), CC0
+- Sci-Fi Essentials Kit by Quaternius, CC0 (lockers, shelves, desks, chairs, crates)
+- Space Base Bits by Kay Lousberg (kaylousberg.com), CC0 (cargo stacks, containers, hauler)
+- Hangar backdrop rendered in Blender (Cycles) from these kits
 - Warehouse HDRI (pmndrs drei-assets / Poly Haven), CC0
 - Hangar ambience mixed from Jacob's CC0 sound effect library

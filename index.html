@@ -3562,7 +3562,8 @@ function toTitle() {
 // A real 3D bay inside the station: your ship hovers on a turntable pad, drones weld and fuss around it,
 // a gantry crane drifts overhead, and space shows through the force field at the bay mouth.
 // Docking flies you in through that mouth; launching flies you back out of it.
-let HG = null, HG_ENV = null;
+let HG = null, HG_ENV = null, HG_BD = null; // HG_BD: the pre-rendered Blender backdrop (2D/3D hybrid)
+const HG_FIXP = V3(0, 10, -44), HG_FIXL = V3(0, 4, 12), HG_BDA = 2100 / 900;
 function hgTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }
 function buildHangar() {
   if (HG) return HG;
@@ -3600,31 +3601,45 @@ function buildHangar() {
   field.position.set(0, OPH / 2, HZ - 1); S.add(field);
   // ---- the bay's stations, TIE Fighter concourse style ----
   const HOT = {};
-  { // briefing: consoles around a hologram projector
-    const g = new THREE.Group(); g.position.set(-24, 0, -12); S.add(g);
-    for (let i = 0; i < 3; i++) { const c = kit.getObjectByName('Prop_Computer').clone(true); const a = -.6 + i * .6; c.position.set(M.sin(a) * 6, 0, M.cos(a) * 6); c.rotation.y = a + M.PI; c.scale.setScalar(K); g.add(c) }
+  // set dressing (Quaternius Sci-Fi Essentials + KayKit Space Base, CC0): every station reads at a glance from the concourse
+  const PR = MODELS.hangar_props;
+  const prop = (g, name, x, y, z, ry = 0, sc = K) => { const src = PR && PR.getObjectByName(name); if (!src) return null; const o = src.clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(sc); g.add(o); return o };
+  { // briefing room: a ring of desks and chairs around the hologram table, consoles behind
+    const g = new THREE.Group(); g.position.set(-22, 0, -3); S.add(g);
+    for (let i = 0; i < 4; i++) { const a = -1.2 + i * .8; prop(g, 'Prop_Desk_Medium', M.sin(a) * 8.5, 0, M.cos(a) * 8.5, a); prop(g, 'Prop_Chair', M.sin(a) * 11, 0, M.cos(a) * 11, a + M.PI) }
+    for (let i = 0; i < 3; i++) { const c = kit.getObjectByName('Prop_Computer').clone(true); c.position.set(-9, 0, -4 + i * 5); c.rotation.y = M.PI / 2; c.scale.setScalar(K); g.add(c) }
     const base = kit.getObjectByName('Platform_Round1').clone(true); base.scale.setScalar(K * .45); base.position.y = .1; g.add(base);
     const holoW = new THREE.MeshBasicMaterial({ color: 0x5fd8ff, wireframe: true, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
     const planet = new THREE.Mesh(new THREE.IcosahedronGeometry(2.2, 2), holoW); planet.position.y = 5.5; g.add(planet);
     const orbit = new THREE.Mesh(new THREE.TorusGeometry(3.6, .04, 4, 64), holoW); orbit.position.y = 5.5; orbit.rotation.x = 1.2; g.add(orbit);
-    HOT.mis = { g, spin: [planet, orbit], at: V3(-24, 10, -12), cam: [V3(-8, 7, -30), V3(-24, 4, -10)] };
+    HOT.mis = { g, spin: [planet, orbit], at: V3(-22, 10, -3), cam: [V3(-6, 7, -22), V3(-22, 4, -1)] };
   }
-  { // workshop: access point, clamps and a tool arm
-    const g = new THREE.Group(); g.position.set(24, 0, -12); S.add(g);
-    for (const [n, x, z, r] of [['Prop_AccessPoint', -3, 2, M.PI], ['Prop_Clamp', 3, 0, 0], ['Prop_ItemHolder', 0, 4, M.PI], ['Prop_Computer', 4, 4, M.PI * 1.2]]) { const o = kit.getObjectByName(n).clone(true); o.position.set(x, 0, z); o.rotation.y = r; o.scale.setScalar(K); g.add(o) }
+  { // workshop: a second ship up on stands under repair, tool shelves, a workbench, parts crates, the welding arm
+    const g = new THREE.Group(); g.position.set(22, 0, -3); S.add(g);
+    const d = SHIPS.challenger, sm = shipMesh(d, d.tex); sm.m.position.set(0, 4.2, 0); sm.m.rotation.set(.05, -2.6, -.04); g.add(sm.m);
+    for (const [x, z] of [[-2, -1], [4, -1], [-2, 5], [4, 5]]) prop(g, 'Prop_Barrel1', x, 0, z, 0, K * 1.1);
+    prop(g, 'Prop_Shelves_WideTall', 10, 0, -6, -M.PI / 2); prop(g, 'Prop_Shelves_WideTall', 10, 0, 0, -M.PI / 2); prop(g, 'Prop_Shelves_ThinTall', 10, 0, 6, -M.PI / 2);
+    prop(g, 'Prop_Desk_L', 6, 0, -9, M.PI); prop(g, 'Prop_Crate_Tarp_Large', 7, 0, 9, -1.4);
+    prop(g, 'Prop_Ammo', 5.6, 2.85, -9.4, .2); prop(g, 'Prop_Ammo', 7, 2.85, -8.6, -.3);
     const arm2 = new THREE.Group(); arm2.position.set(-5, 7, -1); g.add(arm2);
     const fore = new THREE.Mesh(new THREE.BoxGeometry(7, .6, .6), new THREE.MeshStandardMaterial({ color: 0x3a4250, roughness: .4, metalness: .8 })); fore.position.x = 3.5; arm2.add(fore);
     const tip = new THREE.Mesh(new THREE.SphereGeometry(.35, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .6, .2).multiplyScalar(2), toneMapped: false })); tip.position.x = 7; arm2.add(tip);
-    HOT.load = HOT.upg = { g, arm: arm2, at: V3(24, 10, -12), cam: [V3(8, 7, -30), V3(24, 4, -10)] };
+    HOT.load = HOT.upg = { g, arm: arm2, at: V3(22, 10, -3), cam: [V3(6, 7, -22), V3(22, 4, -1)] };
   }
-  { // cargo hold: stacked crates and barrels
+  { // cargo hold: stacked freight containers and a cargo hauler
     const g = new THREE.Group(); g.position.set(24, 0, 26); S.add(g);
-    for (const [n, x, y, z, r] of [['Prop_Crate4', 0, 0, 0, 0], ['Prop_Crate4', 4.2, 0, 1, .2], ['Prop_Crate3', 2, 3.2, .4, .1], ['Prop_Crate3', -4, 0, -2, -.3], ['Prop_Barrel_Large', -3, 0, 4, 0], ['Prop_Barrel_Large', -5.5, 0, 3, 0], ['Prop_Crate3', 6, 0, -4, .5]]) { const o = kit.getObjectByName(n).clone(true); o.position.set(x, y + (n === 'Prop_Crate3' ? 1.5 : 0), z); o.rotation.y = r; o.scale.setScalar(K); g.add(o) }
+    for (const [n, x, y, z, r] of [['cargo_A_stacked', 8, 0, 0, 0], ['cargo_B_stacked', 8, 0, 5.2, 0], ['cargo_A_stacked', 8, 5, 2.6, .05], ['cargo_B_stacked', 3, 0, 9, .1], ['cargo_A_stacked', 8, 0, 10.4, 0]]) prop(g, n, x, y, z, r, 5);
+    prop(g, 'spacetruck', 0, .55, 2, .4, 7);
+    for (const [n, x, z] of [['containers_A', -3, 8], ['containers_C', -5, 10], ['containers_B', 2, -5]]) prop(g, n, x, 0, z, 0, 7);
     HOT.trade = { g, at: V3(24, 10, 26), cam: [V3(6, 7, 8), V3(24, 3, 28)] };
   }
-  { // supply locker: chests and item racks
+  { // supply locker: a bank of lockers, supply shelves, ammo and med kits
     const g = new THREE.Group(); g.position.set(-24, 0, 26); S.add(g);
-    for (const [n, x, z, r] of [['Prop_Chest', 0, 0, M.PI / 2], ['Prop_Chest', 0, 4, M.PI / 2], ['Prop_ItemHolder', -3, -4, M.PI / 2], ['Prop_ItemHolder', -3, 8, M.PI / 2]]) { const o = kit.getObjectByName(n).clone(true); o.position.set(x, 0, z); o.rotation.y = r; o.scale.setScalar(K); g.add(o) }
+    for (let i = 0; i < 6; i++) prop(g, 'Prop_Locker', -10, 0, -10 + i * 3.6, M.PI / 2, K * 1.25);
+    prop(g, 'Prop_Shelves_WideTall', -10, 0, 11, M.PI / 2); prop(g, 'Prop_Shelves_WideTall', -4, 0, 14, M.PI);
+    for (let i = 0; i < 3; i++) { prop(g, 'Prop_HealthPack', -9.8, 3.2 + (i % 2) * 2.3, 9 + i * 1.6, M.PI / 2); prop(g, 'Prop_Ammo', -5.5 + i * 1.8, 2.9, 13.6, 0) }
+    for (const [x, z] of [[1, 6], [2.5, 7.5], [0, 9]]) prop(g, 'Prop_Barrel2_Closed', x, 0, z, 0, K * 1.2);
+    prop(g, 'Prop_Crate_Large', 2, 0, -6, -.3); prop(g, 'Prop_Ammo', 2, 4.5, -6, .4);
     HOT.sup = { g, at: V3(-24, 10, 26), cam: [V3(-6, 7, 8), V3(-24, 3, 28)] };
   }
   HOT.yard = { at: V3(0, 11, 0) };
@@ -3659,7 +3674,25 @@ function buildHangar() {
   const engTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(120,210,255,.6)'); g.addColorStop(1, 'rgba(40,120,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })();
   const engMat = new THREE.SpriteMaterial({ map: engTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: .8 });
   { const an = renderer.capabilities.getMaxAnisotropy(); S.traverse(o => { const m = o.material; if (!m) return; for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[k]) { m[k].anisotropy = an; m[k].needsUpdate = true } }) }
-  HG = { S, C, LEN: NZ * CELL, HT, fz, turn, padGlow, holo, drones, field, sparks, sparkP, sparkV, sparkL, sparkG, dust, dustP, dustG, amber, eng, engMat, HOT, view: 'hub', hot: null, ship: null, shipK: null, flames: [], t: 0, mode: 'idle', mt: 0, off: 0, offT: 0, rotY: 0, drag: null, yaw: 0, PADY: 3.6 };
+  { // static set pieces: in backdrop mode they draw depth only, so live ships and drones still pass behind them
+    const live = new Set(); const mark = o => o && o.traverse && o.traverse(c => live.add(c));
+    [turn, sparks, dust, field, padGlow, ...holo, ...drones.map(d => d.g), ...(HOT.mis.spin || []), HOT.upg && HOT.upg.arm].forEach(mark);
+    S.traverse(o => { if (o.isMesh && o.material && o.material.blending === THREE.AdditiveBlending) mark(o) });
+    var stat = []; S.traverse(o => { if (o.isMesh && !live.has(o)) stat.push(o) });
+  }
+  // the backdrop: a full-screen layer over the live sky (the bay stays see-through), behind every live object.
+  // Its shader undoes the game's ACES tone mapping so the Blender render shows exactly as rendered.
+  const bdQ = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { map: { value: null }, uvT: { value: new THREE.Vector4(1, 1, 0, 0) }, ex: { value: .95 } }, transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0.999, 1.0); }',
+    fragmentShader: `uniform sampler2D map; uniform vec4 uvT; uniform float ex; varying vec2 vU;
+      const mat3 AI = mat3(vec3(0.59719,0.07600,0.02840), vec3(0.35458,0.90834,0.13383), vec3(0.04823,0.01566,0.83777));
+      const mat3 AO = mat3(vec3(1.60475,-0.10208,-0.00327), vec3(-0.53108,1.10813,-0.07276), vec3(-0.07367,-0.00605,1.07602));
+      vec3 unfit(vec3 y){ y = clamp(y, 0.0, 0.985); vec3 a = 1.0 - 0.983729 * y, b = 0.0245786 - 0.4329510 * y, c = -(0.000090537 + 0.238081 * y); return (-b + sqrt(b * b - 4.0 * a * c)) / (2.0 * a); }
+      void main(){ vec4 t = texture2D(map, vU * uvT.xy + uvT.zw); vec3 v = inverse(AI) * unfit(inverse(AO) * t.rgb); gl_FragColor = vec4(max(v, 0.0) * 0.6 / ex, t.a); }`
+  }));
+  bdQ.frustumCulled = false; bdQ.renderOrder = -1000; bdQ.visible = false; S.add(bdQ);
+  HG = { bdQ, stat, bdOn: false, S, C, LEN: NZ * CELL, HT, fz, turn, padGlow, holo, drones, field, sparks, sparkP, sparkV, sparkL, sparkG, dust, dustP, dustG, amber, eng, engMat, HOT, view: 'hub', hot: null, ship: null, shipK: null, flames: [], t: 0, mode: 'idle', mt: 0, off: 0, offT: 0, rotY: 0, drag: null, yaw: 0, PADY: 3.6 };
   return HG;
 }
 
@@ -3707,7 +3740,7 @@ function hangarTick(dt) {
   let flame = H0.mode === 'idle' ? .05 : .3, camP = null; let look = V3(0, 3.5, 0);
   if (H0.mode === 'in') {
     const k = M.min(1, H0.mt / 1.7), e = 1 - M.pow(1 - k, 3);
-    sh.position.set(0, 9 - (9 - H0.PADY) * e, -(H0.fz + 40) * (1 - e)); flame = 1.6 - e;
+    sh.position.set(0, 9 - (9 - H0.PADY) * e, (HG_BD ? 1 : -1) * (H0.fz + 40) * (1 - e)); // with the backdrop it arrives through the bay, toward the camera flame = 1.6 - e;
     camP = V3(-22, 6, -20); look.set(0, 5, sh.position.z * -1 * .6);
     if (H0.mt > 1.7) { const r = M.min(1, (H0.mt - 1.7) / 1.1), er = r * r * (3 - 2 * r); H0.turn.rotation.y = M.PI * (1 - er); if (r >= 1) { H0.mode = 'idle'; H0.mt = 0; cineBars(false); hangarUI(true) } if (H0.mt - 1.7 < dt) sfx('zoom', .35, .5) }
   } else if (H0.mode === 'out') {
@@ -3740,14 +3773,20 @@ function hangarTick(dt) {
     camP = V3(M.sin(a) * R, 4.5 + sm.h * .6 + M.sin(t * .11) * .8, M.cos(a) * R);
     if (H0.mode === 'out') camP.set(-14 - sm.l * .4, 5, -6);
   }
+  const useBd = !!HG_BD && (H0.view === 'hub' || H0.mode !== 'idle');
+  if (useBd !== H0.bdOn) { if (H0.t > .5) hgFade(); H0.bdOn = useBd; for (const o of H0.stat) { const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) m.colorWrite = !useBd } H0.bdQ.visible = useBd; H0.bdQ.material.uniforms.map.value = HG_BD; if (H0.HOT.upg && H0.HOT.upg.arm) H0.HOT.upg.arm.visible = !useBd; H0.look = null; H0.camP = null }
+  if (useBd) { camP = HG_FIXP.clone(); look = HG_FIXL.clone(); H0.offT = 0; H0.off = 0; const a = W / H, rx = M.min(1, a / HG_BDA), ry = M.min(1, HG_BDA / a); H0.bdQ.material.uniforms.uvT.value.set(rx, ry, (1 - rx) / 2, (1 - ry) / 2) }
   if (!H0.look) H0.look = look.clone(); H0.look.lerp(look, 1 - M.exp(-dt * 4)); look = H0.look;
   if (!H0.camP) H0.camP = camP.clone(); H0.camP.lerp(camP, 1 - M.exp(-dt * (H0.mode === 'in' ? 6 : 3.5)));
+  if (useBd) { H0.camP.copy(camP); H0.look.copy(look) }
   H0.C.position.copy(H0.camP); H0.C.lookAt(look);
   H0.off += (H0.offT - H0.off) * (1 - M.exp(-dt * 4));
   if (M.abs(H0.off) > .002) H0.C.setViewOffset(W, H, W * H0.off, 0, W, H); else H0.C.clearViewOffset();
   H0.C.aspect = W / H; H0.C.updateProjectionMatrix();
   hgSigns();
 }
+// a quick dip to dark hides the switch between the rendered backdrop and the live 3D close-ups
+function hgFade() { let f = $('hgFade'); if (!f) { f = document.createElement('div'); f.id = 'hgFade'; f.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;opacity:0;z-index:4'; document.body.appendChild(f) } f.style.transition = 'none'; f.style.opacity = '1'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .35s ease-out'; f.style.opacity = '0' })) }
 // signs over each station: positioned on screen every frame, hidden while a section is open
 function hgSigns() {
   const H0 = HG, box = $('hgHot'); if (!H0 || !box) return;
@@ -4091,7 +4130,7 @@ async function boot() {
     await Promise.all([loadTex('plates_c', true, true), loadTex('plates_n', false, true), loadTex('plates_r', false, true), loadTex('metal_c', true, true), loadTex('metal_n', false, true)]);
     for (const k of ['plates_c', 'plates_n', 'plates_r']) TEX[k].repeat.set(6, 3);
     T.textContent = 'Loading ships…';
-    const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit']);
+    const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4 } });
     T.textContent = 'Loading sound…';
@@ -4109,6 +4148,7 @@ async function boot() {
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
+    try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; renderer.compile(HG.S, HG.C) } catch (e) { console.warn(e) }
     setP(1);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
