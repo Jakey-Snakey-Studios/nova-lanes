@@ -140,7 +140,7 @@ async function boot() {
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; renderer.compile(HG.S, HG.C) } catch (e) { console.warn(e) }
-    setP(1); rmApply();
+    setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
   requestAnimationFrame(t => { last = t; frame(t) });
   setTimeout(() => { $('load').classList.add('off'); show('title', true); show('credits', true); $('tCamp').textContent = SAVE.started ? 'Continue Campaign' : 'Campaign' }, 250);
@@ -149,4 +149,24 @@ async function boot() {
 // test hook
 window.__nl = { GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
+// ================= preview: watch mode (#watch) =================
+// Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
+const CHANGES = [
+  'New name: Void Ace. Your co-pilot is now D.E.N.I.S.E., with a new voice',
+  'Real orchestral music: Holst\'s Mars in combat, Jupiter in the lanes, Venus while cruising',
+  'Lasers are thin streaks now: no more shield "bubbles" or round blobs',
+  'No more black flashes when you open fire',
+  'Mouse flight: the crosshair sits on the pointer and the guns fire where it points',
+  'Hangar: real stations (workshop ship on a repair cradle, cargo stacks, lockers, briefing room)',
+];
+function startWatch() {
+  const p = document.createElement('div'); p.id = 'newPanel';
+  p.innerHTML = `<b>New In This Build</b><ul>${CHANGES.map(c => `<li>${c}</li>`).join('')}</ul><div class="np-row"><button class="btn sm" id="npPlay">Take Over</button><button class="btn sm alt" id="npHide">Hide</button></div>`;
+  document.body.appendChild(p);
+  $('npHide').onclick = () => p.remove();
+  $('npPlay').onclick = () => { window.__bot = 0; window.__watch = 0; p.remove(); unlockAudio() };
+  addEventListener('pointerdown', unlockAudio, { once: true });
+  window.__watch = 1; startMode('battle'); window.__bot = 1;
+  setInterval(() => { if (window.__watch && GAME.battle && GAME.battle.won && !GAME.wr) { GAME.wr = 1; setTimeout(() => { GAME.wr = 0; show('dlg', false); startMode('battle'); window.__bot = 1 }, 6000) } }, 1000);
+}
 boot();
