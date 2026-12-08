@@ -241,7 +241,7 @@ function settingsDlg() {
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
   <div class="setrow"><span>Steering Sensitivity</span><input type="range" min=".5" max="1.5" step=".05" value="${s.sens}" data-r="sens"></div>
   <div class="setrow"><span>Pitch</span>${seg('invert', ['Normal', 'Inverted'])}</div>
-  <div class="setrow"><span>Co-Pilot (D.E.N.N.I.S. AI)</span>${seg('copilot', ['Off', 'On'])}</div>
+  <div class="setrow"><span>Co-Pilot (D.E.N.I.S.E.)</span>${seg('copilot', ['Off', 'On'])}</div>
   <div class="setrow"><span>Flight Assist</span>${seg('assist', ['Off', 'On'])}</div>
   <div class="setrow"><span>Camera</span>${seg('view', ['Chase', 'Cockpit'])}</div>
   <div class="setrow"><span>Auto Fire</span>${seg('auto', ['Off', 'On'])}</div>
@@ -265,7 +265,7 @@ function howDlg() {
   <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause.</p>`, [['Got It', '']]);
 }
 function creditsDlg() {
-  dialog('Credits', `<p style="font-size:14px"><b>Nova Lanes</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
+  dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
   <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Orbitron and 'Exo 2' (SIL OFL).</p>`, [['Close', '']]);
 }
 $('credits').onclick = () => creditsDlg();
@@ -314,7 +314,7 @@ function toTitle() {
 
 // studio tools
 if (window.JSSDEV) JSSDEV.setup({
-  game: 'Nova Lanes', logo: '#title h1',
+  game: 'Void Ace', logo: '#title h1',
   save: () => { save(); try { $('stCash').textContent = fmt(SAVE.cash) + ' cr' } catch (e) { } },
   reset: () => { GAME.god = false },
   actions: [

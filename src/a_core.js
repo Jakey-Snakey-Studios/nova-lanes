@@ -211,10 +211,11 @@ function flybys() {
 // ================= music: follows what you're doing =================
 // calm while cruising and docked, action in combat, epic on trade lanes and jumps
 const MUS = {
-  calm: [['music/out-there.mp3', 0], ['music/deeper.mp3', 0], ['music/from-here.mp3', 0], ['music/daybreak.mp3', 0]],
-  combat: [['music/space-shooter.mp3', 0], ['music/defiance.mp3', 0], ['music/syntheticity.mp3', 0], ['music/assault.mp3', 0], ['music/cyarons-gate.mp3', 0], ['music/retribution.mp3', 0], ['music/cipher.mp3', 0], ['music/shiny-tech.mp3', 0]],
+  // real orchestral recordings: Holst, The Planets, US Air Force Band (public domain, Wikimedia Commons)
+  calm: [['music/holst-venus.mp3', 0]],
+  combat: [['music/holst-mars.mp3', 0]],
   hangar: [['music/hangar-ambience.mp3', 0]], // recorded bay ambience (hum, drone, distant machinery) from the pro SFX libraries
-  epic: [['music/destiny.mp3', 0], ['music/dark-knight.mp3', 0], ['music/now-or-never.mp3', 0]],
+  epic: [['music/holst-jupiter.mp3', 0]],
 };
 const Music = {
   ch: {}, mood: null, want: 'calm', ready: false,
