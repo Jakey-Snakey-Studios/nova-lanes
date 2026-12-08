@@ -152,14 +152,9 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Engine jets now come out of each ship\'s real exhaust ports, one jet per nozzle, sized to fit (Spitfire\'s four pods, Delta\'s six nozzles, Striker\'s side pods)',
-  'Six new fighters from your Sketchfab downloads: Reaper, Northstar, Delta, Lancer, Wraith and Corsair. Buy them in the shipyard, and fight them in battle',
-  'Background stars are round points now, not glowing squares',
-  'The demo pilot hands you the controls the moment you press a key, click, or hide this panel (it was still steering)',
-  'Lasers fixed: the glow was standing upright, making tall white columns. Now they are short coloured streaks',
-  'Gun reticle: the big crosshair follows your mouse, and a small gun sight slides inside the dotted circle to lock the nearest enemy\'s lead point',
-  'Guns and auto-fire shoot at the gun sight, so you only need to get close',
-  'Steadier targeting: your target stays put until it dies or leaves; hold the sight on another ship for half a second to switch',
+  'Buttons show their full words: Accept and Hangar no longer get cut off',
+  'Mission cards: the pay and risk sit on one line, with Accept under them',
+  'The Cruise button sits under the status panel instead of on top of it',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';
