@@ -247,10 +247,12 @@ function settingsDlg() {
   <div class="setrow"><span>Auto Fire</span>${seg('auto', ['Off', 'On'])}</div>
   <div class="setrow"><span>Aim Assist</span>${seg('aim', ['Off', 'On'])}</div>
   <div class="setrow"><span>Screen Shake</span>${seg('shake', ['Off', 'On'])}</div>
+  <div class="setrow"><span>Motion</span>${seg('motion', ['Reduced', 'Full'])}</div>
   <div class="setrow"><span>Glow Effects</span>${seg('glow', ['Off', 'On'])}</div>
   <div class="setrow"><span>Pilot Name</span><input type="text" id="sName" maxlength="16" value="${SAVE.name.replace(/"/g, '')}"></div>
-  <p class="mut" style="font-size:12px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
+  <p class="mut" style="font-size:13px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
   $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); save(); sfx('click', .4) }));
+  $('dlgB').addEventListener('click', () => setTimeout(rmApply, 0));
   $('dlgB').querySelectorAll('[data-r]').forEach(r => r.addEventListener('input', () => { s[r.dataset.r] = +r.value; Music.vol(); save() }));
   const n = $('sName'); n.addEventListener('change', () => { SAVE.name = n.value.trim() || 'Ace'; save() });
 }

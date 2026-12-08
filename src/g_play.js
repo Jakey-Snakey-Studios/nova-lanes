@@ -228,7 +228,7 @@ function updHud(dt) {
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse);
   }
-  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt);
+  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt);
 }
 $('ctxB').addEventListener('click', () => PRESS.add('ctx'));
 // button hints along the bottom, in the words of whatever you're holding

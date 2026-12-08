@@ -108,7 +108,10 @@ function engineFx(s, dt) {
 
 // ================= camera shake (trauma squared) =================
 let trauma = 0;
-function addTrauma(t) { if (!SAVE.set.shake) return; trauma = M.min(1, trauma + t) }
+// Reduce Motion: no shake, gentler damage flashes, no CSS motion. Follows the device setting until the player picks.
+function RM() { const m = SAVE.set.motion; return m === 0 || (m === undefined && matchMedia('(prefers-reduced-motion:reduce)').matches) }
+function rmApply() { document.body.classList.toggle('rm', RM()) }
+function addTrauma(t) { if (!SAVE.set.shake || RM()) return; trauma = M.min(1, trauma + t) }
 function shakeCam(dt) {
   if (trauma <= 0) return; const s = trauma * trauma, t = performance.now() / 1000;
   cam.position.x += 1.6 * s * M.sin(t * 37.1) ; cam.position.y += 1.6 * s * M.sin(t * 41.7 + 1.3);
