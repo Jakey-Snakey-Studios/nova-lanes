@@ -23,7 +23,7 @@ const MARKET = {
   tarsis_ref: { pay: { food: 1.6, med: 1.5, parts: 1.4, iron: 1.3, nio: 1.25, gold: 1.2 }, sell: { iron: .6, nio: .7, gold: .8 } },
   aurora_ex: { pay: { lux: 1.6, data: 1.5, gold: 1.45, crys: 1.4, ion: 1.6 }, sell: { lux: .8, food: .7, med: .75, parts: .85 } },
 };
-const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50 };
+const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50, corsair: 25, delta: 15, reaper: 30, wraith: 20, northstar: 35, lancer: 45 };
 const RAR = [{ n: 'Common', c: '#d8dee6', v: [.82, .86, .9], k: 4 }, { n: 'Rare', c: '#47a8ff', v: [.28, .6, 1], k: 8 }, { n: 'Epic', c: '#b78bff', v: [.7, .45, 1], k: 13 }, { n: 'Legendary', c: '#ffbf3c', v: [1, .75, .2], k: 20 }];
 const MODS = { gun: 'Gun Coupler', shd: 'Shield Cell', hull: 'Armour Weave', eng: 'Thruster Tuning', mis: 'Warhead Core' };
 const MOD_TXT = { gun: 'damage', shd: 'shields', hull: 'hull', eng: 'speed', mis: 'missile damage' };

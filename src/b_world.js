@@ -100,9 +100,9 @@ const skyMat = new THREE.ShaderMaterial({
     col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.))*.6*band;col+=mix(c1,c2,.5)*.045;
     float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*.55;
     // stars: three layers
-    vec3 sp=d*420.;float st=h(floor(sp));float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8;
-    vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);sb+=step(.9975,st2)*.9;
-    vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;sb+=step(.9993,st3)*smoothstep(.5,.0,length(f3))*6.;
+    vec3 sp=d*420.;float st=h(floor(sp));vec3 f1=fract(sp)-.5;float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8*smoothstep(.5,.15,length(f1));
+    vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);vec3 f2=fract(sp2)-.5;sb+=step(.9975,st2)*.9*smoothstep(.5,.2,length(f2));
+    vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;float r3=length(f3);sb+=step(.9993,st3)*(smoothstep(.16,.0,r3)*3.+smoothstep(.45,.0,r3)*.5); // round: bright pin-point plus a soft halo
     col+=vec3(sb)*mix(vec3(.8,.9,1.),vec3(1.,.85,.7),fract(st*13.));
     float sd=max(dot(d,normalize(sunDir)),0.);col+=sunCol*(pow(sd,1400.)*8.+pow(sd,260.)*.25+pow(sd,40.)*.015);
     gl_FragColor=vec4(col,1.);}`,

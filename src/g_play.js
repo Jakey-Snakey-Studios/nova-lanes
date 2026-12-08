@@ -87,16 +87,16 @@ function updPlayer(dt) {
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
   // auto fire: guns open up whenever the target sits in your sights
   P.autoF = false;
-  if (SAVE.set.auto && GAME.tgt && !IN.fire) { const lp = leadPoint(GAME.tgt); _v1.copy(lp).sub(P.pos); const d = _v1.length(); if (d < 1450 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.11)) { IN.fire = true; P.autoF = true } }
+  updPip(dt);
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1450) { IN.fire = true; P.autoF = true }
   // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
   if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
-    const t = GAME.tgt;
-    if (t && SAVE.set.aim) { const lp = leadPoint(t); const fw = aimFwd(P, _v4); _v1.copy(lp).sub(P.pos); const d = _v1.length(); _v1.divideScalar(d); if (fw.dot(_v1) > M.cos(.2) && d < 1800) aim = lp }
-    if (!aim && mAim()) aim = aimPoint(P, new THREE.Vector3());
+    if (PIP.t) aim = leadPoint(PIP.t).clone(); // the gun reticle has a target: every shot goes to its lead point
+    else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
   }
   // missiles: lock on by keeping the target near the crosshair
@@ -173,7 +173,28 @@ function cycleTarget() {
   if (!list.length) { GAME.tgt = null; return }
   const i = list.findIndex(o => o.t === GAME.tgt); GAME.tgt = list[(i + 1) % list.length].t; GAME.tgtAuto = false; sfx('click', .45);
 }
+// ================= gun reticle (Freelancer-style gimbal) =================
+// The big crosshair follows the mouse (or sits on the nose on touch). A small gun reticle slides inside a circle
+// around it and locks onto the lead point of the enemy nearest the crosshair; the guns fire at the reticle.
+const PIP = { x: 0, y: 0, t: null, d: 0, hold: 0, hT: null, on: false };
+function pipR() { return M.min(W, H) * .11 }
+function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; const [x, y] = proj(_v3.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos)); return [x, y] }
+function updPip(dt) {
+  const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
+  if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) for (const t of targetables()) {
+    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1800) continue;
+    const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
+    if (d < bd) { bd = d; best = t; bx = x; by = y }
+  }
+  PIP.t = best; PIP.d = best ? (best.pos || best.wpos).distanceTo(P.pos) : 0;
+  if (!PIP.on) { PIP.x = cx; PIP.y = cy; PIP.on = true }
+  const k = 1 - M.exp(-dt * 22); PIP.x += (bx - PIP.x) * k; PIP.y += (by - PIP.y) * k;
+  // holding the reticle on a different enemy for half a second makes it the target (missiles follow it)
+  if (best && best !== GAME.tgt) { if (PIP.hT === best) PIP.hold += dt; else { PIP.hT = best; PIP.hold = 0 } if (PIP.hold > .5 || !GAME.tgt) { GAME.tgt = best; GAME.tgtAuto = true; PIP.hold = 0 } } else PIP.hold = 0;
+}
 function autoTarget() {
+  // keep the current target while it's alive, in range and roughly ahead: no flipping between ships every frame
+  const cur = GAME.tgt; if (cur && GAME.tgtAuto && cur.alive !== false) { const tp = cur.pos || cur.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d < 2600 && fwdOf(PLAYER, _v4).dot(_v1.divideScalar(d)) > M.cos(1.1)) return }
   const fw = fwdOf(PLAYER, _v4); let best = null, ba = .45;
   for (const t of targetables()) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d > 2400) continue; const a = M.acos(clamp(fw.dot(_v1.divideScalar(d)), -1, 1)) + d / 12000; if (a < ba) { ba = a; best = t } }
   if (best && best !== GAME.tgt) { GAME.tgt = best; GAME.tgtAuto = true }
@@ -414,6 +435,12 @@ function drawOverlay() {
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
+  if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
+    oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
+    const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
+    oc.beginPath(); oc.arc(PIP.x, PIP.y, lk ? 6 : 4.5, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(PIP.x, PIP.y, 1.6, 0, TAU); oc.fill();
+    if (lk) { oc.globalAlpha = .5; oc.lineWidth = 1; oc.beginPath(); oc.moveTo(cx, cy); oc.lineTo(PIP.x, PIP.y); oc.stroke() }
+  }
   const onT = t && (() => { _v2.copy(leadPoint(t)).sub(P.pos).normalize(); return aimFwd(P, _v4).dot(_v2) > M.cos(.06) })();
   oc.strokeStyle = onT ? '#ff5a4a' : '#bff0ff'; oc.lineWidth = 1.8; oc.globalAlpha = .9;
   oc.beginPath(); oc.arc(cx, cy, 13, 0, TAU); oc.stroke();

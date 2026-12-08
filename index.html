@@ -742,9 +742,9 @@ const skyMat = new THREE.ShaderMaterial({
     col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.))*.6*band;col+=mix(c1,c2,.5)*.045;
     float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*.55;
     // stars: three layers
-    vec3 sp=d*420.;float st=h(floor(sp));float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8;
-    vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);sb+=step(.9975,st2)*.9;
-    vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;sb+=step(.9993,st3)*smoothstep(.5,.0,length(f3))*6.;
+    vec3 sp=d*420.;float st=h(floor(sp));vec3 f1=fract(sp)-.5;float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8*smoothstep(.5,.15,length(f1));
+    vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);vec3 f2=fract(sp2)-.5;sb+=step(.9975,st2)*.9*smoothstep(.5,.2,length(f2));
+    vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;float r3=length(f3);sb+=step(.9993,st3)*(smoothstep(.16,.0,r3)*3.+smoothstep(.45,.0,r3)*.5); // round: bright pin-point plus a soft halo
     col+=vec3(sb)*mix(vec3(.8,.9,1.),vec3(1.,.85,.7),fract(st*13.));
     float sd=max(dot(d,normalize(sunDir)),0.);col+=sunCol*(pow(sd,1400.)*8.+pow(sd,260.)*.25+pow(sd,40.)*.015);
     gl_FragColor=vec4(col,1.);}`,
@@ -985,17 +985,23 @@ const SHIPS = {
   omen: { name: 'Omen', cls: 'Bomber', model: 'Omen', tex: 'omen_orange', len: 17, spd: 98, trn: 1.4, sh: 220, hp: 280, dmg: 20, rof: .17, mis: 5, price: 27000, blurb: 'Slow, tough and carries five missiles. Capital ship killer.' },
   pancake: { name: 'Halo', cls: 'Gunship', model: 'Pancake', tex: 'pancake_orange', len: 15, spd: 94, trn: 1.35, sh: 280, hp: 300, dmg: 15, rof: .1, mis: 3, price: 31000, blurb: 'A flying shield disc with a fast-firing gun.' },
   zenith: { name: 'Zenith', cls: 'Elite Interceptor', model: 'Zenith', tex: 'zenith_red', len: 15, spd: 152, trn: 2.25, sh: 160, hp: 160, dmg: 14, rof: .09, mis: 3, price: 39000, blurb: 'Ring-winged ace ship. Fast, agile and hits hard.' },
-  insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'The best fighter money can buy. A flying fortress.' },
+  corsair: { name: 'Corsair', cls: 'Raider', model: 'Corsair', own: 1, len: 15, spd: 132, trn: 1.95, sh: 120, hp: 140, dmg: 11, rof: .1, mis: 2, price: 11000, blurb: 'A long black raider hull. Pirates love its speed.' },
+  delta: { name: 'Delta', cls: 'Racer', model: 'Delta', own: 1, len: 13, spd: 160, trn: 2.3, sh: 110, hp: 110, dmg: 11, rof: .085, mis: 2, price: 16000, blurb: 'A red racing hull with a flame-yellow nose. Nothing in the yard is quicker.' },
+  reaper: { name: 'Reaper', cls: 'Heavy Fighter', model: 'Reaper', own: 1, len: 15, spd: 114, trn: 1.75, sh: 200, hp: 230, dmg: 16, rof: .12, mis: 3, price: 21000, blurb: 'Black and orange gunfighter with forward fins. Hits hard, takes a beating.' },
+  wraith: { name: 'Wraith', cls: 'Stealth Fighter', model: 'Wraith', own: 1, len: 14, spd: 142, trn: 2.1, sh: 150, hp: 150, dmg: 14, rof: .1, mis: 3, price: 34000, blurb: 'A matte-black flying wing. Dominion aces fly these.' },
+  northstar: { name: 'Northstar', cls: 'Elite Fighter', model: 'Northstar', own: 1, len: 16, spd: 138, trn: 2.0, sh: 230, hp: 220, dmg: 16, rof: .1, mis: 4, price: 44000, blurb: 'Coalition top-line fighter: twin wing pods and four cannons.' },
+  insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'A flying fortress with heavy guns.' },
+  lancer: { name: 'Lancer', cls: 'Strike Fighter', model: 'Lancer', own: 1, len: 18, spd: 134, trn: 1.85, sh: 280, hp: 280, dmg: 19, rof: .1, mis: 4, price: 58000, blurb: 'Long white strike ship with twin prong cannons. The best fighter money can buy.' },
 };
-const SHIP_ORDER = ['striker', 'bob', 'dispatcher', 'challenger', 'spitfire', 'executioner', 'omen', 'pancake', 'zenith', 'insurgent'];
+const SHIP_ORDER = ['striker', 'bob', 'corsair', 'dispatcher', 'challenger', 'delta', 'spitfire', 'reaper', 'executioner', 'omen', 'pancake', 'wraith', 'zenith', 'northstar', 'insurgent', 'lancer'];
 // AI factions
 const FAC = {
-  coal: { name: 'Coalition', team: 0, col: 0x47d7ff, laser: [.35, 1, .55], ships: [['striker', 'striker_blue'], ['executioner', 'executioner_blue'], ['challenger', 'challenger_green']] },
-  pir: { name: 'Pirate', team: 1, col: 0xff5a4a, laser: [1, .3, .2], ships: [['bob', 'bob_orange'], ['spitfire', 'spitfire_red'], ['omen', 'omen_orange'], ['dispatcher', 'dispatcher_purple']] },
-  dom: { name: 'Dominion', team: 1, col: 0xff3a5a, laser: [1, .2, .25], ships: [['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['spitfire', 'spitfire_red']] },
+  coal: { name: 'Coalition', team: 0, col: 0x47d7ff, laser: [.35, 1, .55], ships: [['striker', 'striker_blue'], ['executioner', 'executioner_blue'], ['challenger', 'challenger_green'], ['northstar'], ['delta']] },
+  pir: { name: 'Pirate', team: 1, col: 0xff5a4a, laser: [1, .3, .2], ships: [['bob', 'bob_orange'], ['spitfire', 'spitfire_red'], ['omen', 'omen_orange'], ['dispatcher', 'dispatcher_purple'], ['reaper'], ['corsair'], ['corsair']] },
+  dom: { name: 'Dominion', team: 1, col: 0xff3a5a, laser: [1, .2, .25], ships: [['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['spitfire', 'spitfire_red'], ['wraith'], ['wraith']] },
   trd: { name: 'Trader', team: 2, col: 0xd0d8e0, laser: [1, 1, .5], ships: [['pancake', 'pancake_orange'], ['bob', 'bob_orange']] },
 };
-const PLAYER_LASER = [.4, .85, 1];
+const PLAYER_LASER = [.2, .7, 1];
 // combat pace: ship speed, turning and laser speed scale (slower, more readable dogfights)
 const PACE = { spd: .8, trn: .85 }, BOLT_V = 760;
 
@@ -1040,19 +1046,23 @@ function shipMat(tex) {
   };
   return SHIPMAT[tex] = m;
 }
+// engine nozzles per model, measured from rear renders: [x, y, z] as fractions of width, height, length, and nozzle radius as a fraction of width
+const ENG = {"Bob":[[0.1,-0.15,-0.283,0.05],[-0.1,-0.15,-0.283,0.05]],"Challenger":[[0,-0.05,-0.491,0.07]],"Corsair":[[0.05,0.1,-0.496,0.025],[-0.05,0.1,-0.495,0.025],[0.05,-0.4,-0.496,0.025],[-0.05,-0.4,-0.495,0.025]],"Delta":[[0.1,0.03,-0.463,0.045],[-0.1,0.03,-0.463,0.045],[0.33,0.13,-0.446,0.04],[-0.33,0.13,-0.446,0.04],[0.39,-0.12,-0.447,0.04],[-0.39,-0.12,-0.447,0.04]],"Dispatcher":[[0.06,-0.08,-0.437,0.045],[-0.06,-0.08,-0.437,0.045]],"Executioner":[[0.1,0.0,-0.478,0.05],[-0.1,0.0,-0.478,0.05],[0.46,0.03,-0.5,0.045],[-0.46,0.03,-0.5,0.045]],"Insurgent":[[0.13,-0.07,-0.442,0.07],[-0.13,-0.07,-0.442,0.07],[0.46,-0.25,-0.41,0.045],[-0.46,-0.25,-0.41,0.045]],"Lancer":[[0.09,-0.1,-0.439,0.045],[-0.09,-0.1,-0.437,0.045]],"Northstar":[[0,-0.05,-0.5,0.05]],"Omen":[[0,-0.25,-0.44,0.06]],"Pancake":[[0.05,-0.1,-0.441,0.04],[-0.05,-0.1,-0.441,0.04]],"Reaper":[[0.11,-0.02,-0.496,0.04],[-0.11,-0.02,-0.496,0.04]],"Spitfire":[[0.42,0.27,-0.386,0.06],[-0.42,0.27,-0.386,0.06],[0.42,-0.27,-0.381,0.06],[-0.42,-0.27,-0.381,0.06]],"Striker":[[0,0.1,-0.472,0.05],[0.27,-0.1,-0.353,0.04],[-0.27,-0.1,-0.353,0.04]],"Wraith":[[0.05,0,-0.375,0.03],[-0.05,0,-0.375,0.03]],"Zenith":[[0.17,-0.03,-0.482,0.055],[-0.17,-0.03,-0.482,0.055]]};
+const SHIPS_BY_MODEL = {}; for (const k in SHIPS) SHIPS_BY_MODEL[SHIPS[k].model] = SHIPS[k];
 const PROTO = {}; // per model: normalised group + geometry info
 function prepModel(key, len) {
   const src = MODELS['ship_' + key]; const g = src.clone(true);
   const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V3()), s = b.getSize(V3());
   const k = len / s.z; g.position.sub(c).multiplyScalar(k); g.scale.setScalar(k);
+  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.15; if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
   const wrap = new THREE.Group(); wrap.add(g);
   PROTO[key + len] = { g: wrap, w: s.x * k, h: s.y * k, l: len };
   return PROTO[key + len];
 }
 function shipMesh(def, tex) {
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const m = p.g.clone(true), mat = shipMat(tex);
-  m.traverse(o => { if (o.isMesh) { o.material = mat } });
+  const m = p.g.clone(true);
+  if (!def.own) { const mat = shipMat(tex); m.traverse(o => { if (o.isMesh) { o.material = mat } }) }
   return { m, w: p.w, h: p.h, l: p.l };
 }
 
@@ -1074,7 +1084,9 @@ function spawnShip(o) {
   };
   // engine and gun points (local, model faces +Z)
   const ex = def.model === 'Spitfire' || def.model === 'Executioner' || def.model === 'Omen' || def.model === 'Bob' || def.model === 'Challenger' ? w * .3 : w * .16;
-  s.eng = [V3(ex, 0, -l * .5), V3(-ex, 0, -l * .5)];
+  const en = ENG[def.model];
+  if (en) { s.eng = en.map(e => V3(e[0] * w, e[1] * h, e[2] * l - .2)); s.engR = en.map(e => M.max(.35, e[3] * w)) }
+  else { s.eng = [V3(ex, 0, -l * .5), V3(-ex, 0, -l * .5)]; s.engR = [M.max(.55, w * .085), M.max(.55, w * .085)] }
   s.guns = [V3(w * .32, -h * .08, l * .3), V3(-w * .32, -h * .08, l * .3)];
   if (o.pos) s.pos.copy(o.pos); if (o.look) m.lookAt(o.look);
   s.vel.copy(FWD).applyQuaternion(s.q).multiplyScalar(def.spd * .6);
@@ -1127,7 +1139,7 @@ function steer(s, target, out) {
 
 // ================= bolts (lasers) =================
 const BOLT_MAX = 700;
-const boltGeo = new THREE.CylinderGeometry(.3, .3, 11, 8, 1); boltGeo.rotateX(M.PI / 2);
+const boltGeo = new THREE.CylinderGeometry(.38, .38, 24, 10, 1, true); boltGeo.rotateX(M.PI / 2);
 // lasers: white-hot core, coloured rim, bright head and a tail that fades out (a tracer, not a stick)
 const BOLT_VS = `varying vec3 vN, vV, vC; varying float vY;
   void main(){ mat4 mm = modelMatrix * instanceMatrix; vec4 wp = mm * vec4(position, 1.); vN = normalize(mat3(mm) * normal); vV = normalize(cameraPosition - wp.xyz); vY = uv.y;
@@ -1138,14 +1150,14 @@ const BOLT_VS = `varying vec3 vN, vV, vC; varying float vY;
     #endif
     gl_Position = projectionMatrix * viewMatrix * wp; }`;
 const boltMat = new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader: `varying vec3 vN, vV, vC; varying float vY;
-  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float core = smoothstep(.45, .95, f); float along = smoothstep(0., .55, vY) * (.35 + .65 * vY);
-    vec3 c = mix(vC * .55, vec3(2.4), core * .8); float a = (.35 + .65 * core) * along; gl_FragColor = vec4(c * a, a); }`,
+  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float core = smoothstep(.72, .98, f); float along = smoothstep(0., .55, vY) * (.35 + .65 * vY);
+    vec3 c = mix(vC * 1.6, vec3(2.), core * .4); float a = (.6 + .4 * core) * along; gl_FragColor = vec4(c * a, a); }`,
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const boltIM = new THREE.InstancedMesh(boltGeo, boltMat, BOLT_MAX); boltIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); boltIM.frustumCulled = false;
 boltIM.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BOLT_MAX * 3), 3); boltIM.count = 0; scene.add(boltIM);
-const haloGeo = new THREE.CylinderGeometry(.75, .75, 14, 10, 1, true); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you haloGeo.rotateX(M.PI / 2);
+const haloGeo = new THREE.CylinderGeometry(1.15, 1.15, 26, 12, 1, true); haloGeo.rotateX(M.PI / 2); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you
 const haloIM = new THREE.InstancedMesh(haloGeo, new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader: `varying vec3 vN, vV, vC; varying float vY;
-  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 3.) * smoothstep(0., .7, vY) * vY * .42; gl_FragColor = vec4(vC * a, a); }`,
+  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 2.2) * smoothstep(0., .6, vY) * (.3 + .7 * vY) * .55; gl_FragColor = vec4(vC * a, a); }`,
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), BOLT_MAX);
 haloIM.instanceMatrix = boltIM.instanceMatrix; haloIM.instanceColor = boltIM.instanceColor; haloIM.frustumCulled = false; haloIM.count = 0; scene.add(haloIM);
 const BOLTS = [];
@@ -1186,8 +1198,10 @@ function updBolts(dt) {
   }
   for (const b of BOLTS) {
     if (n >= BOLT_MAX) break;
-    _q1.setFromUnitVectors(FWD, b.d); _m1.compose(b.p, _q1, _v1.set(b.big, b.big, b.big));
-    boltIM.setMatrixAt(n, _m1); const g = b.owner && b.owner.player ? 3.6 : 3; col[n * 3] = b.c[0] * g; col[n * 3 + 1] = b.c[1] * g; col[n * 3 + 2] = b.c[2] * g; n++;
+    // bolts thicken with distance so far shots still read as bright streaks (Battlefront-style), length stays
+    const wd = b.big * M.min(3, M.max(1, M.sqrt(b.p.distanceTo(cam.position) / 320)));
+    _q1.setFromUnitVectors(FWD, b.d); _m1.compose(b.p, _q1, _v1.set(wd, wd, b.big));
+    boltIM.setMatrixAt(n, _m1); const g = b.owner && b.owner.player ? 5 : 4.4; col[n * 3] = b.c[0] * g; col[n * 3 + 1] = b.c[1] * g; col[n * 3 + 2] = b.c[2] * g; n++;
   }
   boltIM.count = haloIM.count = n; boltIM.instanceMatrix.needsUpdate = true; boltIM.instanceColor.needsUpdate = true;
 }
@@ -1445,12 +1459,13 @@ function engineFx(s, dt) {
   if (boost) { c[0] *= 1.15; c[1] *= 1.15 }
   if (s.player && cockpitOn()) return;
   const d = cam.position.distanceToSquared(s.pos); if (d > 4500 * 4500) return;
-  const r = M.max(.55, s.w * .085) * (s.player ? .72 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * (.9 + M.random() * .2); // slim jets, not round blobs
-  for (const e of s.eng) {
+  const jit = .9 + M.random() * .2;
+  for (let i = 0; i < s.eng.length; i++) { // one jet per real nozzle, sized to it
+    const e = s.eng[i], r = s.engR[i] * (s.player ? .85 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * jit;
     _pv.copy(e).applyQuaternion(s.q).add(s.pos);
     flameAdd(_pv, s.q, r, len, c);
     emit(_pv, null, .03, r * .9 * (boost ? 1.3 : 1), r * .7, [c[0] * .5, c[1] * .5, c[2] * .5], .4);
-    if (d < 2600 * 2600) trailPush(s, s.eng.indexOf(e), _pv, s.player ? 1 : .6);
+    if (d < 2600 * 2600) trailPush(s, i, _pv, s.player ? 1 : .6);
   }
 }
 
@@ -1589,9 +1604,9 @@ function trailsDraw() {
   for (const s of SHIPS_LIVE) {
     if (!s.trails || (s.player && cockpitOn())) continue;
     const c = s.player ? [.35, .7, 1.25] : s.team === 1 ? [1.25, .38, .22] : s.team === 2 ? [1.1, .75, .4] : [.4, .75, 1.25];
-    const w0 = M.max(.7, s.w * .1) * (s.boosting || s.cruise === 2 ? 1.35 : 1), life = s.player ? 1 : .6;
+    const bw = s.boosting || s.cruise === 2 ? 1.35 : 1, life = s.player ? 1 : .6;
     for (let e = 0; e < s.trails.length; e++) {
-      const a = s.trails[e]; if (!a || a.length < 2) continue;
+      const a = s.trails[e]; if (!a || a.length < 2) continue; const w0 = M.max(.4, s.engR[e] * 1.15) * bw;
       // head point sits at the engine right now
       _v4.copy(s.eng[e]).applyQuaternion(s.q).add(s.pos);
       const n = a.length + 1; if (v + n * 2 > TR_MAXV) break;
@@ -1785,7 +1800,7 @@ const MARKET = {
   tarsis_ref: { pay: { food: 1.6, med: 1.5, parts: 1.4, iron: 1.3, nio: 1.25, gold: 1.2 }, sell: { iron: .6, nio: .7, gold: .8 } },
   aurora_ex: { pay: { lux: 1.6, data: 1.5, gold: 1.45, crys: 1.4, ion: 1.6 }, sell: { lux: .8, food: .7, med: .75, parts: .85 } },
 };
-const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50 };
+const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50, corsair: 25, delta: 15, reaper: 30, wraith: 20, northstar: 35, lancer: 45 };
 const RAR = [{ n: 'Common', c: '#d8dee6', v: [.82, .86, .9], k: 4 }, { n: 'Rare', c: '#47a8ff', v: [.28, .6, 1], k: 8 }, { n: 'Epic', c: '#b78bff', v: [.7, .45, 1], k: 13 }, { n: 'Legendary', c: '#ffbf3c', v: [1, .75, .2], k: 20 }];
 const MODS = { gun: 'Gun Coupler', shd: 'Shield Cell', hull: 'Armour Weave', eng: 'Thruster Tuning', mis: 'Warhead Core' };
 const MOD_TXT = { gun: 'damage', shd: 'shields', hull: 'hull', eng: 'speed', mis: 'missile damage' };
@@ -2047,7 +2062,7 @@ function updRocks(dt) {
 // heavy ships add a Utility slot. Weapons are bought once and fit any ship; each has Mk I, II and III.
 const SLOT_N = { gun: 'Guns', mis: 'Launcher', tur: 'Turret', util: 'Utility' };
 const SLOT_D = { gun: 'Your main guns. Fire button.', mis: 'Missile button. Lock on for homing.', tur: 'Fires on its own. Medium and heavy ships.', util: 'Works on its own. Heavy ships only.' };
-const SHIP_SLOTS = { striker: 2, bob: 2, dispatcher: 2, zenith: 2, challenger: 3, spitfire: 3, executioner: 3, omen: 4, pancake: 4, insurgent: 4 };
+const SHIP_SLOTS = { striker: 2, bob: 2, dispatcher: 2, zenith: 2, challenger: 3, spitfire: 3, executioner: 3, omen: 4, pancake: 4, insurgent: 4, corsair: 2, delta: 2, reaper: 3, wraith: 3, northstar: 4, lancer: 4 };
 const slotsOf = k => ['gun', 'mis', 'tur', 'util'].slice(0, SHIP_SLOTS[k] || 2);
 const WPN = {
   pulse: { s: 'gun', n: 'Pulse Laser', d: 'Balanced twin lasers. Reliable at any range.', p: 0, rof: 1, dmg: 1, v: 1 },
@@ -2848,16 +2863,16 @@ function updPlayer(dt) {
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
   // auto fire: guns open up whenever the target sits in your sights
   P.autoF = false;
-  if (SAVE.set.auto && GAME.tgt && !IN.fire) { const lp = leadPoint(GAME.tgt); _v1.copy(lp).sub(P.pos); const d = _v1.length(); if (d < 1450 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.11)) { IN.fire = true; P.autoF = true } }
+  updPip(dt);
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1450) { IN.fire = true; P.autoF = true }
   // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
   if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
   // guns
   fireCd -= dt;
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
-    const t = GAME.tgt;
-    if (t && SAVE.set.aim) { const lp = leadPoint(t); const fw = aimFwd(P, _v4); _v1.copy(lp).sub(P.pos); const d = _v1.length(); _v1.divideScalar(d); if (fw.dot(_v1) > M.cos(.2) && d < 1800) aim = lp }
-    if (!aim && mAim()) aim = aimPoint(P, new THREE.Vector3());
+    if (PIP.t) aim = leadPoint(PIP.t).clone(); // the gun reticle has a target: every shot goes to its lead point
+    else if (mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
   }
   // missiles: lock on by keeping the target near the crosshair
@@ -2934,7 +2949,28 @@ function cycleTarget() {
   if (!list.length) { GAME.tgt = null; return }
   const i = list.findIndex(o => o.t === GAME.tgt); GAME.tgt = list[(i + 1) % list.length].t; GAME.tgtAuto = false; sfx('click', .45);
 }
+// ================= gun reticle (Freelancer-style gimbal) =================
+// The big crosshair follows the mouse (or sits on the nose on touch). A small gun reticle slides inside a circle
+// around it and locks onto the lead point of the enemy nearest the crosshair; the guns fire at the reticle.
+const PIP = { x: 0, y: 0, t: null, d: 0, hold: 0, hT: null, on: false };
+function pipR() { return M.min(W, H) * .11 }
+function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; const [x, y] = proj(_v3.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos)); return [x, y] }
+function updPip(dt) {
+  const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
+  if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) for (const t of targetables()) {
+    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1800) continue;
+    const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
+    if (d < bd) { bd = d; best = t; bx = x; by = y }
+  }
+  PIP.t = best; PIP.d = best ? (best.pos || best.wpos).distanceTo(P.pos) : 0;
+  if (!PIP.on) { PIP.x = cx; PIP.y = cy; PIP.on = true }
+  const k = 1 - M.exp(-dt * 22); PIP.x += (bx - PIP.x) * k; PIP.y += (by - PIP.y) * k;
+  // holding the reticle on a different enemy for half a second makes it the target (missiles follow it)
+  if (best && best !== GAME.tgt) { if (PIP.hT === best) PIP.hold += dt; else { PIP.hT = best; PIP.hold = 0 } if (PIP.hold > .5 || !GAME.tgt) { GAME.tgt = best; GAME.tgtAuto = true; PIP.hold = 0 } } else PIP.hold = 0;
+}
 function autoTarget() {
+  // keep the current target while it's alive, in range and roughly ahead: no flipping between ships every frame
+  const cur = GAME.tgt; if (cur && GAME.tgtAuto && cur.alive !== false) { const tp = cur.pos || cur.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d < 2600 && fwdOf(PLAYER, _v4).dot(_v1.divideScalar(d)) > M.cos(1.1)) return }
   const fw = fwdOf(PLAYER, _v4); let best = null, ba = .45;
   for (const t of targetables()) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); if (d > 2400) continue; const a = M.acos(clamp(fw.dot(_v1.divideScalar(d)), -1, 1)) + d / 12000; if (a < ba) { ba = a; best = t } }
   if (best && best !== GAME.tgt) { GAME.tgt = best; GAME.tgtAuto = true }
@@ -3175,6 +3211,12 @@ function drawOverlay() {
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
+  if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
+    oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
+    const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
+    oc.beginPath(); oc.arc(PIP.x, PIP.y, lk ? 6 : 4.5, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(PIP.x, PIP.y, 1.6, 0, TAU); oc.fill();
+    if (lk) { oc.globalAlpha = .5; oc.lineWidth = 1; oc.beginPath(); oc.moveTo(cx, cy); oc.lineTo(PIP.x, PIP.y); oc.stroke() }
+  }
   const onT = t && (() => { _v2.copy(leadPoint(t)).sub(P.pos).normalize(); return aimFwd(P, _v4).dot(_v2) > M.cos(.06) })();
   oc.strokeStyle = onT ? '#ff5a4a' : '#bff0ff'; oc.lineWidth = 1.8; oc.globalAlpha = .9;
   oc.beginPath(); oc.arc(cx, cy, 13, 0, TAU); oc.stroke();
@@ -3548,7 +3590,7 @@ function howDlg() {
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
-  <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Orbitron and 'Exo 2' (SIL OFL).</p>`, [['Close', '']]);
+  <p class="mut" style="font-size:13px"><b>Ships, turrets:</b> Quaternius Ultimate Spaceships and Turret Pack (quaternius.com), CC0.<br><b>Reaper, Northstar, Delta, Lancer, Wraith, Corsair:</b> "Death Row Spaceship" by blacknibogamestudio, "Northstar Fighter Ship" by bcfbox, "MAX Delta DL Spaceship" by miru302, "Cool Spaceship With Logo" by forbesandrew602, "Silver Wing" by VertaScan and "Space Ship" by yanix, from Sketchfab, CC BY 4.0, reduced for the game.<br><b>Hull textures:</b> ambientCG MetalPlates013 and Metal032, CC0.<br><b>Sound effects:</b> from the Sonniss GDC game audio bundles (royalty-free): Rescopic Sound, BluezoneCorp, David Dumais, Chupapsound, CB Sounddesign, 344 Audio, Mechanical Wave, InMotionAudio, Justsoundeffects, Doex Studio.<br><b>Co-pilot voice:</b> original lines, voiced with Piper TTS and the LibriTTS voice model (CC BY 4.0).<br><b>Music:</b> Tanner Helland (github.com/tannerhelland/free-music), CC BY 4.0: Deeper, From Here, Daybreak, Defiance, Syntheticity, Assault on Mist Castle, Cyaron's Gate, Retribution, Destiny, Dark Knight, Now or Never. "Out There" by yd and "Space Music" by mrpoly (OpenGameArt), CC0. Kevin MacLeod (incompetech.com), CC BY 4.0: Cipher, Shiny Tech.<br><b>Code:</b> three.js (MIT). <b>Fonts:</b> Orbitron and 'Exo 2' (SIL OFL).</p>`, [['Close', '']]);
 }
 $('credits').onclick = () => creditsDlg();
 $('tSet').onclick = () => { sfx('click', .5); settingsDlg() };
@@ -3953,7 +3995,7 @@ const RANKS = ['Cadet', 'Ensign', 'Pilot', 'Flight Officer', 'Lieutenant', 'Wing
 const xpFor = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6);
 if (SAVE.xp === undefined) SAVE.xp = 0; if (SAVE.story === undefined) SAVE.story = 0;
 const rankOf = () => { let r = 1; while (r < 20 && SAVE.xp >= xpFor(r + 1)) r++; return r };
-const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12 };
+const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12, corsair: 2, delta: 4, reaper: 6, wraith: 9, northstar: 11, lancer: 13 };
 function gainXP(n) {
   if (GAME.mode !== 'camp' || !n) return; const r0 = rankOf(); SAVE.xp += M.round(n); const r1 = rankOf();
   if (r1 > r0) { setTimeout(() => { banner(`Rank Up: ${RANKS[r1 - 1]}`, `Rank ${r1}${Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => ` · ${SHIPS[k].name} unlocked`).join('')}`); sfx('alert', .7); say('upgrade', true) }, 600) }
@@ -4185,7 +4227,7 @@ async function boot() {
     await Promise.all([loadTex('plates_c', true, true), loadTex('plates_n', false, true), loadTex('plates_r', false, true), loadTex('metal_c', true, true), loadTex('metal_n', false, true)]);
     for (const k of ['plates_c', 'plates_n', 'plates_r']) TEX[k].repeat.set(6, 3);
     T.textContent = 'Loading ships…';
-    const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit', 'hangar_props']);
+    const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4 } });
     T.textContent = 'Loading sound…';
@@ -4212,24 +4254,28 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { PIP: () => PIP, spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'New name: Void Ace. Your co-pilot is now D.E.N.I.S.E., with a new voice',
-  'Real orchestral music: Holst\'s Mars in combat, Jupiter in the lanes, Venus while cruising',
-  'Lasers are thin streaks now: no more shield "bubbles" or round blobs',
-  'No more black flashes when you open fire',
-  'Mouse flight: the crosshair sits on the pointer and the guns fire where it points',
-  'Hangar: real stations (workshop ship on a repair cradle, cargo stacks, lockers, briefing room)',
+  'Engine jets now come out of each ship\'s real exhaust ports, one jet per nozzle, sized to fit (Spitfire\'s four pods, Delta\'s six nozzles, Striker\'s side pods)',
+  'Six new fighters from your Sketchfab downloads: Reaper, Northstar, Delta, Lancer, Wraith and Corsair. Buy them in the shipyard, and fight them in battle',
+  'Background stars are round points now, not glowing squares',
+  'The demo pilot hands you the controls the moment you press a key, click, or hide this panel (it was still steering)',
+  'Lasers fixed: the glow was standing upright, making tall white columns. Now they are short coloured streaks',
+  'Gun reticle: the big crosshair follows your mouse, and a small gun sight slides inside the dotted circle to lock the nearest enemy\'s lead point',
+  'Guns and auto-fire shoot at the gun sight, so you only need to get close',
+  'Steadier targeting: your target stays put until it dies or leaves; hold the sight on another ship for half a second to switch',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';
   p.innerHTML = `<b>New In This Build</b><ul>${CHANGES.map(c => `<li>${c}</li>`).join('')}</ul><div class="np-row"><button class="btn sm" id="npPlay">Take Over</button><button class="btn sm alt" id="npHide">Hide</button></div>`;
   document.body.appendChild(p);
-  $('npHide').onclick = () => p.remove();
-  $('npPlay').onclick = () => { window.__bot = 0; window.__watch = 0; p.remove(); unlockAudio() };
+  const takeOver = () => { window.__bot = 0; window.__watch = 0; p.remove(); unlockAudio(); removeEventListener('keydown', onKey, true); cv.removeEventListener('pointerdown', takeOver) };
+  const onKey = e => { if (!/^(F\d+|Tab|Alt|Control|Meta|Shift)$/.test(e.key)) takeOver() };
+  $('npHide').onclick = takeOver; $('npPlay').onclick = takeOver; // hiding the panel also hands you the controls
+  addEventListener('keydown', onKey, true); cv.addEventListener('pointerdown', takeOver); // so does pressing a key or clicking the game
   addEventListener('pointerdown', unlockAudio, { once: true });
   window.__watch = 1; startMode('battle'); window.__bot = 1;
   setInterval(() => { if (window.__watch && GAME.battle && GAME.battle.won && !GAME.wr) { GAME.wr = 1; setTimeout(() => { GAME.wr = 0; show('dlg', false); startMode('battle'); window.__bot = 1 }, 6000) } }, 1000);

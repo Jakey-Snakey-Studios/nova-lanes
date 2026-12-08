@@ -11,17 +11,23 @@ const SHIPS = {
   omen: { name: 'Omen', cls: 'Bomber', model: 'Omen', tex: 'omen_orange', len: 17, spd: 98, trn: 1.4, sh: 220, hp: 280, dmg: 20, rof: .17, mis: 5, price: 27000, blurb: 'Slow, tough and carries five missiles. Capital ship killer.' },
   pancake: { name: 'Halo', cls: 'Gunship', model: 'Pancake', tex: 'pancake_orange', len: 15, spd: 94, trn: 1.35, sh: 280, hp: 300, dmg: 15, rof: .1, mis: 3, price: 31000, blurb: 'A flying shield disc with a fast-firing gun.' },
   zenith: { name: 'Zenith', cls: 'Elite Interceptor', model: 'Zenith', tex: 'zenith_red', len: 15, spd: 152, trn: 2.25, sh: 160, hp: 160, dmg: 14, rof: .09, mis: 3, price: 39000, blurb: 'Ring-winged ace ship. Fast, agile and hits hard.' },
-  insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'The best fighter money can buy. A flying fortress.' },
+  corsair: { name: 'Corsair', cls: 'Raider', model: 'Corsair', own: 1, len: 15, spd: 132, trn: 1.95, sh: 120, hp: 140, dmg: 11, rof: .1, mis: 2, price: 11000, blurb: 'A long black raider hull. Pirates love its speed.' },
+  delta: { name: 'Delta', cls: 'Racer', model: 'Delta', own: 1, len: 13, spd: 160, trn: 2.3, sh: 110, hp: 110, dmg: 11, rof: .085, mis: 2, price: 16000, blurb: 'A red racing hull with a flame-yellow nose. Nothing in the yard is quicker.' },
+  reaper: { name: 'Reaper', cls: 'Heavy Fighter', model: 'Reaper', own: 1, len: 15, spd: 114, trn: 1.75, sh: 200, hp: 230, dmg: 16, rof: .12, mis: 3, price: 21000, blurb: 'Black and orange gunfighter with forward fins. Hits hard, takes a beating.' },
+  wraith: { name: 'Wraith', cls: 'Stealth Fighter', model: 'Wraith', own: 1, len: 14, spd: 142, trn: 2.1, sh: 150, hp: 150, dmg: 14, rof: .1, mis: 3, price: 34000, blurb: 'A matte-black flying wing. Dominion aces fly these.' },
+  northstar: { name: 'Northstar', cls: 'Elite Fighter', model: 'Northstar', own: 1, len: 16, spd: 138, trn: 2.0, sh: 230, hp: 220, dmg: 16, rof: .1, mis: 4, price: 44000, blurb: 'Coalition top-line fighter: twin wing pods and four cannons.' },
+  insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'A flying fortress with heavy guns.' },
+  lancer: { name: 'Lancer', cls: 'Strike Fighter', model: 'Lancer', own: 1, len: 18, spd: 134, trn: 1.85, sh: 280, hp: 280, dmg: 19, rof: .1, mis: 4, price: 58000, blurb: 'Long white strike ship with twin prong cannons. The best fighter money can buy.' },
 };
-const SHIP_ORDER = ['striker', 'bob', 'dispatcher', 'challenger', 'spitfire', 'executioner', 'omen', 'pancake', 'zenith', 'insurgent'];
+const SHIP_ORDER = ['striker', 'bob', 'corsair', 'dispatcher', 'challenger', 'delta', 'spitfire', 'reaper', 'executioner', 'omen', 'pancake', 'wraith', 'zenith', 'northstar', 'insurgent', 'lancer'];
 // AI factions
 const FAC = {
-  coal: { name: 'Coalition', team: 0, col: 0x47d7ff, laser: [.35, 1, .55], ships: [['striker', 'striker_blue'], ['executioner', 'executioner_blue'], ['challenger', 'challenger_green']] },
-  pir: { name: 'Pirate', team: 1, col: 0xff5a4a, laser: [1, .3, .2], ships: [['bob', 'bob_orange'], ['spitfire', 'spitfire_red'], ['omen', 'omen_orange'], ['dispatcher', 'dispatcher_purple']] },
-  dom: { name: 'Dominion', team: 1, col: 0xff3a5a, laser: [1, .2, .25], ships: [['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['spitfire', 'spitfire_red']] },
+  coal: { name: 'Coalition', team: 0, col: 0x47d7ff, laser: [.35, 1, .55], ships: [['striker', 'striker_blue'], ['executioner', 'executioner_blue'], ['challenger', 'challenger_green'], ['northstar'], ['delta']] },
+  pir: { name: 'Pirate', team: 1, col: 0xff5a4a, laser: [1, .3, .2], ships: [['bob', 'bob_orange'], ['spitfire', 'spitfire_red'], ['omen', 'omen_orange'], ['dispatcher', 'dispatcher_purple'], ['reaper'], ['corsair'], ['corsair']] },
+  dom: { name: 'Dominion', team: 1, col: 0xff3a5a, laser: [1, .2, .25], ships: [['zenith', 'zenith_red'], ['insurgent', 'insurgent_red'], ['spitfire', 'spitfire_red'], ['wraith'], ['wraith']] },
   trd: { name: 'Trader', team: 2, col: 0xd0d8e0, laser: [1, 1, .5], ships: [['pancake', 'pancake_orange'], ['bob', 'bob_orange']] },
 };
-const PLAYER_LASER = [.4, .85, 1];
+const PLAYER_LASER = [.2, .7, 1];
 // combat pace: ship speed, turning and laser speed scale (slower, more readable dogfights)
 const PACE = { spd: .8, trn: .85 }, BOLT_V = 760;
 
@@ -66,19 +72,23 @@ function shipMat(tex) {
   };
   return SHIPMAT[tex] = m;
 }
+// engine nozzles per model, measured from rear renders: [x, y, z] as fractions of width, height, length, and nozzle radius as a fraction of width
+const ENG = {"Bob":[[0.1,-0.15,-0.283,0.05],[-0.1,-0.15,-0.283,0.05]],"Challenger":[[0,-0.05,-0.491,0.07]],"Corsair":[[0.05,0.1,-0.496,0.025],[-0.05,0.1,-0.495,0.025],[0.05,-0.4,-0.496,0.025],[-0.05,-0.4,-0.495,0.025]],"Delta":[[0.1,0.03,-0.463,0.045],[-0.1,0.03,-0.463,0.045],[0.33,0.13,-0.446,0.04],[-0.33,0.13,-0.446,0.04],[0.39,-0.12,-0.447,0.04],[-0.39,-0.12,-0.447,0.04]],"Dispatcher":[[0.06,-0.08,-0.437,0.045],[-0.06,-0.08,-0.437,0.045]],"Executioner":[[0.1,0.0,-0.478,0.05],[-0.1,0.0,-0.478,0.05],[0.46,0.03,-0.5,0.045],[-0.46,0.03,-0.5,0.045]],"Insurgent":[[0.13,-0.07,-0.442,0.07],[-0.13,-0.07,-0.442,0.07],[0.46,-0.25,-0.41,0.045],[-0.46,-0.25,-0.41,0.045]],"Lancer":[[0.09,-0.1,-0.439,0.045],[-0.09,-0.1,-0.437,0.045]],"Northstar":[[0,-0.05,-0.5,0.05]],"Omen":[[0,-0.25,-0.44,0.06]],"Pancake":[[0.05,-0.1,-0.441,0.04],[-0.05,-0.1,-0.441,0.04]],"Reaper":[[0.11,-0.02,-0.496,0.04],[-0.11,-0.02,-0.496,0.04]],"Spitfire":[[0.42,0.27,-0.386,0.06],[-0.42,0.27,-0.386,0.06],[0.42,-0.27,-0.381,0.06],[-0.42,-0.27,-0.381,0.06]],"Striker":[[0,0.1,-0.472,0.05],[0.27,-0.1,-0.353,0.04],[-0.27,-0.1,-0.353,0.04]],"Wraith":[[0.05,0,-0.375,0.03],[-0.05,0,-0.375,0.03]],"Zenith":[[0.17,-0.03,-0.482,0.055],[-0.17,-0.03,-0.482,0.055]]};
+const SHIPS_BY_MODEL = {}; for (const k in SHIPS) SHIPS_BY_MODEL[SHIPS[k].model] = SHIPS[k];
 const PROTO = {}; // per model: normalised group + geometry info
 function prepModel(key, len) {
   const src = MODELS['ship_' + key]; const g = src.clone(true);
   const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V3()), s = b.getSize(V3());
   const k = len / s.z; g.position.sub(c).multiplyScalar(k); g.scale.setScalar(k);
+  if (SHIPS_BY_MODEL[key] && SHIPS_BY_MODEL[key].own) g.traverse(o => { if (o.isMesh) { const mt = o.material = o.material.clone(); mt.envMapIntensity = 1.15; if (mt.emissiveMap) mt.emissiveIntensity = M.max(mt.emissiveIntensity, 1.5) } }); // a model with its own painted materials (Sketchfab ships)
   const wrap = new THREE.Group(); wrap.add(g);
   PROTO[key + len] = { g: wrap, w: s.x * k, h: s.y * k, l: len };
   return PROTO[key + len];
 }
 function shipMesh(def, tex) {
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const m = p.g.clone(true), mat = shipMat(tex);
-  m.traverse(o => { if (o.isMesh) { o.material = mat } });
+  const m = p.g.clone(true);
+  if (!def.own) { const mat = shipMat(tex); m.traverse(o => { if (o.isMesh) { o.material = mat } }) }
   return { m, w: p.w, h: p.h, l: p.l };
 }
 
@@ -100,7 +110,9 @@ function spawnShip(o) {
   };
   // engine and gun points (local, model faces +Z)
   const ex = def.model === 'Spitfire' || def.model === 'Executioner' || def.model === 'Omen' || def.model === 'Bob' || def.model === 'Challenger' ? w * .3 : w * .16;
-  s.eng = [V3(ex, 0, -l * .5), V3(-ex, 0, -l * .5)];
+  const en = ENG[def.model];
+  if (en) { s.eng = en.map(e => V3(e[0] * w, e[1] * h, e[2] * l - .2)); s.engR = en.map(e => M.max(.35, e[3] * w)) }
+  else { s.eng = [V3(ex, 0, -l * .5), V3(-ex, 0, -l * .5)]; s.engR = [M.max(.55, w * .085), M.max(.55, w * .085)] }
   s.guns = [V3(w * .32, -h * .08, l * .3), V3(-w * .32, -h * .08, l * .3)];
   if (o.pos) s.pos.copy(o.pos); if (o.look) m.lookAt(o.look);
   s.vel.copy(FWD).applyQuaternion(s.q).multiplyScalar(def.spd * .6);
@@ -153,7 +165,7 @@ function steer(s, target, out) {
 
 // ================= bolts (lasers) =================
 const BOLT_MAX = 700;
-const boltGeo = new THREE.CylinderGeometry(.3, .3, 11, 8, 1); boltGeo.rotateX(M.PI / 2);
+const boltGeo = new THREE.CylinderGeometry(.38, .38, 24, 10, 1, true); boltGeo.rotateX(M.PI / 2);
 // lasers: white-hot core, coloured rim, bright head and a tail that fades out (a tracer, not a stick)
 const BOLT_VS = `varying vec3 vN, vV, vC; varying float vY;
   void main(){ mat4 mm = modelMatrix * instanceMatrix; vec4 wp = mm * vec4(position, 1.); vN = normalize(mat3(mm) * normal); vV = normalize(cameraPosition - wp.xyz); vY = uv.y;
@@ -164,14 +176,14 @@ const BOLT_VS = `varying vec3 vN, vV, vC; varying float vY;
     #endif
     gl_Position = projectionMatrix * viewMatrix * wp; }`;
 const boltMat = new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader: `varying vec3 vN, vV, vC; varying float vY;
-  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float core = smoothstep(.45, .95, f); float along = smoothstep(0., .55, vY) * (.35 + .65 * vY);
-    vec3 c = mix(vC * .55, vec3(2.4), core * .8); float a = (.35 + .65 * core) * along; gl_FragColor = vec4(c * a, a); }`,
+  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float core = smoothstep(.72, .98, f); float along = smoothstep(0., .55, vY) * (.35 + .65 * vY);
+    vec3 c = mix(vC * 1.6, vec3(2.), core * .4); float a = (.6 + .4 * core) * along; gl_FragColor = vec4(c * a, a); }`,
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
 const boltIM = new THREE.InstancedMesh(boltGeo, boltMat, BOLT_MAX); boltIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); boltIM.frustumCulled = false;
 boltIM.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BOLT_MAX * 3), 3); boltIM.count = 0; scene.add(boltIM);
-const haloGeo = new THREE.CylinderGeometry(.75, .75, 14, 10, 1, true); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you haloGeo.rotateX(M.PI / 2);
+const haloGeo = new THREE.CylinderGeometry(1.15, 1.15, 26, 12, 1, true); haloGeo.rotateX(M.PI / 2); // open-ended: closed caps read as glowing discs ("bubbles") on bolts flying away from you
 const haloIM = new THREE.InstancedMesh(haloGeo, new THREE.ShaderMaterial({ vertexShader: BOLT_VS, fragmentShader: `varying vec3 vN, vV, vC; varying float vY;
-  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 3.) * smoothstep(0., .7, vY) * vY * .42; gl_FragColor = vec4(vC * a, a); }`,
+  void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 2.2) * smoothstep(0., .6, vY) * (.3 + .7 * vY) * .55; gl_FragColor = vec4(vC * a, a); }`,
   toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), BOLT_MAX);
 haloIM.instanceMatrix = boltIM.instanceMatrix; haloIM.instanceColor = boltIM.instanceColor; haloIM.frustumCulled = false; haloIM.count = 0; scene.add(haloIM);
 const BOLTS = [];
@@ -212,8 +224,10 @@ function updBolts(dt) {
   }
   for (const b of BOLTS) {
     if (n >= BOLT_MAX) break;
-    _q1.setFromUnitVectors(FWD, b.d); _m1.compose(b.p, _q1, _v1.set(b.big, b.big, b.big));
-    boltIM.setMatrixAt(n, _m1); const g = b.owner && b.owner.player ? 3.6 : 3; col[n * 3] = b.c[0] * g; col[n * 3 + 1] = b.c[1] * g; col[n * 3 + 2] = b.c[2] * g; n++;
+    // bolts thicken with distance so far shots still read as bright streaks (Battlefront-style), length stays
+    const wd = b.big * M.min(3, M.max(1, M.sqrt(b.p.distanceTo(cam.position) / 320)));
+    _q1.setFromUnitVectors(FWD, b.d); _m1.compose(b.p, _q1, _v1.set(wd, wd, b.big));
+    boltIM.setMatrixAt(n, _m1); const g = b.owner && b.owner.player ? 5 : 4.4; col[n * 3] = b.c[0] * g; col[n * 3 + 1] = b.c[1] * g; col[n * 3 + 2] = b.c[2] * g; n++;
   }
   boltIM.count = haloIM.count = n; boltIM.instanceMatrix.needsUpdate = true; boltIM.instanceColor.needsUpdate = true;
 }

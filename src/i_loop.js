@@ -120,7 +120,7 @@ async function boot() {
     await Promise.all([loadTex('plates_c', true, true), loadTex('plates_n', false, true), loadTex('plates_r', false, true), loadTex('metal_c', true, true), loadTex('metal_n', false, true)]);
     for (const k of ['plates_c', 'plates_n', 'plates_r']) TEX[k].repeat.set(6, 3);
     T.textContent = 'Loading ships…';
-    const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit', 'hangar_props']);
+    const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4 } });
     T.textContent = 'Loading sound…';
@@ -147,24 +147,28 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { PIP: () => PIP, spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'New name: Void Ace. Your co-pilot is now D.E.N.I.S.E., with a new voice',
-  'Real orchestral music: Holst\'s Mars in combat, Jupiter in the lanes, Venus while cruising',
-  'Lasers are thin streaks now: no more shield "bubbles" or round blobs',
-  'No more black flashes when you open fire',
-  'Mouse flight: the crosshair sits on the pointer and the guns fire where it points',
-  'Hangar: real stations (workshop ship on a repair cradle, cargo stacks, lockers, briefing room)',
+  'Engine jets now come out of each ship\'s real exhaust ports, one jet per nozzle, sized to fit (Spitfire\'s four pods, Delta\'s six nozzles, Striker\'s side pods)',
+  'Six new fighters from your Sketchfab downloads: Reaper, Northstar, Delta, Lancer, Wraith and Corsair. Buy them in the shipyard, and fight them in battle',
+  'Background stars are round points now, not glowing squares',
+  'The demo pilot hands you the controls the moment you press a key, click, or hide this panel (it was still steering)',
+  'Lasers fixed: the glow was standing upright, making tall white columns. Now they are short coloured streaks',
+  'Gun reticle: the big crosshair follows your mouse, and a small gun sight slides inside the dotted circle to lock the nearest enemy\'s lead point',
+  'Guns and auto-fire shoot at the gun sight, so you only need to get close',
+  'Steadier targeting: your target stays put until it dies or leaves; hold the sight on another ship for half a second to switch',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';
   p.innerHTML = `<b>New In This Build</b><ul>${CHANGES.map(c => `<li>${c}</li>`).join('')}</ul><div class="np-row"><button class="btn sm" id="npPlay">Take Over</button><button class="btn sm alt" id="npHide">Hide</button></div>`;
   document.body.appendChild(p);
-  $('npHide').onclick = () => p.remove();
-  $('npPlay').onclick = () => { window.__bot = 0; window.__watch = 0; p.remove(); unlockAudio() };
+  const takeOver = () => { window.__bot = 0; window.__watch = 0; p.remove(); unlockAudio(); removeEventListener('keydown', onKey, true); cv.removeEventListener('pointerdown', takeOver) };
+  const onKey = e => { if (!/^(F\d+|Tab|Alt|Control|Meta|Shift)$/.test(e.key)) takeOver() };
+  $('npHide').onclick = takeOver; $('npPlay').onclick = takeOver; // hiding the panel also hands you the controls
+  addEventListener('keydown', onKey, true); cv.addEventListener('pointerdown', takeOver); // so does pressing a key or clicking the game
   addEventListener('pointerdown', unlockAudio, { once: true });
   window.__watch = 1; startMode('battle'); window.__bot = 1;
   setInterval(() => { if (window.__watch && GAME.battle && GAME.battle.won && !GAME.wr) { GAME.wr = 1; setTimeout(() => { GAME.wr = 0; show('dlg', false); startMode('battle'); window.__bot = 1 }, 6000) } }, 1000);

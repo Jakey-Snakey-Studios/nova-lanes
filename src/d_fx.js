@@ -97,12 +97,13 @@ function engineFx(s, dt) {
   if (boost) { c[0] *= 1.15; c[1] *= 1.15 }
   if (s.player && cockpitOn()) return;
   const d = cam.position.distanceToSquared(s.pos); if (d > 4500 * 4500) return;
-  const r = M.max(.55, s.w * .085) * (s.player ? .72 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * (.9 + M.random() * .2); // slim jets, not round blobs
-  for (const e of s.eng) {
+  const jit = .9 + M.random() * .2;
+  for (let i = 0; i < s.eng.length; i++) { // one jet per real nozzle, sized to it
+    const e = s.eng[i], r = s.engR[i] * (s.player ? .85 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * jit;
     _pv.copy(e).applyQuaternion(s.q).add(s.pos);
     flameAdd(_pv, s.q, r, len, c);
     emit(_pv, null, .03, r * .9 * (boost ? 1.3 : 1), r * .7, [c[0] * .5, c[1] * .5, c[2] * .5], .4);
-    if (d < 2600 * 2600) trailPush(s, s.eng.indexOf(e), _pv, s.player ? 1 : .6);
+    if (d < 2600 * 2600) trailPush(s, i, _pv, s.player ? 1 : .6);
   }
 }
 
@@ -241,9 +242,9 @@ function trailsDraw() {
   for (const s of SHIPS_LIVE) {
     if (!s.trails || (s.player && cockpitOn())) continue;
     const c = s.player ? [.35, .7, 1.25] : s.team === 1 ? [1.25, .38, .22] : s.team === 2 ? [1.1, .75, .4] : [.4, .75, 1.25];
-    const w0 = M.max(.7, s.w * .1) * (s.boosting || s.cruise === 2 ? 1.35 : 1), life = s.player ? 1 : .6;
+    const bw = s.boosting || s.cruise === 2 ? 1.35 : 1, life = s.player ? 1 : .6;
     for (let e = 0; e < s.trails.length; e++) {
-      const a = s.trails[e]; if (!a || a.length < 2) continue;
+      const a = s.trails[e]; if (!a || a.length < 2) continue; const w0 = M.max(.4, s.engR[e] * 1.15) * bw;
       // head point sits at the engine right now
       _v4.copy(s.eng[e]).applyQuaternion(s.q).add(s.pos);
       const n = a.length + 1; if (v + n * 2 > TR_MAXV) break;

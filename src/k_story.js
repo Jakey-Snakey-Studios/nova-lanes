@@ -4,7 +4,7 @@ const RANKS = ['Cadet', 'Ensign', 'Pilot', 'Flight Officer', 'Lieutenant', 'Wing
 const xpFor = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6);
 if (SAVE.xp === undefined) SAVE.xp = 0; if (SAVE.story === undefined) SAVE.story = 0;
 const rankOf = () => { let r = 1; while (r < 20 && SAVE.xp >= xpFor(r + 1)) r++; return r };
-const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12 };
+const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12, corsair: 2, delta: 4, reaper: 6, wraith: 9, northstar: 11, lancer: 13 };
 function gainXP(n) {
   if (GAME.mode !== 'camp' || !n) return; const r0 = rankOf(); SAVE.xp += M.round(n); const r1 = rankOf();
   if (r1 > r0) { setTimeout(() => { banner(`Rank Up: ${RANKS[r1 - 1]}`, `Rank ${r1}${Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => ` · ${SHIPS[k].name} unlocked`).join('')}`); sfx('alert', .7); say('upgrade', true) }, 600) }

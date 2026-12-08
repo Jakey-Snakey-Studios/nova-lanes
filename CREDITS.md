@@ -27,3 +27,12 @@ three.js (MIT, lib/THREE-LICENSE.txt). Russo One and Barlow (SIL Open Font Licen
 - Hangar backdrop rendered in Blender (Cycles) from these kits
 - Warehouse HDRI (pmndrs drei-assets / Poly Haven), CC0
 - Hangar ambience mixed from Jacob's CC0 sound effect library
+
+## New Fighters (Sketchfab, CC Attribution 4.0)
+Reduced and re-textured for the game. Licence: https://creativecommons.org/licenses/by/4.0/
+- Reaper: "Death Row Spaceship" by blacknibogamestudio — https://sketchfab.com/3d-models/712057c4562d413594beb723f6ec6dd6
+- Northstar: "Northstar Fighter Ship" by bcfbox — https://sketchfab.com/3d-models/a45170bb77fc4c568b7d94050ecbf54c
+- Delta: "MAX Delta DL Spaceship" by miru302 — https://sketchfab.com/3d-models/364b8b1821164c9c83c9102c235dc331
+- Lancer: "Cool Spaceship With Logo" by forbesandrew602 — https://sketchfab.com/3d-models/f4fc805112f542c89a04fc56847f1aac
+- Wraith: "Silver Wing" by VertaScan — https://sketchfab.com/3d-models/f171cbff472e4e73acfeca86409d69b6
+- Corsair: "Space Ship" by yanix — https://sketchfab.com/3d-models/356a3acb00164c698d657146caa5ebf3
