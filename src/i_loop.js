@@ -49,10 +49,10 @@ function updTurrets(dt) {
     let best = null, bd = t.range * t.range;
     for (const s of SHIPS_LIVE) { if (s.team !== 1) continue; const d = s.pos.distanceToSquared(t.wpos); if (d < bd) { bd = d; best = s } }
     if (!best) { t.cd = .6; continue }
-    t.cd = rnd(.45, .8); const tof = M.sqrt(bd) / 800;
-    _v1.copy(best.pos).addScaledVector(best.vel, tof * .8).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(10));
-    _v2.copy(_v1).sub(t.wpos).normalize(); fireBolt(_v3.copy(t.wpos).addScaledVector(_v2, 14), _v2, 800, 0, t.dmg, null, [.35, 1, .55], 1.6);
-    sfx('cannon', .3, 1.2, t.wpos, .12);
+    t.cd = rnd(...(t.rof || [.45, .8])); const V = t.heavy ? 1300 : 1100, tof = M.sqrt(bd) / V;
+    _v1.copy(best.pos).addScaledVector(best.vel, tof).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(4)); // full lead, tight spread: station guns rarely miss
+    _v2.copy(_v1).sub(t.wpos).normalize(); fireBolt(_v3.copy(t.wpos).addScaledVector(_v2, t.heavy ? 22 : 14), _v2, V, 0, t.dmg, null, t.heavy ? [1, .85, .3] : [.35, 1, .55], t.heavy ? 2.6 : 1.8); { const b = BOLTS[BOLTS.length - 1]; b.stn = 1; b.life = 2.4 }
+    sfx('cannon', t.heavy ? .4 : .3, t.heavy ? .8 : 1.2, t.wpos, .12);
   }
 }
 
@@ -152,9 +152,9 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Buttons show their full words: Accept and Hangar no longer get cut off',
-  'Mission cards: the pay and risk sit on one line, with Accept under them',
-  'The Cruise button sits under the status panel instead of on top of it',
+  'Stations fight back hard: 8 gun turrets each, with heavy gold batteries on top and bottom that out-range pirates',
+  'No more battle sounds while you are docked inside the station',
+  'Upgrade, Trade and Supplies cards tidied: prices fit their buttons, Buy 1 and Buy 5 sit side by side',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';

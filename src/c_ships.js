@@ -215,7 +215,7 @@ function updBolts(dt) {
     if (!hit) hit = baseBolt(b, step);
     // obstacles (stations, gates, big rocks)
     if (!hit) for (let j = 0; j < OBST.length; j++) {
-      const o = OBST[j]; if (o.ring) continue; if (o.rock && (o.rock.gone || (o.r < 25 && !(b.owner && b.owner.player)))) continue;
+      const o = OBST[j]; if (o.ring || (b.stn && !o.rock)) continue; // station guns fire clear of their own hull if (o.rock && (o.rock.gone || (o.r < 25 && !(b.owner && b.owner.player)))) continue;
       if (M.abs(o.pos.x - b.p.x) > o.r + step || M.abs(o.pos.z - b.p.z) > o.r + step) continue;
       const t = segSphere(b.p, b.d, step, o.pos, o.r * .9); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (o.rock) rockHit(o, b.dmg * (b.mine || 1), b.owner, _v2); else sparks(_v2, b.c, 6); hit = true; break }
     }

@@ -188,7 +188,12 @@ function buildStation(st) {
   const tur = [];
   if (MODELS.turret_Laser_Doble) for (let i = 0; i < 4; i++) {
     const a = i * M.PI / 2 + M.PI / 4, t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(9); t.position.set(M.cos(a) * 300, 26, M.sin(a) * 300); g.add(t);
-    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 1500, dmg: 9, col: 0 });
+    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2400, dmg: 40, rof: [.28, .42], col: 0 });
+  }
+  // heavy quad batteries on the hub caps: long range, hard hitting. Pirates don't loiter near a station.
+  if (MODELS.turret_Laser_Quad) for (const [x, y, flip] of [[48, 186, 0], [-48, 186, 0], [48, -186, 1], [-48, -186, 1]]) {
+    const t = MODELS.turret_Laser_Quad.clone(); t.scale.setScalar(11); t.position.set(x, y, 0); if (flip) t.rotation.x = M.PI; g.add(t);
+    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
   return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, beam, tur, rot: rnd(0, TAU) };

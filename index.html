@@ -288,6 +288,8 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .cbtn{overflow:hidden;letter-spacing:0!important}#bRep,#bCruise,#bBrake{font-size:12px!important}
 #newPanel{position:fixed;right:14px;top:84px;z-index:30;width:min(360px,46vw);background:#070d19e6;border:1px solid #47d7ff55;border-left:3px solid var(--am);border-radius:6px;padding:12px 14px;font:500 13px 'Exo 2';color:#dbe6f2}#newPanel b{font:600 15px Orbitron;color:var(--am)}#newPanel ul{margin:8px 0 10px;padding-left:18px;line-height:1.4}#newPanel li{margin:3px 0}.np-row{display:flex;gap:8px}.np-row .btn{min-height:44px}
 .btn{white-space:nowrap;padding-left:24px;padding-right:24px}.btn.sm{padding-left:20px;padding-right:20px}.mis .row .btn{flex-shrink:0}.mis .row{flex-wrap:wrap;row-gap:4px}.mis .row .btn{margin-left:auto}.short .mis .btn.sm{padding-left:16px;padding-right:16px}.mis .pay{white-space:nowrap}.short .misg .pay{font-size:13px}.short .up .btn.sm{padding-left:16px;padding-right:16px}
+.up h3{align-items:flex-start;gap:6px}.up h3 .mut{white-space:nowrap;flex-shrink:0;font-size:.85em;padding-top:1px}.up .btn{width:100%;margin-top:auto}.us{display:none}.short .ul{display:none}.short .us{display:inline}
+.mis .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.mis .kv>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}.mis .kv .btn.sm{min-height:30px;font-size:12.5px;padding:3px 14px}.short .mis .kv{font-size:12.5px;padding:3px 0}.short .mis .kv .btn.sm{min-height:28px;font-size:11.5px;padding:2px 12px}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -560,6 +562,7 @@ addEventListener('touchend', unlockAudio, { passive: true }); addEventListener('
 const lastPlay = {};
 function sfx(k, vol = 1, rate = 1, pos = null, minGap = 0) {
   if (!AC || !BUF[k] || AC.state !== 'running') return;
+  if (pos && GAME.docked) return; // inside the hangar: the fight outside is silent
   const now = AC.currentTime; if (minGap && lastPlay[k] && now - lastPlay[k] < minGap) return; lastPlay[k] = now;
   let v = vol;
   if (pos) { const d = pos.distanceTo(cam.position); v *= clamp(1 - d / 2600, 0, 1) ** 1.6; if (v < .02) return }
@@ -835,7 +838,12 @@ function buildStation(st) {
   const tur = [];
   if (MODELS.turret_Laser_Doble) for (let i = 0; i < 4; i++) {
     const a = i * M.PI / 2 + M.PI / 4, t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(9); t.position.set(M.cos(a) * 300, 26, M.sin(a) * 300); g.add(t);
-    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 1500, dmg: 9, col: 0 });
+    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2400, dmg: 40, rof: [.28, .42], col: 0 });
+  }
+  // heavy quad batteries on the hub caps: long range, hard hitting. Pirates don't loiter near a station.
+  if (MODELS.turret_Laser_Quad) for (const [x, y, flip] of [[48, 186, 0], [-48, 186, 0], [48, -186, 1], [-48, -186, 1]]) {
+    const t = MODELS.turret_Laser_Quad.clone(); t.scale.setScalar(11); t.position.set(x, y, 0); if (flip) t.rotation.x = M.PI; g.add(t);
+    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
   return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, beam, tur, rot: rnd(0, TAU) };
@@ -1194,7 +1202,7 @@ function updBolts(dt) {
     if (!hit) hit = baseBolt(b, step);
     // obstacles (stations, gates, big rocks)
     if (!hit) for (let j = 0; j < OBST.length; j++) {
-      const o = OBST[j]; if (o.ring) continue; if (o.rock && (o.rock.gone || (o.r < 25 && !(b.owner && b.owner.player)))) continue;
+      const o = OBST[j]; if (o.ring || (b.stn && !o.rock)) continue; // station guns fire clear of their own hull if (o.rock && (o.rock.gone || (o.r < 25 && !(b.owner && b.owner.player)))) continue;
       if (M.abs(o.pos.x - b.p.x) > o.r + step || M.abs(o.pos.z - b.p.z) > o.r + step) continue;
       const t = segSphere(b.p, b.d, step, o.pos, o.r * .9); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (o.rock) rockHit(o, b.dmg * (b.mine || 1), b.owner, _v2); else sparks(_v2, b.c, 6); hit = true; break }
     }
@@ -3410,7 +3418,7 @@ function stTabSet(t) {
   } else if (t === 'upg') {
     const U = [['gun', 'Laser Cannons', 'More damage per bolt (+15% each level).'], ['shd', 'Shield Generator', 'Stronger shields (+15% each level).'], ['hull', 'Armour Plating', 'Tougher hull (+15% each level).'], ['eng', 'Engines', 'More speed, turning and cruise speed.'], ['mis', 'Missile Rack', 'Harder-hitting missiles. Extra missile at levels 3 and 5.'], ['cargo', 'Cargo Hold', 'Expanded hold: +10 cargo slots each level, on every ship you fly.']];
     const cost = (l, k) => k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l];
-    B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l < 5 ? `<button class="btn sm am" data-k="${k}" ${SAVE.cash < cost(l, k) ? 'disabled' : ''}>Upgrade · ${fmt(cost(l, k))} cr</button>` : '<button class="btn sm alt" disabled>Maxed</button>'}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
+    B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l < 5 ? `<button class="btn sm am" data-k="${k}" ${SAVE.cash < cost(l, k) ? 'disabled' : ''}><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>` : '<button class="btn sm alt" disabled>Maxed</button>'}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
     const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, price = (k, sell) => M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1)) * repPrice(sell));
@@ -4163,10 +4171,10 @@ function updTurrets(dt) {
     let best = null, bd = t.range * t.range;
     for (const s of SHIPS_LIVE) { if (s.team !== 1) continue; const d = s.pos.distanceToSquared(t.wpos); if (d < bd) { bd = d; best = s } }
     if (!best) { t.cd = .6; continue }
-    t.cd = rnd(.45, .8); const tof = M.sqrt(bd) / 800;
-    _v1.copy(best.pos).addScaledVector(best.vel, tof * .8).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(10));
-    _v2.copy(_v1).sub(t.wpos).normalize(); fireBolt(_v3.copy(t.wpos).addScaledVector(_v2, 14), _v2, 800, 0, t.dmg, null, [.35, 1, .55], 1.6);
-    sfx('cannon', .3, 1.2, t.wpos, .12);
+    t.cd = rnd(...(t.rof || [.45, .8])); const V = t.heavy ? 1300 : 1100, tof = M.sqrt(bd) / V;
+    _v1.copy(best.pos).addScaledVector(best.vel, tof).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(4)); // full lead, tight spread: station guns rarely miss
+    _v2.copy(_v1).sub(t.wpos).normalize(); fireBolt(_v3.copy(t.wpos).addScaledVector(_v2, t.heavy ? 22 : 14), _v2, V, 0, t.dmg, null, t.heavy ? [1, .85, .3] : [.35, 1, .55], t.heavy ? 2.6 : 1.8); { const b = BOLTS[BOLTS.length - 1]; b.stn = 1; b.life = 2.4 }
+    sfx('cannon', t.heavy ? .4 : .3, t.heavy ? .8 : 1.2, t.wpos, .12);
   }
 }
 
@@ -4266,9 +4274,9 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Buttons show their full words: Accept and Hangar no longer get cut off',
-  'Mission cards: the pay and risk sit on one line, with Accept under them',
-  'The Cruise button sits under the status panel instead of on top of it',
+  'Stations fight back hard: 8 gun turrets each, with heavy gold batteries on top and bottom that out-range pirates',
+  'No more battle sounds while you are docked inside the station',
+  'Upgrade, Trade and Supplies cards tidied: prices fit their buttons, Buy 1 and Buy 5 sit side by side',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';

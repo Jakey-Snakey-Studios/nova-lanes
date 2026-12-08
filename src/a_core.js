@@ -174,6 +174,7 @@ addEventListener('touchend', unlockAudio, { passive: true }); addEventListener('
 const lastPlay = {};
 function sfx(k, vol = 1, rate = 1, pos = null, minGap = 0) {
   if (!AC || !BUF[k] || AC.state !== 'running') return;
+  if (pos && GAME.docked) return; // inside the hangar: the fight outside is silent
   const now = AC.currentTime; if (minGap && lastPlay[k] && now - lastPlay[k] < minGap) return; lastPlay[k] = now;
   let v = vol;
   if (pos) { const d = pos.distanceTo(cam.position); v *= clamp(1 - d / 2600, 0, 1) ** 1.6; if (v < .02) return }
