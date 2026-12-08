@@ -77,7 +77,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { KEY[e.code] = false });
 addEventListener('blur', () => { for (const k in KEY) KEY[k] = false; IN.fire = false });
 let mouseDown = [false, false, false], mouseOn = false;
-cv.addEventListener('mousemove', e => { const [x, y] = toApp(e.clientX, e.clientY); if (M.abs(e.movementX) + M.abs(e.movementY) > 1) DEV = 'mouse'; IN.mx = clamp((x - W / 2) / MR(), -1.2, 1.2); IN.my = clamp((y - H / 2) / MR(), -1.2, 1.2); mouseOn = true; IN.mouse = true });
+cv.addEventListener('mousemove', e => { const [x, y] = toApp(e.clientX, e.clientY); if (M.abs(e.movementX) + M.abs(e.movementY) > 1) DEV = 'mouse'; IN.px = x; IN.py = y; IN.mx = clamp((x - W / 2) / MR(), -1.2, 1.2); IN.my = clamp((y - H / 2) / MR(), -1.2, 1.2); mouseOn = true; IN.mouse = true });
 cv.addEventListener('mousedown', e => { mouseDown[e.button] = true; if (e.button === 2) PRESS.add('mis'); unlockAudio() });
 addEventListener('mouseup', e => { mouseDown[e.button] = false });
 cv.addEventListener('contextmenu', e => e.preventDefault());

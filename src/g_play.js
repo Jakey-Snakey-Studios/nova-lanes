@@ -87,7 +87,7 @@ function updPlayer(dt) {
   if (tapAt) { let best = null, bd = 70; for (const t of targetables(true)) { const [x, y, on] = proj(t.pos || t.wpos); if (!on) continue; const d = M.hypot(x - tapAt[0], y - tapAt[1]); if (d < bd) { bd = d; best = t } } if (best) { GAME.tgt = best; GAME.tgtAuto = false; sfx('click', .45) } tapAt = null }
   // auto fire: guns open up whenever the target sits in your sights
   P.autoF = false;
-  if (SAVE.set.auto && GAME.tgt && !IN.fire) { const lp = leadPoint(GAME.tgt); _v1.copy(lp).sub(P.pos); const d = _v1.length(); if (d < 1450 && fwdOf(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.11)) { IN.fire = true; P.autoF = true } }
+  if (SAVE.set.auto && GAME.tgt && !IN.fire) { const lp = leadPoint(GAME.tgt); _v1.copy(lp).sub(P.pos); const d = _v1.length(); if (d < 1450 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.11)) { IN.fire = true; P.autoF = true } }
   // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
   if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
   // guns
@@ -95,12 +95,13 @@ function updPlayer(dt) {
   if (IN.fire && fireCd <= 0 && !GAME.dock) {
     fireCd = P.def.rof * gunW().rof; let aim = null;
     const t = GAME.tgt;
-    if (t && SAVE.set.aim) { const lp = leadPoint(t); const fw = fwdOf(P, _v4); _v1.copy(lp).sub(P.pos); const d = _v1.length(); _v1.divideScalar(d); if (fw.dot(_v1) > M.cos(.2) && d < 1800) aim = lp }
+    if (t && SAVE.set.aim) { const lp = leadPoint(t); const fw = aimFwd(P, _v4); _v1.copy(lp).sub(P.pos); const d = _v1.length(); _v1.divideScalar(d); if (fw.dot(_v1) > M.cos(.2) && d < 1800) aim = lp }
+    if (!aim && mAim()) aim = aimPoint(P, new THREE.Vector3());
     shoot(P, aim);
   }
   // missiles: lock on by keeping the target near the crosshair
   const t = GAME.tgt; let lockable = false;
-  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 2100 && fwdOf(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
+  if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 2100 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
     if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0 } else sfx('click', .4);
@@ -139,8 +140,15 @@ function useRepair() {
   else if (SAVE.bat > 0 && P.sh < P.shMax * .7) { SAVE.bat--; P.sh = P.shMax; sfx('shield', .7, .7); banner('Shield Battery', 'Shields restored'); save() }
   else sfx('click', .4);
 }
+// mouse aiming (Freelancer style): the crosshair sits on the pointer and the guns fire where it points,
+// while the ship still turns toward it. Touch and gamepad keep the crosshair on the nose.
+function mAim() { return DEV === 'mouse' && mouseOn && !GAME.ap && !GAME.lane && IN.px != null }
+const _ar = new THREE.Vector3();
+function aimRay(out) { return out.set(IN.px / W * 2 - 1, -(IN.py / H) * 2 + 1, .5).unproject(cam).sub(cam.position).normalize() }
+function aimFwd(P, out) { return mAim() ? aimRay(out) : fwdOf(P, out) }
+function aimPoint(P, out, dist = 650) { aimRay(_ar); return out.copy(cam.position).addScaledVector(_ar, cam.position.distanceTo(P.pos) + dist) }
 function rockInSights(P, range) {
-  const fw = fwdOf(P, _v4);
+  const fw = aimFwd(P, _v4);
   for (const o of OBST) {
     const rk = o.rock; if (!rk || rk.gone) continue;
     _v1.copy(o.pos).sub(P.pos); const along = _v1.dot(fw); if (along < 0 || along > range + rk.s) continue;
@@ -402,8 +410,11 @@ function drawOverlay() {
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
   // crosshair: where your guns point
-  const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [cx, cy] = proj(fp);
-  const onT = t && (() => { const tp = t.pos || t.wpos; _v2.copy(leadPoint(t)).sub(P.pos).normalize(); return fwdOf(P, _v4).dot(_v2) > M.cos(.06) })();
+  const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
+  const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
+  if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
+  cv.style.cursor = ma ? 'none' : '';
+  const onT = t && (() => { _v2.copy(leadPoint(t)).sub(P.pos).normalize(); return aimFwd(P, _v4).dot(_v2) > M.cos(.06) })();
   oc.strokeStyle = onT ? '#ff5a4a' : '#bff0ff'; oc.lineWidth = 1.8; oc.globalAlpha = .9;
   oc.beginPath(); oc.arc(cx, cy, 13, 0, TAU); oc.stroke();
   for (const a of [0, M.PI / 2, M.PI, M.PI * 1.5]) { oc.beginPath(); oc.moveTo(cx + M.cos(a) * 17, cy + M.sin(a) * 17); oc.lineTo(cx + M.cos(a) * 25, cy + M.sin(a) * 25); oc.stroke() }
@@ -411,7 +422,7 @@ function drawOverlay() {
   if (HUDS.killMark > 0) { oc.strokeStyle = '#ff5a4a'; oc.lineWidth = 3; const k = 10 + (1 - HUDS.killMark * 2) * 6; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { oc.beginPath(); oc.moveTo(cx + sx * k, cy + sy * k); oc.lineTo(cx + sx * (k + 10), cy + sy * (k + 10)); oc.stroke() } HUDS.killMark -= 1 / 60 }
   if (HUDS.hitMark > 0) { oc.strokeStyle = '#fff'; oc.lineWidth = 2.4; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { oc.beginPath(); oc.moveTo(cx + sx * 7, cy + sy * 7); oc.lineTo(cx + sx * 14, cy + sy * 14); oc.stroke() } }
   // mouse flight cursor
-  if (DEV === 'mouse' && mouseOn && !GAME.ap) { const mx = W / 2 + IN.mx * MR(), my = H / 2 + IN.my * MR(); oc.strokeStyle = '#ffffff99'; oc.lineWidth = 1.4; oc.beginPath(); oc.arc(mx, my, 6, 0, TAU); oc.stroke(); oc.globalAlpha = .25; oc.beginPath(); oc.arc(W / 2, H / 2, MR() * .04, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(W / 2, H / 2, MR(), 0, TAU); oc.globalAlpha = .07; oc.stroke() }
+  if (DEV === 'mouse' && mouseOn && !GAME.ap) { oc.strokeStyle = '#ffffff99'; oc.lineWidth = 1.4; oc.globalAlpha = .25; oc.beginPath(); oc.arc(W / 2, H / 2, MR() * .04, 0, TAU); oc.stroke(); oc.beginPath(); oc.arc(W / 2, H / 2, MR(), 0, TAU); oc.globalAlpha = .07; oc.stroke() }
   oc.globalAlpha = 1;
 }
 
