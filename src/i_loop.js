@@ -152,14 +152,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Capital ship guns are real turret models bolted onto the hull surface (placed by scanning the hull), not floating shapes',
-  'Capital ships: sharper hull plating, brighter lighting and lit windows',
-  'Hardpoint markers only appear once you are in gun range and can see them; targeting skips anything hidden behind the hull',
-  'Beams you can dodge: a red targeting line and a BEAM marker show where it is coming from; move off the line before it fires',
-  'Main beams no longer one-shot you, flak is much lighter and you can see the shells coming',
-  'Auto-fire only shoots at targets inside gun range',
-  'You start and respawn well clear of the warships',
-  'Beam, flak and warship explosions can be heard from kilometres away',
+  'A Menu button in the hangar (top right): Settings, Controls, and Save And Quit',
+  'The game now checks for a newer version when it opens and reloads into it, so phones and the Home Screen app stop showing an old copy',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';

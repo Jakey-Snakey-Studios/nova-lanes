@@ -247,6 +247,7 @@ function openPause() {
 }
 function closePause() { GAME.paused = false; show('pause', false) }
 $('bPause').onclick = () => { sfx('click', .5); openPause() };
+$('hgMenu').onclick = () => { sfx('click', .5); openPause() }; // the hangar's own menu button: settings, controls, save and quit
 function settingsDlg() {
   if (SAVE.set.assist === undefined) SAVE.set.assist = 1;
   const s = SAVE.set, seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${s[k] === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
