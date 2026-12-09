@@ -1,0 +1,288 @@
+// ================= FreeSpace-style capital ships =================
+// Beam cannons that charge, fire and sweep across their target; flak guns that fill the air with bursts;
+// subsystems you can shoot off one by one; a hull that wears down; and deaths that burn, break the ship
+// in two, send out a shockwave and leave a debris field behind.
+renderer.localClippingEnabled = true;
+
+// ----- beam visuals: a white-hot core inside a coloured glow, with energy rippling along it -----
+const BEAM_VS = `varying vec3 vN, vV; varying vec2 vUv;
+  void main(){ vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); vUv = uv; gl_Position = projectionMatrix * viewMatrix * wp; }`;
+const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true); beamGeo.rotateX(M.PI / 2); beamGeo.translate(0, 0, .5);
+function beamMat(core) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uC: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 } },
+    vertexShader: BEAM_VS,
+    fragmentShader: `uniform vec3 uC; uniform float uA, uT, uL; varying vec3 vN, vV; varying vec2 vUv;
+      void main(){ float f = abs(dot(normalize(vN), normalize(vV)));
+        float ripple = .75 + .25 * sin(vUv.y * uL * .05 - uT * 38.) * sin(vUv.y * uL * .013 + uT * 11.);
+        float ends = smoothstep(0., .015, vUv.y) * smoothstep(1., .9, vUv.y);
+        ${core ? 'float a = smoothstep(.15, .95, f) * ends; vec3 c = mix(uC, vec3(2.6), .7);' : 'float a = pow(f, 1.6) * ends * ripple * .8; vec3 c = uC * 1.6;'}
+        a *= uA; gl_FragColor = vec4(c * a, a); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+const BEAMFX = [];
+for (let i = 0; i < 10; i++) {
+  const g = new THREE.Group(), core = new THREE.Mesh(beamGeo, beamMat(true)), glow = new THREE.Mesh(beamGeo, beamMat(false));
+  g.add(glow); g.add(core); g.visible = false; core.frustumCulled = glow.frustumCulled = false; scene.add(g);
+  BEAMFX.push({ g, core, glow, busy: false });
+}
+// charge-up glow at a beam cannon's muzzle
+const chargeMat = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, '#ffffffaa'); gr.addColorStop(1, '#fff0'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
+
+// ----- hardpoints sit on the real hull: cast a ray at the model from outside and bolt the mount to the surface it hits -----
+const _rc = new THREE.Raycaster();
+function mountPoint(c, off, dir) {
+  c.g.updateMatrixWorld(true);
+  const start = c.g.localToWorld(off.clone().addScaledVector(dir, c.L)), wd = dir.clone().negate().applyQuaternion(c.g.quaternion);
+  _rc.set(start, wd); _rc.far = c.L * 2.5;
+  const hit = _rc.intersectObject(c.hullObj, true)[0]; if (!hit) return null;
+  const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(c.g.quaternion.clone().invert());
+  return { p: c.g.worldToLocal(hit.point.clone()), n };
+}
+function mountPart(c, obj, off, dir) {
+  dir = dir || V3(0, off.y >= 0 ? 1 : -1, 0);
+  let mp = null; for (const k of [1, .8, .6, .4, .2, 0]) { mp = mountPoint(c, V3(off.x * k, off.y, off.z * (dir.z ? 1 : (k + 1) / 2)), dir); if (mp) break } // walk inward until the ray finds hull
+  const mg = new THREE.Group();
+  if (mp) { const n = mp.n.dot(dir) < .6 ? dir.clone() : mp.n.clone().lerp(dir, .5).normalize(); mg.position.copy(mp.p); mg.quaternion.setFromUnitVectors(V3(0, 1, 0), n); mg.translateY(-.6) } // seat it a little into the plating
+  else { mg.position.copy(off).multiplyScalar(.3); mg.quaternion.setFromUnitVectors(V3(0, 1, 0), dir) } // no hull found: tuck it in close to the centre rather than leave it floating
+  obj.position.set(0, 0, 0); mg.add(obj); c.g.add(mg); return mg;
+}
+// ----- dressing a capital ship with FreeSpace weapons and subsystems (real turret models, mounted on the hull) -----
+function hpTint(obj, v) { obj.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(v * 1.6); o.material.metalness = .75; o.material.roughness = .32; o.material.envMapIntensity = 1.4 } }) }
+function fsDress(c, o) {
+  const { w, h, L } = c, red = c.team === 1;
+  const col = red ? [1, .22, .15] : [.3, .85, 1];
+  const mk = (kind, off, hp, r, big) => {
+    let obj, tip = null;
+    if (kind === 'beam') { // a twin-barrel laser turret with a glowing emitter at the barrels' tips
+      obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(big ? 30 : 15); hpTint(obj, big ? .95 : .85);
+      tip = V3(0, 1.55, 2.25); const em = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 8), red ? MAT.glowR : MAT.glowC); em.position.copy(tip); obj.add(em);
+    } else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7) } // flak: a quad battery
+    const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: c.team, alive: true, cd: big ? rnd(10, 16) : rnd(3, 7), name: o.name, big: !!big, state: 'idle', st: 0, col, tip };
+    pt.mount = mountPart(c, obj, off); pt.off = pt.mount.position.clone().add(V3(0, r * .4, 0).applyQuaternion(pt.mount.quaternion));
+    c.parts.push(pt); return pt;
+  };
+  mk('beam', V3(0, h * .5, L * (red ? .3 : .25)), red ? 900 : 1e9, 26, true);
+  const aaa = red ? [[.22, .5, .05], [-.22, .5, .05], [0, -.5, -.15]] : [[.2, .5, -.05], [-.2, .5, -.05]];
+  for (const [x, y, z] of aaa) mk('beam', V3(x * w, y * h, z * L), red ? 450 : 1e9, 18, false);
+  if (red) for (const [x, y, z] of [[.2, -.5, .2], [-.2, -.5, .2], [.18, .5, -.3], [-.18, .5, -.3]]) mk('flak', V3(x * w, y * h, z * L), 300, 14);
+  c.beacons = [];
+  c.hull = c.hullMax = red ? 16000 : 1e9;
+  c.fires = []; c.scorch = 0;
+}
+// the targeting line a beam draws on you while it charges: watch for it and move off the line
+const aimLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(1, .25, .2).multiplyScalar(2.5), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+aimLines.frustumCulled = false; scene.add(aimLines); const aimBuf = new Float32Array(12 * 6); aimLines.geometry.setAttribute('position', new THREE.BufferAttribute(aimBuf, 3).setUsage(THREE.DynamicDrawUsage)); let aimN = 0;
+const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', beam: 'Beam Cannon', flak: 'Flak Gun' };
+// can you actually hit this hardpoint from where you are, or is the hull in the way?
+const _ls1 = V3(), _ls2 = V3();
+function partVisible(c, p, from) {
+  _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.6; if (len <= 0) return true; _ls1.normalize();
+  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .72) >= 0) return false }
+  return true;
+}
+function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
+
+// ----- hull damage -----
+function hullHit(c, dmg, by, at) {
+  if (!c.alive || c.dying > 0 || !c.hullMax || c.hullMax > 1e8) return;
+  c.hull -= dmg * (capShieldsUp(c) ? .2 : 1);
+  if (by && by.player) HUDS.hitMark = .12;
+  if (M.random() < .08) c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: rnd(6, 14) }); // hits start fires on the hull
+  if (c.hull <= 0) { c.hull = 0; capDie(c, by) }
+}
+
+// ----- flak: invisible shells that burst near fighters -----
+const FLAK = [];
+function flakBurst(p, team) {
+  emit(p, null, .08, 6, 16, [2.2, 1.4, .7], 1);
+  for (let i = 0; i < 5; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(6); emit(p, _pv, rnd(1, 1.8), rnd(6, 9), rnd(16, 24), [.16, .14, .13], .7, .8) }
+  for (let i = 0; i < 8; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(40, 110)); emit(p, _pv, rnd(.2, .4), 1, .1, [1.6, 1, .5], 1, 2) }
+  sfx('flak', .32, rnd(.85, 1.15), p, .05);
+  for (const s of SHIPS_LIVE) {
+    if (s.team === team || s.team === 2 || !s.alive) continue; const d = s.pos.distanceTo(p); if (d > 40) continue;
+    damageShip(s, (s.player ? 6 * DIFF().dmg : 18) * (1 - d / 60), null, p); if (s.player) addTrauma(.08);
+  }
+}
+
+// ----- beams -----
+const _bA = V3(), _bB = V3(), _bD = V3(), _bP = V3(), _sd1 = V3(), _sd2 = V3();
+function segDist(p, a, b) { _sd1.copy(b).sub(a); const l2 = _sd1.lengthSq(); let t = l2 ? _sd2.copy(p).sub(a).dot(_sd1) / l2 : 0; t = clamp(t, 0, 1); return _sd2.copy(a).addScaledVector(_sd1, t).distanceTo(p) }
+function beamFoeFighter(c, pt, range) {
+  let best = null, bd = range * range;
+  for (const s of SHIPS_LIVE) { if (s.team === c.team || s.team === 2 || !s.alive) continue; let d = s.pos.distanceToSquared(pt.wpos); if (s.player) d *= .6; if (d < bd) { bd = d; best = s } }
+  return best;
+}
+function updBeamPart(c, pt, dt) {
+  const aimAt = pt.state === 'fire' && pt.s0 ? _bB.copy(pt.s0).lerp(pt.s1, 1 - pt.st / pt.dur) : pt.tc ? pt.tc.pos : pt.tgt ? pt.tgt.pos : null;
+  if (aimAt) { const lp = pt.mount.worldToLocal(_bP.copy(aimAt)); const want = M.atan2(lp.x, lp.z); pt.obj.rotation.y += M.atan2(M.sin(want - pt.obj.rotation.y), M.cos(want - pt.obj.rotation.y)) * M.min(1, dt * 3) }
+  pt.obj.updateWorldMatrix(true, false);
+  const muz = pt.obj.localToWorld(_bA.copy(pt.tip));
+  pt.mz = pt.mz || V3(); pt.mz.copy(muz);
+  if (pt.state === 'idle') {
+    pt.cd -= dt; if (pt.cd > 0) return;
+    if (pt.big) { const foe = CAPS.find(o => o.team !== c.team && o.alive && !o.dying); if (!foe || foe.pos.distanceTo(c.pos) > 7000) { pt.cd = 2; return } pt.tc = foe; pt.tgt = null }
+    else { const f = beamFoeFighter(c, pt, 1500); if (!f) { pt.cd = 1; return } pt.tgt = f; pt.tc = null }
+    pt.state = 'charge'; pt.st = pt.big ? 2.4 : 1.3;
+    pt.spr = pt.spr || new THREE.Sprite(chargeMat.clone()); pt.spr.material.color.setRGB(...pt.col); scene.add(pt.spr);
+    sfx('bcharge', pt.big ? .7 : .4, pt.big ? .85 : 1.15, muz);
+    if (pt.tgt && pt.tgt.player) { HUDS.beamWarn = 1.6; sfx('alarm', .35, 1.3) }
+    return;
+  }
+  if (pt.state === 'charge') {
+    pt.st -= dt; const k = 1 - pt.st / (pt.big ? 2.4 : 1.3);
+    pt.spr.position.copy(muz); pt.spr.scale.setScalar(M.max(pt.big ? 70 : 26, muz.distanceTo(cam.position) * .03) * (.3 + k) * (.85 + .3 * M.random())); pt.spr.material.opacity = .6 + .4 * k;
+    if (pt.tgt && pt.tgt.player && aimN < 12) { const T = pt.tgt.pos; aimBuf.set([muz.x, muz.y, muz.z, T.x, T.y, T.z], aimN * 6); aimN++; pt.lockAt = muz.clone() }
+    if (M.random() < dt * 25) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(-(pt.big ? 40 : 18)); emit(_bB.copy(muz).addScaledVector(_pv, -1), _pv, .5, pt.big ? 3 : 1.5, .2, [pt.col[0] * 2, pt.col[1] * 2, pt.col[2] * 2], 1) }
+    if (pt.tgt && pt.tgt.player) { HUDS.beamWarn = M.max(HUDS.beamWarn || 0, .3); HUDS.beamFrom = muz.clone() }
+    if (pt.st <= 0) {
+      const fx = BEAMFX.find(b => !b.busy); if (!fx) { pt.state = 'idle'; pt.cd = 1; scene.remove(pt.spr); return }
+      fx.busy = true; pt.fx = fx; fx.g.visible = true; pt.state = 'fire'; pt.st = pt.big ? 3.2 : 1.5; pt.dur = pt.st; scene.remove(pt.spr);
+      for (const m of [fx.core, fx.glow]) m.material.uniforms.uC.value.setRGB(...pt.col);
+      // the slash: the beam sweeps across the target from one side to the other
+      if (pt.tc) { capWorld(pt.tc, _bB.set(rnd(-.3, .3) * pt.tc.w, rnd(0, .35) * pt.tc.h, -.4 * pt.tc.L), V3()); pt.s0 = capWorld(pt.tc, V3(rnd(-.25, .25) * pt.tc.w, rnd(0, .3) * pt.tc.h, rnd(-.45, -.1) * pt.tc.L), V3()); pt.s1 = capWorld(pt.tc, V3(rnd(-.25, .25) * pt.tc.w, rnd(0, .3) * pt.tc.h, rnd(.1, .45) * pt.tc.L), V3()) }
+      else { const t = pt.tgt.pos, side = _bB.copy(t).sub(muz).cross(_bD.set(0, 1, 0)).normalize().multiplyScalar(60); pt.s0 = t.clone().sub(side); pt.s1 = t.clone().add(side) }
+      sfx('beamfire', pt.big ? 1 : .55, pt.big ? .8 : 1.15, muz); addTrauma(pt.big && muz.distanceTo(cam.position) < 1500 ? .25 : 0);
+    }
+    return;
+  }
+  if (pt.state === 'fire') {
+    pt.st -= dt; const k = 1 - pt.st / pt.dur, fx = pt.fx;
+    // anti-fighter beams track their target a little as they sweep
+    if (pt.tgt && pt.tgt.alive && !pt.tgt.player) { const lag = 1 - M.exp(-dt * 1.6); pt.s0.lerp(pt.tgt.pos, lag * .5); pt.s1.lerp(pt.tgt.pos, lag * .5) } // AI pilots get tracked a little; you can always dodge
+    const aim = _bB.copy(pt.s0).lerp(pt.s1, k), dir = (pt.dir = pt.dir || V3()).copy(aim).sub(muz); const dist = dir.length(); dir.divideScalar(dist);
+    const len = M.min(pt.big ? 8000 : 3000, dist + (pt.big ? 700 : 500)), R = pt.big ? 7 : 2.2;
+    const fade = M.min(1, k * 8, (1 - k) * 6);
+    fx.g.position.copy(muz); fx.g.lookAt(_bD.copy(muz).add(dir)); fx.core.scale.set(R, R, len); fx.glow.scale.set(R * 3.4, R * 3.4, len);
+    for (const m of [fx.core, fx.glow]) { const u = m.material.uniforms; u.uA.value = fade * (.9 + .1 * M.random()); u.uT.value = performance.now() / 1000; u.uL.value = len }
+    const end = _bP.copy(muz).addScaledVector(dir, len), a = V3().copy(muz), b = end.clone();
+    // muzzle and impact flares
+    emit(muz, null, .06, R * 4, R * 6, [pt.col[0] * 2, pt.col[1] * 2, pt.col[2] * 2], 1);
+    // damage: fighters caught in the beam
+    for (const s of SHIPS_LIVE) {
+      if (s.team === c.team || s.team === 2 || !s.alive) continue;
+      if (segDist(s.pos, a, b) < R * 2 + s.r) damageShip(s, (s.player ? (pt.big ? 130 : 45 * DIFF().dmg) : (pt.big ? 450 : 70)) * dt, null, s.pos);
+    }
+    // capital hulls the beam is cutting into
+    for (const o of CAPS) {
+      if (o === c || !o.alive || o.dying > 0 || o.team === c.team) continue;
+      if (segDist(o.pos, a, b) > o.L * .6) continue;
+      let hit = null, hd = 1e9;
+      for (const sp of o.spheres) { capWorld(o, sp.off, _v3); const t = segSphere(a, dir, len, _v3, sp.r * .8); if (t >= 0 && t < hd) { hd = t; hit = 1 } }
+      if (hit) {
+        const hp = V3().copy(a).addScaledVector(dir, hd);
+        if (M.random() < dt * 14) { sparks(hp, [1, .7, .3], 14); puff(hp, [1, .5, .15], R * 4, .7, 10) }
+        if (M.random() < dt * 4) boom(hp, pt.big ? 1.6 : .7, M.random() < .4);
+        emit(hp, null, .06, R * 5, R * 8, [2, 1.6, 1.2], 1);
+        if (pt.big) { hullHit(o, (c.team === 1 ? 0 : 220) * dt, null, hp); for (const p of o.parts) if (p.alive && p.kind !== 'reactor' && p.kind !== 'shield') { capWorld(o, p.off, p.wpos); if (p.wpos.distanceTo(hp) < 60) hitPart(p, 300 * dt, null, p.wpos) } }
+        o.scorch = M.min(1, o.scorch + dt * .2);
+      }
+    }
+    const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; IL.l.position.copy(muz).addScaledVector(dir, M.min(len, 300)); IL.l.color.setRGB(...pt.col); IL.l.intensity = pt.big ? 9000 : 2500; IL.l.distance = pt.big ? 900 : 400; IL.t = .1;
+    if (pt.st <= 0) { pt.state = 'idle'; pt.cd = pt.big ? rnd(8, 13) : rnd(3.5, 6.5) / (c.team === 1 ? DIFF().acc : 1); fx.busy = false; fx.g.visible = false; pt.fx = null }
+  }
+}
+function updFlakPart(c, pt, dt) {
+  pt.cd -= dt; if (pt.cd > 0) return;
+  const f = beamFoeFighter(c, pt, 1100); if (!f) { pt.cd = .8; return }
+  pt.cd = rnd(.7, 1.1) / DIFF().acc;
+  const d = f.pos.distanceTo(pt.wpos), tof = d / 900;
+  const p = f.pos.clone().addScaledVector(f.vel, tof).add(_bB.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(f.player ? 60 : 35));
+  FLAK.push({ p, t: tof, team: c.team }); fireBolt(_bA.copy(pt.wpos), _bD.copy(p).sub(pt.wpos).normalize(), 900, c.team, 0, null, [1, .7, .35], 1.2); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a visible tracer shell; the burst does the damage
+  if (M.random() < .3) { emit(pt.wpos, null, .05, 4, 7, [2, 1.4, .8], 1); sfx('cannon', .18, 1.6, pt.wpos, .1) }
+}
+function updFS(dt) {
+  aimN = 0;
+  for (let i = FLAK.length - 1; i >= 0; i--) { const f = FLAK[i]; f.t -= dt; if (f.t <= 0) { flakBurst(f.p, f.team); FLAK.splice(i, 1) } }
+  for (const c of CAPS) {
+    if (!c.alive || c.dying > 0) continue;
+    for (const pt of c.parts) {
+      if (!pt.alive) { if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); continue }
+      capWorld(c, pt.off, pt.wpos);
+      if (pt.kind === 'beam') updBeamPart(c, pt, dt); else if (pt.kind === 'flak') updFlakPart(c, pt, dt);
+    }
+    // hull fires: flames and smoke pouring out of damage
+    for (let i = c.fires.length - 1; i >= 0; i--) { const f = c.fires[i]; f.t -= dt; if (f.t <= 0) { c.fires.splice(i, 1); continue } if (M.random() < dt * 14) { capWorld(c, f.off, _v1); emit(_v1, _pv.set(rnd(-4, 4), rnd(2, 8), rnd(-4, 4)), rnd(.4, .8), 4, 12, [1.4, .55, .15], .9, .6); if (M.random() < .4) emit(_v1, _pv.set(rnd(-3, 3), rnd(4, 10), rnd(-3, 3)), rnd(1.5, 3), 6, 20, [.12, .1, .1], .5, .4) } }
+    if (c.fires.length > 14) c.fires.splice(0, c.fires.length - 14);
+  }
+  aimLines.geometry.setDrawRange(0, aimN * 2); aimLines.geometry.attributes.position.needsUpdate = true; aimLines.material.opacity = .5 + .4 * M.sin(performance.now() / 40);
+  const blink = (performance.now() / 1000) % 2 < .25; for (const c of CAPS) if (c.beacons) for (const b of c.beacons) b.visible = blink && c.alive && !(c.dying > 0);
+  updWrecks(dt);
+}
+function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } for (const w of WRECKS) { for (const h of w.halves) scene.remove(h.g); if (w.shell) scene.remove(w.shell) } WRECKS.length = 0; DEBF.count = 0; DEBS.length = 0 }
+
+// ----- the death of a capital ship -----
+// 7 seconds of chain explosions and fires, then a blinding flash, a shockwave, the hull breaking in two and a debris field
+const WRECKS = [];
+const fsShellMat = new THREE.ShaderMaterial({
+  uniforms: { uA: { value: 1 }, uC: { value: new THREE.Color(1, .7, .4) } }, vertexShader: BEAM_VS,
+  fragmentShader: `uniform float uA; uniform vec3 uC; varying vec3 vN, vV; varying vec2 vUv; void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 3.) * uA; gl_FragColor = vec4(uC * 2. * a, a); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+});
+const DEB_N = 140, DEBS = [];
+const debFGeo = new THREE.DodecahedronGeometry(1, 0); debFGeo.scale(1.6, .5, 1);
+const DEBF = new THREE.InstancedMesh(debFGeo, new THREE.MeshStandardMaterial({ color: 0x5b636e, metalness: .8, roughness: .5 }), DEB_N); DEBF.count = 0; DEBF.frustumCulled = false; scene.add(DEBF);
+function capBreak(c) {
+  const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
+  // flash, shockwave shell, sound
+  boom(p, 9, false); emit(p, null, .5, c.L * .5, c.L * 1.6, [3, 2.6, 2.2], 1);
+  for (let i = 0; i < 10; i++) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, rnd(-.3, .3) * c.h, rnd(-.5, .5) * c.L), _v1); boom(_v1, rnd(3, 6), false) }
+  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
+  addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); scene.add(shell);
+  // two burning halves, cut where the hull gave way, drifting apart and tumbling
+  const halves = [];
+  for (const s of [1, -1]) {
+    const g = c.g.clone(true); g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
+    const plane = new THREE.Plane();
+    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
+    halves.push({ g, s, plane, v: fw.clone().multiplyScalar(s * rnd(14, 24)).addScaledVector(up, rnd(-6, 6)), w: V3(rnd(-.08, .08), rnd(-.05, .05), rnd(-.12, .12)), cut });
+  }
+  // debris: hundreds of tonnes of hull plating thrown out in every direction
+  for (let i = 0; i < 90; i++) {
+    capWorld(c, _v2.set(rnd(-.45, .45) * c.w, rnd(-.4, .4) * c.h, rnd(-.5, .5) * c.L), _v1);
+    const v = _v1.clone().sub(p).normalize().multiplyScalar(rnd(25, 140)).add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30));
+    if (DEBS.length >= DEB_N) DEBS.shift();
+    DEBS.push({ p: _v1.clone(), v, q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.3, 2)), s: rnd(2.5, 16), burn: M.random() < .35 ? rnd(4, 12) : 0, t: 0 });
+  }
+  // salvage in the wreckage
+  if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
+  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw });
+  setTimeout(() => sfx('breakup', .8, .8, p), 900);
+}
+const _wq = new THREE.Quaternion(), _wm = new THREE.Matrix4(), _ws = V3();
+function updWrecks(dt) {
+  for (let i = WRECKS.length - 1; i >= 0; i--) {
+    const W = WRECKS[i]; W.t += dt;
+    // shockwave: a glowing shell racing outward; ships it passes are battered and thrown
+    if (W.shell) {
+      const R = W.L * 1.9 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);
+      for (const s of SHIPS_LIVE) { if (!s.alive || W.hitSet.has(s)) continue; const d = s.pos.distanceTo(W.p); if (d < R) { W.hitSet.add(s); const f = clamp(1 - d / (W.L * 1.9), 0, 1); damageShip(s, (s.player ? 140 : 260) * f, null, s.pos); s.vel.addScaledVector(_v1.copy(s.pos).sub(W.p).normalize(), 160 * f); if (s.player) addTrauma(.6 * f + .2) } }
+      if (W.t > 3.4) { scene.remove(W.shell); W.shell = null }
+    }
+    for (const h of W.halves) {
+      h.g.position.addScaledVector(h.v, dt); h.v.multiplyScalar(M.exp(-dt * .05));
+      _wq.setFromEuler(_e1.set(h.w.x * dt, h.w.y * dt, h.w.z * dt)); h.g.quaternion.multiply(_wq);
+      // keep the cut on each half: the plane moves and turns with it
+      const n = _v1.set(0, 0, h.s).applyQuaternion(h.g.quaternion), at = _v2.set(0, 0, h.cut).applyQuaternion(h.g.quaternion).add(h.g.position);
+      h.plane.setFromNormalAndCoplanarPoint(n, at);
+      // the cut burns and vents
+      if (W.t < 50 && M.random() < dt * 20) { _v3.copy(at).add(_v4.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(W.L * .08)); emit(_v3, _pv.copy(n).multiplyScalar(-rnd(5, 20)), rnd(.6, 1.2), 8, 26, W.t < 12 ? [1.5, .6, .15] : [.15, .12, .12], .8, .5) }
+      if (W.t < 12 && M.random() < dt * 1.5) boom(_v3.copy(at).add(_v4.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(W.L * .1)), rnd(1, 2.4), M.random() < .3);
+    }
+    if (W.t > 150) { for (const h of W.halves) scene.remove(h.g); WRECKS.splice(i, 1) }
+  }
+  // debris field
+  let n = 0;
+  for (let i = DEBS.length - 1; i >= 0; i--) {
+    const d = DEBS[i]; d.t += dt; d.p.addScaledVector(d.v, dt); d.v.multiplyScalar(M.exp(-dt * .12));
+    _wq.setFromEuler(_e1.set(d.w.x * dt, d.w.y * dt, d.w.z * dt)); d.q.multiply(_wq);
+    if (d.burn > d.t && M.random() < dt * 10) emit(d.p, null, rnd(.4, .9), d.s * .5, d.s * 1.4, d.t < 4 ? [1.4, .6, .2] : [.14, .12, .11], .7, .5);
+    if (d.t > 160) { DEBS.splice(i, 1); continue }
+    _wm.compose(d.p, d.q, _ws.setScalar(d.s)); DEBF.setMatrixAt(n++, _wm);
+  }
+  DEBF.count = n; DEBF.instanceMatrix.needsUpdate = true;
+  // fighters bounce off the big chunks of debris
+  if (PLAYER && PLAYER.alive) for (const d of DEBS) { if (d.s < 7) continue; const dd = d.p.distanceTo(PLAYER.pos); if (dd < d.s + PLAYER.r) { _v1.copy(PLAYER.pos).sub(d.p).normalize(); PLAYER.pos.copy(d.p).addScaledVector(_v1, d.s + PLAYER.r); const vn = PLAYER.vel.dot(_v1); if (vn < 0) { PLAYER.vel.addScaledVector(_v1, -vn * 1.5); if (-vn > 30) { damageShip(PLAYER, M.min(40, -vn * .3), null, PLAYER.pos); sfx('crash', .5) } } } }
+}

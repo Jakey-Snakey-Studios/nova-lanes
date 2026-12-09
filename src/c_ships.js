@@ -51,26 +51,27 @@ function detailMaps(img) {
   return { n: mk(n), r: mk(r) };
 }
 const RIM = { value: new THREE.Color(.4, .7, 1) };
-function shipMat(tex) {
-  if (SHIPMAT[tex]) return SHIPMAT[tex];
+function shipMat(tex, det = .16, cap = 0) {
+  const key = tex + (cap ? '_cap' + det.toFixed(3) : ''); if (SHIPMAT[key]) return SHIPMAT[key];
   const t = TEX[tex], dm = t.image ? detailMaps(t.image) : null;
   const m = new THREE.MeshPhysicalMaterial({ map: t, metalness: .42, roughness: 1, roughnessMap: dm && dm.r, normalMap: dm && dm.n, normalScale: new THREE.Vector2(.9, .9), clearcoat: .35, clearcoatRoughness: .28, envMapIntensity: 1.05, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .02 });
   // rim light: a thin glow of nebula colour around the silhouette so ships pop off the background
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal
   m.onBeforeCompile = sh => {
-    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: .16 };
+    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .35 }; sh.uniforms.rimK = { value: cap ? .1 : .28 };
     sh.vertexShader = 'varying vec3 vOP; varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position; vON = normal;');
-    sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale; varying vec3 vOP; varying vec3 vON;\n' +
+    sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale, detAmp, rimK; varying vec3 vOP; varying vec3 vON;\n' +
       'float detH(){ vec3 w = pow(abs(normalize(vON)), vec3(4.)); w /= (w.x + w.y + w.z); vec3 p = vOP * detScale;' +
       ' float a = dot(texture2D(detTex, p.yz).rgb, vec3(.33)), b = dot(texture2D(detTex, p.xz).rgb, vec3(.33)), c = dot(texture2D(detTex, p.xy).rgb, vec3(.33)); return a * w.x + b * w.y + c * w.z; }\n' +
       sh.fragmentShader
         .replace('#include <map_fragment>', '#include <map_fragment>\n float dH = detH(); diffuseColor.rgb *= mix(.9, 1.05, smoothstep(.25, .65, dH));')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * mix(1.1, .88, dH), .12, 1.);')
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(dH), hy = dFdy(dH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec3 grad = sign(det) * (hx * r1 + hy * r2) * .35; normal = normalize(abs(det) * normal - grad); }')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n totalEmissiveRadiance += rimCol * rimF * .28;');
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(dH), hy = dFdy(dH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec3 grad = sign(det) * (hx * r1 + hy * r2) * detAmp; normal = normalize(abs(det) * normal - grad); }')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n totalEmissiveRadiance += rimCol * rimF * rimK;' + (cap ? `\n { vec3 w2 = pow(abs(normalize(vON)), vec3(6.)); w2 /= (w2.x + w2.y + w2.z); vec3 q = vOP * detScale * vec3(7., 12., 7.); vec3 cl = floor(q), fq = fract(q); float r = fract(sin(dot(cl, vec3(12.9898, 78.233, 37.719))) * 43758.5453); float win = step(.2, fq.x) * step(fq.x, .8) * step(.3, fq.y) * step(fq.y, .7) * step(.2, fq.z) * step(fq.z, .8); float side = 1. - w2.y; totalEmissiveRadiance += vec3(1., .8, .55) * step(.955, r) * win * side * 2.6; totalEmissiveRadiance += vec3(.35, .75, 1.) * step(.992, r) * win * side * 3.; }` : ''));
   };
-  return SHIPMAT[tex] = m;
+  if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
+  return SHIPMAT[key] = m;
 }
 // engine nozzles per model, measured from rear renders: [x, y, z] as fractions of width, height, length, and nozzle radius as a fraction of width
 const ENG = {"Bob":[[0.1,-0.15,-0.283,0.05],[-0.1,-0.15,-0.283,0.05]],"Challenger":[[0,-0.05,-0.491,0.07]],"Corsair":[[0.05,0.1,-0.496,0.025],[-0.05,0.1,-0.495,0.025],[0.05,-0.4,-0.496,0.025],[-0.05,-0.4,-0.495,0.025]],"Delta":[[0.1,0.03,-0.463,0.045],[-0.1,0.03,-0.463,0.045],[0.33,0.13,-0.446,0.04],[-0.33,0.13,-0.446,0.04],[0.39,-0.12,-0.447,0.04],[-0.39,-0.12,-0.447,0.04]],"Dispatcher":[[0.06,-0.08,-0.437,0.045],[-0.06,-0.08,-0.437,0.045]],"Executioner":[[0.1,0.0,-0.478,0.05],[-0.1,0.0,-0.478,0.05],[0.46,0.03,-0.5,0.045],[-0.46,0.03,-0.5,0.045]],"Insurgent":[[0.13,-0.07,-0.442,0.07],[-0.13,-0.07,-0.442,0.07],[0.46,-0.25,-0.41,0.045],[-0.46,-0.25,-0.41,0.045]],"Lancer":[[0.09,-0.1,-0.439,0.045],[-0.09,-0.1,-0.437,0.045]],"Northstar":[[0,-0.05,-0.5,0.05]],"Omen":[[0,-0.25,-0.44,0.06]],"Pancake":[[0.05,-0.1,-0.441,0.04],[-0.05,-0.1,-0.441,0.04]],"Reaper":[[0.11,-0.02,-0.496,0.04],[-0.11,-0.02,-0.496,0.04]],"Spitfire":[[0.42,0.27,-0.386,0.06],[-0.42,0.27,-0.386,0.06],[0.42,-0.27,-0.381,0.06],[-0.42,-0.27,-0.381,0.06]],"Striker":[[0,0.1,-0.472,0.05],[0.27,-0.1,-0.353,0.04],[-0.27,-0.1,-0.353,0.04]],"Wraith":[[0.05,0,-0.375,0.03],[-0.05,0,-0.375,0.03]],"Zenith":[[0.17,-0.03,-0.482,0.055],[-0.17,-0.03,-0.482,0.055]]};
@@ -144,7 +145,10 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   if (s.cap) top = s.cap;
   let want = top * thr;
   s.boosting = false;
-  if (boost && s.boost > .02) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28) } else s.boost = M.min(1, s.boost + dt * .14);
+  // run the tank dry and the booster locks until it has refilled a third AND you've let go: no stuttering on/off while the button is held
+  if (s.boost <= .005) s.boostLock = true;
+  if (s.boostLock && s.boost >= .33 && !boost) s.boostLock = false;
+  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : 1.1) : 1.4)));
   const fw = fwdOf(s, _v3);
@@ -204,14 +208,14 @@ function updBolts(dt) {
     let hit = false;
     if (b.life <= 0) { BOLTS.splice(i, 1); continue }
     // ships
-    for (let j = 0; j < SHIPS_LIVE.length && !hit; j++) {
+    for (let j = 0; j < SHIPS_LIVE.length && !hit && !b.ghost; j++) {
       const s = SHIPS_LIVE[j]; if (s.team === b.team || s === b.owner || !s.alive) continue;
       if (b.team !== 0 && s.team === 2 && b.owner && !b.owner.hostileTrd) continue;
       const t = segSphere(b.p, b.d, step, s.pos, s.r * (s.player ? .8 : b.owner && b.owner.player ? 1.45 : 1.15));
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); damageShip(s, b.ion ? b.dmg * (s.sh > 0 ? b.ion[0] : b.ion[1]) : b.dmg, b.owner, _v2); if (b.knock && s.alive) { s.vel.addScaledVector(b.d, 40); _q1.setFromEuler(_e1.set(rnd(-.12, .12), rnd(-.12, .12), rnd(-.2, .2))); s.q.multiply(_q1) } hit = true }
     }
     // capital ship parts and station turrets
-    if (!hit) hit = capHit(b, step);
+    if (!hit && !b.ghost) hit = capHit(b, step);
     if (!hit) hit = baseBolt(b, step);
     // obstacles (stations, gates, big rocks)
     if (!hit) for (let j = 0; j < OBST.length; j++) {

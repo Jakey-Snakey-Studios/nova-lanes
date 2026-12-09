@@ -61,7 +61,7 @@ function startBattle(solo) {
   B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: 'Dominion Warship Tyrant' });
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
   for (let i = 0; i < 6; i++) spawnFighter(0); for (let i = 0; i < 8; i++) spawnFighter(1);
-  GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Hit the reactor at the stern'); say('shields_down', true); setObj() } };
+  GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Its hull is exposed. Knock out the beams, or hit the reactor at the stern'); say('shields_down', true); setObj() } };
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
@@ -71,7 +71,7 @@ function startBattle(solo) {
       const pay = B.solo ? 0 : 15000; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
       if (SAVE.mission && SAVE.mission.kind === 'assault') completeMission();
       save();
-      if (B.solo) setTimeout(() => battleResults(true), 7000);
+      if (B.solo) setTimeout(() => battleResults(true), 13000); // let the death throes, the break-up and the shockwave play out first
     }
   };
 }
@@ -127,8 +127,8 @@ function playerDied(by) {
 function afterDeath() {
   if (GAME.mode === 'battle') {
     if (GAME.battle && GAME.battle.won) return;
-    const c = GAME.battle.ally; capWorld(c, c.hangar, _v1);
-    spawnPlayer(_v1.clone().add(V3(0, -40, 60)), V3(0, -100, 2000), 60); banner('Back In The Fight', 'Launching from the Resolute'); setTimeout(() => say('respawn', true), 800); return;
+    const c = GAME.battle.ally; capWorld(c, V3(0, -c.h * .5 - 220, c.L * .2), _v1); // well clear of the hull
+    spawnPlayer(_v1.clone(), _v1.clone().add(V3(0, 0, 3000)), 60); banner('Back In The Fight', 'Launching from the Resolute'); setTimeout(() => say('respawn', true), 800); return;
   }
   const lost = SAVE.set.diff === 0 ? 0 : M.round(SAVE.cash * .05);
   dialog('Ship Destroyed', `<p>Your escape pod made it back to <b>${stationName(SAVE.st)}</b>.</p>${lost ? `<p class="mut">Ship recovery fee: <span class="am">${fmt(lost)} cr</span></p>` : '<p class="mut">Easy mode: no recovery fee.</p>'}`,

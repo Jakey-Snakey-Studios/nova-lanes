@@ -75,7 +75,7 @@ const KEY = {}, IN = { pitch: 0, yaw: 0, roll: 0, fire: false, boost: false, slo
 const PRESS = new Set(); // one-shot actions
 addEventListener('keydown', e => {
   if (e.repeat) return; KEY[e.code] = true; if (DEV === 'pad' || DEV === 'touch') DEV = IS_PC ? 'mouse' : DEV;
-  const map = { KeyE: 'mis', KeyQ: 'mis', KeyX: 'evade', KeyR: 'rep', KeyH: 'hero', KeyT: 'tgt', Tab: 'tgt', KeyZ: 'cruise', KeyF: 'ctx', KeyM: 'map', KeyV: 'view', Escape: 'pause', KeyP: 'pause', Enter: 'ctx', KeyC: 'evade' };
+  const map = { KeyE: 'mis', KeyQ: 'mis', KeyX: 'evade', KeyR: 'rep', KeyH: 'hero', KeyT: 'tgt', KeyB: 'sub', Tab: 'tgt', KeyZ: 'cruise', KeyF: 'ctx', KeyM: 'map', KeyV: 'view', Escape: 'pause', KeyP: 'pause', Enter: 'ctx', KeyC: 'evade' };
   if (map[e.code]) { PRESS.add(map[e.code]); e.preventDefault() }
   if (e.code === 'Space') e.preventDefault();
 });
@@ -153,7 +153,7 @@ function gatherInput(dt) {
 
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
-const SFX_LIST = ['laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
+const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
 async function loadSfx(onp) {
   let n = 0; const raw = {};
   await Promise.all(SFX_LIST.map(async k => { try { raw[k] = await (await fetch('sfx/' + k + '.mp3')).arrayBuffer() } catch (e) { } onp && onp(++n / SFX_LIST.length) }));
@@ -172,12 +172,13 @@ function unlockAudio() {
 }
 addEventListener('touchend', unlockAudio, { passive: true }); addEventListener('click', unlockAudio); addEventListener('keydown', unlockAudio);
 const lastPlay = {};
+const SND_FAR = { beamfire: 9000, bcharge: 5000, capboom: 20000, breakup: 12000, bigboom: 6000, flak: 3000 };
 function sfx(k, vol = 1, rate = 1, pos = null, minGap = 0) {
   if (!AC || !BUF[k] || AC.state !== 'running') return;
   if (pos && GAME.docked) return; // inside the hangar: the fight outside is silent
   const now = AC.currentTime; if (minGap && lastPlay[k] && now - lastPlay[k] < minGap) return; lastPlay[k] = now;
   let v = vol;
-  if (pos) { const d = pos.distanceTo(cam.position); v *= clamp(1 - d / 2600, 0, 1) ** 1.6; if (v < .02) return }
+  if (pos) { const d = pos.distanceTo(cam.position), far = SND_FAR[k] || 2600; v *= clamp(1 - d / far, 0, 1) ** 1.6; if (v < .02) return } // big events carry: you hear a beam or a dying warship from kilometres away
   const s = AC.createBufferSource(); s.buffer = BUF[k]; s.playbackRate.value = rate * rnd(.96, 1.04);
   const g = AC.createGain(); g.gain.value = v; s.connect(g);
   if (pos && AC.createStereoPanner) { const p = AC.createStereoPanner(); _v1.copy(pos).applyMatrix4(cam.matrixWorldInverse); p.pan.value = clamp(_v1.x / (M.abs(_v1.z) + 80), -.8, .8); g.connect(p); p.connect(SFXG) } else g.connect(SFXG);

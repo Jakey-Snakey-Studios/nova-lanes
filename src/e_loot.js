@@ -1,20 +1,78 @@
 
 // ================= loot, cargo and mining (Freelancer cargo pods + tractor beam) =================
+// Every item: n name, p base price, w weight (tonnes), cat category, r rarity (0 common, 1 uncommon, 2 rare, 3 legendary), c pod glow, d flavour text.
+// Like a Fallout pack: lots of named junk worth a little, with the odd prize mixed in. Weight, not slots, fills the hold.
 const COM = {
-  scrap: { n: 'Salvaged Scrap', p: 45, c: [.75, .7, .62] },
-  alloy: { n: 'Hull Alloys', p: 95, c: [.6, .75, .9] },
-  arms: { n: 'Light Arms', p: 170, c: [1, .55, .3] },
-  parts: { n: 'Engine Parts', p: 230, c: [1, .75, .3] },
-  data: { n: 'Encrypted Data', p: 420, c: [.75, .5, 1] },
-  iron: { n: 'Iron Ore', p: 30, c: [.7, .55, .45] },
-  nio: { n: 'Niobium', p: 115, c: [.5, .85, .95] },
-  gold: { n: 'Gold', p: 260, c: [1, .85, .3] },
-  crys: { n: 'Void Crystals', p: 480, c: [.7, .4, 1] },
-  food: { n: 'Food Rations', p: 60, c: [.6, .9, .5] },
-  med: { n: 'Medical Supplies', p: 140, c: [.9, .95, 1] },
-  lux: { n: 'Luxury Goods', p: 300, c: [1, .5, .8] },
-  ion: { n: 'Ion Crystals', p: 210, c: [.6, .65, 1.6] },
+  // trade goods (bought and sold between stations)
+  food: { n: 'Food Rations', p: 60, w: 1, cat: 'Trade', r: 0, c: [.6, .9, .5], d: 'Sealed crates of protein bars. Frontier stations always want more.' },
+  med: { n: 'Medical Supplies', p: 140, w: .5, cat: 'Trade', r: 0, c: [.9, .95, 1], d: 'Stim packs, bandage foam and antibiotics.' },
+  lux: { n: 'Luxury Goods', p: 300, w: .5, cat: 'Trade', r: 1, c: [1, .5, .8], d: 'Silk, real coffee and Earth wine.' },
+  arms: { n: 'Light Arms', p: 170, w: 1, cat: 'Trade', r: 0, c: [1, .55, .3], d: 'Crated sidearms and rifles.' },
+  // ore (mined from asteroids)
+  iron: { n: 'Iron Ore', p: 30, w: 1, cat: 'Ore', r: 0, c: [.7, .55, .45], d: 'Raw iron. Heavy and cheap.' },
+  nio: { n: 'Niobium', p: 115, w: 1, cat: 'Ore', r: 0, c: [.5, .85, .95], d: 'Superconductor ore for jump drives.' },
+  gold: { n: 'Gold', p: 260, w: 1, cat: 'Ore', r: 1, c: [1, .85, .3], d: 'Still worth its weight, even out here.' },
+  crys: { n: 'Void Crystals', p: 480, w: .5, cat: 'Ore', r: 2, c: [.7, .4, 1], d: 'Hum faintly when you hold them.' },
+  ion: { n: 'Ion Crystals', p: 210, w: .5, cat: 'Ore', r: 1, c: [.6, .65, 1.6], d: 'Charged lattice crystals from ion storms.' },
+  // salvage components (the useful bits of wrecks)
+  scrap: { n: 'Salvaged Scrap', p: 45, w: 1, cat: 'Salvage', r: 0, c: [.75, .7, .62], d: 'Twisted hull plate. Somebody will melt it down.' },
+  alloy: { n: 'Hull Alloys', p: 95, w: 1, cat: 'Salvage', r: 0, c: [.6, .75, .9], d: 'Clean armour panels, barely scorched.' },
+  parts: { n: 'Engine Parts', p: 230, w: 1.5, cat: 'Salvage', r: 1, c: [1, .75, .3], d: 'Turbine blades and injector rings.' },
+  wire: { n: 'Copper Wiring', p: 22, w: .2, cat: 'Salvage', r: 0, c: [1, .6, .35], d: 'A tangled loom of ship wiring.' },
+  board: { n: 'Circuit Boards', p: 38, w: .1, cat: 'Salvage', r: 0, c: [.4, 1, .5], d: 'Scorched but the chips look fine.' },
+  cell: { n: 'Fusion Cell', p: 120, w: .3, cat: 'Salvage', r: 1, c: [.4, 1, .9], d: 'Still holds a charge. Handle carefully.' },
+  cool: { n: 'Coolant Canister', p: 55, w: .5, cat: 'Salvage', r: 0, c: [.5, .8, 1], d: 'Blue coolant sloshes inside.' },
+  gyro: { n: 'Gyroscope', p: 85, w: .3, cat: 'Salvage', r: 0, c: [.8, .8, .9], d: 'Still spinning.' },
+  optic: { n: 'Fibre Optics', p: 70, w: .1, cat: 'Salvage', r: 0, c: [.6, .9, 1], d: 'Glass threads that glow at the tips.' },
+  servo: { n: 'Servo Motor', p: 95, w: .6, cat: 'Salvage', r: 0, c: [.85, .75, .6], d: 'From a gun turret or a landing leg.' },
+  lens: { n: 'Laser Focus Lens', p: 160, w: .1, cat: 'Salvage', r: 1, c: [1, .4, .4], d: 'A cracked lens from a laser cannon.' },
+  plas: { n: 'Plasma Coil', p: 210, w: .8, cat: 'Salvage', r: 1, c: [.8, .5, 1], d: 'Warm to the touch, even in vacuum.' },
+  nav: { n: 'Nav Computer', p: 260, w: .4, cat: 'Salvage', r: 1, c: [.5, .9, 1], d: 'Holds star charts of somewhere.' },
+  thr: { n: 'Thruster Nozzle', p: 140, w: 2, cat: 'Salvage', r: 0, c: [.9, .6, .3], d: 'Blackened bell from a fighter engine.' },
+  shgen: { n: 'Shield Emitter', p: 340, w: 1, cat: 'Salvage', r: 2, c: [.4, .8, 1.2], d: 'Projects a bubble of force when powered.' },
+  // junk (worth a little; sell it all)
+  bolts: { n: 'Bent Hull Bolts', p: 6, w: .2, cat: 'Junk', r: 0, c: [.6, .6, .6], d: 'A bag of bent bolts.' },
+  tins: { n: 'Empty Ration Tins', p: 3, w: .1, cat: 'Junk', r: 0, c: [.7, .7, .6], d: 'Licked clean.' },
+  mug: { n: 'Pilot Mug', p: 8, w: .1, cat: 'Junk', r: 0, c: [.9, .9, .9], d: '"World\'s Okayest Pilot".' },
+  pad: { n: 'Cracked Holo-Pad', p: 18, w: .1, cat: 'Junk', r: 0, c: [.5, .7, 1], d: 'The screen flickers with someone\'s grocery list.' },
+  boot: { n: 'Mag Boot', p: 12, w: .5, cat: 'Junk', r: 0, c: [.5, .45, .4], d: 'Just the left one.' },
+  helm: { n: 'Dented Flight Helmet', p: 25, w: .5, cat: 'Junk', r: 0, c: [.8, .8, .7], d: 'Somebody\'s name is scratched off.' },
+  tape: { n: 'Duct Tape', p: 10, w: .1, cat: 'Junk', r: 0, c: [.7, .7, .7], d: 'Holds the galaxy together.' },
+  dice: { n: 'Fuzzy Dice', p: 9, w: .1, cat: 'Junk', r: 0, c: [1, .6, .9], d: 'Hung from a cockpit canopy.' },
+  toy: { n: 'Toy Spaceship', p: 14, w: .1, cat: 'Junk', r: 0, c: [.6, .8, 1], d: 'Plastic, with working lights.' },
+  cards: { n: 'Deck Of Cards', p: 5, w: .1, cat: 'Junk', r: 0, c: [.9, .3, .3], d: 'Two aces of spades.' },
+  pipe: { n: 'Lead Pipe', p: 7, w: .8, cat: 'Junk', r: 0, c: [.5, .5, .55], d: 'Why was this on a starship?' },
+  // tech (valuable electronics)
+  data: { n: 'Encrypted Data', p: 420, w: .1, cat: 'Tech', r: 2, c: [.75, .5, 1], d: 'Military-grade encryption. Haven Command pays well.' },
+  core: { n: 'AI Core Fragment', p: 650, w: .2, cat: 'Tech', r: 2, c: [.4, 1, 1], d: 'It whispers numbers when you aren\'t listening.' },
+  blk: { n: 'Flight Recorder', p: 380, w: .5, cat: 'Tech', r: 1, c: [1, .5, .2], d: 'The black box. Bounty offices buy these.' },
+  holo: { n: 'Holo Projector', p: 190, w: .3, cat: 'Tech', r: 1, c: [.5, .8, 1], d: 'Projects a dancing hologram of a cat.' },
+  chip: { n: 'Quantum Chip', p: 520, w: .05, cat: 'Tech', r: 2, c: [.9, .5, 1], d: 'Tiny, cold and very valuable.' },
+  // contraband (pirate stations pay most, lawful ones pay little)
+  stim: { n: 'Combat Stims', p: 240, w: .1, cat: 'Contraband', r: 1, c: [1, .3, .3], d: 'Banned in Coalition space. Pirates love them.' },
+  spice: { n: 'Nebula Spice', p: 360, w: .3, cat: 'Contraband', r: 1, c: [1, .7, .2], d: 'Smells like cinnamon and trouble.' },
+  slugs: { n: 'Illegal Railgun Slugs', p: 180, w: 1, cat: 'Contraband', r: 0, c: [.7, .7, .8], d: 'Armour-piercing. Very not legal.' },
+  // relics (rare collectibles worth a fortune)
+  badge: { n: 'Old Navy Badge', p: 700, w: .05, cat: 'Relic', r: 2, c: [1, .85, .4], d: 'From the first Coalition fleet.' },
+  idol: { n: 'Alien Idol', p: 1400, w: .5, cat: 'Relic', r: 3, c: [.4, 1, .6], d: 'Nobody knows who carved it. It is warm.' },
+  map: { n: 'Lost Star Map', p: 1100, w: .1, cat: 'Relic', r: 3, c: [.6, .7, 1.4], d: 'Shows jump holes nobody has charted.' },
+  gem: { n: 'Singing Geode', p: 950, w: 1, cat: 'Relic', r: 3, c: [.9, .4, 1], d: 'Rings like a bell when the hull shakes.' },
+  medal: { n: 'Ace Medal', p: 600, w: .05, cat: 'Relic', r: 2, c: [1, .75, .2], d: 'Awarded for twenty kills. Now it\'s yours.' },
 };
+// loot is light: a wreck crate weighs about a tonne, so you can loot for a long time before the hold fills (ore and trade goods stay at their full weight)
+for (const k in COM) if (!['Ore', 'Trade'].includes(COM[k].cat)) COM[k].w = M.max(.02, M.round(COM[k].w * 20) / 100);
+const CATS = ['Junk', 'Salvage', 'Tech', 'Ore', 'Trade', 'Contraband', 'Relic'];
+const RCOL = ['#d8dee6', '#6fe08a', '#47a8ff', '#ffbf3c'];
+// loot tables: what each kind of wreck tends to carry
+const LOOT_T = {
+  pir: [['bolts', 6], ['tins', 5], ['tape', 4], ['dice', 3], ['cards', 3], ['pipe', 3], ['boot', 3], ['mug', 3], ['scrap', 6], ['wire', 6], ['board', 4], ['cool', 3], ['servo', 3], ['thr', 2], ['arms', 3], ['stim', 2], ['spice', 2], ['slugs', 2], ['lens', 2], ['cell', 2], ['blk', 1], ['holo', 1], ['medal', .4], ['idol', .15], ['map', .15]],
+  dom: [['bolts', 3], ['helm', 3], ['pad', 3], ['alloy', 6], ['wire', 5], ['board', 5], ['optic', 4], ['gyro', 4], ['servo', 3], ['cell', 3], ['lens', 3], ['plas', 3], ['nav', 2], ['parts', 3], ['data', 2], ['chip', 1.5], ['core', 1], ['shgen', 1], ['blk', 1.5], ['badge', .5], ['medal', .5], ['gem', .15]],
+  cap: [['alloy', 6], ['parts', 5], ['plas', 4], ['nav', 3], ['shgen', 3], ['cell', 4], ['optic', 3], ['data', 4], ['chip', 3], ['core', 2], ['blk', 2], ['arms', 3], ['badge', 1], ['medal', 1], ['idol', .4], ['map', .4], ['gem', .4]],
+  cache: [['scrap', 5], ['bolts', 4], ['toy', 3], ['helm', 3], ['pad', 3], ['mug', 2], ['wire', 4], ['board', 4], ['cool', 3], ['gyro', 3], ['thr', 3], ['cell', 2], ['holo', 2], ['nav', 2], ['blk', 2], ['lux', 2], ['med', 2], ['food', 2], ['spice', 1.5], ['badge', .7], ['idol', .3], ['map', .3], ['gem', .3]],
+};
+function rollTbl(t) { const T = LOOT_T[t] || LOOT_T.pir; let s = 0; for (const [, w] of T) s += w; let r = M.random() * s; for (const [k, w] of T) { r -= w; if (r <= 0) return k } return T[0][0] }
+function rollBox(t, n) { const o = {}; for (let i = 0; i < n; i++) { const k = rollTbl(t), q = COM[k].r >= 2 ? 1 : 1 + M.floor(M.random() * (COM[k].w <= .2 ? 4 : 2)); o[k] = (o[k] || 0) + q } return Object.entries(o) }
+
 // what each station pays (multiplier) and sells cheap: trade runs between systems pay off
 const MARKET = {
   haven_st: { pay: { data: 1.35, crys: 1.2, iron: 1.15, arms: .8 }, sell: { food: .7, med: .85 } },
@@ -29,8 +87,12 @@ const MODS = { gun: 'Gun Coupler', shd: 'Shield Cell', hull: 'Armour Weave', eng
 const MOD_TXT = { gun: 'damage', shd: 'shields', hull: 'hull', eng: 'speed', mis: 'missile damage' };
 if (!SAVE.cargo) SAVE.cargo = {}; if (!SAVE.mods) SAVE.mods = {};
 const modPct = k => SAVE.mods[k] ? SAVE.mods[k].pct / 100 : 0;
-const cargoUsed = () => Object.values(SAVE.cargo).reduce((a, b) => a + b, 0);
-const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) + 10 * (SAVE.upg.cargo || 0); // each Cargo Hold level adds 10 slots
+for (const k in SAVE.cargo) if (!COM[k]) delete SAVE.cargo[k];
+const cargoUsed = () => M.round(Object.entries(SAVE.cargo).reduce((a, [k, q]) => a + q * (COM[k] ? COM[k].w : 1), 0) * 100) / 100; // tonnes
+const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0); // tonnes: a big hold, and each Cargo Hold level adds 80 t
+const fmtT = t => (t < 10 ? M.round(t * 100) / 100 : M.round(t * 10) / 10).toLocaleString() + ' t';
+// add as much of an item as fits; returns how many went in
+function addCargo(k, q) { const room = cargoCap() - cargoUsed(), n = M.max(0, M.min(q, M.floor((room + 1e-6) / COM[k].w))); if (n > 0) SAVE.cargo[k] = (SAVE.cargo[k] || 0) + n; return n }
 
 // ----- pods -----
 const PODS = [];
@@ -40,19 +102,18 @@ const bandMats = {};
 function bandMat(c) { const k = c.join(); return bandMats[k] || (bandMats[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]).multiplyScalar(2), toneMapped: false })) }
 function dropPod(p, kind, data) {
   if (PODS.length > 60) { const i = PODS.findIndex(o => !o.cache); if (i >= 0) { scene.remove(PODS[i].m); PODS.splice(i, 1) } }
-  const c = kind === 'wpn' ? [1.6, .9, .2] : kind === 'mod' ? RAR[data.tier].v : kind === 'cash' ? [1, .85, .25] : COM[data.k].c;
+  const c = kind === 'wpn' ? [1.6, .9, .2] : kind === 'mod' ? RAR[data.tier].v : kind === 'cash' ? [1, .85, .25] : kind === 'box' ? (data.items.some(([k]) => COM[k].r >= 2) ? [.5, .7, 1.6] : [.5, 1.2, .9]) : COM[data.k].c;
   const g = new THREE.Group(); const body = new THREE.Mesh(podGeo, podMat); g.add(body);
   for (const y of [-.7, .7]) { const b = new THREE.Mesh(bandGeo, bandMat(c)); b.rotation.x = M.PI / 2; b.position.y = y; g.add(b) }
-  g.scale.setScalar(kind === 'wpn' ? 1.8 : kind === 'mod' ? 1.5 : 1.1); g.position.copy(p).add(_v1.set(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)));
+  g.scale.setScalar(kind === 'wpn' ? 1.8 : kind === 'mod' ? 1.5 : kind === 'box' ? 1.6 : 1.1); g.position.copy(p).add(_v1.set(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)));
   scene.add(g);
   const o = { m: g, kind, data, c, v: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(4, 14)), spin: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)), life: 120, pull: false };
   PODS.push(o); return o;
 }
 function lootFor(s) {
-  const fac = s.fac, n = fac === 'dom' ? 2 : 1 + (M.random() < .5 ? 1 : 0);
+  const fac = s.fac === 'dom' ? 'dom' : 'pir';
   if (M.random() < .55) dropPod(s.pos, 'cash', { v: M.round(rnd(60, 160) / 10) * 10 });
-  const tbl = fac === 'dom' ? ['alloy', 'alloy', 'data', 'parts'] : ['scrap', 'scrap', 'arms', 'parts', 'alloy'];
-  for (let i = 0; i < n; i++) dropPod(s.pos, 'com', { k: pick(tbl), q: 1 + M.floor(M.random() * 3) });
+  dropPod(s.pos, 'box', { name: `${s.def.name} Wreck`, items: rollBox(fac, (fac === 'dom' ? 4 : 3) + M.floor(M.random() * 3)) }); // a wreck: a crate of mixed salvage
   if (M.random() < (fac === 'dom' ? .14 : .09)) dropPod(s.pos, 'mod', rollMod(0));
 }
 function rollMod(boost) {
@@ -63,7 +124,7 @@ function rollMod(boost) {
 function capLoot(pt) {
   capWorld(pt.cap, pt.off, _v2);
   const n = pt.kind === 'reactor' ? 10 : pt.kind === 'shield' ? 5 : 3;
-  for (let i = 0; i < n; i++) dropPod(_v2, 'com', { k: pick(['alloy', 'parts', 'data', 'data', 'arms']), q: 2 + M.floor(M.random() * 4) });
+  for (let i = 0; i < M.ceil(n / 2); i++) dropPod(_v2, 'box', { name: 'Capital Ship Salvage', items: rollBox('cap', 5 + M.floor(M.random() * 4)) });
   if (pt.kind !== 'turret') dropPod(_v2, 'mod', rollMod(pt.kind === 'reactor' ? .55 : .3));
   if (pt.kind === 'reactor') { const r = rollWeapon(); if (r) dropPod(_v2, 'wpn', r) }
   dropPod(_v2, 'cash', { v: pt.kind === 'reactor' ? 2500 : pt.kind === 'shield' ? 800 : 300 });
@@ -79,12 +140,12 @@ function updPods(dt) {
     o.m.rotation.x += o.spin.x * dt; o.m.rotation.y += o.spin.y * dt;
     if (P) {
       const d = o.m.position.distanceTo(P.pos);
-      const full = o.kind === 'com' && cargoUsed() >= cargoCap();
+      const full = (o.kind === 'com' || o.kind === 'box') && cargoCap() - cargoUsed() < .05;
       if (!o.pull && d < 260 + SAVE.upg.eng * 20 && !full) { o.pull = true; if (tractorSndT <= 0) { sfx('tractor', .35); tractorSndT = 1.2; say('loot') } }
       if (o.pull) {
         _v1.copy(P.pos).sub(o.m.position).normalize(); o.v.lerp(_v1.multiplyScalar(60 + (260 - M.min(260, d)) * 1.2 + P.spd), 1 - M.exp(-dt * 4));
         if (lines < 16) { trBuf.set([P.pos.x, P.pos.y - P.h * .3, P.pos.z, o.m.position.x, o.m.position.y, o.m.position.z], lines * 6); lines++ }
-        if (d < P.r + 3) { collect(o); scene.remove(o.m); PODS.splice(i, 1); continue }
+        if (d < P.r + 3) { if (collect(o)) { scene.remove(o.m); PODS.splice(i, 1); continue } o.pull = false; o.v.multiplyScalar(-.3) }
       } else o.v.multiplyScalar(M.exp(-dt * .4));
       if (full && d < 200 && !o.warned) { o.warned = true; banner('Cargo Hold Full', 'Sell at a station or upgrade your ship'); say('full') }
     }
@@ -100,14 +161,21 @@ function updPods(dt) {
 function collect(o) {
   sfx('pickup', .5, rnd(.95, 1.08));
   if (o.kind === 'cash') { SAVE.cash += o.data.v; feed(`<b>+${o.data.v} cr</b> Credit chip`) }
-  else if (o.kind === 'com') { const room = cargoCap() - cargoUsed(), q = M.min(room, o.data.q); if (q > 0) { SAVE.cargo[o.data.k] = (SAVE.cargo[o.data.k] || 0) + q; feed(`<b>+${q}</b> ${COM[o.data.k].n}`) } }
+  else if (o.kind === 'com') { const q = addCargo(o.data.k, o.data.q); if (q > 0) feed(`<b>+${q}</b> <span style="color:${RCOL[COM[o.data.k].r]}">${COM[o.data.k].n}</span>`); if (q < o.data.q) { o.data.q -= q; save(); return false } }
+  else if (o.kind === 'box') { // a wreck crate: take everything that fits, leave the rest floating
+    const got = [], left = [];
+    for (const [k, q] of o.data.items) { const n = addCargo(k, q); if (n) got.push([k, n]); if (n < q) left.push([k, q - n]) }
+    got.sort((a, b) => COM[b[0]].r - COM[a[0]].r).slice(0, 4).reverse().forEach(([k, n]) => feed(`<b>+${n}</b> <span style="color:${RCOL[COM[k].r]}">${COM[k].n}</span>`));
+    if (got.some(([k]) => COM[k].r >= 3)) { banner('Legendary Find', got.filter(([k]) => COM[k].r >= 3).map(([k]) => COM[k].n).join(', ')); sfx('alert', .6) }
+    if (left.length) { o.data.items = left; save(); if (!o.warned) { o.warned = true; banner('Cargo Hold Full', 'Sell at a station or upgrade your hold'); say('full') } return false }
+  }
   else if (o.kind === 'wpn') collectWeapon(o.data);
   else if (o.kind === 'mod') {
     const m = o.data, cur = SAVE.mods[m.k];
     if (!cur || m.pct > cur.pct) { SAVE.mods[m.k] = m; banner(`${m.name}`, `Equipped: +${m.pct}% ${MOD_TXT[m.k]}`); sfx('alert', .55); say('mod'); applyMods() }
     else { const v = 150 * (m.tier + 1); SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${m.name}`) }
   }
-  save();
+  save(); return true;
 }
 function applyMods() { if (!PLAYER) return; const st = playerStats(); const f = PLAYER.hp / PLAYER.hpMax; PLAYER.shMax = st.sh; PLAYER.hpMax = st.hp; PLAYER.hp = M.min(st.hp, st.hp * f) }
 // salvage caches: wreckage left drifting around each system, worth a detour
@@ -120,7 +188,7 @@ function spawnCaches(id) {
   for (const p of pts.sort(() => M.random() - .5).slice(0, 4)) {
     const n = 2 + (M.random() < .5 ? 1 : 0);
     for (let i = 0; i < n; i++) {
-      const roll = M.random(), wr = roll < .05 ? rollWeapon() : null, o = wr ? dropPod(p, 'wpn', wr) : roll < .14 ? dropPod(p, 'mod', rollMod(.2)) : roll < .4 ? dropPod(p, 'cash', { v: M.round(rnd(150, 400) / 10) * 10 }) : dropPod(p, 'com', { k: pick(tbl), q: 2 + M.floor(M.random() * 3) });
+      const roll = M.random(), wr = roll < .05 ? rollWeapon() : null, o = wr ? dropPod(p, 'wpn', wr) : roll < .14 ? dropPod(p, 'mod', rollMod(.2)) : roll < .4 ? dropPod(p, 'cash', { v: M.round(rnd(150, 400) / 10) * 10 }) : dropPod(p, 'box', { name: 'Salvage Cache', items: rollBox('cache', 4 + M.floor(M.random() * 4)) });
       o.cache = true; o.life = 1e9; o.v.multiplyScalar(.15); o.m.scale.multiplyScalar(1.4);
     }
   }

@@ -81,6 +81,7 @@ function updPlayer(dt) {
   if (IN.boost && P.boosting && !P.wasBoost) sfx('boost', .5); P.wasBoost = P.boosting;
   // targeting
   if (PRESS.has('tgt')) cycleTarget();
+  if (PRESS.has('sub')) cycleSub();
   if (GAME.tgt && (GAME.tgt.alive === false || (GAME.tgt.pos || GAME.tgt.wpos).distanceTo(P.pos) > 5000)) GAME.tgt = null;
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
@@ -88,7 +89,7 @@ function updPlayer(dt) {
   // auto fire: guns open up whenever the target sits in your sights
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1450) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150) { IN.fire = true; P.autoF = true } // auto-fire only inside gun range
   // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
   if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
   // guns
@@ -165,8 +166,17 @@ function targetables(rocks) {
   if (rocks && CUR) for (const F of CUR.fields) { for (const rk of F.rocks) if ((rk.rich || rk.vol) && !rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1600 * 1600) out.push(rk); }
   if (rocks) for (const rk of CHUNKS) if (!rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1200 * 1200) out.push(rk);
   baseTargets(out);
-  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (p.alive && !(p.kind === 'reactor' && capShieldsUp(c))) { capWorld(c, p.off, p.wpos); out.push(p) }
+  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (p.alive && !(p.kind === 'reactor' && capShieldsUp(c))) { capWorld(c, p.off, p.wpos); if (p.wpos.distanceToSquared(PLAYER.pos) < 2200 * 2200 && partVisible(c, p, PLAYER.pos)) out.push(p) } // hardpoints only count once you're close enough to shoot them, and only ones the hull isn't hiding
   return out;
+}
+// FreeSpace-style subsystem targeting: B steps through the parts of the capital ship you're facing
+function cycleSub() {
+  let c = GAME.tgt && GAME.tgt.cap;
+  if (!c) { let bd = 1e12; for (const o of CAPS) if (o.team === 1 && o.alive && !o.dying) { const d = o.pos.distanceToSquared(PLAYER.pos); if (d < bd) { bd = d; c = o } } }
+  if (!c) return;
+  const order = ['beam', 'flak', 'turret', 'shield', 'reactor'], parts = c.parts.filter(p => p.alive && !(p.kind === 'reactor' && capShieldsUp(c)) && (capWorld(c, p.off, p.wpos), partVisible(c, p, PLAYER.pos))).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.big - a.big);
+  if (!parts.length) return;
+  const i = parts.indexOf(GAME.tgt); GAME.tgt = parts[(i + 1) % parts.length]; GAME.tgtAuto = false; capWorld(c, GAME.tgt.off, GAME.tgt.wpos); sfx('click', .45);
 }
 function cycleTarget() {
   const fw = fwdOf(PLAYER, _v4).clone(), list = targetables(true).map(t => { const tp = t.pos || t.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); return { t, a: M.acos(clamp(fw.dot(_v1.divideScalar(d)), -1, 1)) + d / 8000 } }).sort((a, b) => a.a - b.a);
@@ -182,7 +192,7 @@ function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; cons
 function updPip(dt) {
   const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) for (const t of targetables()) {
-    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1800) continue;
+    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1300) continue; // only lock what your guns can reach
     const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
     if (d < bd) { bd = d; best = t; bx = x; by = y }
   }
@@ -243,13 +253,13 @@ function updHud(dt) {
   hudT -= dt; msgT -= dt; if (msgT <= 0) $('msg').classList.remove('on');
   HUDS.misWarn = MISSILES.some(k => k.tgt === P && !k.lost) ? 1 : 0;
   $('lock').classList.toggle('hide', !HUDS.misWarn);
-  elSh.style.transform = `scaleX(${P.sh / P.shMax})`; elHp.style.transform = `scaleX(${M.max(0, P.hp) / P.hpMax})`; elBs.style.transform = `scaleX(${P.boost})`;
+  elSh.style.transform = `scaleX(${P.sh / P.shMax})`; elHp.style.transform = `scaleX(${M.max(0, P.hp) / P.hpMax})`; elBs.style.transform = `scaleX(${P.boost})`; elBs.classList.toggle('lock', !!P.boostLock);
   const lowHp = P.hp < P.hpMax * .3; $('hpB').classList.toggle('low', lowHp); $('hpB').parentNode.classList.toggle('low', lowHp);
   $('shV').textContent = M.round(100 * P.sh / P.shMax); $('hpV').textContent = M.max(0, M.round(100 * P.hp / P.hpMax));
   if (hudT <= 0) {
     hudT = .15;
     $('cash').textContent = fmt(SAVE.cash) + ' cr';
-    $('kMis').textContent = P.misN; $('kCar').textContent = cargoUsed() + '/' + cargoCap(); $('kNano').textContent = SAVE.nano; $('kBat').textContent = SAVE.bat;
+    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; $('kNano').textContent = SAVE.nano; $('kBat').textContent = SAVE.bat;
     $('bMisN').textContent = P.misN; $('bRepN').textContent = SAVE.nano + SAVE.bat;
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = $('stat').getBoundingClientRect(), cb = $('bCruise'), top = M.round(sb.bottom + 10) + 'px'; if (sb.height && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
@@ -258,7 +268,7 @@ function updHud(dt) {
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse);
   }
-  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt);
+  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
 }
 $('ctxB').addEventListener('click', () => PRESS.add('ctx'));
 // button hints along the bottom, in the words of whatever you're holding
@@ -303,7 +313,7 @@ function arrowFree(x, y, behind, min) { const a = M.atan2((behind && M.abs(x - W
 function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.shadowColor = '#000d'; oc.shadowBlur = 4; oc.shadowOffsetY = 1; oc.fillStyle = col; oc.fillText(txt, x, y); oc.shadowColor = 'transparent'; oc.shadowBlur = 0; oc.shadowOffsetY = 0; oc.globalAlpha = 1 }
 // labels only show for things near the crosshair (or close by), so the screen stays clear
 const inFocus = (x, y) => M.hypot(x - W / 2, y - H / 2) < M.min(W, H) * .2;
-function podLabel(o) { return o.kind === 'wpn' ? WPN[o.data.k].n : o.kind === 'cash' ? `${o.data.v} cr` : o.kind === 'mod' ? o.data.name : COM[o.data.k].n }
+function podLabel(o) { return o.kind === 'wpn' ? WPN[o.data.k].n : o.kind === 'cash' ? `${o.data.v} cr` : o.kind === 'mod' ? o.data.name : o.kind === 'box' ? `${o.data.name} · ${o.data.items.length} items` : COM[o.data.k].n }
 // points of interest, loot and rocks worth shooting
 function drawMarks(P) {
   oc.font = '600 13px "Exo 2"'; oc.textAlign = 'center';
@@ -364,6 +374,9 @@ function drawMarks(P) {
 function drawOverlay() {
   oc.clearRect(0, 0, W, H);
   const P = PLAYER; if (!P || GAME.mode === 'title') return;
+  if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
+  if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
   if (!P.alive || GAME.jump || GAME.dock) return;
   oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
@@ -383,21 +396,28 @@ function drawOverlay() {
     else { oc.beginPath(); oc.arc(x, y - r - 7, 3, 0, TAU); oc.stroke() }
     oc.globalAlpha = 1;
   }
-  // capital ship objective markers
-  const arrowed = new Set();
+  // capital ship markers: from afar, one marker for the whole ship so you can see it; hardpoint markers only appear once you're in gun range
+  const arrowed = new Set(), HP_RANGE = 1900;
   for (const c of CAPS) {
-    if (!c.alive || c.dying) continue;
+    if (!c.alive || c.dying || c.team !== 1) continue;
+    const cd = c.pos.distanceTo(P.pos);
+    if (cd - c.L * .5 > HP_RANGE) {
+      const [x, y, on, bh] = proj(c.pos);
+      if (!on) { edgeArrow(x, y, bh, '#ff7a6a', c.name.replace('Dominion Warship ', '')); continue }
+      oc.fillStyle = '#ff7a6a'; oc.fillText(`${c.name} · Hull ${M.ceil(c.hull / c.hullMax * 100)}% · ${fmtD(cd)}`, x, y - 20);
+      continue;
+    }
     for (const p of c.parts) {
-      if (!p.alive || p.kind === 'turret' && c.team === 0) continue; capWorld(c, p.off, p.wpos);
+      if (!p.alive) continue; capWorld(c, p.off, p.wpos);
       const [x, y, on, bh] = proj(p.wpos); const d = p.wpos.distanceTo(P.pos);
-      const col = c.team === 1 ? (p.kind === 'reactor' ? (capShieldsUp(c) ? '#7fd8ff' : '#ffbf3c') : p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a') : '#5fe0ff';
-      if (!on) { if (c.team === 1 && p.kind !== 'turret' && !(p.kind === 'reactor' && capShieldsUp(c)) && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, p.kind === 'shield' ? 'Shield Gen' : 'Reactor'); continue }
-      if (d > 6000) continue;
+      if (d > HP_RANGE || !partVisible(c, p, P.pos)) continue; // hidden behind the hull: no marker
+      const col = p.kind === 'reactor' ? (capShieldsUp(c) ? '#7fd8ff' : '#ffbf3c') : p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
+      if (!on) { if (p.kind !== 'turret' && !(p.kind === 'reactor' && capShieldsUp(c)) && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, p.kind === 'shield' ? 'Shield Gen' : partName(p)); continue }
       oc.strokeStyle = col; oc.fillStyle = col;
-      const s = p.kind === 'turret' ? 7 : 11;
+      const s = p.kind === 'turret' || p.kind === 'flak' ? 7 : 11;
       oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
-      if (p.kind !== 'turret' || d < 1600) { oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * p.hp / p.hpMax, 4) }
-      if (p.kind !== 'turret' && d < 3200 && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText((p.kind === 'shield' ? 'Shield Gen' : capShieldsUp(c) ? 'Reactor (Shielded)' : 'Reactor') + ' · ' + fmtD(d), x, y - s - 6) }
+      oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * p.hp / p.hpMax, 4);
+      if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText((p.kind === 'reactor' && capShieldsUp(c) ? 'Reactor (Shielded)' : partName(p)) + ' · ' + fmtD(d), x, y - s - 6) }
     }
   }
   // waypoint
@@ -423,8 +443,9 @@ function drawOverlay() {
       if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = '400 12px Orbitron'; oc.fillText('LOCKED', x, y + r + 34) } }
       // name and bars
       oc.font = '600 12px "Exo 2"'; oc.fillStyle = '#fff';
-      const nm = t.isRock ? t.name : t.pos ? t.name : t.kind === 'turret' ? 'Turret' : t.kind === 'shield' ? 'Shield Generator' : 'Reactor';
+      const nm = t.isRock ? t.name : t.pos ? t.name : partName(t);
       oc.fillText(`${nm} · ${fmtD(d)}`, x, y - r - 18);
+      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = '600 10px "Exo 2"'; oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = '600 12px "Exo 2"' }
       if (t.shMax) { oc.fillStyle = '#0009'; oc.fillRect(x - 30, y - r - 13, 60, 7); oc.fillStyle = '#5fe0ff'; oc.fillRect(x - 30, y - r - 13, 60 * t.sh / t.shMax, 3); oc.fillStyle = '#8ff0b0'; oc.fillRect(x - 30, y - r - 9, 60 * M.max(0, t.hp) / t.hpMax, 3) }
       // lead pip: aim here
       const lp = leadPoint(t), [lx, ly, lon] = proj(lp);
@@ -522,7 +543,7 @@ function drawCockScreen() {
   bar(34, 'SHIELD', P.sh / P.shMax, '#47d7ff'); bar(74, 'HULL', P.hp / P.hpMax, P.hp < P.hpMax * .3 ? '#ff5a4a' : '#6ff0a0'); bar(114, 'BOOST', P.boost, '#ffbf3c');
   x.fillStyle = '#47d7ff'; x.font = '400 54px Orbitron'; x.textAlign = 'center'; x.fillText(M.round(P.vel.length()), 450, 100); x.font = '600 20px "Exo 2"'; x.fillStyle = '#8ea3bd'; x.fillText('M/S', 450, 128);
   const t = GAME.tgt; x.textAlign = 'left';
-  if (t) { const nm = t.pos ? t.name : t.kind === 'shield' ? 'Shield Generator' : t.kind === 'reactor' ? 'Reactor' : 'Turret'; x.fillStyle = '#ff7a6a'; x.font = '400 22px Orbitron'; x.fillText('TARGET', 560, 48); x.font = '600 20px "Exo 2"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px Orbitron'; x.fillText('LOCKED', 560, 140) } }
+  if (t) { const nm = t.pos ? t.name : partName(t); x.fillStyle = '#ff7a6a'; x.font = '400 22px Orbitron'; x.fillText('TARGET', 560, 48); x.font = '600 20px "Exo 2"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px Orbitron'; x.fillText('LOCKED', 560, 140) } }
   else { x.fillStyle = '#4a5a70'; x.font = '600 20px "Exo 2"'; x.fillText('NO TARGET', 560, 90) }
   x.fillStyle = '#8ea3bd'; x.font = '600 18px "Exo 2"'; x.fillText(`MSL ${P.misN}`, 24, 172);
   cockTex.needsUpdate = true;

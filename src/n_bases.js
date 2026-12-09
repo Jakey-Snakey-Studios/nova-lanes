@@ -61,7 +61,7 @@ function baseDestroyed(B) {
   SAVE.cash += cash; gainXP(big ? 1500 : 600); repAdd({ pir: big ? -15 : -10, coal: big ? 12 : 8 }); save();
   if (SAVE.mission && SAVE.mission.kind === 'raid' && SAVE.mission.base === B.b.id) setTimeout(completeMission, 2500);
   banner(`${B.b.name} Destroyed`, `+${fmt(cash)} credits · grab the loot`); say('cruiser_kill', true);
-  for (let i = 0; i < (big ? 8 : 5); i++) dropPod(B.b.pos, 'com', { k: pick(['arms', 'parts', 'data', 'lux', 'gold']), q: 2 + M.floor(M.random() * 4) });
+  for (let i = 0; i < (big ? 4 : 2); i++) dropPod(B.b.pos, 'box', { name: 'Pirate Stash', items: rollBox(i ? 'pir' : 'cap', 6 + M.floor(M.random() * 4)) });
   dropPod(B.b.pos, 'mod', rollMod(big ? .6 : .35)); if (big) dropPod(B.b.pos, 'mod', rollMod(.5));
   if (big || M.random() < .5) { const r = rollWeapon(); r && dropPod(B.b.pos, 'wpn', r) }
   for (const s of SHIPS_LIVE) if (s.tag === 'base' && s.alive) s.tag = 'enc';

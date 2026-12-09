@@ -325,6 +325,16 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .btn{white-space:nowrap;padding-left:24px;padding-right:24px}.btn.sm{padding-left:20px;padding-right:20px}.mis .row .btn{flex-shrink:0}.mis .row{flex-wrap:wrap;row-gap:4px}.mis .row .btn{margin-left:auto}.short .mis .btn.sm{padding-left:16px;padding-right:16px}.mis .pay{white-space:nowrap}.short .misg .pay{font-size:13px}.short .up .btn.sm{padding-left:16px;padding-right:16px}
 .up h3{align-items:flex-start;gap:6px}.up h3 .mut{white-space:nowrap;flex-shrink:0;font-size:.85em;padding-top:1px}.up .btn{width:100%;margin-top:auto}.us{display:none}.short .ul{display:none}.short .us{display:inline}
 .mis .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.mis .kv>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}.mis .kv .btn.sm{min-height:30px;font-size:12.5px;padding:3px 14px}.short .mis .kv{font-size:12.5px;padding:3px 0}.short .mis .kv .btn.sm{min-height:28px;font-size:11.5px;padding:2px 12px}
+.hold{border:1px solid var(--line);background:#0c172bcc;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.holdHead{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 10px}.holdHead h3{font-size:15px}.holdHead .mut{text-align:right;font-size:13px}.wbar{grid-column:1/-1;height:6px;background:#ffffff14}.wbar i{display:block;height:100%;background:linear-gradient(90deg,#47d7ff,#ffbf3c)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{font:500 12.5px 'Exo 2';color:var(--mut);background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:4px 11px;min-height:28px;cursor:pointer}.chip.on{color:#04121c;background:var(--cy);border-color:var(--cy)}
+.inv{display:flex;flex-direction:column}.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff0d}
+.itN{font-size:14px;line-height:1.25;min-width:0}.itN small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itB{display:flex;align-items:center;gap:6px;white-space:nowrap}.itB .btn.sm{min-height:30px;font-size:12px;padding:3px 13px}.holdFoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#station .cbody:has(.hold){display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:9px;align-content:start}.buy{align-self:start}
+#station.side .cbody:has(.hold),.short #station .cbody:has(.hold){grid-template-columns:1fr}
+.short .itN{font-size:12.5px}.short .itN small{font-size:11px}.short .itB .btn.sm{min-height:28px;font-size:11px;padding:2px 11px}.short .chip{font-size:11.5px;min-height:26px;padding:3px 9px}
+#bsB .lock{background:#ff5a4a!important;opacity:.8}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -498,7 +508,7 @@ const KEY = {}, IN = { pitch: 0, yaw: 0, roll: 0, fire: false, boost: false, slo
 const PRESS = new Set(); // one-shot actions
 addEventListener('keydown', e => {
   if (e.repeat) return; KEY[e.code] = true; if (DEV === 'pad' || DEV === 'touch') DEV = IS_PC ? 'mouse' : DEV;
-  const map = { KeyE: 'mis', KeyQ: 'mis', KeyX: 'evade', KeyR: 'rep', KeyH: 'hero', KeyT: 'tgt', Tab: 'tgt', KeyZ: 'cruise', KeyF: 'ctx', KeyM: 'map', KeyV: 'view', Escape: 'pause', KeyP: 'pause', Enter: 'ctx', KeyC: 'evade' };
+  const map = { KeyE: 'mis', KeyQ: 'mis', KeyX: 'evade', KeyR: 'rep', KeyH: 'hero', KeyT: 'tgt', KeyB: 'sub', Tab: 'tgt', KeyZ: 'cruise', KeyF: 'ctx', KeyM: 'map', KeyV: 'view', Escape: 'pause', KeyP: 'pause', Enter: 'ctx', KeyC: 'evade' };
   if (map[e.code]) { PRESS.add(map[e.code]); e.preventDefault() }
   if (e.code === 'Space') e.preventDefault();
 });
@@ -576,7 +586,7 @@ function gatherInput(dt) {
 
 // ================= audio =================
 let AC = null, SFXG = null, MUSG = null; const BUF = {};
-const SFX_LIST = ['laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
+const SFX_LIST = ['bcharge', 'beamfire', 'capboom', 'breakup', 'flak', 'laser', 'elaser', 'cannon', 'missile', 'boom', 'bigboom', 'crash', 'flyby', 'plasmaby', 'boost', 'vortex', 'lane', 'whoosh', 'shield', 'hull', 'alarm', 'click', 'beep', 'alert', 'beam', 'v_hostile', 'v_territory', 'v_target', 'v_denied', 'v_repair', 'v_await', 'caphit', 'kill', 'engloop', 'humloop', 'cruiseon', 'uiswoosh', 'pickup', 'tractor', 'droidui', 'zoom'];
 async function loadSfx(onp) {
   let n = 0; const raw = {};
   await Promise.all(SFX_LIST.map(async k => { try { raw[k] = await (await fetch('sfx/' + k + '.mp3')).arrayBuffer() } catch (e) { } onp && onp(++n / SFX_LIST.length) }));
@@ -595,12 +605,13 @@ function unlockAudio() {
 }
 addEventListener('touchend', unlockAudio, { passive: true }); addEventListener('click', unlockAudio); addEventListener('keydown', unlockAudio);
 const lastPlay = {};
+const SND_FAR = { beamfire: 9000, bcharge: 5000, capboom: 20000, breakup: 12000, bigboom: 6000, flak: 3000 };
 function sfx(k, vol = 1, rate = 1, pos = null, minGap = 0) {
   if (!AC || !BUF[k] || AC.state !== 'running') return;
   if (pos && GAME.docked) return; // inside the hangar: the fight outside is silent
   const now = AC.currentTime; if (minGap && lastPlay[k] && now - lastPlay[k] < minGap) return; lastPlay[k] = now;
   let v = vol;
-  if (pos) { const d = pos.distanceTo(cam.position); v *= clamp(1 - d / 2600, 0, 1) ** 1.6; if (v < .02) return }
+  if (pos) { const d = pos.distanceTo(cam.position), far = SND_FAR[k] || 2600; v *= clamp(1 - d / far, 0, 1) ** 1.6; if (v < .02) return } // big events carry: you hear a beam or a dying warship from kilometres away
   const s = AC.createBufferSource(); s.buffer = BUF[k]; s.playbackRate.value = rate * rnd(.96, 1.04);
   const g = AC.createGain(); g.gain.value = v; s.connect(g);
   if (pos && AC.createStereoPanner) { const p = AC.createStereoPanner(); _v1.copy(pos).applyMatrix4(cam.matrixWorldInverse); p.pan.value = clamp(_v1.x / (M.abs(_v1.z) + 80), -.8, .8); g.connect(p); p.connect(SFXG) } else g.connect(SFXG);
@@ -1073,26 +1084,27 @@ function detailMaps(img) {
   return { n: mk(n), r: mk(r) };
 }
 const RIM = { value: new THREE.Color(.4, .7, 1) };
-function shipMat(tex) {
-  if (SHIPMAT[tex]) return SHIPMAT[tex];
+function shipMat(tex, det = .16, cap = 0) {
+  const key = tex + (cap ? '_cap' + det.toFixed(3) : ''); if (SHIPMAT[key]) return SHIPMAT[key];
   const t = TEX[tex], dm = t.image ? detailMaps(t.image) : null;
   const m = new THREE.MeshPhysicalMaterial({ map: t, metalness: .42, roughness: 1, roughnessMap: dm && dm.r, normalMap: dm && dm.n, normalScale: new THREE.Vector2(.9, .9), clearcoat: .35, clearcoatRoughness: .28, envMapIntensity: 1.05, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .02 });
   // rim light: a thin glow of nebula colour around the silhouette so ships pop off the background
   // hull detail: a tiled plating texture projected onto the model from three sides (no UVs needed), used as
   // fine bump, a little colour variation and roughness, so the flat palette paint reads as panelled metal
   m.onBeforeCompile = sh => {
-    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: .16 };
+    sh.uniforms.rimCol = RIM; sh.uniforms.detTex = { value: TEX.plates_c }; sh.uniforms.detScale = { value: det }; sh.uniforms.detAmp = { value: cap ? .1 : .35 }; sh.uniforms.rimK = { value: cap ? .1 : .28 };
     sh.vertexShader = 'varying vec3 vOP; varying vec3 vON;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOP = position; vON = normal;');
-    sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale; varying vec3 vOP; varying vec3 vON;\n' +
+    sh.fragmentShader = 'uniform vec3 rimCol; uniform sampler2D detTex; uniform float detScale, detAmp, rimK; varying vec3 vOP; varying vec3 vON;\n' +
       'float detH(){ vec3 w = pow(abs(normalize(vON)), vec3(4.)); w /= (w.x + w.y + w.z); vec3 p = vOP * detScale;' +
       ' float a = dot(texture2D(detTex, p.yz).rgb, vec3(.33)), b = dot(texture2D(detTex, p.xz).rgb, vec3(.33)), c = dot(texture2D(detTex, p.xy).rgb, vec3(.33)); return a * w.x + b * w.y + c * w.z; }\n' +
       sh.fragmentShader
         .replace('#include <map_fragment>', '#include <map_fragment>\n float dH = detH(); diffuseColor.rgb *= mix(.9, 1.05, smoothstep(.25, .65, dH));')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * mix(1.1, .88, dH), .12, 1.);')
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(dH), hy = dFdy(dH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec3 grad = sign(det) * (hx * r1 + hy * r2) * .35; normal = normalize(abs(det) * normal - grad); }')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n totalEmissiveRadiance += rimCol * rimF * .28;');
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(dH), hy = dFdy(dH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec3 grad = sign(det) * (hx * r1 + hy * r2) * detAmp; normal = normalize(abs(det) * normal - grad); }')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n totalEmissiveRadiance += rimCol * rimF * rimK;' + (cap ? `\n { vec3 w2 = pow(abs(normalize(vON)), vec3(6.)); w2 /= (w2.x + w2.y + w2.z); vec3 q = vOP * detScale * vec3(7., 12., 7.); vec3 cl = floor(q), fq = fract(q); float r = fract(sin(dot(cl, vec3(12.9898, 78.233, 37.719))) * 43758.5453); float win = step(.2, fq.x) * step(fq.x, .8) * step(.3, fq.y) * step(fq.y, .7) * step(.2, fq.z) * step(fq.z, .8); float side = 1. - w2.y; totalEmissiveRadiance += vec3(1., .8, .55) * step(.955, r) * win * side * 2.6; totalEmissiveRadiance += vec3(.35, .75, 1.) * step(.992, r) * win * side * 3.; }` : ''));
   };
-  return SHIPMAT[tex] = m;
+  if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
+  return SHIPMAT[key] = m;
 }
 // engine nozzles per model, measured from rear renders: [x, y, z] as fractions of width, height, length, and nozzle radius as a fraction of width
 const ENG = {"Bob":[[0.1,-0.15,-0.283,0.05],[-0.1,-0.15,-0.283,0.05]],"Challenger":[[0,-0.05,-0.491,0.07]],"Corsair":[[0.05,0.1,-0.496,0.025],[-0.05,0.1,-0.495,0.025],[0.05,-0.4,-0.496,0.025],[-0.05,-0.4,-0.495,0.025]],"Delta":[[0.1,0.03,-0.463,0.045],[-0.1,0.03,-0.463,0.045],[0.33,0.13,-0.446,0.04],[-0.33,0.13,-0.446,0.04],[0.39,-0.12,-0.447,0.04],[-0.39,-0.12,-0.447,0.04]],"Dispatcher":[[0.06,-0.08,-0.437,0.045],[-0.06,-0.08,-0.437,0.045]],"Executioner":[[0.1,0.0,-0.478,0.05],[-0.1,0.0,-0.478,0.05],[0.46,0.03,-0.5,0.045],[-0.46,0.03,-0.5,0.045]],"Insurgent":[[0.13,-0.07,-0.442,0.07],[-0.13,-0.07,-0.442,0.07],[0.46,-0.25,-0.41,0.045],[-0.46,-0.25,-0.41,0.045]],"Lancer":[[0.09,-0.1,-0.439,0.045],[-0.09,-0.1,-0.437,0.045]],"Northstar":[[0,-0.05,-0.5,0.05]],"Omen":[[0,-0.25,-0.44,0.06]],"Pancake":[[0.05,-0.1,-0.441,0.04],[-0.05,-0.1,-0.441,0.04]],"Reaper":[[0.11,-0.02,-0.496,0.04],[-0.11,-0.02,-0.496,0.04]],"Spitfire":[[0.42,0.27,-0.386,0.06],[-0.42,0.27,-0.386,0.06],[0.42,-0.27,-0.381,0.06],[-0.42,-0.27,-0.381,0.06]],"Striker":[[0,0.1,-0.472,0.05],[0.27,-0.1,-0.353,0.04],[-0.27,-0.1,-0.353,0.04]],"Wraith":[[0.05,0,-0.375,0.03],[-0.05,0,-0.375,0.03]],"Zenith":[[0.17,-0.03,-0.482,0.055],[-0.17,-0.03,-0.482,0.055]]};
@@ -1166,7 +1178,10 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   if (s.cap) top = s.cap;
   let want = top * thr;
   s.boosting = false;
-  if (boost && s.boost > .02) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28) } else s.boost = M.min(1, s.boost + dt * .14);
+  // run the tank dry and the booster locks until it has refilled a third AND you've let go: no stuttering on/off while the button is held
+  if (s.boost <= .005) s.boostLock = true;
+  if (s.boostLock && s.boost >= .33 && !boost) s.boostLock = false;
+  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : 1.1) : 1.4)));
   const fw = fwdOf(s, _v3);
@@ -1226,14 +1241,14 @@ function updBolts(dt) {
     let hit = false;
     if (b.life <= 0) { BOLTS.splice(i, 1); continue }
     // ships
-    for (let j = 0; j < SHIPS_LIVE.length && !hit; j++) {
+    for (let j = 0; j < SHIPS_LIVE.length && !hit && !b.ghost; j++) {
       const s = SHIPS_LIVE[j]; if (s.team === b.team || s === b.owner || !s.alive) continue;
       if (b.team !== 0 && s.team === 2 && b.owner && !b.owner.hostileTrd) continue;
       const t = segSphere(b.p, b.d, step, s.pos, s.r * (s.player ? .8 : b.owner && b.owner.player ? 1.45 : 1.15));
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); damageShip(s, b.ion ? b.dmg * (s.sh > 0 ? b.ion[0] : b.ion[1]) : b.dmg, b.owner, _v2); if (b.knock && s.alive) { s.vel.addScaledVector(b.d, 40); _q1.setFromEuler(_e1.set(rnd(-.12, .12), rnd(-.12, .12), rnd(-.2, .2))); s.q.multiply(_q1) } hit = true }
     }
     // capital ship parts and station turrets
-    if (!hit) hit = capHit(b, step);
+    if (!hit && !b.ghost) hit = capHit(b, step);
     if (!hit) hit = baseBolt(b, step);
     // obstacles (stations, gates, big rocks)
     if (!hit) for (let j = 0; j < OBST.length; j++) {
@@ -1682,17 +1697,17 @@ const capPartMat = () => new THREE.MeshStandardMaterial({ color: 0x8090a0, metal
 function buildCap(o) {
   const def = o.team === 1 ? { model: 'Imperial', tex: 'imperial_red', len: 560 } : { model: 'Insurgent', tex: 'insurgent_blue', len: 470 };
   const p = PROTO[def.model + def.len] || prepModel(def.model, def.len);
-  const m = p.g.clone(true), mat = shipMat(def.tex);
+  const L0 = def.len / p.g.children[0].scale.z, m = p.g.clone(true), mat = shipMat(def.tex, def.len / 22 / L0, 1); // one plating tile per ~22 m of hull
   m.traverse(c => { if (c.isMesh) c.material = mat });
   const g = new THREE.Group(); g.add(m); g.position.copy(o.pos); g.lookAt(o.look); scene.add(g);
   const w = p.w, h = p.h, L = p.l;
-  const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5 };
+  const c = { g, pos: g.position, q: g.quaternion, team: o.team, name: o.name, w, h, L, alive: true, parts: [], spheres: [], beamT: rnd(1, 3), dying: 0, vel: V3(), r: L * .5, hullObj: m };
   for (let i = 0; i < 5; i++) { const z = -L * .4 + i * L * .2; c.spheres.push({ off: V3(0, 0, z), r: (i === 4 ? .32 : .46) * w }) }
-  const add = (kind, off, hp, obj, r) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { obj.position.copy(off); g.add(obj) } c.parts.push(pt); return pt };
+  const add = (kind, off, hp, obj, r, dir) => { const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: o.team, alive: true, cd: rnd(0, 1), name: o.name }; if (obj) { const mg = mountPart(c, obj, off, dir); pt.mount = mg; pt.off = mg.position.clone().add(V3(0, r * .5, 0).applyQuaternion(mg.quaternion)) } c.parts.push(pt); return pt };
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];
-  for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 7 : 6); add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
+  for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
   if (o.team === 1) {
     // two shield generator domes
     for (const x of [-.2, .2]) {
@@ -1705,7 +1720,7 @@ function buildCap(o) {
     const rc = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshStandardMaterial({ color: 0x331a10, emissive: 0xff7a2a, emissiveIntensity: 2.2 })); rc.add(core);
     const cage = new THREE.Mesh(new THREE.TorusGeometry(28, 4, 8, 24), MAT.hullDark); rc.add(cage); const cage2 = cage.clone(); cage2.rotation.y = M.PI / 2; rc.add(cage2);
-    c.reactor = add('reactor', V3(0, h * .05, -L * .52), 1400, rc, 30);
+    c.reactor = add('reactor', V3(0, h * .05, -L * .5), 1400, rc, 30, V3(0, 0, -1));
     // energy bubble over the reactor while shields are up
     c.bubble = new THREE.Mesh(new THREE.SphereGeometry(46, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.4), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     c.bubble.position.copy(c.reactor.off); g.add(c.bubble);
@@ -1713,6 +1728,7 @@ function buildCap(o) {
   // hangar glow (fighters launch from here)
   const hang = new THREE.Mesh(new THREE.PlaneGeometry(w * .3, h * .22), o.team === 1 ? MAT.glowR : MAT.glowC); hang.position.set(0, -h * .2, L * .1); hang.rotation.x = M.PI / 2; g.add(hang);
   c.hangar = V3(0, -h * .45, L * .1);
+  fsDress(c, o);
   CAPS.push(c);
   return c;
 }
@@ -1732,11 +1748,13 @@ function hitPart(pt, dmg, by, at) {
     if (by && by.player) onPartKill(pt);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
     if (pt.kind === 'shield' && !capShieldsUp(c)) { if (c.bubble) c.bubble.visible = false; GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    if (pt.kind === 'beam' || pt.kind === 'flak') { feed(`<b>${partName(pt)}</b> destroyed`); if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
     if (pt.kind === 'reactor') capDie(c, by);
   }
 }
 function capDie(c, by) {
-  c.dying = 6; GAME.onCapDie && GAME.onCapDie(c, by);
+  if (c.dying > 0) return;
+  c.dying = 7; sfx('breakup', .9, .7, c.pos); for (let i = 0; i < 8; i++) c.fires.push({ off: V3(rnd(-.4, .4) * c.w, rnd(-.3, .4) * c.h, rnd(-.5, .5) * c.L), t: 30 }); GAME.onCapDie && GAME.onCapDie(c, by);
 }
 // bolts vs capital ships
 function capHit(b, step) {
@@ -1750,7 +1768,7 @@ function capHit(b, step) {
     }
     for (const s of c.spheres) {
       capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (b.owner && b.owner.player) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
@@ -1780,12 +1798,12 @@ function updCaps(dt) {
   for (let ci = CAPS.length - 1; ci >= 0; ci--) {
     const c = CAPS[ci];
     if (c.dying > 0) {
-      c.dying -= dt; c.g.rotateZ(dt * .05); c.g.rotateX(dt * .02); c.pos.y -= dt * 8;
-      if (M.random() < dt * 9) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, rnd(-.3, .5) * c.h, rnd(-.5, .5) * c.L), _v1); boom(_v1, rnd(1.5, 3.5), M.random() < .5) }
-      if (c.dying <= 0) {
-        boom(c.pos, 9, true); for (let i = 0; i < 8; i++) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, 0, rnd(-.5, .5) * c.L), _v1); boom(_v1, 5, false) }
-        c.alive = false; scene.remove(c.g); CAPS.splice(ci, 1); addTrauma(.8);
-      }
+      // death throes: explosions race along the hull faster and faster, fires pour out, the ship lists and sinks
+      const k = 1 - c.dying / 7; c.dying -= dt; c.g.rotateZ(dt * .05 * (1 + k)); c.g.rotateX(dt * .02); c.pos.y -= dt * 8;
+      if (M.random() < dt * (6 + k * 26)) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, rnd(-.3, .5) * c.h, rnd(-.5, .5) * c.L), _v1); boom(_v1, rnd(1.5, 3.5) * (1 + k), M.random() < .35) }
+      for (const f of c.fires) if (M.random() < dt * 12) { capWorld(c, f.off, _v1); emit(_v1, _pv.set(rnd(-6, 6), rnd(4, 14), rnd(-6, 6)), rnd(.5, 1), 6, 18, [1.5, .55, .15], .9, .5) }
+      if (k > .5) addTrauma(dt * .2 * k);
+      if (c.dying <= 0) { capBreak(c); c.alive = false; scene.remove(c.g); CAPS.splice(ci, 1) }
       continue;
     }
     if (c.bubble) c.bubble.material.opacity = .16 + .08 * M.sin(performance.now() / 300);
@@ -1801,45 +1819,379 @@ function updCaps(dt) {
       pt.cd = c.team === 1 ? rnd(.55, .9) / DIFF().acc : rnd(.5, .8);
       const tof = M.sqrt(bd) / 600; _v1.copy(best.pos).addScaledVector(best.vel, tof * .85).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(best.player ? 14 : 8));
       _v2.copy(_v1).sub(pt.wpos).normalize();
-      if (pt.obj) { const lp = _v3.copy(_v1); pt.obj.parent.worldToLocal(lp); pt.obj.rotation.y = M.atan2(lp.x - pt.off.x, lp.z - pt.off.z) + (pt.yawOff || 0) }
+      if (pt.obj) { const lp = _v3.copy(_v1); pt.obj.parent.worldToLocal(lp); pt.obj.rotation.y = M.atan2(lp.x, lp.z) + (pt.yawOff || 0) }
       const dmg = c.team === 1 ? 12 * DIFF().dmg : 14;
       fireBolt(_v3.copy(pt.wpos).addScaledVector(_v2, 16), _v2, 600, c.team, dmg, null, c.team === 1 ? [1, .3, .2] : [.35, 1, .55], 2.2);
       sfx('cannon', .35, 1.1, pt.wpos, .1);
     }
-    // broadside duel between the cruisers (big bolts, for show)
-    c.beamT -= dt;
-    if (c.beamT <= 0) {
-      c.beamT = rnd(1.2, 2.6);
-      const foe = CAPS.find(o => o.team !== c.team && o.alive && !o.dying);
-      if (foe) {
-        capWorld(c, _v2.set(rnd(-.3, .3) * c.w, c.h * .3, rnd(-.3, .3) * c.L), _v1);
-        capWorld(foe, _v2.set(rnd(-.3, .3) * foe.w, rnd(-.2, .3) * foe.h, rnd(-.35, .35) * foe.L), _v3);
-        _v2.copy(_v3).sub(_v1).normalize();
-        fireBolt(_v1, _v2, 1200, c.team, 0, null, c.team === 1 ? [1, .25, .2] : [.3, 1, .5], 7);
-        sfx('cannon', .5, .7, _v1);
-      }
-    }
   }
 }
-function clearCaps() { for (const c of CAPS) scene.remove(c.g); CAPS.length = 0 }
+function clearCaps() { for (const c of CAPS) { scene.remove(c.g); for (const p of c.parts) if (p.spr) scene.remove(p.spr) } CAPS.length = 0; clearFS() }
+
+// ================= FreeSpace-style capital ships =================
+// Beam cannons that charge, fire and sweep across their target; flak guns that fill the air with bursts;
+// subsystems you can shoot off one by one; a hull that wears down; and deaths that burn, break the ship
+// in two, send out a shockwave and leave a debris field behind.
+renderer.localClippingEnabled = true;
+
+// ----- beam visuals: a white-hot core inside a coloured glow, with energy rippling along it -----
+const BEAM_VS = `varying vec3 vN, vV; varying vec2 vUv;
+  void main(){ vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); vUv = uv; gl_Position = projectionMatrix * viewMatrix * wp; }`;
+const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true); beamGeo.rotateX(M.PI / 2); beamGeo.translate(0, 0, .5);
+function beamMat(core) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uC: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 } },
+    vertexShader: BEAM_VS,
+    fragmentShader: `uniform vec3 uC; uniform float uA, uT, uL; varying vec3 vN, vV; varying vec2 vUv;
+      void main(){ float f = abs(dot(normalize(vN), normalize(vV)));
+        float ripple = .75 + .25 * sin(vUv.y * uL * .05 - uT * 38.) * sin(vUv.y * uL * .013 + uT * 11.);
+        float ends = smoothstep(0., .015, vUv.y) * smoothstep(1., .9, vUv.y);
+        ${core ? 'float a = smoothstep(.15, .95, f) * ends; vec3 c = mix(uC, vec3(2.6), .7);' : 'float a = pow(f, 1.6) * ends * ripple * .8; vec3 c = uC * 1.6;'}
+        a *= uA; gl_FragColor = vec4(c * a, a); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+const BEAMFX = [];
+for (let i = 0; i < 10; i++) {
+  const g = new THREE.Group(), core = new THREE.Mesh(beamGeo, beamMat(true)), glow = new THREE.Mesh(beamGeo, beamMat(false));
+  g.add(glow); g.add(core); g.visible = false; core.frustumCulled = glow.frustumCulled = false; scene.add(g);
+  BEAMFX.push({ g, core, glow, busy: false });
+}
+// charge-up glow at a beam cannon's muzzle
+const chargeMat = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, '#ffffffaa'); gr.addColorStop(1, '#fff0'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
+
+// ----- hardpoints sit on the real hull: cast a ray at the model from outside and bolt the mount to the surface it hits -----
+const _rc = new THREE.Raycaster();
+function mountPoint(c, off, dir) {
+  c.g.updateMatrixWorld(true);
+  const start = c.g.localToWorld(off.clone().addScaledVector(dir, c.L)), wd = dir.clone().negate().applyQuaternion(c.g.quaternion);
+  _rc.set(start, wd); _rc.far = c.L * 2.5;
+  const hit = _rc.intersectObject(c.hullObj, true)[0]; if (!hit) return null;
+  const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(c.g.quaternion.clone().invert());
+  return { p: c.g.worldToLocal(hit.point.clone()), n };
+}
+function mountPart(c, obj, off, dir) {
+  dir = dir || V3(0, off.y >= 0 ? 1 : -1, 0);
+  let mp = null; for (const k of [1, .8, .6, .4, .2, 0]) { mp = mountPoint(c, V3(off.x * k, off.y, off.z * (dir.z ? 1 : (k + 1) / 2)), dir); if (mp) break } // walk inward until the ray finds hull
+  const mg = new THREE.Group();
+  if (mp) { const n = mp.n.dot(dir) < .6 ? dir.clone() : mp.n.clone().lerp(dir, .5).normalize(); mg.position.copy(mp.p); mg.quaternion.setFromUnitVectors(V3(0, 1, 0), n); mg.translateY(-.6) } // seat it a little into the plating
+  else { mg.position.copy(off).multiplyScalar(.3); mg.quaternion.setFromUnitVectors(V3(0, 1, 0), dir) } // no hull found: tuck it in close to the centre rather than leave it floating
+  obj.position.set(0, 0, 0); mg.add(obj); c.g.add(mg); return mg;
+}
+// ----- dressing a capital ship with FreeSpace weapons and subsystems (real turret models, mounted on the hull) -----
+function hpTint(obj, v) { obj.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(v * 1.6); o.material.metalness = .75; o.material.roughness = .32; o.material.envMapIntensity = 1.4 } }) }
+function fsDress(c, o) {
+  const { w, h, L } = c, red = c.team === 1;
+  const col = red ? [1, .22, .15] : [.3, .85, 1];
+  const mk = (kind, off, hp, r, big) => {
+    let obj, tip = null;
+    if (kind === 'beam') { // a twin-barrel laser turret with a glowing emitter at the barrels' tips
+      obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(big ? 30 : 15); hpTint(obj, big ? .95 : .85);
+      tip = V3(0, 1.55, 2.25); const em = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 8), red ? MAT.glowR : MAT.glowC); em.position.copy(tip); obj.add(em);
+    } else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7) } // flak: a quad battery
+    const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: c.team, alive: true, cd: big ? rnd(10, 16) : rnd(3, 7), name: o.name, big: !!big, state: 'idle', st: 0, col, tip };
+    pt.mount = mountPart(c, obj, off); pt.off = pt.mount.position.clone().add(V3(0, r * .4, 0).applyQuaternion(pt.mount.quaternion));
+    c.parts.push(pt); return pt;
+  };
+  mk('beam', V3(0, h * .5, L * (red ? .3 : .25)), red ? 900 : 1e9, 26, true);
+  const aaa = red ? [[.22, .5, .05], [-.22, .5, .05], [0, -.5, -.15]] : [[.2, .5, -.05], [-.2, .5, -.05]];
+  for (const [x, y, z] of aaa) mk('beam', V3(x * w, y * h, z * L), red ? 450 : 1e9, 18, false);
+  if (red) for (const [x, y, z] of [[.2, -.5, .2], [-.2, -.5, .2], [.18, .5, -.3], [-.18, .5, -.3]]) mk('flak', V3(x * w, y * h, z * L), 300, 14);
+  c.beacons = [];
+  c.hull = c.hullMax = red ? 16000 : 1e9;
+  c.fires = []; c.scorch = 0;
+}
+// the targeting line a beam draws on you while it charges: watch for it and move off the line
+const aimLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(1, .25, .2).multiplyScalar(2.5), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+aimLines.frustumCulled = false; scene.add(aimLines); const aimBuf = new Float32Array(12 * 6); aimLines.geometry.setAttribute('position', new THREE.BufferAttribute(aimBuf, 3).setUsage(THREE.DynamicDrawUsage)); let aimN = 0;
+const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', beam: 'Beam Cannon', flak: 'Flak Gun' };
+// can you actually hit this hardpoint from where you are, or is the hull in the way?
+const _ls1 = V3(), _ls2 = V3();
+function partVisible(c, p, from) {
+  _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.6; if (len <= 0) return true; _ls1.normalize();
+  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .72) >= 0) return false }
+  return true;
+}
+function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
+
+// ----- hull damage -----
+function hullHit(c, dmg, by, at) {
+  if (!c.alive || c.dying > 0 || !c.hullMax || c.hullMax > 1e8) return;
+  c.hull -= dmg * (capShieldsUp(c) ? .2 : 1);
+  if (by && by.player) HUDS.hitMark = .12;
+  if (M.random() < .08) c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: rnd(6, 14) }); // hits start fires on the hull
+  if (c.hull <= 0) { c.hull = 0; capDie(c, by) }
+}
+
+// ----- flak: invisible shells that burst near fighters -----
+const FLAK = [];
+function flakBurst(p, team) {
+  emit(p, null, .08, 6, 16, [2.2, 1.4, .7], 1);
+  for (let i = 0; i < 5; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(6); emit(p, _pv, rnd(1, 1.8), rnd(6, 9), rnd(16, 24), [.16, .14, .13], .7, .8) }
+  for (let i = 0; i < 8; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(40, 110)); emit(p, _pv, rnd(.2, .4), 1, .1, [1.6, 1, .5], 1, 2) }
+  sfx('flak', .32, rnd(.85, 1.15), p, .05);
+  for (const s of SHIPS_LIVE) {
+    if (s.team === team || s.team === 2 || !s.alive) continue; const d = s.pos.distanceTo(p); if (d > 40) continue;
+    damageShip(s, (s.player ? 6 * DIFF().dmg : 18) * (1 - d / 60), null, p); if (s.player) addTrauma(.08);
+  }
+}
+
+// ----- beams -----
+const _bA = V3(), _bB = V3(), _bD = V3(), _bP = V3(), _sd1 = V3(), _sd2 = V3();
+function segDist(p, a, b) { _sd1.copy(b).sub(a); const l2 = _sd1.lengthSq(); let t = l2 ? _sd2.copy(p).sub(a).dot(_sd1) / l2 : 0; t = clamp(t, 0, 1); return _sd2.copy(a).addScaledVector(_sd1, t).distanceTo(p) }
+function beamFoeFighter(c, pt, range) {
+  let best = null, bd = range * range;
+  for (const s of SHIPS_LIVE) { if (s.team === c.team || s.team === 2 || !s.alive) continue; let d = s.pos.distanceToSquared(pt.wpos); if (s.player) d *= .6; if (d < bd) { bd = d; best = s } }
+  return best;
+}
+function updBeamPart(c, pt, dt) {
+  const aimAt = pt.state === 'fire' && pt.s0 ? _bB.copy(pt.s0).lerp(pt.s1, 1 - pt.st / pt.dur) : pt.tc ? pt.tc.pos : pt.tgt ? pt.tgt.pos : null;
+  if (aimAt) { const lp = pt.mount.worldToLocal(_bP.copy(aimAt)); const want = M.atan2(lp.x, lp.z); pt.obj.rotation.y += M.atan2(M.sin(want - pt.obj.rotation.y), M.cos(want - pt.obj.rotation.y)) * M.min(1, dt * 3) }
+  pt.obj.updateWorldMatrix(true, false);
+  const muz = pt.obj.localToWorld(_bA.copy(pt.tip));
+  pt.mz = pt.mz || V3(); pt.mz.copy(muz);
+  if (pt.state === 'idle') {
+    pt.cd -= dt; if (pt.cd > 0) return;
+    if (pt.big) { const foe = CAPS.find(o => o.team !== c.team && o.alive && !o.dying); if (!foe || foe.pos.distanceTo(c.pos) > 7000) { pt.cd = 2; return } pt.tc = foe; pt.tgt = null }
+    else { const f = beamFoeFighter(c, pt, 1500); if (!f) { pt.cd = 1; return } pt.tgt = f; pt.tc = null }
+    pt.state = 'charge'; pt.st = pt.big ? 2.4 : 1.3;
+    pt.spr = pt.spr || new THREE.Sprite(chargeMat.clone()); pt.spr.material.color.setRGB(...pt.col); scene.add(pt.spr);
+    sfx('bcharge', pt.big ? .7 : .4, pt.big ? .85 : 1.15, muz);
+    if (pt.tgt && pt.tgt.player) { HUDS.beamWarn = 1.6; sfx('alarm', .35, 1.3) }
+    return;
+  }
+  if (pt.state === 'charge') {
+    pt.st -= dt; const k = 1 - pt.st / (pt.big ? 2.4 : 1.3);
+    pt.spr.position.copy(muz); pt.spr.scale.setScalar(M.max(pt.big ? 70 : 26, muz.distanceTo(cam.position) * .03) * (.3 + k) * (.85 + .3 * M.random())); pt.spr.material.opacity = .6 + .4 * k;
+    if (pt.tgt && pt.tgt.player && aimN < 12) { const T = pt.tgt.pos; aimBuf.set([muz.x, muz.y, muz.z, T.x, T.y, T.z], aimN * 6); aimN++; pt.lockAt = muz.clone() }
+    if (M.random() < dt * 25) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(-(pt.big ? 40 : 18)); emit(_bB.copy(muz).addScaledVector(_pv, -1), _pv, .5, pt.big ? 3 : 1.5, .2, [pt.col[0] * 2, pt.col[1] * 2, pt.col[2] * 2], 1) }
+    if (pt.tgt && pt.tgt.player) { HUDS.beamWarn = M.max(HUDS.beamWarn || 0, .3); HUDS.beamFrom = muz.clone() }
+    if (pt.st <= 0) {
+      const fx = BEAMFX.find(b => !b.busy); if (!fx) { pt.state = 'idle'; pt.cd = 1; scene.remove(pt.spr); return }
+      fx.busy = true; pt.fx = fx; fx.g.visible = true; pt.state = 'fire'; pt.st = pt.big ? 3.2 : 1.5; pt.dur = pt.st; scene.remove(pt.spr);
+      for (const m of [fx.core, fx.glow]) m.material.uniforms.uC.value.setRGB(...pt.col);
+      // the slash: the beam sweeps across the target from one side to the other
+      if (pt.tc) { capWorld(pt.tc, _bB.set(rnd(-.3, .3) * pt.tc.w, rnd(0, .35) * pt.tc.h, -.4 * pt.tc.L), V3()); pt.s0 = capWorld(pt.tc, V3(rnd(-.25, .25) * pt.tc.w, rnd(0, .3) * pt.tc.h, rnd(-.45, -.1) * pt.tc.L), V3()); pt.s1 = capWorld(pt.tc, V3(rnd(-.25, .25) * pt.tc.w, rnd(0, .3) * pt.tc.h, rnd(.1, .45) * pt.tc.L), V3()) }
+      else { const t = pt.tgt.pos, side = _bB.copy(t).sub(muz).cross(_bD.set(0, 1, 0)).normalize().multiplyScalar(60); pt.s0 = t.clone().sub(side); pt.s1 = t.clone().add(side) }
+      sfx('beamfire', pt.big ? 1 : .55, pt.big ? .8 : 1.15, muz); addTrauma(pt.big && muz.distanceTo(cam.position) < 1500 ? .25 : 0);
+    }
+    return;
+  }
+  if (pt.state === 'fire') {
+    pt.st -= dt; const k = 1 - pt.st / pt.dur, fx = pt.fx;
+    // anti-fighter beams track their target a little as they sweep
+    if (pt.tgt && pt.tgt.alive && !pt.tgt.player) { const lag = 1 - M.exp(-dt * 1.6); pt.s0.lerp(pt.tgt.pos, lag * .5); pt.s1.lerp(pt.tgt.pos, lag * .5) } // AI pilots get tracked a little; you can always dodge
+    const aim = _bB.copy(pt.s0).lerp(pt.s1, k), dir = (pt.dir = pt.dir || V3()).copy(aim).sub(muz); const dist = dir.length(); dir.divideScalar(dist);
+    const len = M.min(pt.big ? 8000 : 3000, dist + (pt.big ? 700 : 500)), R = pt.big ? 7 : 2.2;
+    const fade = M.min(1, k * 8, (1 - k) * 6);
+    fx.g.position.copy(muz); fx.g.lookAt(_bD.copy(muz).add(dir)); fx.core.scale.set(R, R, len); fx.glow.scale.set(R * 3.4, R * 3.4, len);
+    for (const m of [fx.core, fx.glow]) { const u = m.material.uniforms; u.uA.value = fade * (.9 + .1 * M.random()); u.uT.value = performance.now() / 1000; u.uL.value = len }
+    const end = _bP.copy(muz).addScaledVector(dir, len), a = V3().copy(muz), b = end.clone();
+    // muzzle and impact flares
+    emit(muz, null, .06, R * 4, R * 6, [pt.col[0] * 2, pt.col[1] * 2, pt.col[2] * 2], 1);
+    // damage: fighters caught in the beam
+    for (const s of SHIPS_LIVE) {
+      if (s.team === c.team || s.team === 2 || !s.alive) continue;
+      if (segDist(s.pos, a, b) < R * 2 + s.r) damageShip(s, (s.player ? (pt.big ? 130 : 45 * DIFF().dmg) : (pt.big ? 450 : 70)) * dt, null, s.pos);
+    }
+    // capital hulls the beam is cutting into
+    for (const o of CAPS) {
+      if (o === c || !o.alive || o.dying > 0 || o.team === c.team) continue;
+      if (segDist(o.pos, a, b) > o.L * .6) continue;
+      let hit = null, hd = 1e9;
+      for (const sp of o.spheres) { capWorld(o, sp.off, _v3); const t = segSphere(a, dir, len, _v3, sp.r * .8); if (t >= 0 && t < hd) { hd = t; hit = 1 } }
+      if (hit) {
+        const hp = V3().copy(a).addScaledVector(dir, hd);
+        if (M.random() < dt * 14) { sparks(hp, [1, .7, .3], 14); puff(hp, [1, .5, .15], R * 4, .7, 10) }
+        if (M.random() < dt * 4) boom(hp, pt.big ? 1.6 : .7, M.random() < .4);
+        emit(hp, null, .06, R * 5, R * 8, [2, 1.6, 1.2], 1);
+        if (pt.big) { hullHit(o, (c.team === 1 ? 0 : 220) * dt, null, hp); for (const p of o.parts) if (p.alive && p.kind !== 'reactor' && p.kind !== 'shield') { capWorld(o, p.off, p.wpos); if (p.wpos.distanceTo(hp) < 60) hitPart(p, 300 * dt, null, p.wpos) } }
+        o.scorch = M.min(1, o.scorch + dt * .2);
+      }
+    }
+    const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; IL.l.position.copy(muz).addScaledVector(dir, M.min(len, 300)); IL.l.color.setRGB(...pt.col); IL.l.intensity = pt.big ? 9000 : 2500; IL.l.distance = pt.big ? 900 : 400; IL.t = .1;
+    if (pt.st <= 0) { pt.state = 'idle'; pt.cd = pt.big ? rnd(8, 13) : rnd(3.5, 6.5) / (c.team === 1 ? DIFF().acc : 1); fx.busy = false; fx.g.visible = false; pt.fx = null }
+  }
+}
+function updFlakPart(c, pt, dt) {
+  pt.cd -= dt; if (pt.cd > 0) return;
+  const f = beamFoeFighter(c, pt, 1100); if (!f) { pt.cd = .8; return }
+  pt.cd = rnd(.7, 1.1) / DIFF().acc;
+  const d = f.pos.distanceTo(pt.wpos), tof = d / 900;
+  const p = f.pos.clone().addScaledVector(f.vel, tof).add(_bB.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(f.player ? 60 : 35));
+  FLAK.push({ p, t: tof, team: c.team }); fireBolt(_bA.copy(pt.wpos), _bD.copy(p).sub(pt.wpos).normalize(), 900, c.team, 0, null, [1, .7, .35], 1.2); { const tb = BOLTS[BOLTS.length - 1]; tb.life = tof; tb.ghost = 1 } // a visible tracer shell; the burst does the damage
+  if (M.random() < .3) { emit(pt.wpos, null, .05, 4, 7, [2, 1.4, .8], 1); sfx('cannon', .18, 1.6, pt.wpos, .1) }
+}
+function updFS(dt) {
+  aimN = 0;
+  for (let i = FLAK.length - 1; i >= 0; i--) { const f = FLAK[i]; f.t -= dt; if (f.t <= 0) { flakBurst(f.p, f.team); FLAK.splice(i, 1) } }
+  for (const c of CAPS) {
+    if (!c.alive || c.dying > 0) continue;
+    for (const pt of c.parts) {
+      if (!pt.alive) { if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); continue }
+      capWorld(c, pt.off, pt.wpos);
+      if (pt.kind === 'beam') updBeamPart(c, pt, dt); else if (pt.kind === 'flak') updFlakPart(c, pt, dt);
+    }
+    // hull fires: flames and smoke pouring out of damage
+    for (let i = c.fires.length - 1; i >= 0; i--) { const f = c.fires[i]; f.t -= dt; if (f.t <= 0) { c.fires.splice(i, 1); continue } if (M.random() < dt * 14) { capWorld(c, f.off, _v1); emit(_v1, _pv.set(rnd(-4, 4), rnd(2, 8), rnd(-4, 4)), rnd(.4, .8), 4, 12, [1.4, .55, .15], .9, .6); if (M.random() < .4) emit(_v1, _pv.set(rnd(-3, 3), rnd(4, 10), rnd(-3, 3)), rnd(1.5, 3), 6, 20, [.12, .1, .1], .5, .4) } }
+    if (c.fires.length > 14) c.fires.splice(0, c.fires.length - 14);
+  }
+  aimLines.geometry.setDrawRange(0, aimN * 2); aimLines.geometry.attributes.position.needsUpdate = true; aimLines.material.opacity = .5 + .4 * M.sin(performance.now() / 40);
+  const blink = (performance.now() / 1000) % 2 < .25; for (const c of CAPS) if (c.beacons) for (const b of c.beacons) b.visible = blink && c.alive && !(c.dying > 0);
+  updWrecks(dt);
+}
+function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } for (const w of WRECKS) { for (const h of w.halves) scene.remove(h.g); if (w.shell) scene.remove(w.shell) } WRECKS.length = 0; DEBF.count = 0; DEBS.length = 0 }
+
+// ----- the death of a capital ship -----
+// 7 seconds of chain explosions and fires, then a blinding flash, a shockwave, the hull breaking in two and a debris field
+const WRECKS = [];
+const fsShellMat = new THREE.ShaderMaterial({
+  uniforms: { uA: { value: 1 }, uC: { value: new THREE.Color(1, .7, .4) } }, vertexShader: BEAM_VS,
+  fragmentShader: `uniform float uA; uniform vec3 uC; varying vec3 vN, vV; varying vec2 vUv; void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 3.) * uA; gl_FragColor = vec4(uC * 2. * a, a); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+});
+const DEB_N = 140, DEBS = [];
+const debFGeo = new THREE.DodecahedronGeometry(1, 0); debFGeo.scale(1.6, .5, 1);
+const DEBF = new THREE.InstancedMesh(debFGeo, new THREE.MeshStandardMaterial({ color: 0x5b636e, metalness: .8, roughness: .5 }), DEB_N); DEBF.count = 0; DEBF.frustumCulled = false; scene.add(DEBF);
+function capBreak(c) {
+  const p = c.pos.clone(), fw = V3(0, 0, 1).applyQuaternion(c.q), up = V3(0, 1, 0).applyQuaternion(c.q), cut = rnd(-.15, .2) * c.L;
+  // flash, shockwave shell, sound
+  boom(p, 9, false); emit(p, null, .5, c.L * .5, c.L * 1.6, [3, 2.6, 2.2], 1);
+  for (let i = 0; i < 10; i++) { capWorld(c, _v2.set(rnd(-.4, .4) * c.w, rnd(-.3, .3) * c.h, rnd(-.5, .5) * c.L), _v1); boom(_v1, rnd(3, 6), false) }
+  sfx('capboom', 1, 1); HUDS.white = M.max(HUDS.white || 0, clamp(1.4 - p.distanceTo(cam.position) / 5000, .25, 1));
+  addTrauma(clamp(1.2 - p.distanceTo(cam.position) / 6000, .3, 1));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), fsShellMat.clone()); shell.position.copy(p); scene.add(shell);
+  // two burning halves, cut where the hull gave way, drifting apart and tumbling
+  const halves = [];
+  for (const s of [1, -1]) {
+    const g = c.g.clone(true); g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
+    const plane = new THREE.Plane();
+    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
+    halves.push({ g, s, plane, v: fw.clone().multiplyScalar(s * rnd(14, 24)).addScaledVector(up, rnd(-6, 6)), w: V3(rnd(-.08, .08), rnd(-.05, .05), rnd(-.12, .12)), cut });
+  }
+  // debris: hundreds of tonnes of hull plating thrown out in every direction
+  for (let i = 0; i < 90; i++) {
+    capWorld(c, _v2.set(rnd(-.45, .45) * c.w, rnd(-.4, .4) * c.h, rnd(-.5, .5) * c.L), _v1);
+    const v = _v1.clone().sub(p).normalize().multiplyScalar(rnd(25, 140)).add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(30));
+    if (DEBS.length >= DEB_N) DEBS.shift();
+    DEBS.push({ p: _v1.clone(), v, q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.3, 2)), s: rnd(2.5, 16), burn: M.random() < .35 ? rnd(4, 12) : 0, t: 0 });
+  }
+  // salvage in the wreckage
+  if (c.team === 1 && GAME.mode !== 'title') for (let i = 0; i < 5; i++) { const o = dropPod(_v1.copy(p).add(V3(rnd(-1, 1) * c.w, rnd(-1, 1) * c.h, rnd(-1, 1) * c.L * .4)), 'box', { name: 'Warship Salvage', items: rollBox('cap', 6 + M.floor(M.random() * 5)) }); o.life = 240; o.v.multiplyScalar(.3) }
+  WRECKS.push({ halves, shell, p, t: 0, hitSet: new Set(), L: c.L, team: c.team, fw });
+  setTimeout(() => sfx('breakup', .8, .8, p), 900);
+}
+const _wq = new THREE.Quaternion(), _wm = new THREE.Matrix4(), _ws = V3();
+function updWrecks(dt) {
+  for (let i = WRECKS.length - 1; i >= 0; i--) {
+    const W = WRECKS[i]; W.t += dt;
+    // shockwave: a glowing shell racing outward; ships it passes are battered and thrown
+    if (W.shell) {
+      const R = W.L * 1.9 * (1 - M.exp(-W.t * 1.1)); W.shell.scale.setScalar(R); W.shell.material.uniforms.uA.value = M.max(0, 1 - W.t / 3.2);
+      for (const s of SHIPS_LIVE) { if (!s.alive || W.hitSet.has(s)) continue; const d = s.pos.distanceTo(W.p); if (d < R) { W.hitSet.add(s); const f = clamp(1 - d / (W.L * 1.9), 0, 1); damageShip(s, (s.player ? 140 : 260) * f, null, s.pos); s.vel.addScaledVector(_v1.copy(s.pos).sub(W.p).normalize(), 160 * f); if (s.player) addTrauma(.6 * f + .2) } }
+      if (W.t > 3.4) { scene.remove(W.shell); W.shell = null }
+    }
+    for (const h of W.halves) {
+      h.g.position.addScaledVector(h.v, dt); h.v.multiplyScalar(M.exp(-dt * .05));
+      _wq.setFromEuler(_e1.set(h.w.x * dt, h.w.y * dt, h.w.z * dt)); h.g.quaternion.multiply(_wq);
+      // keep the cut on each half: the plane moves and turns with it
+      const n = _v1.set(0, 0, h.s).applyQuaternion(h.g.quaternion), at = _v2.set(0, 0, h.cut).applyQuaternion(h.g.quaternion).add(h.g.position);
+      h.plane.setFromNormalAndCoplanarPoint(n, at);
+      // the cut burns and vents
+      if (W.t < 50 && M.random() < dt * 20) { _v3.copy(at).add(_v4.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(W.L * .08)); emit(_v3, _pv.copy(n).multiplyScalar(-rnd(5, 20)), rnd(.6, 1.2), 8, 26, W.t < 12 ? [1.5, .6, .15] : [.15, .12, .12], .8, .5) }
+      if (W.t < 12 && M.random() < dt * 1.5) boom(_v3.copy(at).add(_v4.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(W.L * .1)), rnd(1, 2.4), M.random() < .3);
+    }
+    if (W.t > 150) { for (const h of W.halves) scene.remove(h.g); WRECKS.splice(i, 1) }
+  }
+  // debris field
+  let n = 0;
+  for (let i = DEBS.length - 1; i >= 0; i--) {
+    const d = DEBS[i]; d.t += dt; d.p.addScaledVector(d.v, dt); d.v.multiplyScalar(M.exp(-dt * .12));
+    _wq.setFromEuler(_e1.set(d.w.x * dt, d.w.y * dt, d.w.z * dt)); d.q.multiply(_wq);
+    if (d.burn > d.t && M.random() < dt * 10) emit(d.p, null, rnd(.4, .9), d.s * .5, d.s * 1.4, d.t < 4 ? [1.4, .6, .2] : [.14, .12, .11], .7, .5);
+    if (d.t > 160) { DEBS.splice(i, 1); continue }
+    _wm.compose(d.p, d.q, _ws.setScalar(d.s)); DEBF.setMatrixAt(n++, _wm);
+  }
+  DEBF.count = n; DEBF.instanceMatrix.needsUpdate = true;
+  // fighters bounce off the big chunks of debris
+  if (PLAYER && PLAYER.alive) for (const d of DEBS) { if (d.s < 7) continue; const dd = d.p.distanceTo(PLAYER.pos); if (dd < d.s + PLAYER.r) { _v1.copy(PLAYER.pos).sub(d.p).normalize(); PLAYER.pos.copy(d.p).addScaledVector(_v1, d.s + PLAYER.r); const vn = PLAYER.vel.dot(_v1); if (vn < 0) { PLAYER.vel.addScaledVector(_v1, -vn * 1.5); if (-vn > 30) { damageShip(PLAYER, M.min(40, -vn * .3), null, PLAYER.pos); sfx('crash', .5) } } } }
+}
 
 
 // ================= loot, cargo and mining (Freelancer cargo pods + tractor beam) =================
+// Every item: n name, p base price, w weight (tonnes), cat category, r rarity (0 common, 1 uncommon, 2 rare, 3 legendary), c pod glow, d flavour text.
+// Like a Fallout pack: lots of named junk worth a little, with the odd prize mixed in. Weight, not slots, fills the hold.
 const COM = {
-  scrap: { n: 'Salvaged Scrap', p: 45, c: [.75, .7, .62] },
-  alloy: { n: 'Hull Alloys', p: 95, c: [.6, .75, .9] },
-  arms: { n: 'Light Arms', p: 170, c: [1, .55, .3] },
-  parts: { n: 'Engine Parts', p: 230, c: [1, .75, .3] },
-  data: { n: 'Encrypted Data', p: 420, c: [.75, .5, 1] },
-  iron: { n: 'Iron Ore', p: 30, c: [.7, .55, .45] },
-  nio: { n: 'Niobium', p: 115, c: [.5, .85, .95] },
-  gold: { n: 'Gold', p: 260, c: [1, .85, .3] },
-  crys: { n: 'Void Crystals', p: 480, c: [.7, .4, 1] },
-  food: { n: 'Food Rations', p: 60, c: [.6, .9, .5] },
-  med: { n: 'Medical Supplies', p: 140, c: [.9, .95, 1] },
-  lux: { n: 'Luxury Goods', p: 300, c: [1, .5, .8] },
-  ion: { n: 'Ion Crystals', p: 210, c: [.6, .65, 1.6] },
+  // trade goods (bought and sold between stations)
+  food: { n: 'Food Rations', p: 60, w: 1, cat: 'Trade', r: 0, c: [.6, .9, .5], d: 'Sealed crates of protein bars. Frontier stations always want more.' },
+  med: { n: 'Medical Supplies', p: 140, w: .5, cat: 'Trade', r: 0, c: [.9, .95, 1], d: 'Stim packs, bandage foam and antibiotics.' },
+  lux: { n: 'Luxury Goods', p: 300, w: .5, cat: 'Trade', r: 1, c: [1, .5, .8], d: 'Silk, real coffee and Earth wine.' },
+  arms: { n: 'Light Arms', p: 170, w: 1, cat: 'Trade', r: 0, c: [1, .55, .3], d: 'Crated sidearms and rifles.' },
+  // ore (mined from asteroids)
+  iron: { n: 'Iron Ore', p: 30, w: 1, cat: 'Ore', r: 0, c: [.7, .55, .45], d: 'Raw iron. Heavy and cheap.' },
+  nio: { n: 'Niobium', p: 115, w: 1, cat: 'Ore', r: 0, c: [.5, .85, .95], d: 'Superconductor ore for jump drives.' },
+  gold: { n: 'Gold', p: 260, w: 1, cat: 'Ore', r: 1, c: [1, .85, .3], d: 'Still worth its weight, even out here.' },
+  crys: { n: 'Void Crystals', p: 480, w: .5, cat: 'Ore', r: 2, c: [.7, .4, 1], d: 'Hum faintly when you hold them.' },
+  ion: { n: 'Ion Crystals', p: 210, w: .5, cat: 'Ore', r: 1, c: [.6, .65, 1.6], d: 'Charged lattice crystals from ion storms.' },
+  // salvage components (the useful bits of wrecks)
+  scrap: { n: 'Salvaged Scrap', p: 45, w: 1, cat: 'Salvage', r: 0, c: [.75, .7, .62], d: 'Twisted hull plate. Somebody will melt it down.' },
+  alloy: { n: 'Hull Alloys', p: 95, w: 1, cat: 'Salvage', r: 0, c: [.6, .75, .9], d: 'Clean armour panels, barely scorched.' },
+  parts: { n: 'Engine Parts', p: 230, w: 1.5, cat: 'Salvage', r: 1, c: [1, .75, .3], d: 'Turbine blades and injector rings.' },
+  wire: { n: 'Copper Wiring', p: 22, w: .2, cat: 'Salvage', r: 0, c: [1, .6, .35], d: 'A tangled loom of ship wiring.' },
+  board: { n: 'Circuit Boards', p: 38, w: .1, cat: 'Salvage', r: 0, c: [.4, 1, .5], d: 'Scorched but the chips look fine.' },
+  cell: { n: 'Fusion Cell', p: 120, w: .3, cat: 'Salvage', r: 1, c: [.4, 1, .9], d: 'Still holds a charge. Handle carefully.' },
+  cool: { n: 'Coolant Canister', p: 55, w: .5, cat: 'Salvage', r: 0, c: [.5, .8, 1], d: 'Blue coolant sloshes inside.' },
+  gyro: { n: 'Gyroscope', p: 85, w: .3, cat: 'Salvage', r: 0, c: [.8, .8, .9], d: 'Still spinning.' },
+  optic: { n: 'Fibre Optics', p: 70, w: .1, cat: 'Salvage', r: 0, c: [.6, .9, 1], d: 'Glass threads that glow at the tips.' },
+  servo: { n: 'Servo Motor', p: 95, w: .6, cat: 'Salvage', r: 0, c: [.85, .75, .6], d: 'From a gun turret or a landing leg.' },
+  lens: { n: 'Laser Focus Lens', p: 160, w: .1, cat: 'Salvage', r: 1, c: [1, .4, .4], d: 'A cracked lens from a laser cannon.' },
+  plas: { n: 'Plasma Coil', p: 210, w: .8, cat: 'Salvage', r: 1, c: [.8, .5, 1], d: 'Warm to the touch, even in vacuum.' },
+  nav: { n: 'Nav Computer', p: 260, w: .4, cat: 'Salvage', r: 1, c: [.5, .9, 1], d: 'Holds star charts of somewhere.' },
+  thr: { n: 'Thruster Nozzle', p: 140, w: 2, cat: 'Salvage', r: 0, c: [.9, .6, .3], d: 'Blackened bell from a fighter engine.' },
+  shgen: { n: 'Shield Emitter', p: 340, w: 1, cat: 'Salvage', r: 2, c: [.4, .8, 1.2], d: 'Projects a bubble of force when powered.' },
+  // junk (worth a little; sell it all)
+  bolts: { n: 'Bent Hull Bolts', p: 6, w: .2, cat: 'Junk', r: 0, c: [.6, .6, .6], d: 'A bag of bent bolts.' },
+  tins: { n: 'Empty Ration Tins', p: 3, w: .1, cat: 'Junk', r: 0, c: [.7, .7, .6], d: 'Licked clean.' },
+  mug: { n: 'Pilot Mug', p: 8, w: .1, cat: 'Junk', r: 0, c: [.9, .9, .9], d: '"World\'s Okayest Pilot".' },
+  pad: { n: 'Cracked Holo-Pad', p: 18, w: .1, cat: 'Junk', r: 0, c: [.5, .7, 1], d: 'The screen flickers with someone\'s grocery list.' },
+  boot: { n: 'Mag Boot', p: 12, w: .5, cat: 'Junk', r: 0, c: [.5, .45, .4], d: 'Just the left one.' },
+  helm: { n: 'Dented Flight Helmet', p: 25, w: .5, cat: 'Junk', r: 0, c: [.8, .8, .7], d: 'Somebody\'s name is scratched off.' },
+  tape: { n: 'Duct Tape', p: 10, w: .1, cat: 'Junk', r: 0, c: [.7, .7, .7], d: 'Holds the galaxy together.' },
+  dice: { n: 'Fuzzy Dice', p: 9, w: .1, cat: 'Junk', r: 0, c: [1, .6, .9], d: 'Hung from a cockpit canopy.' },
+  toy: { n: 'Toy Spaceship', p: 14, w: .1, cat: 'Junk', r: 0, c: [.6, .8, 1], d: 'Plastic, with working lights.' },
+  cards: { n: 'Deck Of Cards', p: 5, w: .1, cat: 'Junk', r: 0, c: [.9, .3, .3], d: 'Two aces of spades.' },
+  pipe: { n: 'Lead Pipe', p: 7, w: .8, cat: 'Junk', r: 0, c: [.5, .5, .55], d: 'Why was this on a starship?' },
+  // tech (valuable electronics)
+  data: { n: 'Encrypted Data', p: 420, w: .1, cat: 'Tech', r: 2, c: [.75, .5, 1], d: 'Military-grade encryption. Haven Command pays well.' },
+  core: { n: 'AI Core Fragment', p: 650, w: .2, cat: 'Tech', r: 2, c: [.4, 1, 1], d: 'It whispers numbers when you aren\'t listening.' },
+  blk: { n: 'Flight Recorder', p: 380, w: .5, cat: 'Tech', r: 1, c: [1, .5, .2], d: 'The black box. Bounty offices buy these.' },
+  holo: { n: 'Holo Projector', p: 190, w: .3, cat: 'Tech', r: 1, c: [.5, .8, 1], d: 'Projects a dancing hologram of a cat.' },
+  chip: { n: 'Quantum Chip', p: 520, w: .05, cat: 'Tech', r: 2, c: [.9, .5, 1], d: 'Tiny, cold and very valuable.' },
+  // contraband (pirate stations pay most, lawful ones pay little)
+  stim: { n: 'Combat Stims', p: 240, w: .1, cat: 'Contraband', r: 1, c: [1, .3, .3], d: 'Banned in Coalition space. Pirates love them.' },
+  spice: { n: 'Nebula Spice', p: 360, w: .3, cat: 'Contraband', r: 1, c: [1, .7, .2], d: 'Smells like cinnamon and trouble.' },
+  slugs: { n: 'Illegal Railgun Slugs', p: 180, w: 1, cat: 'Contraband', r: 0, c: [.7, .7, .8], d: 'Armour-piercing. Very not legal.' },
+  // relics (rare collectibles worth a fortune)
+  badge: { n: 'Old Navy Badge', p: 700, w: .05, cat: 'Relic', r: 2, c: [1, .85, .4], d: 'From the first Coalition fleet.' },
+  idol: { n: 'Alien Idol', p: 1400, w: .5, cat: 'Relic', r: 3, c: [.4, 1, .6], d: 'Nobody knows who carved it. It is warm.' },
+  map: { n: 'Lost Star Map', p: 1100, w: .1, cat: 'Relic', r: 3, c: [.6, .7, 1.4], d: 'Shows jump holes nobody has charted.' },
+  gem: { n: 'Singing Geode', p: 950, w: 1, cat: 'Relic', r: 3, c: [.9, .4, 1], d: 'Rings like a bell when the hull shakes.' },
+  medal: { n: 'Ace Medal', p: 600, w: .05, cat: 'Relic', r: 2, c: [1, .75, .2], d: 'Awarded for twenty kills. Now it\'s yours.' },
 };
+// loot is light: a wreck crate weighs about a tonne, so you can loot for a long time before the hold fills (ore and trade goods stay at their full weight)
+for (const k in COM) if (!['Ore', 'Trade'].includes(COM[k].cat)) COM[k].w = M.max(.02, M.round(COM[k].w * 20) / 100);
+const CATS = ['Junk', 'Salvage', 'Tech', 'Ore', 'Trade', 'Contraband', 'Relic'];
+const RCOL = ['#d8dee6', '#6fe08a', '#47a8ff', '#ffbf3c'];
+// loot tables: what each kind of wreck tends to carry
+const LOOT_T = {
+  pir: [['bolts', 6], ['tins', 5], ['tape', 4], ['dice', 3], ['cards', 3], ['pipe', 3], ['boot', 3], ['mug', 3], ['scrap', 6], ['wire', 6], ['board', 4], ['cool', 3], ['servo', 3], ['thr', 2], ['arms', 3], ['stim', 2], ['spice', 2], ['slugs', 2], ['lens', 2], ['cell', 2], ['blk', 1], ['holo', 1], ['medal', .4], ['idol', .15], ['map', .15]],
+  dom: [['bolts', 3], ['helm', 3], ['pad', 3], ['alloy', 6], ['wire', 5], ['board', 5], ['optic', 4], ['gyro', 4], ['servo', 3], ['cell', 3], ['lens', 3], ['plas', 3], ['nav', 2], ['parts', 3], ['data', 2], ['chip', 1.5], ['core', 1], ['shgen', 1], ['blk', 1.5], ['badge', .5], ['medal', .5], ['gem', .15]],
+  cap: [['alloy', 6], ['parts', 5], ['plas', 4], ['nav', 3], ['shgen', 3], ['cell', 4], ['optic', 3], ['data', 4], ['chip', 3], ['core', 2], ['blk', 2], ['arms', 3], ['badge', 1], ['medal', 1], ['idol', .4], ['map', .4], ['gem', .4]],
+  cache: [['scrap', 5], ['bolts', 4], ['toy', 3], ['helm', 3], ['pad', 3], ['mug', 2], ['wire', 4], ['board', 4], ['cool', 3], ['gyro', 3], ['thr', 3], ['cell', 2], ['holo', 2], ['nav', 2], ['blk', 2], ['lux', 2], ['med', 2], ['food', 2], ['spice', 1.5], ['badge', .7], ['idol', .3], ['map', .3], ['gem', .3]],
+};
+function rollTbl(t) { const T = LOOT_T[t] || LOOT_T.pir; let s = 0; for (const [, w] of T) s += w; let r = M.random() * s; for (const [k, w] of T) { r -= w; if (r <= 0) return k } return T[0][0] }
+function rollBox(t, n) { const o = {}; for (let i = 0; i < n; i++) { const k = rollTbl(t), q = COM[k].r >= 2 ? 1 : 1 + M.floor(M.random() * (COM[k].w <= .2 ? 4 : 2)); o[k] = (o[k] || 0) + q } return Object.entries(o) }
+
 // what each station pays (multiplier) and sells cheap: trade runs between systems pay off
 const MARKET = {
   haven_st: { pay: { data: 1.35, crys: 1.2, iron: 1.15, arms: .8 }, sell: { food: .7, med: .85 } },
@@ -1854,8 +2206,12 @@ const MODS = { gun: 'Gun Coupler', shd: 'Shield Cell', hull: 'Armour Weave', eng
 const MOD_TXT = { gun: 'damage', shd: 'shields', hull: 'hull', eng: 'speed', mis: 'missile damage' };
 if (!SAVE.cargo) SAVE.cargo = {}; if (!SAVE.mods) SAVE.mods = {};
 const modPct = k => SAVE.mods[k] ? SAVE.mods[k].pct / 100 : 0;
-const cargoUsed = () => Object.values(SAVE.cargo).reduce((a, b) => a + b, 0);
-const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) + 10 * (SAVE.upg.cargo || 0); // each Cargo Hold level adds 10 slots
+for (const k in SAVE.cargo) if (!COM[k]) delete SAVE.cargo[k];
+const cargoUsed = () => M.round(Object.entries(SAVE.cargo).reduce((a, [k, q]) => a + q * (COM[k] ? COM[k].w : 1), 0) * 100) / 100; // tonnes
+const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0); // tonnes: a big hold, and each Cargo Hold level adds 80 t
+const fmtT = t => (t < 10 ? M.round(t * 100) / 100 : M.round(t * 10) / 10).toLocaleString() + ' t';
+// add as much of an item as fits; returns how many went in
+function addCargo(k, q) { const room = cargoCap() - cargoUsed(), n = M.max(0, M.min(q, M.floor((room + 1e-6) / COM[k].w))); if (n > 0) SAVE.cargo[k] = (SAVE.cargo[k] || 0) + n; return n }
 
 // ----- pods -----
 const PODS = [];
@@ -1865,19 +2221,18 @@ const bandMats = {};
 function bandMat(c) { const k = c.join(); return bandMats[k] || (bandMats[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]).multiplyScalar(2), toneMapped: false })) }
 function dropPod(p, kind, data) {
   if (PODS.length > 60) { const i = PODS.findIndex(o => !o.cache); if (i >= 0) { scene.remove(PODS[i].m); PODS.splice(i, 1) } }
-  const c = kind === 'wpn' ? [1.6, .9, .2] : kind === 'mod' ? RAR[data.tier].v : kind === 'cash' ? [1, .85, .25] : COM[data.k].c;
+  const c = kind === 'wpn' ? [1.6, .9, .2] : kind === 'mod' ? RAR[data.tier].v : kind === 'cash' ? [1, .85, .25] : kind === 'box' ? (data.items.some(([k]) => COM[k].r >= 2) ? [.5, .7, 1.6] : [.5, 1.2, .9]) : COM[data.k].c;
   const g = new THREE.Group(); const body = new THREE.Mesh(podGeo, podMat); g.add(body);
   for (const y of [-.7, .7]) { const b = new THREE.Mesh(bandGeo, bandMat(c)); b.rotation.x = M.PI / 2; b.position.y = y; g.add(b) }
-  g.scale.setScalar(kind === 'wpn' ? 1.8 : kind === 'mod' ? 1.5 : 1.1); g.position.copy(p).add(_v1.set(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)));
+  g.scale.setScalar(kind === 'wpn' ? 1.8 : kind === 'mod' ? 1.5 : kind === 'box' ? 1.6 : 1.1); g.position.copy(p).add(_v1.set(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)));
   scene.add(g);
   const o = { m: g, kind, data, c, v: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(4, 14)), spin: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)), life: 120, pull: false };
   PODS.push(o); return o;
 }
 function lootFor(s) {
-  const fac = s.fac, n = fac === 'dom' ? 2 : 1 + (M.random() < .5 ? 1 : 0);
+  const fac = s.fac === 'dom' ? 'dom' : 'pir';
   if (M.random() < .55) dropPod(s.pos, 'cash', { v: M.round(rnd(60, 160) / 10) * 10 });
-  const tbl = fac === 'dom' ? ['alloy', 'alloy', 'data', 'parts'] : ['scrap', 'scrap', 'arms', 'parts', 'alloy'];
-  for (let i = 0; i < n; i++) dropPod(s.pos, 'com', { k: pick(tbl), q: 1 + M.floor(M.random() * 3) });
+  dropPod(s.pos, 'box', { name: `${s.def.name} Wreck`, items: rollBox(fac, (fac === 'dom' ? 4 : 3) + M.floor(M.random() * 3)) }); // a wreck: a crate of mixed salvage
   if (M.random() < (fac === 'dom' ? .14 : .09)) dropPod(s.pos, 'mod', rollMod(0));
 }
 function rollMod(boost) {
@@ -1888,7 +2243,7 @@ function rollMod(boost) {
 function capLoot(pt) {
   capWorld(pt.cap, pt.off, _v2);
   const n = pt.kind === 'reactor' ? 10 : pt.kind === 'shield' ? 5 : 3;
-  for (let i = 0; i < n; i++) dropPod(_v2, 'com', { k: pick(['alloy', 'parts', 'data', 'data', 'arms']), q: 2 + M.floor(M.random() * 4) });
+  for (let i = 0; i < M.ceil(n / 2); i++) dropPod(_v2, 'box', { name: 'Capital Ship Salvage', items: rollBox('cap', 5 + M.floor(M.random() * 4)) });
   if (pt.kind !== 'turret') dropPod(_v2, 'mod', rollMod(pt.kind === 'reactor' ? .55 : .3));
   if (pt.kind === 'reactor') { const r = rollWeapon(); if (r) dropPod(_v2, 'wpn', r) }
   dropPod(_v2, 'cash', { v: pt.kind === 'reactor' ? 2500 : pt.kind === 'shield' ? 800 : 300 });
@@ -1904,12 +2259,12 @@ function updPods(dt) {
     o.m.rotation.x += o.spin.x * dt; o.m.rotation.y += o.spin.y * dt;
     if (P) {
       const d = o.m.position.distanceTo(P.pos);
-      const full = o.kind === 'com' && cargoUsed() >= cargoCap();
+      const full = (o.kind === 'com' || o.kind === 'box') && cargoCap() - cargoUsed() < .05;
       if (!o.pull && d < 260 + SAVE.upg.eng * 20 && !full) { o.pull = true; if (tractorSndT <= 0) { sfx('tractor', .35); tractorSndT = 1.2; say('loot') } }
       if (o.pull) {
         _v1.copy(P.pos).sub(o.m.position).normalize(); o.v.lerp(_v1.multiplyScalar(60 + (260 - M.min(260, d)) * 1.2 + P.spd), 1 - M.exp(-dt * 4));
         if (lines < 16) { trBuf.set([P.pos.x, P.pos.y - P.h * .3, P.pos.z, o.m.position.x, o.m.position.y, o.m.position.z], lines * 6); lines++ }
-        if (d < P.r + 3) { collect(o); scene.remove(o.m); PODS.splice(i, 1); continue }
+        if (d < P.r + 3) { if (collect(o)) { scene.remove(o.m); PODS.splice(i, 1); continue } o.pull = false; o.v.multiplyScalar(-.3) }
       } else o.v.multiplyScalar(M.exp(-dt * .4));
       if (full && d < 200 && !o.warned) { o.warned = true; banner('Cargo Hold Full', 'Sell at a station or upgrade your ship'); say('full') }
     }
@@ -1925,14 +2280,21 @@ function updPods(dt) {
 function collect(o) {
   sfx('pickup', .5, rnd(.95, 1.08));
   if (o.kind === 'cash') { SAVE.cash += o.data.v; feed(`<b>+${o.data.v} cr</b> Credit chip`) }
-  else if (o.kind === 'com') { const room = cargoCap() - cargoUsed(), q = M.min(room, o.data.q); if (q > 0) { SAVE.cargo[o.data.k] = (SAVE.cargo[o.data.k] || 0) + q; feed(`<b>+${q}</b> ${COM[o.data.k].n}`) } }
+  else if (o.kind === 'com') { const q = addCargo(o.data.k, o.data.q); if (q > 0) feed(`<b>+${q}</b> <span style="color:${RCOL[COM[o.data.k].r]}">${COM[o.data.k].n}</span>`); if (q < o.data.q) { o.data.q -= q; save(); return false } }
+  else if (o.kind === 'box') { // a wreck crate: take everything that fits, leave the rest floating
+    const got = [], left = [];
+    for (const [k, q] of o.data.items) { const n = addCargo(k, q); if (n) got.push([k, n]); if (n < q) left.push([k, q - n]) }
+    got.sort((a, b) => COM[b[0]].r - COM[a[0]].r).slice(0, 4).reverse().forEach(([k, n]) => feed(`<b>+${n}</b> <span style="color:${RCOL[COM[k].r]}">${COM[k].n}</span>`));
+    if (got.some(([k]) => COM[k].r >= 3)) { banner('Legendary Find', got.filter(([k]) => COM[k].r >= 3).map(([k]) => COM[k].n).join(', ')); sfx('alert', .6) }
+    if (left.length) { o.data.items = left; save(); if (!o.warned) { o.warned = true; banner('Cargo Hold Full', 'Sell at a station or upgrade your hold'); say('full') } return false }
+  }
   else if (o.kind === 'wpn') collectWeapon(o.data);
   else if (o.kind === 'mod') {
     const m = o.data, cur = SAVE.mods[m.k];
     if (!cur || m.pct > cur.pct) { SAVE.mods[m.k] = m; banner(`${m.name}`, `Equipped: +${m.pct}% ${MOD_TXT[m.k]}`); sfx('alert', .55); say('mod'); applyMods() }
     else { const v = 150 * (m.tier + 1); SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${m.name}`) }
   }
-  save();
+  save(); return true;
 }
 function applyMods() { if (!PLAYER) return; const st = playerStats(); const f = PLAYER.hp / PLAYER.hpMax; PLAYER.shMax = st.sh; PLAYER.hpMax = st.hp; PLAYER.hp = M.min(st.hp, st.hp * f) }
 // salvage caches: wreckage left drifting around each system, worth a detour
@@ -1945,7 +2307,7 @@ function spawnCaches(id) {
   for (const p of pts.sort(() => M.random() - .5).slice(0, 4)) {
     const n = 2 + (M.random() < .5 ? 1 : 0);
     for (let i = 0; i < n; i++) {
-      const roll = M.random(), wr = roll < .05 ? rollWeapon() : null, o = wr ? dropPod(p, 'wpn', wr) : roll < .14 ? dropPod(p, 'mod', rollMod(.2)) : roll < .4 ? dropPod(p, 'cash', { v: M.round(rnd(150, 400) / 10) * 10 }) : dropPod(p, 'com', { k: pick(tbl), q: 2 + M.floor(M.random() * 3) });
+      const roll = M.random(), wr = roll < .05 ? rollWeapon() : null, o = wr ? dropPod(p, 'wpn', wr) : roll < .14 ? dropPod(p, 'mod', rollMod(.2)) : roll < .4 ? dropPod(p, 'cash', { v: M.round(rnd(150, 400) / 10) * 10 }) : dropPod(p, 'box', { name: 'Salvage Cache', items: rollBox('cache', 4 + M.floor(M.random() * 4)) });
       o.cache = true; o.life = 1e9; o.v.multiplyScalar(.15); o.m.scale.multiplyScalar(1.4);
     }
   }
@@ -2364,7 +2726,7 @@ function baseDestroyed(B) {
   SAVE.cash += cash; gainXP(big ? 1500 : 600); repAdd({ pir: big ? -15 : -10, coal: big ? 12 : 8 }); save();
   if (SAVE.mission && SAVE.mission.kind === 'raid' && SAVE.mission.base === B.b.id) setTimeout(completeMission, 2500);
   banner(`${B.b.name} Destroyed`, `+${fmt(cash)} credits · grab the loot`); say('cruiser_kill', true);
-  for (let i = 0; i < (big ? 8 : 5); i++) dropPod(B.b.pos, 'com', { k: pick(['arms', 'parts', 'data', 'lux', 'gold']), q: 2 + M.floor(M.random() * 4) });
+  for (let i = 0; i < (big ? 4 : 2); i++) dropPod(B.b.pos, 'box', { name: 'Pirate Stash', items: rollBox(i ? 'pir' : 'cap', 6 + M.floor(M.random() * 4)) });
   dropPod(B.b.pos, 'mod', rollMod(big ? .6 : .35)); if (big) dropPod(B.b.pos, 'mod', rollMod(.5));
   if (big || M.random() < .5) { const r = rollWeapon(); r && dropPod(B.b.pos, 'wpn', r) }
   for (const s of SHIPS_LIVE) if (s.tag === 'base' && s.alive) s.tag = 'enc';
@@ -2515,7 +2877,7 @@ function startBattle(solo) {
   B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: 'Dominion Warship Tyrant' });
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
   for (let i = 0; i < 6; i++) spawnFighter(0); for (let i = 0; i < 8; i++) spawnFighter(1);
-  GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Hit the reactor at the stern'); say('shields_down', true); setObj() } };
+  GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Its hull is exposed. Knock out the beams, or hit the reactor at the stern'); say('shields_down', true); setObj() } };
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
@@ -2525,7 +2887,7 @@ function startBattle(solo) {
       const pay = B.solo ? 0 : 15000; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
       if (SAVE.mission && SAVE.mission.kind === 'assault') completeMission();
       save();
-      if (B.solo) setTimeout(() => battleResults(true), 7000);
+      if (B.solo) setTimeout(() => battleResults(true), 13000); // let the death throes, the break-up and the shockwave play out first
     }
   };
 }
@@ -2581,8 +2943,8 @@ function playerDied(by) {
 function afterDeath() {
   if (GAME.mode === 'battle') {
     if (GAME.battle && GAME.battle.won) return;
-    const c = GAME.battle.ally; capWorld(c, c.hangar, _v1);
-    spawnPlayer(_v1.clone().add(V3(0, -40, 60)), V3(0, -100, 2000), 60); banner('Back In The Fight', 'Launching from the Resolute'); setTimeout(() => say('respawn', true), 800); return;
+    const c = GAME.battle.ally; capWorld(c, V3(0, -c.h * .5 - 220, c.L * .2), _v1); // well clear of the hull
+    spawnPlayer(_v1.clone(), _v1.clone().add(V3(0, 0, 3000)), 60); banner('Back In The Fight', 'Launching from the Resolute'); setTimeout(() => say('respawn', true), 800); return;
   }
   const lost = SAVE.set.diff === 0 ? 0 : M.round(SAVE.cash * .05);
   dialog('Ship Destroyed', `<p>Your escape pod made it back to <b>${stationName(SAVE.st)}</b>.</p>${lost ? `<p class="mut">Ship recovery fee: <span class="am">${fmt(lost)} cr</span></p>` : '<p class="mut">Easy mode: no recovery fee.</p>'}`,
@@ -2905,6 +3267,7 @@ function updPlayer(dt) {
   if (IN.boost && P.boosting && !P.wasBoost) sfx('boost', .5); P.wasBoost = P.boosting;
   // targeting
   if (PRESS.has('tgt')) cycleTarget();
+  if (PRESS.has('sub')) cycleSub();
   if (GAME.tgt && (GAME.tgt.alive === false || (GAME.tgt.pos || GAME.tgt.wpos).distanceTo(P.pos) > 5000)) GAME.tgt = null;
   if (!GAME.tgt || (GAME.tgtAuto && !GAME.tgt.isRock)) autoTarget();
   // tap to target
@@ -2912,7 +3275,7 @@ function updPlayer(dt) {
   // auto fire: guns open up whenever the target sits in your sights
   P.autoF = false;
   updPip(dt);
-  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1450) { IN.fire = true; P.autoF = true }
+  if (SAVE.set.auto && PIP.t && !IN.fire && PIP.d < 1150) { IN.fire = true; P.autoF = true } // auto-fire only inside gun range
   // auto-fire also chews through asteroids sitting in the crosshair (never while cruising, in a lane or on autopilot)
   if (SAVE.set.auto && !IN.fire && !P.cruise && !GAME.lane && !GAME.ap && (CUR.fields.length || CHUNKS.length) && rockInSights(P, 900)) { IN.fire = true; P.autoF = true }
   // guns
@@ -2989,8 +3352,17 @@ function targetables(rocks) {
   if (rocks && CUR) for (const F of CUR.fields) { for (const rk of F.rocks) if ((rk.rich || rk.vol) && !rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1600 * 1600) out.push(rk); }
   if (rocks) for (const rk of CHUNKS) if (!rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1200 * 1200) out.push(rk);
   baseTargets(out);
-  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (p.alive && !(p.kind === 'reactor' && capShieldsUp(c))) { capWorld(c, p.off, p.wpos); out.push(p) }
+  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (p.alive && !(p.kind === 'reactor' && capShieldsUp(c))) { capWorld(c, p.off, p.wpos); if (p.wpos.distanceToSquared(PLAYER.pos) < 2200 * 2200 && partVisible(c, p, PLAYER.pos)) out.push(p) } // hardpoints only count once you're close enough to shoot them, and only ones the hull isn't hiding
   return out;
+}
+// FreeSpace-style subsystem targeting: B steps through the parts of the capital ship you're facing
+function cycleSub() {
+  let c = GAME.tgt && GAME.tgt.cap;
+  if (!c) { let bd = 1e12; for (const o of CAPS) if (o.team === 1 && o.alive && !o.dying) { const d = o.pos.distanceToSquared(PLAYER.pos); if (d < bd) { bd = d; c = o } } }
+  if (!c) return;
+  const order = ['beam', 'flak', 'turret', 'shield', 'reactor'], parts = c.parts.filter(p => p.alive && !(p.kind === 'reactor' && capShieldsUp(c)) && (capWorld(c, p.off, p.wpos), partVisible(c, p, PLAYER.pos))).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.big - a.big);
+  if (!parts.length) return;
+  const i = parts.indexOf(GAME.tgt); GAME.tgt = parts[(i + 1) % parts.length]; GAME.tgtAuto = false; capWorld(c, GAME.tgt.off, GAME.tgt.wpos); sfx('click', .45);
 }
 function cycleTarget() {
   const fw = fwdOf(PLAYER, _v4).clone(), list = targetables(true).map(t => { const tp = t.pos || t.wpos; _v1.copy(tp).sub(PLAYER.pos); const d = _v1.length(); return { t, a: M.acos(clamp(fw.dot(_v1.divideScalar(d)), -1, 1)) + d / 8000 } }).sort((a, b) => a.a - b.a);
@@ -3006,7 +3378,7 @@ function pipCenter() { if (mAim()) return [IN.px, IN.py]; const P = PLAYER; cons
 function updPip(dt) {
   const P = PLAYER, [cx, cy] = pipCenter(), R = pipR(); let best = null, bd = R, bx = cx, by = cy;
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) for (const t of targetables()) {
-    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1800) continue;
+    if (t.isRock) continue; const lp = leadPoint(t); const dist = lp.distanceTo(P.pos); if (dist > 1300) continue; // only lock what your guns can reach
     const [x, y, on] = proj(lp); if (!on) continue; let d = M.hypot(x - cx, y - cy); if (t === GAME.tgt) d -= R * .35; if (t === PIP.t) d -= R * .2; // stick to what you're already on
     if (d < bd) { bd = d; best = t; bx = x; by = y }
   }
@@ -3067,13 +3439,13 @@ function updHud(dt) {
   hudT -= dt; msgT -= dt; if (msgT <= 0) $('msg').classList.remove('on');
   HUDS.misWarn = MISSILES.some(k => k.tgt === P && !k.lost) ? 1 : 0;
   $('lock').classList.toggle('hide', !HUDS.misWarn);
-  elSh.style.transform = `scaleX(${P.sh / P.shMax})`; elHp.style.transform = `scaleX(${M.max(0, P.hp) / P.hpMax})`; elBs.style.transform = `scaleX(${P.boost})`;
+  elSh.style.transform = `scaleX(${P.sh / P.shMax})`; elHp.style.transform = `scaleX(${M.max(0, P.hp) / P.hpMax})`; elBs.style.transform = `scaleX(${P.boost})`; elBs.classList.toggle('lock', !!P.boostLock);
   const lowHp = P.hp < P.hpMax * .3; $('hpB').classList.toggle('low', lowHp); $('hpB').parentNode.classList.toggle('low', lowHp);
   $('shV').textContent = M.round(100 * P.sh / P.shMax); $('hpV').textContent = M.max(0, M.round(100 * P.hp / P.hpMax));
   if (hudT <= 0) {
     hudT = .15;
     $('cash').textContent = fmt(SAVE.cash) + ' cr';
-    $('kMis').textContent = P.misN; $('kCar').textContent = cargoUsed() + '/' + cargoCap(); $('kNano').textContent = SAVE.nano; $('kBat').textContent = SAVE.bat;
+    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; $('kNano').textContent = SAVE.nano; $('kBat').textContent = SAVE.bat;
     $('bMisN').textContent = P.misN; $('bRepN').textContent = SAVE.nano + SAVE.bat;
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = $('stat').getBoundingClientRect(), cb = $('bCruise'), top = M.round(sb.bottom + 10) + 'px'; if (sb.height && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
@@ -3082,7 +3454,7 @@ function updHud(dt) {
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse);
   }
-  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt);
+  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
 }
 $('ctxB').addEventListener('click', () => PRESS.add('ctx'));
 // button hints along the bottom, in the words of whatever you're holding
@@ -3127,7 +3499,7 @@ function arrowFree(x, y, behind, min) { const a = M.atan2((behind && M.abs(x - W
 function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.shadowColor = '#000d'; oc.shadowBlur = 4; oc.shadowOffsetY = 1; oc.fillStyle = col; oc.fillText(txt, x, y); oc.shadowColor = 'transparent'; oc.shadowBlur = 0; oc.shadowOffsetY = 0; oc.globalAlpha = 1 }
 // labels only show for things near the crosshair (or close by), so the screen stays clear
 const inFocus = (x, y) => M.hypot(x - W / 2, y - H / 2) < M.min(W, H) * .2;
-function podLabel(o) { return o.kind === 'wpn' ? WPN[o.data.k].n : o.kind === 'cash' ? `${o.data.v} cr` : o.kind === 'mod' ? o.data.name : COM[o.data.k].n }
+function podLabel(o) { return o.kind === 'wpn' ? WPN[o.data.k].n : o.kind === 'cash' ? `${o.data.v} cr` : o.kind === 'mod' ? o.data.name : o.kind === 'box' ? `${o.data.name} · ${o.data.items.length} items` : COM[o.data.k].n }
 // points of interest, loot and rocks worth shooting
 function drawMarks(P) {
   oc.font = '600 13px "Exo 2"'; oc.textAlign = 'center';
@@ -3188,6 +3560,9 @@ function drawMarks(P) {
 function drawOverlay() {
   oc.clearRect(0, 0, W, H);
   const P = PLAYER; if (!P || GAME.mode === 'title') return;
+  if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
+  if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
   if (!P.alive || GAME.jump || GAME.dock) return;
   oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
@@ -3207,21 +3582,28 @@ function drawOverlay() {
     else { oc.beginPath(); oc.arc(x, y - r - 7, 3, 0, TAU); oc.stroke() }
     oc.globalAlpha = 1;
   }
-  // capital ship objective markers
-  const arrowed = new Set();
+  // capital ship markers: from afar, one marker for the whole ship so you can see it; hardpoint markers only appear once you're in gun range
+  const arrowed = new Set(), HP_RANGE = 1900;
   for (const c of CAPS) {
-    if (!c.alive || c.dying) continue;
+    if (!c.alive || c.dying || c.team !== 1) continue;
+    const cd = c.pos.distanceTo(P.pos);
+    if (cd - c.L * .5 > HP_RANGE) {
+      const [x, y, on, bh] = proj(c.pos);
+      if (!on) { edgeArrow(x, y, bh, '#ff7a6a', c.name.replace('Dominion Warship ', '')); continue }
+      oc.fillStyle = '#ff7a6a'; oc.fillText(`${c.name} · Hull ${M.ceil(c.hull / c.hullMax * 100)}% · ${fmtD(cd)}`, x, y - 20);
+      continue;
+    }
     for (const p of c.parts) {
-      if (!p.alive || p.kind === 'turret' && c.team === 0) continue; capWorld(c, p.off, p.wpos);
+      if (!p.alive) continue; capWorld(c, p.off, p.wpos);
       const [x, y, on, bh] = proj(p.wpos); const d = p.wpos.distanceTo(P.pos);
-      const col = c.team === 1 ? (p.kind === 'reactor' ? (capShieldsUp(c) ? '#7fd8ff' : '#ffbf3c') : p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a') : '#5fe0ff';
-      if (!on) { if (c.team === 1 && p.kind !== 'turret' && !(p.kind === 'reactor' && capShieldsUp(c)) && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, p.kind === 'shield' ? 'Shield Gen' : 'Reactor'); continue }
-      if (d > 6000) continue;
+      if (d > HP_RANGE || !partVisible(c, p, P.pos)) continue; // hidden behind the hull: no marker
+      const col = p.kind === 'reactor' ? (capShieldsUp(c) ? '#7fd8ff' : '#ffbf3c') : p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
+      if (!on) { if (p.kind !== 'turret' && !(p.kind === 'reactor' && capShieldsUp(c)) && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, p.kind === 'shield' ? 'Shield Gen' : partName(p)); continue }
       oc.strokeStyle = col; oc.fillStyle = col;
-      const s = p.kind === 'turret' ? 7 : 11;
+      const s = p.kind === 'turret' || p.kind === 'flak' ? 7 : 11;
       oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
-      if (p.kind !== 'turret' || d < 1600) { oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * p.hp / p.hpMax, 4) }
-      if (p.kind !== 'turret' && d < 3200 && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText((p.kind === 'shield' ? 'Shield Gen' : capShieldsUp(c) ? 'Reactor (Shielded)' : 'Reactor') + ' · ' + fmtD(d), x, y - s - 6) }
+      oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * p.hp / p.hpMax, 4);
+      if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText((p.kind === 'reactor' && capShieldsUp(c) ? 'Reactor (Shielded)' : partName(p)) + ' · ' + fmtD(d), x, y - s - 6) }
     }
   }
   // waypoint
@@ -3247,8 +3629,9 @@ function drawOverlay() {
       if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = '400 12px Orbitron'; oc.fillText('LOCKED', x, y + r + 34) } }
       // name and bars
       oc.font = '600 12px "Exo 2"'; oc.fillStyle = '#fff';
-      const nm = t.isRock ? t.name : t.pos ? t.name : t.kind === 'turret' ? 'Turret' : t.kind === 'shield' ? 'Shield Generator' : 'Reactor';
+      const nm = t.isRock ? t.name : t.pos ? t.name : partName(t);
       oc.fillText(`${nm} · ${fmtD(d)}`, x, y - r - 18);
+      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = '600 10px "Exo 2"'; oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = '600 12px "Exo 2"' }
       if (t.shMax) { oc.fillStyle = '#0009'; oc.fillRect(x - 30, y - r - 13, 60, 7); oc.fillStyle = '#5fe0ff'; oc.fillRect(x - 30, y - r - 13, 60 * t.sh / t.shMax, 3); oc.fillStyle = '#8ff0b0'; oc.fillRect(x - 30, y - r - 9, 60 * M.max(0, t.hp) / t.hpMax, 3) }
       // lead pip: aim here
       const lp = leadPoint(t), [lx, ly, lon] = proj(lp);
@@ -3346,7 +3729,7 @@ function drawCockScreen() {
   bar(34, 'SHIELD', P.sh / P.shMax, '#47d7ff'); bar(74, 'HULL', P.hp / P.hpMax, P.hp < P.hpMax * .3 ? '#ff5a4a' : '#6ff0a0'); bar(114, 'BOOST', P.boost, '#ffbf3c');
   x.fillStyle = '#47d7ff'; x.font = '400 54px Orbitron'; x.textAlign = 'center'; x.fillText(M.round(P.vel.length()), 450, 100); x.font = '600 20px "Exo 2"'; x.fillStyle = '#8ea3bd'; x.fillText('M/S', 450, 128);
   const t = GAME.tgt; x.textAlign = 'left';
-  if (t) { const nm = t.pos ? t.name : t.kind === 'shield' ? 'Shield Generator' : t.kind === 'reactor' ? 'Reactor' : 'Turret'; x.fillStyle = '#ff7a6a'; x.font = '400 22px Orbitron'; x.fillText('TARGET', 560, 48); x.font = '600 20px "Exo 2"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px Orbitron'; x.fillText('LOCKED', 560, 140) } }
+  if (t) { const nm = t.pos ? t.name : partName(t); x.fillStyle = '#ff7a6a'; x.font = '400 22px Orbitron'; x.fillText('TARGET', 560, 48); x.font = '600 20px "Exo 2"'; x.fillStyle = '#fff'; x.fillText(nm.slice(0, 18), 560, 78); x.fillStyle = '#8ea3bd'; x.fillText(fmtD((t.pos || t.wpos).distanceTo(P.pos)), 560, 104); if (P.lockT >= 1) { x.fillStyle = '#ff3a2a'; x.font = '400 22px Orbitron'; x.fillText('LOCKED', 560, 140) } }
   else { x.fillStyle = '#4a5a70'; x.font = '600 20px "Exo 2"'; x.fillText('NO TARGET', 560, 90) }
   x.fillStyle = '#8ea3bd'; x.font = '600 18px "Exo 2"'; x.fillText(`MSL ${P.misN}`, 24, 172);
   cockTex.needsUpdate = true;
@@ -3408,9 +3791,9 @@ function hgRefresh() {
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${cargoUsed()}/${cargoCap()}`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${cargoUsed()}/${cargoCap()}`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${cargoUsed()}/${cargoCap()}`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
-  $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}</b></span>`;
+  $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }
 function hgSection(t) {
   if (t === 'set') { settingsDlg(); return }
@@ -3456,15 +3839,28 @@ function stTabSet(t) {
     B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l < 5 ? `<button class="btn sm am" data-k="${k}" ${SAVE.cash < cost(l, k) ? 'disabled' : ''}><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>` : '<button class="btn sm alt" disabled>Maxed</button>'}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
-    const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, price = (k, sell) => M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1)) * repPrice(sell));
-    const have = Object.entries(SAVE.cargo).filter(([, q]) => q > 0);
-    const tot = have.reduce((a, [k, q]) => a + price(k) * q, 0);
-    B.innerHTML = `<div class="grid2"><div class="mis"><h3>Sell Cargo <span class="mut" style="font-family:'Exo 2';font-size:13px">· Hold ${cargoUsed()}/${cargoCap()}</span></h3>${have.length ? have.map(([k, q]) => `<div class="kv"><span>${COM[k].n} ×${q}${(mk.pay[k] || 1) > 1.1 ? ' <span class="grn">▲ high demand</span>' : (mk.pay[k] || 1) < .95 ? ' <span class="red">▼</span>' : ''}</span><span><b class="am">${price(k)} cr</b> <button class="btn sm alt" data-sell="${k}">Sell</button></span></div>`).join('') + `<div class="row"><span class="pay">${fmt(tot)} cr</span><button class="btn sm am" id="sellAll">Sell All</button></div>` : '<p>Your hold is empty. Loot wrecks and mine asteroids, then sell here.</p>'}</div>
-    <div class="mis"><h3>Buy Goods</h3><p>Cheap here. Sell them in another system for a profit.</p>${Object.keys(mk.sell).map(k => `<div class="kv"><span>${COM[k].n}</span><span><b class="am">${price(k, 1)} cr</b> <button class="btn sm alt" data-buy="${k}" ${SAVE.cash < price(k, 1) || cargoUsed() >= cargoCap() ? 'disabled' : ''}>Buy 1</button> <button class="btn sm alt" data-buy5="${k}" ${SAVE.cash < price(k, 1) * 5 || cargoUsed() + 5 > cargoCap() ? 'disabled' : ''}>Buy 5</button></span></div>`).join('')}</div></div>`;
-    const sellK = (k, q) => { SAVE.cash += price(k) * q; gainXP(price(k) * q / 25); SAVE.cargo[k] -= q; if (SAVE.cargo[k] <= 0) delete SAVE.cargo[k]; save(); sfx('pickup', .5) };
-    B.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { sellK(b.dataset.sell, SAVE.cargo[b.dataset.sell]); stTabSet('trade') });
-    const sa = $('sellAll'); if (sa) sa.onclick = () => { for (const [k, q] of have) sellK(k, q); say('sold'); stTabSet('trade') };
-    B.querySelectorAll('[data-buy],[data-buy5]').forEach(b => b.onclick = () => { const k = b.dataset.buy || b.dataset.buy5, q = b.dataset.buy5 ? 5 : 1; if (SAVE.cash < price(k, 1) * q || cargoUsed() + q > cargoCap()) return; SAVE.cash -= price(k, 1) * q; SAVE.cargo[k] = (SAVE.cargo[k] || 0) + q; save(); sfx('click', .5); stTabSet('trade') });
+    // the hold works like a Fallout pack: everything you've picked up, sorted by type, weighed in tonnes
+    const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, lawless = STN.st.id === 'freeport';
+    const catMul = k => COM[k].cat === 'Contraband' ? (lawless ? 1.7 : .55) : 1;
+    const price = (k, sell) => M.max(1, M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1) * catMul(k)) * repPrice(sell)));
+    const have = Object.entries(SAVE.cargo).filter(([k, q]) => q > 0 && COM[k]);
+    const f = STN.cargoF || 'All', shown = have.filter(([k]) => f === 'All' || COM[k].cat === f).sort((a, b) => CATS.indexOf(COM[a[0]].cat) - CATS.indexOf(COM[b[0]].cat) || COM[b[0]].r - COM[a[0]].r || COM[a[0]].n.localeCompare(COM[b[0]].n));
+    const used = cargoUsed(), cap = cargoCap(), tot = have.reduce((a, [k, q]) => a + price(k) * q, 0), junkTot = have.filter(([k]) => COM[k].cat === 'Junk').reduce((a, [k, q]) => a + price(k) * q, 0);
+    const cats = ['All', ...CATS.filter(c => have.some(([k]) => COM[k].cat === c))];
+    const tag = k => { const m = mk.pay[k] || 1, c = catMul(k); return m * c > 1.1 ? ' <span class="grn">▲</span>' : m * c < .95 ? ' <span class="red">▼</span>' : '' };
+    B.innerHTML = `<div class="hold"><div class="holdHead"><h3>Cargo Hold</h3><span class="mut">${fmtT(used)} of ${fmtT(cap)}</span><div class="wbar"><i style="width:${M.min(100, used / cap * 100)}%"></i></div></div>
+      <div class="chips">${cats.map(c => `<button class="chip${c === f ? ' on' : ''}" data-f="${c}">${c}</button>`).join('')}</div>
+      ${have.length ? `<div class="inv">${shown.map(([k, q]) => { const I = COM[k]; return `<div class="it"><div class="itN"><b style="color:${RCOL[I.r]}">${I.n}</b> <span class="mut">×${q}</span>${tag(k)}<small>${I.cat} · ${fmtT(I.w * q)} · ${I.d}</small></div><div class="itB"><b class="am">${price(k)} cr</b><button class="btn sm alt" data-s1="${k}">Sell 1</button>${q > 1 ? `<button class="btn sm alt" data-sa="${k}">All</button>` : ''}</div></div>` }).join('')}</div>
+      <div class="row holdFoot">${junkTot ? `<button class="btn sm alt" id="sellJunk">Sell Junk · ${fmt(junkTot)} cr</button>` : '<span></span>'}<button class="btn sm am" id="sellAll">Sell Everything · ${fmt(tot)} cr</button></div>` : '<p class="mut">Your hold is empty. Shoot down ships and fly through their wrecks, crack open salvage caches and mine asteroids, then sell it all here.</p>'}</div>
+    <div class="mis buy"><h3>Buy Goods</h3><p>Cheap here. Sell them in another system for a profit.</p>${Object.keys(mk.sell).filter(k => COM[k]).map(k => `<div class="kv"><span>${COM[k].n} <small class="mut">${fmtT(COM[k].w)}</small></span><span><b class="am">${price(k, 1)} cr</b> <button class="btn sm alt" data-buy="${k}" ${SAVE.cash < price(k, 1) || cap - used < COM[k].w ? 'disabled' : ''}>Buy 1</button> <button class="btn sm alt" data-buy5="${k}" ${SAVE.cash < price(k, 1) * 5 || cap - used < COM[k].w * 5 ? 'disabled' : ''}>Buy 5</button></span></div>`).join('')}</div>`;
+    const sellK = (k, q) => { if (!SAVE.cargo[k]) return; q = M.min(q, SAVE.cargo[k]); SAVE.cash += price(k) * q; gainXP(price(k) * q / 25); SAVE.cargo[k] -= q; if (SAVE.cargo[k] <= 0) delete SAVE.cargo[k] };
+    const done = () => { save(); sfx('pickup', .5); stTabSet('trade') };
+    B.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { STN.cargoF = b.dataset.f; sfx('click', .4); stTabSet('trade') });
+    B.querySelectorAll('[data-s1]').forEach(b => b.onclick = () => { sellK(b.dataset.s1, 1); done() });
+    B.querySelectorAll('[data-sa]').forEach(b => b.onclick = () => { sellK(b.dataset.sa, 1e9); done() });
+    const sj = $('sellJunk'); if (sj) sj.onclick = () => { for (const [k, q] of have) if (COM[k].cat === 'Junk') sellK(k, q); done() };
+    const sa = $('sellAll'); if (sa) sa.onclick = () => { for (const [k, q] of have) sellK(k, q); say('sold'); STN.cargoF = 'All'; done() };
+    B.querySelectorAll('[data-buy],[data-buy5]').forEach(b => b.onclick = () => { const k = b.dataset.buy || b.dataset.buy5, q = b.dataset.buy5 ? 5 : 1; if (SAVE.cash < price(k, 1) * q || cargoCap() - cargoUsed() < COM[k].w * q) return; SAVE.cash -= price(k, 1) * q; addCargo(k, q); save(); sfx('click', .5); stTabSet('trade') });
   } else if (t === 'rep') {
     B.innerHTML = repHTML();
   } else if (t === 'sup') {
@@ -3657,7 +4053,7 @@ function startMode(mode) {
     if (mode === 'battle') {
       SAVE_SHIP_BACK = SAVE.ship;
       enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true);
-      const c = GAME.battle.ally; capWorld(c, c.hangar, _v1); spawnPlayer(V3(-150, -60, -1500), V3(0, 0, 2600), 110);
+      const c = GAME.battle.ally; capWorld(c, c.hangar, _v1); spawnPlayer(V3(650, -380, -1600), V3(0, 0, 2600), 110); // off the line between the two warships, where their main beams cross
       show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome(); setObj();
       setTimeout(() => { banner('Fleet Assault', 'Take down the Tyrant\'s shield generators'); say('hostile', true) }, 700);
     } else {
@@ -4220,7 +4616,7 @@ function step(dt) {
   if (GAME.mode !== 'title') updPlayer(dt);
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
-  updBattle(dt); updCaps(dt); updTurrets(dt);
+  updBattle(dt); updCaps(dt); updFS(dt); updTurrets(dt);
   updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt);
   if (GAME.mode === 'camp') { updMission(dt); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
@@ -4279,7 +4675,7 @@ async function boot() {
     T.textContent = 'Loading ships…';
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
-    for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4 } });
+    for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
     T.textContent = 'Loading sound…';
     RAW = await loadSfx(p => setP(.65 + p * .2)); denLoad();
     if (AC) for (const k in RAW) AC.decodeAudioData(RAW[k].slice(0)).then(b => BUF[k] = b).catch(() => { });
@@ -4304,14 +4700,19 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { PIP: () => PIP, spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { PIP: () => PIP, partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Stations fight back hard: 8 gun turrets each, with heavy gold batteries on top and bottom that out-range pirates',
-  'No more battle sounds while you are docked inside the station',
-  'Upgrade, Trade and Supplies cards tidied: prices fit their buttons, Buy 1 and Buy 5 sit side by side',
+  'Capital ship guns are real turret models bolted onto the hull surface (placed by scanning the hull), not floating shapes',
+  'Capital ships: sharper hull plating, brighter lighting and lit windows',
+  'Hardpoint markers only appear once you are in gun range and can see them; targeting skips anything hidden behind the hull',
+  'Beams you can dodge: a red targeting line and a BEAM marker show where it is coming from; move off the line before it fires',
+  'Main beams no longer one-shot you, flak is much lighter and you can see the shells coming',
+  'Auto-fire only shoots at targets inside gun range',
+  'You start and respawn well clear of the warships',
+  'Beam, flak and warship explosions can be heard from kilometres away',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';
