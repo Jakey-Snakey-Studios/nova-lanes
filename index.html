@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796860035">
+<meta name="build" content="1796860143">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -338,7 +338,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 #station.side .cbody:has(.hold),.short #station .cbody:has(.hold){grid-template-columns:1fr}
 .short .itN{font-size:12.5px}.short .itN small{font-size:11px}.short .itB .btn.sm{min-height:28px;font-size:11px;padding:2px 11px}.short .chip{font-size:11.5px;min-height:26px;padding:3px 9px}
 #bsB .lock{background:#ff5a4a!important;opacity:.8}
-#hgMenu{display:grid!important;pointer-events:auto;flex-shrink:0;margin-left:4px;width:42px;height:42px}
+#hgPause{pointer-events:auto;flex-shrink:0;margin-left:4px;width:42px;height:42px}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -394,7 +394,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 
 <div id="cine"><i></i><i></i></div>
 <div id="hgUI" class="hide">
-  <div class="hgTop"><div class="hgId"><h2 id="hgSt">Haven Station</h2><span id="hgSys">Haven System · Bay 07</span></div><div class="hgRk"><b id="hgRank">Rank 1</b><div class="xb"><i id="hgXp"></i></div></div><span id="hgCash" class="am rz">0 cr</span><button class="ib" id="hgMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="hgTop"><div class="hgId"><h2 id="hgSt">Haven Station</h2><span id="hgSys">Haven System · Bay 07</span></div><div class="hgRk"><b id="hgRank">Rank 1</b><div class="xb"><i id="hgXp"></i></div></div><span id="hgCash" class="am rz">0 cr</span><button class="ib" id="hgPause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <div class="hgMenu" id="hgMenu">
     <button data-t="mis"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Missions<small id="hgMisS"></small></span></button>
     <button data-t="yard"><svg viewBox="0 0 24 24"><path d="M12 3l3 7 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z"/></svg><span>Shipyard<small id="hgYardS"></small></span></button>
@@ -4007,7 +4007,7 @@ function openPause() {
 }
 function closePause() { GAME.paused = false; show('pause', false) }
 $('bPause').onclick = () => { sfx('click', .5); openPause() };
-$('hgMenu').onclick = () => { sfx('click', .5); openPause() }; // the hangar's own menu button: settings, controls, save and quit
+$('hgPause').onclick = () => { sfx('click', .5); openPause() }; // the hangar's own menu button: settings, controls, save and quit
 function settingsDlg() {
   if (SAVE.set.assist === undefined) SAVE.set.assist = 1;
   const s = SAVE.set, seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${s[k] === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
