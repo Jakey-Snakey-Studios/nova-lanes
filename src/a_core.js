@@ -26,7 +26,7 @@ const DEF_SAVE = () => ({ v: 1, rep: { coal: 15, trd: 10, pir: -50, dom: -70 }, 
 let SAVE;
 try { SAVE = JSON.parse(localStorage.getItem(SKEY)) || DEF_SAVE() } catch (e) { SAVE = DEF_SAVE() }
 SAVE = Object.assign(DEF_SAVE(), SAVE); SAVE.set = Object.assign(DEF_SAVE().set, SAVE.set || {}); SAVE.upg = Object.assign(DEF_SAVE().upg, SAVE.upg || {});
-function save() { try { localStorage.setItem(SKEY, JSON.stringify(SAVE)) } catch (e) { } }
+function save() { if (/showcase/.test(location.hash)) return; try { localStorage.setItem(SKEY, JSON.stringify(SAVE)) } catch (e) { } }
 
 // ================= renderer =================
 const cv = $('cv'), ov = $('ov'), oc = ov.getContext('2d');
