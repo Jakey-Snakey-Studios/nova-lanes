@@ -4294,8 +4294,29 @@ function startWatch() {
 function startShowcase() {
   document.documentElement.classList.add('showcase');
   const st = document.createElement('style'); st.textContent = '#hint{display:none!important}'; document.head.appendChild(st);
+  // arcade-style attract demo: the computer flies a Fleet Battle and works through every move, with a caption for each
+  const cap = (t, s = '') => { try { if (parent !== window) parent.postMessage({ jssCap: { t, s } }, '*') } catch (e) { } };
   window.__watch = 1; startMode('battle'); window.__bot = 1;
-  setInterval(() => { if (GAME.battle && GAME.battle.won && !GAME.wr) { GAME.wr = 1; setTimeout(() => { GAME.wr = 0; show('dlg', false); startMode('battle'); window.__bot = 1 }, 6000) } }, 1000);
+  let t0 = performance.now(), i = 0, misT = 4, boostT = 0;
+  const SCRIPT = [
+    [1, () => cap('Fleet Battle', 'Capital ships trade broadsides while fighters dogfight')],
+    [6, () => { PRESS.add('tgt'); cap('Target Lock', 'Cycle targets, lead the shot') }],
+    [11, () => { boostT = 2.5; cap('Afterburner', 'Burn in to close the gap') }],
+    [16, () => { PRESS.add('evade'); cap('Evasive Roll', 'Shakes off locked missiles') }],
+    [22, () => { PRESS.add('view'); cap('Cockpit View', 'Fly it from the pilot’s seat') }],
+    [29, () => { PRESS.add('view'); if (PLAYER) PLAYER.hp = M.min(PLAYER.hp, PLAYER.hpMax * .6); }],
+    [30, () => { SAVE.nano = M.max(SAVE.nano || 0, 1); PRESS.add('rep'); cap('Nanobots', 'Patch the hull mid-fight') }],
+    [36, () => { if (GAME.battle) GAME.battle.bp = 1e6; PRESS.add('hero'); cap('Hero Ship', 'Fill the Hero meter and call in the Vanguard') }],
+    [44, () => { PRESS.add('evade'); boostT = 2 }],
+  ];
+  setInterval(() => {
+    const t = (performance.now() - t0) / 1000;
+    if (GAME.battle && GAME.battle.won && !GAME.wr) { GAME.wr = 1; cap('Battle Won', 'The fleet holds the line'); setTimeout(() => { GAME.wr = 0; show('dlg', false); startMode('battle'); window.__bot = 1; t0 = performance.now(); i = 0 }, 6000) }
+    while (i < SCRIPT.length && t >= SCRIPT[i][0]) SCRIPT[i++][1]();
+    if (PLAYER) { if (PLAYER.hp < PLAYER.hpMax * .3) PLAYER.hp = PLAYER.hpMax * .5; // the demo pilot never goes down
+      misT -= .25; if (misT <= 0 && PLAYER.lockT >= 1) { if (PLAYER.misN <= 0) PLAYER.misN = 2; PRESS.add('mis'); misT = 7; if (!startShowcase.mis) { startShowcase.mis = 1; cap('Missiles', 'Hold the target to lock, then fire') } } }
+    boostT -= .25; IN.boost = boostT > 0;
+  }, 250);
 }
 boot();
 
