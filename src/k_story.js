@@ -31,7 +31,7 @@ const perkPts = () => rankOf() - 1 - Object.values(SAVE.perks).reduce((a, b) => 
 const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12, corsair: 2, delta: 4, reaper: 6, wraith: 9, northstar: 11, lancer: 13 };
 function gainXP(n) {
   if (GAME.mode !== 'camp' || !n) return; const r0 = rankOf(); SAVE.xp += M.round(n); const r1 = rankOf();
-  if (r1 > r0) { setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : [])].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
+  if (r1 > r0) { setTimeout(() => say('rank_up_t' + denTier(r1), true), 2200); setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : [])].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
   rankHud();
 }
 function rankHud() { const el = $('shipNm'); if (el && PLAYER) el.textContent = `${SHIPS[SAVE.ship].name} · R${rankOf()}` }
@@ -122,7 +122,7 @@ function updMission2(dt) {
   if (m.kind === 'ace') {
     const p = V3(m.pos.x, m.pos.y, m.pos.z);
     if (!m.spawned && P.pos.distanceTo(p) < 2800) {
-      m.spawned = true; const fac = m.fac || 'pir'; setTimeout(() => say('ace', true), 1200);
+      m.spawned = true; const fac = m.fac || 'pir'; setTimeout(() => say(SAVE.nem ? 'nemesis' : 'ace', true), 1200);
       const ace = spawnShip({ type: fac === 'dom' ? 'insurgent' : 'zenith', tex: fac === 'dom' ? 'insurgent_red' : 'zenith_red', fac, pos: p.clone(), look: P.pos, skill: 1, mul: 2.6 * [.8, 1, 1.15][SAVE.set.diff], name: m.name, bounty: 0 });
       ace.tag = 'ace'; ace.misN = 8; ace.state = 'attack'; ace.tgt = P; ace.isAce = true;
       spawnPack(p.clone().add(V3(200, 0, 0)), 2, fac, 'mis', .7);

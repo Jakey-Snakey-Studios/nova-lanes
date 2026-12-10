@@ -25,6 +25,7 @@ function clearShips() { clearPods(); clearMines(); for (const s of [...SHIPS_LIV
 
 // ================= systems: enter, spawn life =================
 function enterSystem(id, how) {
+  if (GAME.mode === 'camp') { SAVE.denSys = SAVE.denSys || {}; if (!SAVE.denSys[id]) { SAVE.denSys[id] = 1; if (id !== 'haven') setTimeout(() => say('sys_' + id, true), 4500) } } // Denise's first look at a new system
   GAME.mineXP = 0; GAME.raid = null; // a fresh system: mining pays a little XP again
   evClear(); evT = 40;
   clearShips();
@@ -122,7 +123,7 @@ function onPartKill(pt) {
 }
 function playerDied(by) {
   boom(PLAYER.pos, 3, true); addTrauma(1); buzz(60);
-  GAME.deadT = 2.4; HUDS.dmgFlash = 1; say('death', true);
+  GAME.deadT = 2.4; HUDS.dmgFlash = 1; say('death', true); if (by && by.isAce) SAVE.nem = 1;
   if (GAME.battle) GAME.battle.deaths++;
   PLAYER.cruise = 0; GAME.lane = null; GAME.ap = null;
 }
