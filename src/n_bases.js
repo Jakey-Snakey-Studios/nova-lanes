@@ -18,42 +18,35 @@ function buildBase(b) {
   const red = MAT.pirRed, oct = (r1, r2, h, open) => new THREE.CylinderGeometry(r1, r2, h, 8, 1, !!open);
   const rock = new THREE.Mesh(ROCK_GEOS[1], ROCK_MAT); rock.scale.set(R * .95, R * .8, R * .95); g.add(rock); // the asteroid the outpost is dug into
   const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
-  for (let i = 0; i < (big ? 7 : 4); i++) { // salvaged hab modules stuck into the rock at odd angles, red panels with rusty collars
-    const a = i / (big ? 7 : 4) * TAU + .3, L = R * rnd(.9, 1.3), hm = new THREE.Group(); hm.position.set(M.cos(a) * R * .75, rnd(-.25, .35) * R, M.sin(a) * R * .75); hm.lookAt(hm.position.clone().multiplyScalar(2)); hm.rotateX(rnd(-.35, .35)); g.add(hm);
-    const tube = new THREE.Mesh(uvMul(oct(R * .17, R * .17, L, true), 4, L / T), i % 2 ? red : rust); tube.rotation.x = M.PI / 2; tube.position.z = L * .35; hm.add(tube);
-    for (const z of [L * -.1, L * .8]) { const c = new THREE.Mesh(uvMul(oct(R * .2, R * .2, 5), 3, .3), dk); c.rotation.x = M.PI / 2; c.position.z = z; hm.add(c) }
-    const w = new THREE.Mesh(new THREE.BoxGeometry(R * .02, R * .06, L * .7), MAT.win); w.position.set(R * .16, 0, L * .35); hm.add(w);
-    const lt = glowSprite(i % 2 ? 0xff4a3a : 0xffb060, R * .35); lt.position.set(0, R * .2, L * .85); hm.add(lt);
+  // salvaged station modules (NASA Gateway parts) jammed into the rock in rusty pirate paint
+  const pirMat = new Map(), pirate = o => { o.traverse(m => { if (m.isMesh) { let pm = pirMat.get(m.material); if (!pm) { pm = m.material.clone(); pm.color = new THREE.Color(0x8a5242); pm.roughness = .85; pm.metalness = .35; pirMat.set(m.material, pm) } m.material = pm } }); return o };
+  const parts = MODELS.gateway ? ['iHAB', 'ERMXL', 'airlock', 'NG_HALO', 'Maxar_PPE'] : [], K = R / 7;
+  for (let i = 0; i < (big ? 5 : 3); i++) {
+    const src = MODELS.gateway && MODELS.gateway.getObjectByName(parts[i % parts.length]); if (!src) continue;
+    const m = pirate(src.clone(true)); m.position.set(0, 0, 0); m.scale.multiplyScalar(K);
+    const wrap = new THREE.Group(); wrap.add(m); const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(V3()); m.position.sub(c);
+    const a = i / (big ? 5 : 3) * TAU + .4; wrap.position.set(M.cos(a) * R * .7, rnd(-.2, .3) * R, M.sin(a) * R * .7); wrap.lookAt(wrap.position.clone().multiplyScalar(2)); wrap.rotateY(M.PI / 2); wrap.rotateX(rnd(-.4, .4)); g.add(wrap);
+    const lt = glowSprite(i % 2 ? 0xff4a3a : 0xffb060, R * .3); lt.position.copy(wrap.position).multiplyScalar(1.25); g.add(lt);
   }
-  // scaffolding ring: a broken girder ring on struts, the kind of thing pirates weld together
-  for (let i = 0; i < 18; i++) { if (i % 6 === 5) continue; const a = i / 18 * TAU, sg = put(boxUV(new THREE.BoxGeometry(6, 6, R * 1.3 * TAU / 18 * .95), T), dk, M.cos(a) * R * 1.3, R * .05, M.sin(a) * R * 1.3); sg.rotation.y = -a; if (i % 3 === 0) { const st = put(boxUV(new THREE.BoxGeometry(R * .55, 4, 4), T), dk, M.cos(a) * R * 1.05, R * .05, M.sin(a) * R * 1.05); st.rotation.y = -a } }
   B.ring = new THREE.Group(); g.add(B.ring);
-  // fuel tanks and a radiator on the rock instead of cargo boxes
-  for (let i = 0; i < (big ? 4 : 2); i++) { const a = i / (big ? 4 : 2) * TAU + 1.1, tk = put(uvMul(new THREE.CylinderGeometry(R * .09, R * .09, R * .42, 12), 2, 1), i % 2 ? red : rust, M.cos(a) * R * .5, R * .62, M.sin(a) * R * .5); tk.rotation.z = M.PI / 2; tk.rotation.y = a }
-  { const rad = put(new THREE.BoxGeometry(R * .9, 2, R * .35), MAT.st_coalition ? MAT.st_coalition.hex : dk, -R * .1, R * .78, -R * .35); if (rad.geometry.attributes.uv) uvMul(rad.geometry, 3, 1.2) }
-  // comms antennas and a red beacon on top
-  for (const [x, z, h] of [[R * .2, 0, R * .9], [-R * .25, R * .15, R * .6]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, R * .6, z); g.add(c) }
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(3, 5, R * 1.2, 8), dk); mast.position.y = R * 1.1; g.add(mast);
-  const lamp = glowSprite(0xff3a2a, R * .45); lamp.position.y = R * 1.75; g.add(lamp); B.lamp = lamp;
+  for (const [x, z, h] of [[R * .2, 0, R * .9], [-R * .25, R * .15, R * .6]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, R * .55, z); g.add(c) }
+  const lamp = glowSprite(0xff3a2a, R * .45); lamp.position.y = R * 1.45; g.add(lamp); B.lamp = lamp;
   // the core: a caged reactor glowing out of the rock face
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(R * .22, 20, 14), MAT.glowR); eye.position.set(0, -R * .1, R * .78); g.add(eye);
-  for (const rx of [0, M.PI / 2]) { const cg = new THREE.Mesh(new THREE.TorusGeometry(R * .27, R * .025, 6, 24), dk); cg.position.copy(eye.position); cg.rotation.set(rx, M.PI / 2, 0); g.add(cg) }
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(R * .1, 20, 14), MAT.glowR); eye.position.set(0, -R * .1, R * .78); g.add(eye);
   const halo = glowSprite(0xff4030, R * 1.1); halo.position.copy(eye.position); g.add(halo);
   const add = (kind, off, hp, r, name, obj) => { const pt = { kind, off, pos: b.pos.clone().add(off), wpos: null, hp, hpMax: hp, r, name, alive: true, team: 1, isBase: true, base: B, obj, cd: rnd(0, 1) }; pt.wpos = pt.pos; if (obj) { obj.position.copy(off); g.add(obj) } B.parts.push(pt); return pt };
   B.core = add('core', V3(0, -R * .1, R * .78), big ? 6000 : 2500, R * .35, b.name + ' Core', null);
   const nG = big ? 3 : 1, nT = big ? 6 : 3, nH = big ? 2 : 1;
   for (let i = 0; i < nG; i++) {
     const a = i / nG * TAU + .4, off = V3(M.cos(a) * R * 1.9, R * .35, M.sin(a) * R * 1.9), gg = new THREE.Group();
-    const strut = new THREE.Mesh(boxUV(new THREE.BoxGeometry(R * .9, 6, 6), 26), MAT.hullDark); strut.position.set(-M.cos(a) * R * .5, -R * .1, -M.sin(a) * R * .5); strut.lookAt(0, 0, 0); gg.add(strut);
     const sg = shieldGenObj(); sg.scale.setScalar(.62); sg.position.y = -6; gg.add(sg); gg.userData.gen = sg; // the same kitbashed generator as the warships, pirate-mounted
     const pt = add('gen', off.clone().add(V3(0, 22, 0)), big ? 900 : 650, 22, 'Shield Generator', null); gg.position.copy(off); g.add(gg); pt.obj = gg;
   }
   if (MODELS.turret_Gun_8) for (let i = 0; i < nT; i++) { const a = i / nT * TAU, t = MODELS.turret_Gun_8.clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? MAT.hullDark : MAT.hull }); t.scale.setScalar(big ? 19 : 16); /* pirate-built: the same twin guns as the stations, in bare rusty plating */ add('tur', V3(M.cos(a) * R * 1.3, R * .12, M.sin(a) * R * 1.3), big ? 520 : 400, 16, 'Defence Turret', t) }
   for (let i = 0; i < nH; i++) {
     const a = M.PI + i * .9 - (nH - 1) * .45, hg = new THREE.Group();
-    const box = new THREE.Mesh(boxUV(new THREE.BoxGeometry(60, 34, 50), 26), MAT.pirRed); hg.add(box);
-    for (const y of [-18, 18]) { const lip = new THREE.Mesh(boxUV(new THREE.BoxGeometry(64, 3, 54), 26), MAT.hullDark); lip.position.y = y; hg.add(lip) }
-    const mouth = new THREE.Mesh(new THREE.PlaneGeometry(44, 20), MAT.glowA); mouth.position.z = 25.5; hg.add(mouth);
+    { const src = MODELS.gateway && MODELS.gateway.getObjectByName('ERMXL'); if (src) { const m = pirate(src.clone(true)); m.position.set(0, 0, 0); m.scale.multiplyScalar(9); const bb = new THREE.Box3().setFromObject(m); m.position.sub(bb.getCenter(V3())); hg.add(m) } }
+    const mouth = glowSprite(0xffb060, 40); mouth.position.z = 30; hg.add(mouth);
     const off = V3(M.cos(a) * R * 2.1, -R * .3, M.sin(a) * R * 2.1); hg.lookAt(V3(M.cos(a), 0, M.sin(a)).multiplyScalar(-1)); hg.rotateY(M.PI);
     add('hangar', off, big ? 1200 : 800, 32, 'Fighter Hangar', hg);
   }

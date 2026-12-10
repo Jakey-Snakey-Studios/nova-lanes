@@ -39,3 +39,4 @@ Reduced and re-textured for the game. Licence: https://creativecommons.org/licen
 
 - Station hull panels and radiator grilles: ambientCG MetalPlates008 and MetalPlates017A (CC0), https://ambientcg.com
 - Station and pirate outpost guns (Gun_8, Gun_9, Long_1): Quaternius Turret Pack, March 2020 (CC0), https://quaternius.com
+- Stations and salvaged pirate modules: Lunar Gateway, NASA 3D Resources (public domain), https://github.com/nasa/NASA-3D-Resources (textures downsized; an agency wordmark painted out)
