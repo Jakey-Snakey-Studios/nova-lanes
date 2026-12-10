@@ -131,7 +131,7 @@ function step(dt) {
   if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);
@@ -214,6 +214,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Mission intros: Fleet Battle and your first flight open on a short film (your warship, the enemy, a fly-by, then the camera settles behind you) instead of dropping you straight into a dogfight. Tap to skip',
+  'Tail gun is now a small ball gun port set into the belly, and every turret wears its ship\'s own paint',
   'Docking recut from a frame-by-frame review: a shot down the approach lane with the station ahead, a low side angle as you cross, then a close over-the-shoulder chase into the port. The ship now flies into the hangar through the bay door instead of appearing behind the camera',
   'Gun motion pass: the railguns kick back hard on each shot and settle (no more swinging off target), heavy guns now traverse at a believable ~50 degrees a second, shots leave from the real barrel tips, and every gun sits on solid plating',
   'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',

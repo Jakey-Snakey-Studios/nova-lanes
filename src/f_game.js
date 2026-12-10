@@ -321,6 +321,52 @@ function updDockCam(dt) {
   if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { if (shot === 2) cam.position.copy(_v1); else cam.position.lerp(_v1, 1 - M.exp(-dt * 2)) /* the chase camera is locked to the ship so it never falls behind */; D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
   cam.up.set(0, 1, 0); cam.lookAt(D.look); cam.fov += (fov - cam.fov) * (1 - M.exp(-dt * 3)); cam.updateProjectionMatrix();
 }
+// ----- mission intros: a few seconds of film before you take the stick (Jacob, Dec 10: "Void Ace starts literally in a dogfight") -----
+// A shot list: each shot is { d: seconds, f: k => ({ p, l, fov }) } giving the camera position and look point for k = 0..1 through the shot.
+// Cuts between shots are hard cuts, moves inside a shot are smoothed. The last shot ends on the chase camera's own spot, so the hand-off
+// to flying is seamless. Your ship flies itself straight, nothing can damage you, and a tap, click or key skips it.
+const ease = k => k * k * (3 - 2 * k);
+function chaseSpot(P, o = V3()) { return o.set(0, P.h * 1.2 + 3, -(P.l * 1.9 + 8)).applyQuaternion(P.q).add(P.pos) }
+function startIntro(shots, title, sub, done) {
+  GAME.intro = { shots, t: 0, i: -1, look: V3(), done }; cineBars(true); show('hud', false); $('ctl').classList.add('off');
+  if (title) setTimeout(() => { if (GAME.intro) banner(title, sub) }, 350);
+  setTimeout(() => cv.addEventListener('pointerdown', () => { if (GAME.intro) GAME.intro.skip = 1 }, { once: true }), 500);
+}
+function updIntroCam(dt) {
+  const I = GAME.intro; I.t += dt; if (PRESS.has('ctx') || PRESS.has('pause') || PRESS.has('fire')) I.skip = 1;
+  let T = I.t, i = 0; while (i < I.shots.length && T > I.shots[i].d) { T -= I.shots[i].d; i++ }
+  if (i >= I.shots.length || I.skip) return endIntro();
+  const S = I.shots[i], r = S.f(clamp(T / S.d, 0, 1)), cut = i !== I.i; I.i = i;
+  if (cut) { cam.position.copy(r.p); I.look.copy(r.l); cam.fov = r.fov } else { cam.position.lerp(r.p, 1 - M.exp(-dt * (S.lock ? 40 : 4))); I.look.lerp(r.l, 1 - M.exp(-dt * (S.lock ? 40 : 7))) }
+  cam.up.set(0, 1, 0); cam.lookAt(I.look); cam.fov += (r.fov - cam.fov) * (1 - M.exp(-dt * 4)); cam.updateProjectionMatrix();
+}
+function endIntro() {
+  const I = GAME.intro; GAME.intro = null; cineBars(false); show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH);
+  snapCam(); // the last shot already sits on the chase spot, so this is invisible when the film plays out
+  if (I && I.done) I.done();
+}
+// Fleet Battle: 1) close along your own warship, the Tyrant waiting far down the battle line, 2) push in on the Tyrant,
+// 3) a fixed camera your fighter sweeps past, 4) settle in behind your ship and hand over
+function battleIntro() {
+  const B = GAME.battle, P = PLAYER, A = B.ally.pos.clone(), F = B.foe ? B.foe.pos.clone() : P.pos.clone().add(V3(0, 0, 5000));
+  const dir = F.clone().sub(A).normalize(), side = V3(0, 1, 0).cross(dir).normalize(), up = V3(0, 1, 0), AL = B.ally.L || 470, FL = B.foe ? B.foe.L : 560;
+  const fw = () => fwdOf(P, V3()); let fb = null;
+  startIntro([
+    { d: 2.3, f: k => ({ p: A.clone().addScaledVector(side, AL * .55).addScaledVector(up, AL * .12).addScaledVector(dir, -AL * .7 + AL * .5 * ease(k)), l: A.clone().addScaledVector(dir, AL * 1.6).lerp(F, .25), fov: 46 }) },
+    { d: 2.0, f: k => ({ p: F.clone().addScaledVector(dir, -FL * (2.4 - .5 * ease(k))).addScaledVector(side, -FL * .7).addScaledVector(up, FL * .25), l: F, fov: 38 }) },
+    { d: 2.0, lock: 1, f: k => { if (!fb) { const f = fw(); fb = P.pos.clone().addScaledVector(f, P.spd * 1.1 + 40).addScaledVector(V3(0, 1, 0).cross(f).normalize(), P.l * 1.6).add(V3(0, -P.h * .6, 0)) } return { p: fb, l: P.pos.clone().addScaledVector(fw(), P.l * .5), fov: 40 } } },
+    { d: 1.6, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), -P.l * 3.5).add(V3(P.w * 1.2, -P.h * 1.2, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 200 * e + 40), fov: 52 + 6 * e } } },
+  ], 'Fleet Assault', 'Take down the Tyrant\'s shield generators', () => say('hostile', true));
+}
+// First flight: Haven Station under attack, then pick you up on the pad as the raiders close in
+function raidIntro(st, raid) {
+  const P = PLAYER, S = st.st.pos, R = raid[0] ? raid[0].pos : P.pos.clone().add(V3(0, 0, 1500)), fw = () => fwdOf(P, V3());
+  startIntro([
+    { d: 2.4, f: k => ({ p: S.clone().add(V3(-700 + 120 * ease(k), 260, 1400)), l: S.clone().lerp(R, .45), fov: 44 }) },
+    { d: 1.8, f: k => ({ p: R.clone().add(V3(160, 40, -260 + 60 * k)), l: R.clone().lerp(P.pos, .2), fov: 40 }) },
+    { d: 1.7, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), P.l * 3).add(V3(P.w * 1.4, P.h, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 160 * e), fov: 50 + 8 * e } } },
+  ], 'Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Your guns fire on their own' : 'Steer with the mouse, click to fire', () => say('hostile', true));
+}
 // launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
 function updLaunchCam(dt) {
   const L = GAME.launchCam, P = PLAYER; L.t += dt;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796918357">
+<meta name="build" content="1796918549">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1523,7 +1523,7 @@ const DIFFS = [{ n: 'Easy', dmg: .45, acc: .55, regen: 1.6 }, { n: 'Normal', dmg
 const DIFF = () => DIFFS[SAVE.set.diff];
 function damageShip(s, dmg, by, at) {
   if (!s.alive) return;
-  if (s.player && GAME.god) return;
+  if (s.player && (GAME.god || GAME.intro)) return;
   if (s.evadeT > 0) dmg *= .5;
   s.hitT = .25; s.shT = s.player ? 2.4 : 2.8; s.lastHitBy = by;
   if (by && by !== s) { s.lastHit = performance.now(); if (by.player) s.provoked = true; if (!s.player && (!s.tgt || M.random() < .5) && by.team !== s.team) s.tgt = by }
@@ -3481,6 +3481,52 @@ function updDockCam(dt) {
   if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { if (shot === 2) cam.position.copy(_v1); else cam.position.lerp(_v1, 1 - M.exp(-dt * 2)) /* the chase camera is locked to the ship so it never falls behind */; D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
   cam.up.set(0, 1, 0); cam.lookAt(D.look); cam.fov += (fov - cam.fov) * (1 - M.exp(-dt * 3)); cam.updateProjectionMatrix();
 }
+// ----- mission intros: a few seconds of film before you take the stick (Jacob, Dec 10: "Void Ace starts literally in a dogfight") -----
+// A shot list: each shot is { d: seconds, f: k => ({ p, l, fov }) } giving the camera position and look point for k = 0..1 through the shot.
+// Cuts between shots are hard cuts, moves inside a shot are smoothed. The last shot ends on the chase camera's own spot, so the hand-off
+// to flying is seamless. Your ship flies itself straight, nothing can damage you, and a tap, click or key skips it.
+const ease = k => k * k * (3 - 2 * k);
+function chaseSpot(P, o = V3()) { return o.set(0, P.h * 1.2 + 3, -(P.l * 1.9 + 8)).applyQuaternion(P.q).add(P.pos) }
+function startIntro(shots, title, sub, done) {
+  GAME.intro = { shots, t: 0, i: -1, look: V3(), done }; cineBars(true); show('hud', false); $('ctl').classList.add('off');
+  if (title) setTimeout(() => { if (GAME.intro) banner(title, sub) }, 350);
+  setTimeout(() => cv.addEventListener('pointerdown', () => { if (GAME.intro) GAME.intro.skip = 1 }, { once: true }), 500);
+}
+function updIntroCam(dt) {
+  const I = GAME.intro; I.t += dt; if (PRESS.has('ctx') || PRESS.has('pause') || PRESS.has('fire')) I.skip = 1;
+  let T = I.t, i = 0; while (i < I.shots.length && T > I.shots[i].d) { T -= I.shots[i].d; i++ }
+  if (i >= I.shots.length || I.skip) return endIntro();
+  const S = I.shots[i], r = S.f(clamp(T / S.d, 0, 1)), cut = i !== I.i; I.i = i;
+  if (cut) { cam.position.copy(r.p); I.look.copy(r.l); cam.fov = r.fov } else { cam.position.lerp(r.p, 1 - M.exp(-dt * (S.lock ? 40 : 4))); I.look.lerp(r.l, 1 - M.exp(-dt * (S.lock ? 40 : 7))) }
+  cam.up.set(0, 1, 0); cam.lookAt(I.look); cam.fov += (r.fov - cam.fov) * (1 - M.exp(-dt * 4)); cam.updateProjectionMatrix();
+}
+function endIntro() {
+  const I = GAME.intro; GAME.intro = null; cineBars(false); show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH);
+  snapCam(); // the last shot already sits on the chase spot, so this is invisible when the film plays out
+  if (I && I.done) I.done();
+}
+// Fleet Battle: 1) close along your own warship, the Tyrant waiting far down the battle line, 2) push in on the Tyrant,
+// 3) a fixed camera your fighter sweeps past, 4) settle in behind your ship and hand over
+function battleIntro() {
+  const B = GAME.battle, P = PLAYER, A = B.ally.pos.clone(), F = B.foe ? B.foe.pos.clone() : P.pos.clone().add(V3(0, 0, 5000));
+  const dir = F.clone().sub(A).normalize(), side = V3(0, 1, 0).cross(dir).normalize(), up = V3(0, 1, 0), AL = B.ally.L || 470, FL = B.foe ? B.foe.L : 560;
+  const fw = () => fwdOf(P, V3()); let fb = null;
+  startIntro([
+    { d: 2.3, f: k => ({ p: A.clone().addScaledVector(side, AL * .55).addScaledVector(up, AL * .12).addScaledVector(dir, -AL * .7 + AL * .5 * ease(k)), l: A.clone().addScaledVector(dir, AL * 1.6).lerp(F, .25), fov: 46 }) },
+    { d: 2.0, f: k => ({ p: F.clone().addScaledVector(dir, -FL * (2.4 - .5 * ease(k))).addScaledVector(side, -FL * .7).addScaledVector(up, FL * .25), l: F, fov: 38 }) },
+    { d: 2.0, lock: 1, f: k => { if (!fb) { const f = fw(); fb = P.pos.clone().addScaledVector(f, P.spd * 1.1 + 40).addScaledVector(V3(0, 1, 0).cross(f).normalize(), P.l * 1.6).add(V3(0, -P.h * .6, 0)) } return { p: fb, l: P.pos.clone().addScaledVector(fw(), P.l * .5), fov: 40 } } },
+    { d: 1.6, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), -P.l * 3.5).add(V3(P.w * 1.2, -P.h * 1.2, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 200 * e + 40), fov: 52 + 6 * e } } },
+  ], 'Fleet Assault', 'Take down the Tyrant\'s shield generators', () => say('hostile', true));
+}
+// First flight: Haven Station under attack, then pick you up on the pad as the raiders close in
+function raidIntro(st, raid) {
+  const P = PLAYER, S = st.st.pos, R = raid[0] ? raid[0].pos : P.pos.clone().add(V3(0, 0, 1500)), fw = () => fwdOf(P, V3());
+  startIntro([
+    { d: 2.4, f: k => ({ p: S.clone().add(V3(-700 + 120 * ease(k), 260, 1400)), l: S.clone().lerp(R, .45), fov: 44 }) },
+    { d: 1.8, f: k => ({ p: R.clone().add(V3(160, 40, -260 + 60 * k)), l: R.clone().lerp(P.pos, .2), fov: 40 }) },
+    { d: 1.7, lock: 1, f: k => { const e = ease(k), from = P.pos.clone().addScaledVector(fw(), P.l * 3).add(V3(P.w * 1.4, P.h, 0)); return { p: from.lerp(chaseSpot(P), e), l: P.pos.clone().addScaledVector(fw(), 160 * e), fov: 50 + 8 * e } } },
+  ], 'Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Your guns fire on their own' : 'Steer with the mouse, click to fire', () => say('hostile', true));
+}
 // launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
 function updLaunchCam(dt) {
   const L = GAME.launchCam, P = PLAYER; L.t += dt;
@@ -3564,6 +3610,7 @@ function updPlayer(dt) {
   if (GAME.lane) { updLane(dt); return }
   if (GAME.jump) return;
   if (GAME.dock) { updDock(dt); return }
+  if (GAME.intro) { fly(P, 0, 0, 0, .85, false, dt); return } // the intro film flies the ship straight
   gatherInput(dt);
   const manual = M.abs(IN.pitch) + M.abs(IN.yaw) + M.abs(IN.roll) > .3;
   straightT = M.abs(IN.pitch) + M.abs(IN.yaw) < .15 && !IN.fire ? straightT + dt : 0; if (GAME.launchT > 0) GAME.launchT -= dt;
@@ -3941,7 +3988,7 @@ function drawOverlay() {
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
-  if (!P.alive || GAME.jump || GAME.dock || GAME.launchCam) return;
+  if (!P.alive || GAME.jump || GAME.dock || GAME.launchCam || GAME.intro) return;
   oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
   arrowAngs.length = 0; LABS.length = 0;
   drawMarks(P);
@@ -4444,7 +4491,7 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 // ================= modes =================
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
-  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
+  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
   veilDo(() => {
     GAME.mode = mode;
     if (mode === 'battle') {
@@ -4452,7 +4499,7 @@ function startMode(mode) {
       enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true);
       const c = GAME.battle.ally; capWorld(c, c.hangar, _v1); spawnPlayer(V3(650, -380, -1600), V3(0, 0, 2600), 110); // off the line between the two warships, where their main beams cross
       show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome(); setObj();
-      setTimeout(() => { banner('Fleet Assault', 'Take down the Tyrant\'s shield generators'); say('hostile', true) }, 700);
+      battleIntro();
     } else {
       const first = !SAVE.started; SAVE.started = 1; save();
       const sys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st);
@@ -4463,7 +4510,7 @@ function startMode(mode) {
         STN = st; spawnPlayer(st.dock.clone(), st.dock.clone().add(V3(0, 0, 1000)), 70);
         show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
         GAME.tut = 1; const raid = spawnPack(st.dock.clone().add(V3(300, 60, 1500)), 3, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .6; r.sh = r.shMax = r.sh * .5 }
-        setObj(); setTimeout(() => { say('hostile', true); banner('Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Your guns fire on their own' : 'Steer with the mouse, click to fire') }, 900);
+        setObj(); raidIntro(st, raid);
       } else openStation(st);
     }
   });
@@ -4472,7 +4519,7 @@ let SAVE_SHIP_BACK = null;
 function toTitle() {
   for (const id of ['station', 'map', 'pause', 'dlg', 'hud', 'hgUI']) show(id, false); $('ctl').classList.add('off');
   veilDo(() => { hangarClose(); GAME.docked = false;
-    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
+    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; cineBars(false); GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
     enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true); GAME.battle.demo = true;
     show('title', true); show('credits', true); Music.set('calm'); GAME.mood = 'calm';
     $('tCamp').textContent = SAVE.started ? 'Continue Campaign' : 'Campaign';
@@ -5106,7 +5153,7 @@ function step(dt) {
   if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.intro && PLAYER && PLAYER.alive) { updIntroCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);
@@ -5189,6 +5236,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Mission intros: Fleet Battle and your first flight open on a short film (your warship, the enemy, a fly-by, then the camera settles behind you) instead of dropping you straight into a dogfight. Tap to skip',
+  'Tail gun is now a small ball gun port set into the belly, and every turret wears its ship\'s own paint',
   'Docking recut from a frame-by-frame review: a shot down the approach lane with the station ahead, a low side angle as you cross, then a close over-the-shoulder chase into the port. The ship now flies into the hangar through the bay door instead of appearing behind the camera',
   'Gun motion pass: the railguns kick back hard on each shot and settle (no more swinging off target), heavy guns now traverse at a believable ~50 degrees a second, shots leave from the real barrel tips, and every gun sits on solid plating',
   'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',

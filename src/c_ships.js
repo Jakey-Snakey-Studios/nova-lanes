@@ -342,7 +342,7 @@ const DIFFS = [{ n: 'Easy', dmg: .45, acc: .55, regen: 1.6 }, { n: 'Normal', dmg
 const DIFF = () => DIFFS[SAVE.set.diff];
 function damageShip(s, dmg, by, at) {
   if (!s.alive) return;
-  if (s.player && GAME.god) return;
+  if (s.player && (GAME.god || GAME.intro)) return;
   if (s.evadeT > 0) dmg *= .5;
   s.hitT = .25; s.shT = s.player ? 2.4 : 2.8; s.lastHitBy = by;
   if (by && by !== s) { s.lastHit = performance.now(); if (by.player) s.provoked = true; if (!s.player && (!s.tgt || M.random() < .5) && by.team !== s.team) s.tgt = by }

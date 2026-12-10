@@ -306,7 +306,7 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 // ================= modes =================
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
-  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
+  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
   veilDo(() => {
     GAME.mode = mode;
     if (mode === 'battle') {
@@ -314,7 +314,7 @@ function startMode(mode) {
       enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true);
       const c = GAME.battle.ally; capWorld(c, c.hangar, _v1); spawnPlayer(V3(650, -380, -1600), V3(0, 0, 2600), 110); // off the line between the two warships, where their main beams cross
       show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome(); setObj();
-      setTimeout(() => { banner('Fleet Assault', 'Take down the Tyrant\'s shield generators'); say('hostile', true) }, 700);
+      battleIntro();
     } else {
       const first = !SAVE.started; SAVE.started = 1; save();
       const sys = SAVE.sys && SYS[SAVE.sys] && !SYS[SAVE.sys].battle ? SAVE.sys : stationSys(SAVE.st);
@@ -325,7 +325,7 @@ function startMode(mode) {
         STN = st; spawnPlayer(st.dock.clone(), st.dock.clone().add(V3(0, 0, 1000)), 70);
         show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
         GAME.tut = 1; const raid = spawnPack(st.dock.clone().add(V3(300, 60, 1500)), 3, 'pir', 'tut', .25); for (const r of raid) { r.def = Object.assign({}, r.def); r.hp = r.hpMax = r.hp * .6; r.sh = r.shMax = r.sh * .5 }
-        setObj(); setTimeout(() => { say('hostile', true); banner('Pirate Raid', IS_TOUCH ? 'Steer with your left thumb. Your guns fire on their own' : 'Steer with the mouse, click to fire') }, 900);
+        setObj(); raidIntro(st, raid);
       } else openStation(st);
     }
   });
@@ -334,7 +334,7 @@ let SAVE_SHIP_BACK = null;
 function toTitle() {
   for (const id of ['station', 'map', 'pause', 'dlg', 'hud', 'hgUI']) show(id, false); $('ctl').classList.add('off');
   veilDo(() => { hangarClose(); GAME.docked = false;
-    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
+    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.intro = null; cineBars(false); GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
     enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true); GAME.battle.demo = true;
     show('title', true); show('credits', true); Music.set('calm'); GAME.mood = 'calm';
     $('tCamp').textContent = SAVE.started ? 'Continue Campaign' : 'Campaign';
