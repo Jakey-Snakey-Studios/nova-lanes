@@ -297,7 +297,7 @@ function updPorts(t) {
     const n = st.chase.length / 2;
     for (let i = 0; i < st.chase.length; i++) { const k = M.floor(i / 2), on = ((n - k + M.floor(t * 8)) % 6) === 0; st.chase[i].material.color.setRGB(on ? 2.6 : .5, on ? 1.9 : .35, on ? .6 : .1) }
     if (st.nav) for (const n of st.nav) n.m.visible = ((M.floor(t * 2) + n.i) % 4) !== 0 || n.i % 4 === 0 && M.floor(t * 2) % 2 === 0;
-    for (const r of st.runway) { const on = ((7 - r.i + M.floor(t * 6)) % 8) < 2; r.m.material.color.setRGB(on ? .6 : .1, on ? 2.4 : .4, on ? 2.8 : .5) }
+    for (const r of st.runway) { const on = ((7 - r.i + M.floor(t * 6)) % 8) < 2; r.m.material.color.setRGB(on ? .35 : .05, on ? 1.2 : .2, on ? 1.4 : .25) }
   }
 }
 // docking cinematic, three shots cut together like a film:

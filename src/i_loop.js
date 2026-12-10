@@ -208,6 +208,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Station lights (runway beacons, nav lights, the mast beacon) are soft round glows now, not bright squares',
   'Station beam cannons: two giant FreeSpace-style beam turrets on every station hub (top and bottom) charge up and slash a white-blue beam through attacking pirates. They never target you or traders',
   'Raiders are armoured (2.5x shields and hull) so station fights last long enough to watch the guns work',
   'Giant defence cannons replace the cargo boxes on every station ring. They swing round, track raiders and fire heavy shells',

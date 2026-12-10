@@ -169,6 +169,13 @@ function stPiece(name, size, axis, model) { // a real kit model scaled to `size`
   o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
 }
 function stWeather(o, grey = .55, dim = .8) { o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); const c = m.material.color, l = (c.r + c.g + c.b) / 3; c.lerp(new THREE.Color(l, l, l), grey).multiplyScalar(dim); m.material.metalness = M.max(m.material.metalness, .5); m.material.roughness = .55 } }); return o } // knock the toy-bright paint back to weathered station livery
+// soft round light glows (sprites) for beacons and nav lights: small bright meshes bloomed into hard squares on phones
+let GLOW_TEX = null;
+function glowSprite(col, size) {
+  if (!GLOW_TEX) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.18, 'rgba(255,255,255,.85)'); g.addColorStop(.45, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); GLOW_TEX = new THREE.CanvasTexture(c) }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: new THREE.Color(col), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+  s.scale.setScalar(size); return s;
+}
 function buildStation(st) {
   const g = new THREE.Group(); g.position.copy(st.pos);
   const S = stMats(st.kind), T = ST_TILE;
@@ -200,10 +207,10 @@ function buildStation(st) {
   { const c = stPiece('Platform_Round1', 120); c.rotation.x = M.PI; c.position.y = -196; g.add(c) } // docking pad under the hub
   // antenna mast and beacon
   mesh(new THREE.CylinderGeometry(4, 6, 160, 8), S.dark, 0, 240, 0);
-  const bl = mesh(new THREE.SphereGeometry(6, 8, 6), MAT.glowR, 0, 322, 0);
+  const bl = glowSprite(new THREE.Color(1, .25, .18).multiplyScalar(1.3), 26); bl.position.set(0, 322, 0); g.add(bl);
   // navigation lights round the ring: red to port, green to starboard, white on top, blinking in turn
   const nav = [];
-  for (let i = 0; i < 16; i++) { const a = i * TAU / 16, m = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 4 ? (M.cos(a) > 0 ? 0x30ff70 : 0xff3a30) : 0xffffff).multiplyScalar(2.5), toneMapped: false })); m.position.set(M.cos(a) * 328, i % 2 ? 0 : 24, M.sin(a) * 328); g.add(m); nav.push({ m, i }) }
+  for (let i = 0; i < 16; i++) { const a = i * TAU / 16, m = glowSprite(new THREE.Color(i % 4 ? (M.cos(a) > 0 ? 0x30ff70 : 0xff3a30) : 0xffffff).multiplyScalar(1.2), 14); m.position.set(M.cos(a) * 328, i % 2 ? 0 : 24, M.sin(a) * 328); g.add(m); nav.push({ m, i }) }
   // floodlights: a cool key light and a warm one under the ring, so the station never sits as a black silhouette
   const fl1 = new THREE.PointLight(0xcfe4ff, 4.5e4, 1400, 1.6); fl1.position.set(380, 240, 520); g.add(fl1);
   const fl2 = new THREE.PointLight(0xffc890, 2.5e4, 1100, 1.6); fl2.position.set(-420, -200, 300); g.add(fl2);
@@ -245,7 +252,7 @@ function buildStation(st) {
   for (let z = T0 + 10; z < mz; z += 12) for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.8, 1.2, 5), MAT.glowA.clone()); l.position.set(sx * (OW / 2 - 8), fy + .8, z); bay.add(l); chase.push(l) }
   // runway beacons leading out from the mouth
   const runway = [];
-  for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 6), MAT.glowC.clone()); b.position.set(sx * (OW / 2 + 12), fy, mz + 30 + i * 52); bay.add(b); runway.push({ m: b, i }) }
+  for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) { const b = glowSprite(0x47d7ff, 10); b.position.set(sx * (OW / 2 + 12), fy, mz + 30 + i * 52); bay.add(b); runway.push({ m: b, i }) }
   // tractor beam (shown while docking)
   // soft light shaft: bright down the middle, fading to nothing at its edges and ends, with bands drifting inward
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(6, 16, 1, 32, 1, true), new THREE.ShaderMaterial({
