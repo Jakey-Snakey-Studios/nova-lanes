@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796920299">
+<meta name="build" content="1796920462">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -5469,6 +5469,8 @@ boot();
     if (lb) lb.classList.add('jssc-lb'); else if (o.label !== false) { var t = o.label || ''; if (!t) for (var q = 0; q < el.childNodes.length; q++) if (el.childNodes[q].nodeType === 3) t += el.childNodes[q].textContent; t = t.trim(); for (var j = el.childNodes.length - 1; j >= 0; j--) if (el.childNodes[j].nodeType === 3) el.removeChild(el.childNodes[j]); if (t) { var s = document.createElement('jssc-x'); s.className = 'jssc-lb'; s.textContent = t; el.appendChild(s) } }
     if (o.label && lb) lb.textContent = o.label;
     var n = el.querySelector(o.countEl || 'u,em'); if (n) n.classList.add('jssc-n');
+    // a game that rewrites a button's contents (a state change) would wipe the kit's parts: put them back
+    if (!el._jsscMO && window.MutationObserver) { el._jsscMO = new MutationObserver(function () { if (!el.querySelector('.jssc-fr')) { delete el.dataset.jssc; dress(el, o) } }); el._jsscMO.observe(el, { childList: true }) }
   }
   function skin(cfg) {
     addCSS(); document.documentElement.classList.add('jssc', 'jssc-' + cfg.theme);
