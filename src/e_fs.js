@@ -130,14 +130,14 @@ function animGen(g, dt) {
 const SHELL_VS = `varying vec3 vN, vV, vL; void main(){ vL = position; vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`;
 function capShellMat() {
   const hits = []; for (let i = 0; i < 6; i++) hits.push(new THREE.Vector4(0, 0, 0, 0));
-  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: .05 }, uH: { value: hits } }, vertexShader: SHELL_VS,
-    fragmentShader: `uniform float uT, uA; uniform vec4 uH[6]; varying vec3 vN, vV, vL;
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: .05 }, uH: { value: hits }, uW: { value: 0 } }, vertexShader: SHELL_VS,
+    fragmentShader: `uniform float uT, uA, uW; uniform vec4 uH[6]; varying vec3 vN, vV, vL;
       void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV)));
         vec3 p = normalize(vL); float hex = abs(sin(p.x * 60. + uT) * sin(p.y * 60.) * sin(p.z * 60. - uT * .5));
         float a = pow(f, 3.) * uA * (.6 + .4 * hex);
-        for (int i = 0; i < 6; i++) { float d = distance(p, uH[i].xyz); a += uH[i].w * (smoothstep(.22, 0., d) * (.5 + .8 * hex) + smoothstep(.03, 0., abs(d - (1. - uH[i].w) * .35)) * .8); }
-        gl_FragColor = vec4(vec3(.3, .75, 1.5) * a, a); }`,
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+        if (uW > 0.) for (int i = 0; i < 6; i++) { if (uH[i].w <= 0.) continue; float d = distance(p, uH[i].xyz); a += uH[i].w * (smoothstep(.22, 0., d) * (.5 + .8 * hex) + smoothstep(.03, 0., abs(d - (1. - uH[i].w) * .35)) * .8); }
+        if (a < .004) discard; gl_FragColor = vec4(vec3(.3, .75, 1.5) * a, a); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, toneMapped: false });
 }
 function makeShell(c) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), capShellMat()); m.scale.set(c.w * .72, c.h * .95, c.L * .6); m.renderOrder = 3;
@@ -146,7 +146,10 @@ function makeShell(c) {
 function updShell(c, dt) {
   if (!c.shell) return; const u = c.shell.material.uniforms; u.uT.value += dt;
   if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.2); u.uA.value = c.shellK * 1.5; if (c.shellK <= 0) c.shell.visible = false } else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
-  for (const h of u.uH.value) h.w = M.max(0, h.w - dt * 1.6);
+  let w = 0; for (const h of u.uH.value) { h.w = M.max(0, h.w - dt * 1.6); w += h.w } u.uW.value = w;
+  /* speed near warships (Jacob, Dec 10): draw only the side of the shell you can see. Outside it that's the front faces;
+     inside it (close passes) the back faces. Drawing both doubled the cost of a screen-filling additive shader */
+  c.shell.material.side = c.shell.worldToLocal(_ga.copy(cam.position)).lengthSq() < 1 ? THREE.BackSide : THREE.FrontSide;
 }
 function shellHit(c, at, by) {
   sparks(at, [.4, .85, 1.3], 7);

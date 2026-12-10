@@ -56,7 +56,8 @@ function sparks(p, c, n = 8) {
 function flash(p, c, s) { emit(p, null, .06, s, s * 1.4, [c[0] * 2, c[1] * 2, c[2] * 2], 1) }
 function puff(p, c, s, life, spread) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(spread || 0); emit(p, _pv, life, s, s * 1.8, c, .8, 1) }
 // explosion lights: a small pool of point lights moved to the latest big blasts
-const BLIGHTS = []; for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffa050, 0, 900, 1.6); scene.add(l); BLIGHTS.push({ l, t: 0 }) }
+/* fewer dynamic lights (Jacob, Dec 10: smoothness drops at the capital ship): every lit pixel pays for every point light, and a warship fills the screen */
+const BLIGHTS = []; for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffa050, 0, 900, 1.6); scene.add(l); BLIGHTS.push({ l, t: 0 }) }
 let bli = 0;
 function boom(p, size = 1, ship = true) {
   const s = size;
@@ -141,7 +142,7 @@ function updDust(vel, dt) {
 
 // ================= dynamic lighting for fights =================
 // a fixed pool of point lights (fixed count so shaders never recompile mid-fight)
-const BOLT_LIGHTS = []; for (let i = 0; i < (IS_TOUCH ? 4 : 6); i++) { const l = new THREE.PointLight(0xffffff, 0, 140, 2); scene.add(l); BOLT_LIGHTS.push(l) }
+const BOLT_LIGHTS = []; for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0xffffff, 0, 140, 2); scene.add(l); BOLT_LIGHTS.push(l) }
 const MUZZLE = new THREE.PointLight(0x66ccff, 0, 90, 2); scene.add(MUZZLE);
 let muzzleT = 0;
 function muzzleFlash(p, c) { MUZZLE.position.copy(p); MUZZLE.color.setRGB(c[0], c[1], c[2]); muzzleT = 1 }

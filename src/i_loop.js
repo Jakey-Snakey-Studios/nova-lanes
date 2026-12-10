@@ -214,6 +214,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Smoother near capital ships: the warship shield bubble now draws only the side you can see and skips empty pixels, and fewer flash lights light the hull, so frame rate holds up when a warship fills the screen',
+  'D.E.N.I.S.E. talks less: a real breather between remarks, longer gaps per call, and casual quips only some of the time (warnings still come through). 45 lines rewritten so they no longer repeat words for effect',
   'Rank Rewards: Ranks 14 to 50 now pay out on their own. Four legendary guns (Cinder Lance, Stormcaller, Grave Driver, Void Needle) arrive at Mk III, four metal hull finishes (Gunmetal, Mirror Chrome, Burnished Gold, Void Black), big bounties, bonus perk points, faster repairs and cheaper hero call-ins. See the new Rewards tab at any station',
   'No more greyed-out buttons that look maxed: locked upgrades say what rank they need and what rank you are, short-on-cash items say how much more you need, and finished ones get a gold check',
   'Void Ace has its own address now: jakey-snakey-studios.github.io/void-ace (old links forward, saves carry over)',
