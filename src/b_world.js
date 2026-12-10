@@ -188,17 +188,14 @@ function buildStation(st) {
   for (let i = 0; i < 24; i++) { const a = i * TAU / 24; const c = mesh(boxUV(new THREE.BoxGeometry(10, 58, 58), T), S.dark, M.cos(a) * 300, 0, M.sin(a) * 300); c.rotation.y = -a } // structural frames every 15°
   // spokes: trusses with an accent pipe
   for (let i = 0; i < 4; i++) {
-    const a = i * M.PI / 2, sp = mesh(boxUV(new THREE.BoxGeometry(230, 14, 22), T), S.dark, M.cos(a) * 180, 0, -M.sin(a) * 180); sp.rotation.y = a;
-    const pipe = mesh(uvMul(new THREE.CylinderGeometry(4, 4, 230, 10), 1, 230 / T), S.acc, M.cos(a) * 180, 12, -M.sin(a) * 180); pipe.rotation.set(0, a, M.PI / 2);
+    const a = i * M.PI / 2, sp = mesh(uvMul(new THREE.CylinderGeometry(11, 11, 232, 20, 1, true), TAU * 11 / T, 232 / T), S.hull, M.cos(a) * 185, 0, -M.sin(a) * 185); sp.rotation.set(0, a, M.PI / 2);
+    for (let j = 0; j < 5; j++) { const c = mesh(uvMul(new THREE.CylinderGeometry(13.5, 13.5, 5, 20), TAU * 13 / T, .3), S.dark, M.cos(a) * (95 + j * 45), 0, -M.sin(a) * (95 + j * 45)); c.rotation.set(0, a, M.PI / 2) }
+    const pipe = mesh(uvMul(new THREE.CylinderGeometry(3, 3, 232, 10), 1, 232 / T), S.acc, M.cos(a) * 185, 13, -M.sin(a) * 185); pipe.rotation.set(0, a, M.PI / 2);
   }
   // kitbashed detail from real CC0 kit models: cargo containers on the ring and spokes, lattice antennas, vents
-  const PR = MODELS.hangar_props;
-  for (let i = 0; i < 10; i++) {
-    const a = i * TAU / 10 + .3; if (M.abs(M.atan2(M.sin(a - M.PI / 2), M.cos(a - M.PI / 2))) < .5) continue; // keep the approach lane clear
-    const k = pick(['containers_A', 'containers_B', 'containers_C', 'containers_D', 'cargo_A_stacked', 'cargo_B_stacked']);
-    const c = stWeather(stPiece(k, rnd(34, 46), null, PR)); c.position.set(M.cos(a) * 300, 24, M.sin(a) * 300); c.rotation.y = -a + M.PI / 2 + rnd(-.15, .15); g.add(c);
-  }
-  for (let i = 0; i < 4; i++) { const a = i * M.PI / 2 + M.PI / 4, c = stWeather(stPiece(pick(['containers_A', 'containers_C']), 30, null, PR)); c.position.set(M.cos(a) * 190, -7, -M.sin(a) * 190); c.rotation.x = M.PI; c.rotation.y = a; g.add(c) }
+  // giant defence cannons on the ring: they track raiders and hit hard (built with the turret list below)
+  const bigGuns = [];
+  for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + M.PI / 6; if (M.abs(M.atan2(M.sin(a - M.PI / 2), M.cos(a - M.PI / 2))) < .4) continue; bigGuns.push(a) }
   for (const [x, z, h] of [[30, 20, 90], [-34, -10, 70], [8, -36, 110]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, 160, z); g.add(c) }
   { const c = stPiece('Platform_Round1', 120); c.rotation.x = M.PI; c.position.y = -196; g.add(c) } // docking pad under the hub
   // antenna mast and beacon
@@ -228,7 +225,14 @@ function buildStation(st) {
   for (const sx of [-1, 1]) { const c = kp('Column_Large_Straight', sx * (OW / 2 - 3), fy, mz - 2, 0, K * .5); if (c) c.scale.y = K * .5 * (ch / (10 * K * .5)) }
   // the bay's outer shell, in station plating
   const SH = 10, SW = OW + 12, SHH = ch + 14;
-  for (const [w, h, x, y] of [[SW + SH * 2, SH, 0, fy + ch + SH / 2 + 1], [SW + SH * 2, SH, 0, fy - SH / 2 - .5], [SH, SHH, -SW / 2 - SH / 2, fy + ch / 2], [SH, SHH, SW / 2 + SH / 2, fy + ch / 2]]) { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w, h, TL + 8), T), S.dark); m.position.set(x, y, T0 + TL / 2 + 4); bay.add(m) }
+  for (const [w, h, x, y] of [[SW + SH * 2, SH, 0, fy + ch + SH / 2 + 1], [SW + SH * 2, SH, 0, fy - SH / 2 - .5], [SH, SHH, -SW / 2 - SH / 2, fy + ch / 2], [SH, SHH, SW / 2 + SH / 2, fy + ch / 2]]) { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w, h, TL + 8), T * .7), S.hull); m.position.set(x, y, T0 + TL / 2 + 4); bay.add(m) }
+  for (let j = 0; j <= NC; j++) { // heavy ribs every cell break up the slab sides
+    const z = T0 + 4 + j * CELL, r = new THREE.Mesh(boxUV(new THREE.BoxGeometry(SW + SH * 2 + 8, 4, 6), T), S.dark); r.position.set(0, fy + ch + SH + 3, z); bay.add(r);
+    for (const sx of [-1, 1]) { const v = new THREE.Mesh(boxUV(new THREE.BoxGeometry(4, SHH + 8, 6), T), S.dark); v.position.set(sx * (SW / 2 + SH + 2), fy + ch / 2, z); bay.add(v) }
+  }
+  for (const sx of [-1, 1]) { const st2 = new THREE.Mesh(boxUV(new THREE.BoxGeometry(1.5, 3, TL), T), S.acc); st2.position.set(sx * (SW / 2 + SH + .9), fy + ch * .3, T0 + TL / 2 + 4); bay.add(st2) }
+  for (const [x, z] of [[-20, T0 + 30], [18, T0 + 70]]) { const v = stPiece('Prop_Vent_Big', 22); v.position.set(x, fy + ch + SH + 1, z); bay.add(v) }
+  { const c = stPiece('Column_Pipes', 40, 'y'); c.position.set(24, fy + ch + SH + 1, T0 + 20); bay.add(c) }
   const lip = new THREE.Mesh(boxUV(new THREE.BoxGeometry(SW + SH * 2 + 6, 6, 4), T), S.acc); lip.position.set(0, fy + ch + SH + 2, mz + 6); bay.add(lip);
   // interior light: warm work lights down the bay so you can see into it from the runway
   const il = new THREE.PointLight(0xffd6a0, 600, 260, 1.4); il.position.set(0, fy + ch - 4, T0 + TL * .55); bay.add(il);
@@ -253,7 +257,7 @@ function buildStation(st) {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   beam.rotation.x = M.PI / 2; beam.visible = false; beam.frustumCulled = false; g.add(beam);
   // a strut ties the tunnel to the ring below
-  for (const sx of [-1, 1]) { const strut = new THREE.Mesh(boxUV(new THREE.BoxGeometry(12, PY - 30, 12), T), S.dark); strut.position.set(sx * 26, PY / 2 - 12, mz - 30); g.add(strut) }
+  for (const sx of [-1, 1]) { const strut = new THREE.Mesh(uvMul(new THREE.CylinderGeometry(6, 8, PY - 26, 14), 2, 3), S.hull); strut.position.set(sx * 26, PY / 2 - 14, mz - 30); g.add(strut) }
   g.add(bay);
   WORLD.add(g);
   OBST.push({ pos: st.pos.clone(), r: 150, obj: g }, { pos: st.pos.clone(), r: 330, obj: g, ring: true }, { pos: st.pos.clone().add(V3(-40, 80, 115)), r: 26, obj: g }, { pos: st.pos.clone().add(V3(40, 80, 115)), r: 26, obj: g });
@@ -262,6 +266,12 @@ function buildStation(st) {
   if (MODELS.turret_Laser_Doble) for (let i = 0; i < 4; i++) {
     const a = i * M.PI / 2 + M.PI / 4, t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(9); t.position.set(M.cos(a) * 300, 26, M.sin(a) * 300); g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2400, dmg: 40, rof: [.28, .42], col: 0 });
+  }
+  if (MODELS.turret_Laser_Doble) for (const a of bigGuns) {
+    const base = mesh(uvMul(new THREE.CylinderGeometry(26, 32, 14, 24), 4, .5), S.dark, M.cos(a) * 300, 29, M.sin(a) * 300);
+    const ring2 = mesh(new THREE.TorusGeometry(29, 1.4, 6, 32), MAT.glowA, M.cos(a) * 300, 36, M.sin(a) * 300); ring2.rotation.x = M.PI / 2;
+    const t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(32); hpTint(t, .8); t.position.set(M.cos(a) * 300, 36, M.sin(a) * 300); t.rotation.y = -a + M.PI / 2; g.add(t);
+    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
   // heavy quad batteries on the hub caps: long range, hard hitting. Pirates don't loiter near a station.
   if (MODELS.turret_Laser_Quad) for (const [x, y, flip] of [[48, 186, 0], [-48, 186, 0], [48, -186, 1], [-48, -186, 1]]) {

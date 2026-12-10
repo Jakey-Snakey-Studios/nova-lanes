@@ -57,7 +57,7 @@ $('hgHot').addEventListener('pointerout', () => { if (HG) HG.hot = null });
 $('hgMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sfx('click', .4); hgSection(b.dataset.t) } });
 $('hgLaunch').onclick = () => { sfx('click', .5); launch() };
 function stTabSet(t) {
-  stTab = t; for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.t === t);
+  stTab = t; for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.t === t); { const on = $('stTabs').querySelector('.on'), tb = $('stTabs'); if (on) tb.scrollLeft = M.max(0, on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2) } // keep the open tab in view
   $('stCash').textContent = fmt(SAVE.cash) + ' cr'; { const r = rankOf(); $('stSys').textContent = `${SYS[CUR.id].name} System · Rank ${r} ${rankName(r)} · ${fmt(SAVE.xp - xpFor(r))}/${r < RANK_CAP ? fmt(xpFor(r + 1) - xpFor(r)) : 'max'} XP` }
   const B = $('stBody'); pvStop(); if (t !== 'yard' && GAME.hangar) hgSetShip(SAVE.ship); if (HG && GAME.hangar && !$('station').classList.contains('hide')) HG.view = HG_VIEW[t] || 'ship'; hgRefresh();
   if (t === 'mis') {
@@ -77,7 +77,7 @@ function stTabSet(t) {
       const open = sl.includes(slot), cur = w.fit[slot];
       const rows = Object.keys(WPN).filter(k => WPN[k].s === slot).map(k => { const o = WPN[k], l = w.own[k] || 0, fit = cur === k && open;
         const btn = !l ? `<button class="btn sm${SAVE.cash < o.p ? ' alt' : ''}" data-buy="${k}" ${SAVE.cash < o.p || !open ? 'disabled' : ''}>${fmt(o.p)} cr</button>` : fit ? `<button class="btn sm alt" disabled>Fitted</button>` : `<button class="btn sm" data-fit="${k}" ${open ? '' : 'disabled'}>Fit</button>`;
-        const upb = l && l < 3 ? (rankOf() < MK_RANK[l] ? `<button class="btn sm alt" disabled>${MK[l]} · Rank ${MK_RANK[l]}</button>` : `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>`) : '';
+        const upb = l && l < 3 ? (rankOf() < MK_RANK[l] ? `<button class="btn sm alt locked" disabled>🔒 ${MK[l]} Unlocks At Rank ${MK_RANK[l]}</button>` : `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>`) : '';
         return `<div class="wrow${fit ? ' on' : ''}"><div><b>${o.n}</b> ${l ? pips(l) : ''}<small>${o.d}</small></div><div class="wb">${upb}${btn}</div></div>` }).join('');
       return `<div class="mis slot${open ? '' : ' locked'}"><h3>${SLOT_N[slot]} <span class="mut" style="font-family:'Exo 2';font-size:13px">${open ? SLOT_D[slot] : slot === 'tur' ? 'Needs a medium or heavy ship' : 'Needs a heavy ship'}</span></h3>${rows}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, o = WPN[k]; if (SAVE.cash < o.p) return; SAVE.cash -= o.p; w.own[k] = 1; w.fit[o.s] = k; save(); sfx('alert', .5); say('upgrade', true); stTabSet('load') });

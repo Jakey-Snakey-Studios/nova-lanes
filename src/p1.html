@@ -337,6 +337,34 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .perkHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.perkHead span{color:var(--mut);font-size:13px}.perks{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.perks .up p{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
 .tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{flex-shrink:0}.short .tabs button{padding:7px 9px 6px;font-size:12.5px}
 .short .perks .up p{display:block!important;font-size:11px;line-height:1.25;margin:1px 0 4px}
+
+/* ---- touch buttons: one cluster, one look, sized together (Dec 9) ---- */
+:root{--k:1}@media (min-height:600px) and (min-width:900px){:root{--k:1.2}}
+.cbtn{--s:62px;width:calc(var(--s) * var(--k))!important;height:calc(var(--s) * var(--k))!important;overflow:visible!important;border:2px solid #8fe3ff4d!important;background:radial-gradient(circle at 50% 32%,#1a2e52,#070f20 72%)!important;box-shadow:0 0 0 1px #000c,0 4px 14px #000a!important;font-size:11px!important;gap:1px;color:#e6f6ff}
+.cbtn svg{width:38%;height:38%}
+.cbtn em{top:-5px!important;right:-5px!important;min-width:22px;height:22px;border-radius:11px;font:400 11px/22px Orbitron!important;padding:0 6px;box-shadow:0 0 0 2px #070f20;text-align:center}
+.cbtn:active,.cbtn.on{border-color:var(--cy)!important;background:radial-gradient(circle at 50% 32%,#24477a,#0c1a33 72%)!important}
+#bMis{--s:92px;right:max(12px,var(--sr))!important;bottom:max(12px,var(--sb))!important;background:radial-gradient(circle at 50% 30%,#ffd98c,#ee8418 75%)!important;border-color:#ffe2a8!important;color:#1d0c00}
+#bMis.lock{background:radial-gradient(circle at 50% 30%,#ff9a8a,#d8261a 75%)!important;color:#fff}
+#bBoost{--s:64px;right:calc(max(12px,var(--sr)) + 104px * var(--k))!important;bottom:calc(max(12px,var(--sb)) + 4px * var(--k))!important}
+#bBrake{--s:56px;right:calc(max(12px,var(--sr)) + 178px * var(--k))!important;bottom:calc(max(12px,var(--sb)) + 8px * var(--k))!important}
+#bEvade{--s:64px;right:calc(max(12px,var(--sr)) + 14px * var(--k))!important;bottom:calc(max(12px,var(--sb)) + 104px * var(--k))!important}
+#bRep{--s:56px;right:calc(max(12px,var(--sr)) + 98px * var(--k))!important;bottom:calc(max(12px,var(--sb)) + 90px * var(--k))!important}
+#bRep em{background:#5fe08a}#bRep.cd em{background:var(--am)}
+#bCruise{--s:56px}
+/* top bar: keep the objective clear of the cash and buttons on phones */
+@media (max-width:1100px){#obj{max-width:max(200px,calc(100vw - 590px));padding:3px 10px 4px}#obj b{font-size:12px}#obj span{font-size:12px;line-height:1.25}}
+.short .ib{width:40px;height:40px}.short #cash{font-size:13px;padding:5px 9px}.short #topR{gap:5px}
+
+/* station panel on phones: no repeated header, tabs that fit, ship stats kept clear of the panel (Dec 9) */
+#station.side .chead{display:none}
+.short #station.side{padding-top:calc(max(8px,var(--st)) + 50px)}
+.short #station.side .card{width:min(640px,66vw)}
+.short .tabs{gap:0;padding:0 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.short .tabs button{padding:8px 8px 6px!important;font-size:11.5px!important}
+#hgUI.sub .hgShip{max-width:calc(100vw - min(640px,66vw) - 30px);box-sizing:border-box}#hgUI.sub .hgSt{flex-wrap:wrap;row-gap:2px}
+.btn.locked{opacity:1;color:#9fb3c8;border-style:dashed;font-size:12px}
+.pips i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1.5px #9fb3c899}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -371,7 +399,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
   <div class="cbtn" id="bBrake"><svg viewBox="0 0 24 24"><path d="M5 7l7 6 7-6M5 13l7 6 7-6"/></svg>Brake</div>
   <div class="cbtn" id="bBoost"><svg viewBox="0 0 24 24"><path d="M5 17l7-6 7 6M5 11l7-6 7 6"/></svg>Boost</div>
   <div class="cbtn" id="bEvade"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h-4"/></svg>Evade</div>
-  <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">Ready</em></div>
+  <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">✓</em></div>
   <div class="cbtn" id="bCruise"><svg viewBox="0 0 24 24"><path d="M4 7l6 5-6 5M12 7l6 5-6 5"/></svg>Cruise</div>
   <div id="afire">Auto Fire</div>
 </div>

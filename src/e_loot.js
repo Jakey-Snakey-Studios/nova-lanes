@@ -61,7 +61,7 @@ const COM = {
 };
 // loot is light: a wreck crate weighs about a tonne, so you can loot for a long time before the hold fills (ore and trade goods stay at their full weight)
 for (const k in COM) if (!['Ore', 'Trade'].includes(COM[k].cat)) COM[k].w = M.max(.02, M.round(COM[k].w * 20) / 100);
-for (const k in COM) COM[k].p *= CR; // inflated prices: a junk bolt bag is 60 cr, an Alien Idol 14,000
+for (const k in COM) COM[k].p = M.max(1, M.round(COM[k].p * CR * (COM[k].cat === 'Junk' ? .4 : COM[k].cat === 'Salvage' && COM[k].r < 2 ? .7 : 1))) /* junk is junk: worth a few credits a piece */; // inflated prices: a junk bolt bag is 60 cr, an Alien Idol 14,000
 const CATS = ['Junk', 'Salvage', 'Tech', 'Ore', 'Trade', 'Contraband', 'Relic'];
 const RCOL = ['#d8dee6', '#6fe08a', '#47a8ff', '#ffbf3c'];
 // loot tables: what each kind of wreck tends to carry

@@ -217,6 +217,7 @@ function updBolts(dt) {
     }
     // capital ship parts and station turrets
     if (!hit && !b.ghost) hit = capHit(b, step);
+    if (!hit && !b.ghost) hit = stnGunHit(b, step);
     if (!hit) hit = baseBolt(b, step);
     // obstacles (stations, gates, big rocks)
     if (!hit) for (let j = 0; j < OBST.length; j++) {
@@ -341,6 +342,7 @@ function nearestFoe(s, range) {
     if (o.team === s.team || !o.alive) continue; if (o.team === 2 && !s.hostileTrd) continue; if (s.team === 2) continue; if (o.player && s.fac === 'pir' && !s.provoked && pirFriendly()) continue;
     let d = o.pos.distanceToSquared(s.pos); if (o.player) d *= .55 / (GAME.aggro || 1); if (d < bd) { bd = d; best = o }
   }
+  if (s.siege && (!best || !best.player || bd > 650 * 650)) { const g = siegeTarget(s); if (g) return g } // raiders go for the station's cannons unless you get in their face
   if (!best && s.team === 1 && GAME.capPartsFor) { const p = GAME.capPartsFor(s); if (p) return p }
   return best;
 }
