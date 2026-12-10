@@ -308,17 +308,17 @@ function updDockCam(dt) {
   if (!D.init) { D.init = 1; D.look = V3(); D.shot = -1; cineBars(true); show('hud', false); $('ctl').classList.add('off'); banner('Docking Clearance Granted', st.st.name + ' · tap to skip'); setTimeout(() => cv.addEventListener('pointerdown', () => { if (GAME.dock) GAME.dock.skip = 1 }, { once: true }), 400) }
   if (PRESS.has('ctx') || PRESS.has('pause') || PRESS.has('fire')) D.skip = 1;
   if (D.stage < 2) return; // the screen is fading; keep the last frame
-  const lz = P.pos.z - O.z, shot = lz > 600 ? 0 : lz > 290 ? 1 : 2, R = (x, y, z, o = _v1) => o.set(x, y, z).add(O);
+  const lz = P.pos.z - O.z, shot = lz > 650 ? 0 : lz > 380 ? 1 : 2, R = (x, y, z, o = _v1) => o.set(x, y, z).add(O);
   const cut = shot !== D.shot; D.shot = shot;
   let fov;
   if (shot === 0) { // wide establishing shot, drifting slowly
-    const k = (900 - lz) / 300; R(-560 + 70 * k, 230 - 30 * k, 980 - 60 * k); _v2.copy(P.pos).lerp(R(0, 40, 0, _v3), .55); fov = 40;
+    const k = (900 - lz) / 250; R(-150 + 40 * k, 150 - 20 * k, 1060 - 60 * k); _v2.copy(P.pos).lerp(R(0, 70, 60, _v3), .6); fov = 48; // over the lane: your ship heading in with the whole station ahead
   } else if (shot === 1) { // low beside the runway: the ship sweeps past the camera
-    R(-38, 104, 205 + (600 - lz) * .08); _v2.copy(P.pos).lerp(R(0, 80, 600, _v3), .15); fov = 30; // just outside the bay mouth, looking back down the runway at the incoming ship
+    R(-300, 55, 600 - (650 - lz) * .35); _v2.copy(P.pos).lerp(R(0, 80, 100, _v3), .5); fov = 42; // low side angle: the ship crosses the frame with the station waiting in the background
   } else { // tight chase into the bay
-    _v1.set(P.w * .2, P.h * .7 + 3, -(P.l * 1.5 + 10)).applyQuaternion(P.q).add(P.pos); _v2.copy(st.bayPos); fov = 58 + 18 * clamp((290 - lz) / 190, 0, 1);
+    _v1.set(P.w * .3, P.h * 1.2 + 2, -(P.l * .75 + 5)).applyQuaternion(P.q).add(P.pos); _v2.copy(P.pos).lerp(st.bayPos, .35); fov = 56 + 14 * clamp((380 - lz) / 155, 0, 1); // close over the shoulder: the ship fills the lower frame as the bay swallows it
   }
-  if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { cam.position.lerp(_v1, 1 - M.exp(-dt * (shot === 2 ? 6 : 2))); D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
+  if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { if (shot === 2) cam.position.copy(_v1); else cam.position.lerp(_v1, 1 - M.exp(-dt * 2)) /* the chase camera is locked to the ship so it never falls behind */; D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
   cam.up.set(0, 1, 0); cam.lookAt(D.look); cam.fov += (fov - cam.fov) * (1 - M.exp(-dt * 3)); cam.updateProjectionMatrix();
 }
 // launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera

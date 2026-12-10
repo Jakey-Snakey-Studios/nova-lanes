@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796916635">
+<meta name="build" content="1796916832">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -3417,17 +3417,17 @@ function updDockCam(dt) {
   if (!D.init) { D.init = 1; D.look = V3(); D.shot = -1; cineBars(true); show('hud', false); $('ctl').classList.add('off'); banner('Docking Clearance Granted', st.st.name + ' · tap to skip'); setTimeout(() => cv.addEventListener('pointerdown', () => { if (GAME.dock) GAME.dock.skip = 1 }, { once: true }), 400) }
   if (PRESS.has('ctx') || PRESS.has('pause') || PRESS.has('fire')) D.skip = 1;
   if (D.stage < 2) return; // the screen is fading; keep the last frame
-  const lz = P.pos.z - O.z, shot = lz > 600 ? 0 : lz > 290 ? 1 : 2, R = (x, y, z, o = _v1) => o.set(x, y, z).add(O);
+  const lz = P.pos.z - O.z, shot = lz > 650 ? 0 : lz > 380 ? 1 : 2, R = (x, y, z, o = _v1) => o.set(x, y, z).add(O);
   const cut = shot !== D.shot; D.shot = shot;
   let fov;
   if (shot === 0) { // wide establishing shot, drifting slowly
-    const k = (900 - lz) / 300; R(-560 + 70 * k, 230 - 30 * k, 980 - 60 * k); _v2.copy(P.pos).lerp(R(0, 40, 0, _v3), .55); fov = 40;
+    const k = (900 - lz) / 250; R(-150 + 40 * k, 150 - 20 * k, 1060 - 60 * k); _v2.copy(P.pos).lerp(R(0, 70, 60, _v3), .6); fov = 48; // over the lane: your ship heading in with the whole station ahead
   } else if (shot === 1) { // low beside the runway: the ship sweeps past the camera
-    R(-38, 104, 205 + (600 - lz) * .08); _v2.copy(P.pos).lerp(R(0, 80, 600, _v3), .15); fov = 30; // just outside the bay mouth, looking back down the runway at the incoming ship
+    R(-300, 55, 600 - (650 - lz) * .35); _v2.copy(P.pos).lerp(R(0, 80, 100, _v3), .5); fov = 42; // low side angle: the ship crosses the frame with the station waiting in the background
   } else { // tight chase into the bay
-    _v1.set(P.w * .2, P.h * .7 + 3, -(P.l * 1.5 + 10)).applyQuaternion(P.q).add(P.pos); _v2.copy(st.bayPos); fov = 58 + 18 * clamp((290 - lz) / 190, 0, 1);
+    _v1.set(P.w * .3, P.h * 1.2 + 2, -(P.l * .75 + 5)).applyQuaternion(P.q).add(P.pos); _v2.copy(P.pos).lerp(st.bayPos, .35); fov = 56 + 14 * clamp((380 - lz) / 155, 0, 1); // close over the shoulder: the ship fills the lower frame as the bay swallows it
   }
-  if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { cam.position.lerp(_v1, 1 - M.exp(-dt * (shot === 2 ? 6 : 2))); D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
+  if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { if (shot === 2) cam.position.copy(_v1); else cam.position.lerp(_v1, 1 - M.exp(-dt * 2)) /* the chase camera is locked to the ship so it never falls behind */; D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
   cam.up.set(0, 1, 0); cam.lookAt(D.look); cam.fov += (fov - cam.fov) * (1 - M.exp(-dt * 3)); cam.updateProjectionMatrix();
 }
 // launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
@@ -4630,7 +4630,7 @@ function hangarTick(dt) {
   let flame = H0.mode === 'idle' ? .05 : .3, camP = null; let look = V3(0, 3.5, 0);
   if (H0.mode === 'in') {
     const k = M.min(1, H0.mt / 1.7), e = 1 - M.pow(1 - k, 3);
-    sh.position.set(0, 9 - (9 - H0.PADY) * e, (HG_BD ? 1 : -1) * (H0.fz + 40) * (1 - e)); // with the backdrop it arrives through the bay, toward the camera flame = 1.6 - e;
+    sh.position.set(0, 9 - (9 - H0.PADY) * e, -(H0.fz + 40) * (1 - e)); flame = 1.6 - e; // the turntable is turned half round while landing, so local -z is the bay door: the ship comes in through it, nose first
     camP = V3(-22, 6, -20); look.set(0, 5, sh.position.z * -1 * .6);
     if (H0.mt > 1.7) { const r = M.min(1, (H0.mt - 1.7) / 1.1), er = r * r * (3 - 2 * r); H0.turn.rotation.y = M.PI * (1 - er); if (r >= 1) { H0.mode = 'idle'; H0.mt = 0; cineBars(false); hangarUI(true) } if (H0.mt - 1.7 < dt) sfx('zoom', .35, .5) }
   } else if (H0.mode === 'out') {
@@ -5138,6 +5138,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Docking recut from a frame-by-frame review: a shot down the approach lane with the station ahead, a low side angle as you cross, then a close over-the-shoulder chase into the port. The ship now flies into the hangar through the bay door instead of appearing behind the camera',
   'Gun motion pass: the railguns kick back hard on each shot and settle (no more swinging off target), heavy guns now traverse at a believable ~50 degrees a second, shots leave from the real barrel tips, and every gun sits on solid plating',
   'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',
   'Pirate outposts are now the Gangut space hub, a gritty ringed station, with point-defence guns and shield generators around it',

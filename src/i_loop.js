@@ -214,6 +214,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Docking recut from a frame-by-frame review: a shot down the approach lane with the station ahead, a low side angle as you cross, then a close over-the-shoulder chase into the port. The ship now flies into the hangar through the bay door instead of appearing behind the camera',
   'Gun motion pass: the railguns kick back hard on each shot and settle (no more swinging off target), heavy guns now traverse at a believable ~50 degrees a second, shots leave from the real barrel tips, and every gun sits on solid plating',
   'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',
   'Pirate outposts are now the Gangut space hub, a gritty ringed station, with point-defence guns and shield generators around it',

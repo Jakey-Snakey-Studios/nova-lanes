@@ -185,7 +185,7 @@ function hangarTick(dt) {
   let flame = H0.mode === 'idle' ? .05 : .3, camP = null; let look = V3(0, 3.5, 0);
   if (H0.mode === 'in') {
     const k = M.min(1, H0.mt / 1.7), e = 1 - M.pow(1 - k, 3);
-    sh.position.set(0, 9 - (9 - H0.PADY) * e, (HG_BD ? 1 : -1) * (H0.fz + 40) * (1 - e)); // with the backdrop it arrives through the bay, toward the camera flame = 1.6 - e;
+    sh.position.set(0, 9 - (9 - H0.PADY) * e, -(H0.fz + 40) * (1 - e)); flame = 1.6 - e; // the turntable is turned half round while landing, so local -z is the bay door: the ship comes in through it, nose first
     camP = V3(-22, 6, -20); look.set(0, 5, sh.position.z * -1 * .6);
     if (H0.mt > 1.7) { const r = M.min(1, (H0.mt - 1.7) / 1.1), er = r * r * (3 - 2 * r); H0.turn.rotation.y = M.PI * (1 - er); if (r >= 1) { H0.mode = 'idle'; H0.mt = 0; cineBars(false); hangarUI(true) } if (H0.mt - 1.7 < dt) sfx('zoom', .35, .5) }
   } else if (H0.mode === 'out') {
