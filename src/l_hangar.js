@@ -147,7 +147,7 @@ function hgSetShip(k) {
   const d = SHIPS[k], sm = shipMesh(d, d.tex), g = new THREE.Group(); g.add(sm.m);
   H0.flames = [];
   for (const sx of [-1, 1]) { const f = new THREE.Sprite(H0.engMat); f.position.set(sx * sm.w * .2, 0, -sm.l * .5); f.scale.setScalar(sm.w * .22); g.add(f); H0.flames.push(f) }
-  g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;
+  if (SAVE.fin) applyFinish(g, SAVE.fin); g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;
 }
 function hgSpark(p, n) { const H0 = HG; for (let i = 0; i < n; i++) { let j = -1; for (let k = 0; k < H0.sparkL.length; k++) if (H0.sparkL[k] <= 0) { j = k; break } if (j < 0) return; H0.sparkP.set([p.x, p.y, p.z], j * 3); H0.sparkV.set([rnd(-8, 8), rnd(2, 12), rnd(-8, 8)], j * 3); H0.sparkL[j] = rnd(.3, .9) } }
 

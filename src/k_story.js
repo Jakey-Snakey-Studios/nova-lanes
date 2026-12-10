@@ -27,11 +27,66 @@ const PERKS = [
 const perkReq = l => l <= 1 ? 1 : (l - 1) * 5;
 if (!SAVE.perks) SAVE.perks = {};
 const perk = k => SAVE.perks[k] || 0;
-const perkPts = () => rankOf() - 1 - Object.values(SAVE.perks).reduce((a, b) => a + b, 0);
+const perkPts = () => rankOf() - 1 + (SAVE.perkB || 0) - Object.values(SAVE.perks).reduce((a, b) => a + b, 0);
+
+// ================= rank rewards (Rank 14 and up, after the last ship unlock at 13) =================
+// Granted automatically the moment you reach the rank: nothing to claim. Legendary guns arrive at Mk III and
+// fit any ship; hull finishes are metal only (Jacob: metallic textures and colours, no flat paint).
+Object.assign(WPN, {
+  cinder: { s: 'gun', n: 'Cinder Lance', d: 'Legendary. Long molten-gold bolts that hit a third harder than any laser.', p: 0, leg: 1, rof: .85, dmg: 1.35, v: 1.25, col: [1.6, .95, .35], big: 1.15, snd: .9 },
+  storm: { s: 'gun', n: 'Stormcaller', d: 'Legendary. An ion gun that strips shields and still bites hull.', p: 0, leg: 1, rof: .95, dmg: 1.05, v: 1.1, col: [.55, .8, 1.8], ion: [1.9, .85], snd: .8 },
+  grave: { s: 'gun', n: 'Grave Driver', d: 'Legendary. Massive slugs that throw ships off course and crack capital armour.', p: 0, leg: 1, rof: 2, dmg: 3.7, v: 1.45, col: [1.5, .55, .3], big: 1.75, knock: 1, snd: .5 },
+  needle: { s: 'gun', n: 'Void Needle', d: 'Legendary. A violet stream so fast it reads as one beam.', p: 0, leg: 1, rof: .3, dmg: .72, v: 1.35, col: [1.05, .45, 1.7], snd: 1.5 },
+});
+const FINISH = {
+  gunmetal: { n: 'Gunmetal', d: 'Dark blued steel with a soft sheen.', c: 0x5d636c, m: .85, r: .38 },
+  chrome: { n: 'Mirror Chrome', d: 'Polished chrome that throws back every star.', c: 0xdfe5ec, m: 1, r: .28 },
+  gold: { n: 'Burnished Gold', d: 'Hand-rubbed gold plate. Pirates notice.', c: 0xdcb25a, m: .95, r: .3 },
+  void: { n: 'Void Black', d: 'Near-black metal with a violet flash where the light hits.', c: 0x2b2640, m: .92, r: .18, e: 0x1a0d33 },
+};
+const RANK_REW = [
+  { r: 14, k: 'gun', id: 'cinder' },
+  { r: 16, k: 'fin', id: 'gunmetal' },
+  { r: 18, k: 'gun', id: 'storm' },
+  { r: 20, k: 'cash', v: 500000, n: 'Legend Bounty', d: '500,000 cr from the Ash Accord for reaching Legend.' },
+  { r: 22, k: 'fin', id: 'chrome' },
+  { r: 24, k: 'gun', id: 'grave' },
+  { r: 26, k: 'perk', v: 1, n: 'Veteran Insight', d: 'A bonus Perk Point on top of your normal one.' },
+  { r: 28, k: 'fin', id: 'gold' },
+  { r: 30, k: 'gun', id: 'needle' },
+  { r: 33, k: 'buff', id: 'rep', n: 'Field Engineer', d: 'Emergency Repair recharges 25% faster.' },
+  { r: 35, k: 'cash', v: 1500000, n: 'Accord Honour', d: '1,500,000 cr and the thanks of every station you have saved.' },
+  { r: 38, k: 'buff', id: 'hero', n: 'Squadron Leader', d: 'Hero call-ins need 25% fewer Battle Points.' },
+  { r: 40, k: 'perk', v: 2, n: 'Master Pilot', d: 'Two bonus Perk Points.' },
+  { r: 45, k: 'fin', id: 'void' },
+  { r: 50, k: 'cash', v: 5000000, n: 'Void Ace', d: 'The title the game is named for, and 5,000,000 cr.' },
+];
+const rewName = w => w.k === 'gun' ? WPN[w.id].n : w.k === 'fin' ? FINISH[w.id].n + ' Hull Finish' : w.n;
+const rewDesc = w => w.k === 'gun' ? WPN[w.id].d + ' Arrives at Mk III.' : w.k === 'fin' ? FINISH[w.id].d : w.d;
+const buff = id => (SAVE.rew || []).some(r => RANK_REW.find(w => w.r === r && w.k === 'buff' && w.id === id));
+function grantRewards(quiet) {
+  if (!SAVE.rew) SAVE.rew = []; const got = [], r = rankOf();
+  for (const w of RANK_REW) if (r >= w.r && !SAVE.rew.includes(w.r)) {
+    SAVE.rew.push(w.r); got.push(rewName(w));
+    if (w.k === 'gun') { const ws = WS(); ws.own[w.id] = 3 }
+    else if (w.k === 'cash') SAVE.cash += w.v;
+    else if (w.k === 'perk') SAVE.perkB = (SAVE.perkB || 0) + w.v;
+    else if (w.k === 'fin') { if (!SAVE.fin) SAVE.fin = w.id }
+  }
+  if (got.length) save(); return got;
+}
+grantRewards(true); /* saves already past a reward rank get it on load */
+// metal hull finishes: tint every lit hull material toward the finish and make it read as real metal
+function applyFinish(obj, key) {
+  const F = FINISH[key]; if (!F || !obj) return; const tc = new THREE.Color(F.c);
+  obj.traverse(o => { if (!o.isMesh || !o.material || o.userData.turret) return; const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const out = mats.map(m => { if (!m.isMeshStandardMaterial) return m; const n = m.clone(); n.map = null; n.color.copy(tc); if (n.normalScale) n.normalScale.multiplyScalar(.18); n.metalness = F.m; /* the paint map goes; panel lines stay in the normal map */ n.roughness = F.r; n.envMapIntensity = M.max(n.envMapIntensity || 1, 1.3); if (F.e && n.emissive && !n.emissiveMap) n.emissive.setHex(F.e); return n });
+    o.material = Array.isArray(o.material) ? out : out[0] });
+}
 const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12, corsair: 2, delta: 4, reaper: 6, wraith: 9, northstar: 11, lancer: 13 };
 function gainXP(n) {
   if (GAME.mode !== 'camp' || !n) return; const r0 = rankOf(); SAVE.xp += M.round(n); const r1 = rankOf();
-  if (r1 > r0) { setTimeout(() => say('rank_up_t' + denTier(r1), true), 2200); setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : [])].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
+  if (r1 > r0) { setTimeout(() => say('rank_up_t' + denTier(r1), true), 2200); setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : []), ...grantRewards()].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
   rankHud();
 }
 function rankHud() { const el = $('shipNm'); if (el && PLAYER) el.textContent = `${SHIPS[SAVE.ship].name} · R${rankOf()}` }

@@ -145,7 +145,7 @@ function hostileNear(r) { for (const s of SHIPS_LIVE) if (s.team === 1 && s.pos.
 // Emergency Repair is a built-in ability, not an item: it fires on its own when the hull gets low (or press R),
 // snaps the shields back to full, knits the hull back over a few seconds, then recharges
 const RPR_CD = 45, RPR_T = 3, RPR_AMT = .45, RPR_AUTO = .3;
-function repCdMax() { return RPR_CD * (1 - perk('arm') * .04) }
+function repCdMax() { return RPR_CD * (1 - perk('arm') * .04) * (buff('rep') ? .75 : 1) }
 function useRepair(auto) {
   const P = PLAYER; if (!P || !P.alive) return;
   if (P.repCd > 0) { if (!auto) { sfx('click', .4); feed(`Repair recharging · ${M.ceil(P.repCd)}s`) } return }

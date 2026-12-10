@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796920462">
+<meta name="build" content="1796924950">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -349,7 +349,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .hs.go{border-color:#ffbf3c99}.hs.go b{color:var(--am)}
 .short .hs{min-width:96px;padding:4px 10px 5px}.short .hs b{font-size:11.5px}.short .hs small{font-size:10.5px}
 
-.ldg{grid-template-columns:repeat(2,minmax(0,1fr))}.slot.locked{opacity:.5}
+.ldg{grid-template-columns:repeat(2,minmax(0,1fr))}.mkTag{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 12px;border-radius:6px;font:600 13px/1.2 "Exo 2",sans-serif;white-space:normal;text-align:center}.mkTag em{font-style:normal;opacity:.75}.mkTag.lock{border:1px solid #ffc24a88;color:#ffd98a;background:#ffc24a14}.mkTag.lock:before{content:"🔒"}.mkTag.cash{border:1px solid #3fd0ff66;color:#bfeeff;background:#3fd0ff10}.mkTag.max{border:1px solid #ffc24a99;color:#ffd76a;background:#ffc24a14;font-weight:700}.mkTag.max:before{content:"✓"}.legN{color:#ffc24a;text-shadow:0 0 10px #ffc24a55}.rewL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rew{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border:1px solid #3fd0ff26;border-radius:8px;background:linear-gradient(180deg,#121b2b,#0c1320);opacity:.72}.rew.got{opacity:1;border-color:#ffc24a66}.rew i{font-style:normal;font-size:20px;color:#7fd3e6;text-align:center}.rew.got i{color:#ffc24a}.rew b{display:block;font:700 14px "Exo 2",sans-serif}.rew small{display:block;font-size:13px;color:#a9b8c8;line-height:1.3}.short .rewL{gap:5px}.short .rew{padding:5px 9px}.short .rew small{font-size:12px}@media (max-width:700px){.rewL{grid-template-columns:1fr}}.mkNow{margin-left:6px;font:700 12px "Orbitron",sans-serif;color:#ffc24a;letter-spacing:.04em}.slot.locked{opacity:.5}
 .wrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #ffffff12}.wrow:first-of-type{border-top:0}
 .wrow b{font:600 14px 'Exo 2'}.wrow small{display:block;color:var(--mut);font:500 12.5px/1.3 'Exo 2';margin-top:1px}.wrow.on b{color:#7fe6ff}
 .wb{display:flex;gap:6px;flex:none}.pips.sm{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}.pips.sm i{width:7px;height:7px;border-radius:50%;background:#ffffff22}.pips.sm i.on{background:var(--am)}
@@ -495,7 +495,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
-  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Systems</button><button data-t="perk">Perks</button><button data-t="rep">Standing</button></div>
+  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Systems</button><button data-t="perk">Perks</button><button data-t="rew">Rewards</button><button data-t="rep">Standing</button></div>
   <div class="cbody" id="stBody"></div>
   <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
@@ -3292,7 +3292,7 @@ function spawnPlayer(pos, look, spd) {
   PLAYER = spawnShip({ type: SAVE.ship, player: true, ai: false, team: 0, fac: 'coal', pos, look, name: SAVE.name });
   PLAYER.shMax = PLAYER.sh = st.sh; PLAYER.hpMax = PLAYER.hp = st.hp; PLAYER.misN = PLAYER.misMax = st.mis; PLAYER.thr = .75;
   PLAYER.spd = spd || 40; PLAYER.vel.copy(FWD).applyQuaternion(PLAYER.q).multiplyScalar(PLAYER.spd);
-  PLAYER.cruise = 0; PLAYER.cruiseSpd = 0; PLAYER.cruiseCh = 0; PLAYER.misRe = 0; PLAYER.repCd = 0; PLAYER.repT = 0; mountTail(PLAYER);
+  PLAYER.cruise = 0; PLAYER.cruiseSpd = 0; PLAYER.cruiseCh = 0; PLAYER.misRe = 0; PLAYER.repCd = 0; PLAYER.repT = 0; if (SAVE.fin) applyFinish(PLAYER.m, SAVE.fin); mountTail(PLAYER);
   GAME.tgt = null; GAME.launchT = 25; snapCam();
   $('shipNm').textContent = SHIPS[SAVE.ship].name; if (GAME.mode === 'camp') rankHud();
   return PLAYER;
@@ -3862,7 +3862,7 @@ function hostileNear(r) { for (const s of SHIPS_LIVE) if (s.team === 1 && s.pos.
 // Emergency Repair is a built-in ability, not an item: it fires on its own when the hull gets low (or press R),
 // snaps the shields back to full, knits the hull back over a few seconds, then recharges
 const RPR_CD = 45, RPR_T = 3, RPR_AMT = .45, RPR_AUTO = .3;
-function repCdMax() { return RPR_CD * (1 - perk('arm') * .04) }
+function repCdMax() { return RPR_CD * (1 - perk('arm') * .04) * (buff('rep') ? .75 : 1) }
 function useRepair(auto) {
   const P = PLAYER; if (!P || !P.alive) return;
   if (P.repCd > 0) { if (!auto) { sfx('click', .4); feed(`Repair recharging · ${M.ceil(P.repCd)}s`) } return }
@@ -4393,10 +4393,11 @@ function stTabSet(t) {
     const pips = l => `<span class="pips sm">${[0, 1, 2].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span>`;
     B.innerHTML = `<p class="mut" style="margin:0 0 8px;font-size:13.5px">${SHIPS[SAVE.ship].name} has ${sl.length} hardpoints. Weapons are yours for good: buy once, fit on any ship.</p><div class="grid2 ldg">${all.map(slot => {
       const open = sl.includes(slot), cur = w.fit[slot];
-      const rows = Object.keys(WPN).filter(k => WPN[k].s === slot).map(k => { const o = WPN[k], l = w.own[k] || 0, fit = cur === k && open;
-        const btn = !l ? `<button class="btn sm${SAVE.cash < o.p ? ' alt' : ''}" data-buy="${k}" ${SAVE.cash < o.p || !open ? 'disabled' : ''}>${fmt(o.p)} cr</button>` : fit ? `<button class="btn sm alt" disabled>Fitted</button>` : `<button class="btn sm" data-fit="${k}" ${open ? '' : 'disabled'}>Fit</button>`;
-        const upb = l && l < 3 ? (rankOf() < MK_RANK[l] ? `<button class="btn sm alt locked" disabled>🔒 ${MK[l]} Unlocks At Rank ${MK_RANK[l]}</button>` : `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>`) : '';
-        return `<div class="wrow${fit ? ' on' : ''}"><div><b>${o.n}</b> ${l ? pips(l) : ''}<small>${o.d}</small></div><div class="wb">${upb}${btn}</div></div>` }).join('');
+      const rows = Object.keys(WPN).filter(k => WPN[k].s === slot && (!WPN[k].leg || w.own[k])).map(k => { const o = WPN[k], l = w.own[k] || 0, fit = cur === k && open;
+        const btn = !l ? (SAVE.cash < o.p ? `<span class="mkTag cash">${fmt(o.p)} cr <em>(Need ${fmt(o.p - SAVE.cash)} More)</em></span>` : `<button class="btn sm" data-buy="${k}" ${!open ? 'disabled' : ''}>Buy · ${fmt(o.p)} cr</button>`) : fit ? `<span class="mkTag max">Fitted</span>` : `<button class="btn sm" data-fit="${k}" ${open ? '' : 'disabled'}>Fit</button>`;
+        /* upgrade state is always spelled out: what you have, what's next, and exactly what it's waiting on (a locked Mk III once read as maxed) */
+        const upb = !l ? '' : o.leg ? '<span class="mkTag max">Legendary</span>' : l >= 3 ? `<span class="mkTag max">${MK[2]} · Fully Upgraded</span>` : rankOf() < MK_RANK[l] ? `<span class="mkTag lock">${MK[l - 1]} Now · ${MK[l]} At Rank ${MK_RANK[l]} <em>(You're Rank ${rankOf()})</em></span>` : SAVE.cash < mkCost(k, l) ? `<span class="mkTag cash">${MK[l]} · ${fmt(mkCost(k, l))} cr <em>(Need ${fmt(mkCost(k, l) - SAVE.cash)} More)</em></span>` : `<button class="btn sm alt" data-mk="${k}">Upgrade To ${MK[l]} · ${fmt(mkCost(k, l))} cr</button>`;
+        return `<div class="wrow${fit ? ' on' : ''}"><div><b${o.leg ? ' class="legN"' : ''}>${o.n}</b> ${l ? pips(l) + `<span class="mkNow">${MK[l - 1]}</span>` : ''}<small>${o.d}</small></div><div class="wb">${upb}${btn}</div></div>` }).join('');
       return `<div class="mis slot${open ? '' : ' locked'}"><h3>${SLOT_N[slot]} <span class="mut" style="font-family:'Exo 2';font-size:13px">${open ? SLOT_D[slot] : slot === 'tur' ? 'Needs a medium or heavy ship' : 'Needs a heavy ship'}</span></h3>${rows}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, o = WPN[k]; if (SAVE.cash < o.p) return; SAVE.cash -= o.p; w.own[k] = 1; w.fit[o.s] = k; save(); sfx('alert', .5); say('upgrade', true); stTabSet('load') });
     B.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { const k = b.dataset.fit; w.fit[WPN[k].s] = k; save(); sfx('droidui', .4); stTabSet('load') });
@@ -4404,7 +4405,7 @@ function stTabSet(t) {
   } else if (t === 'upg') {
     const U = [['gun', 'Laser Cannons', 'More damage per bolt (+15% each level).'], ['shd', 'Shield Generator', 'Stronger shields (+15% each level).'], ['hull', 'Armour Plating', 'Tougher hull (+15% each level).'], ['eng', 'Engines', 'More speed, turning and cruise speed.'], ['mis', 'Missile Rack', 'Harder-hitting missiles. Extra missile at levels 3 and 5.'], ['cargo', 'Cargo Hold', 'Expanded hold: +10 cargo slots each level, on every ship you fly.']];
     const cost = (l, k) => PR * (k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l]);
-    B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l < 5 ? `<button class="btn sm am" data-k="${k}" ${SAVE.cash < cost(l, k) ? 'disabled' : ''}><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>` : '<button class="btn sm alt" disabled>Maxed</button>'}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
+    B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l >= 5 ? '<span class="mkTag max">Fully Upgraded</span>' : SAVE.cash < cost(l, k) ? `<span class="mkTag cash">Lv ${l + 1} · ${fmt(cost(l, k))} cr <em>(Need ${fmt(cost(l, k) - SAVE.cash)} More)</em></span>` : `<button class="btn sm am" data-k="${k}"><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>`}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
     // the hold works like a Fallout pack: everything you've picked up, sorted by type, weighed in tonnes
@@ -4436,8 +4437,18 @@ function stTabSet(t) {
     const r = rankOf(), pts = perkPts();
     B.innerHTML = `<div class="perkHead"><h3>Perks</h3><span>${pts > 0 ? `<b class="am">${pts} point${pts > 1 ? 's' : ''} to spend</b>` : 'No points to spend'} · Rank ${r} of ${RANK_CAP} · one point every rank</span></div>
       <div class="upg perks">${PERKS.map(p => { const l = perk(p.k), next = l + 1, req = perkReq(next), can = l < p.max && pts > 0 && r >= req;
-        return `<div class="up"><h3>${p.n}<span class="mut">${l}/${p.max}</span></h3><div class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${p.d}</p>${l >= p.max ? '<button class="btn sm alt" disabled>Maxed</button>' : r < req ? `<button class="btn sm alt" disabled>Needs Rank ${req}</button>` : `<button class="btn sm${can ? ' am' : ' alt'}" data-pk="${p.k}" ${can ? '' : 'disabled'}>Take Level ${next}</button>`}</div>` }).join('')}</div>`;
+        return `<div class="up"><h3>${p.n}<span class="mut">${l}/${p.max}</span></h3><div class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${p.d}</p>${l >= p.max ? '<span class="mkTag max">Fully Upgraded</span>' : r < req ? `<span class="mkTag lock">Level ${next} At Rank ${req} <em>(You're Rank ${r})</em></span>` : `<button class="btn sm${can ? ' am' : ' alt'}" data-pk="${p.k}" ${can ? '' : 'disabled'}>Take Level ${next}</button>`}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk, p = PERKS.find(x => x.k === k); if (perkPts() <= 0 || perk(k) >= p.max || rankOf() < perkReq(perk(k) + 1)) return; SAVE.perks[k] = perk(k) + 1; save(); sfx('alert', .5); stTabSet('perk') });
+  } else if (t === 'rew') {
+    /* the Rank 14+ reward track: everything arrives automatically at its rank; the only choice is which hull finish to wear */
+    const r = rankOf(), got = SAVE.rew || [], nx = RANK_REW.find(w => r < w.r);
+    const ico = { gun: '✦', fin: '◆', cash: '¤', perk: '★', buff: '▲' };
+    B.innerHTML = `<div class="perkHead"><h3>Rank Rewards</h3><span>${nx ? `Next: <b class="am">${rewName(nx)}</b> at Rank ${nx.r} · you're Rank ${r}` : '<b class="am">Every reward earned</b>'} · rewards arrive by themselves</span></div>
+      <div class="rewL">${RANK_REW.map(w => { const have = got.includes(w.r), fin = w.k === 'fin';
+        const act = !have ? `<span class="mkTag lock">Rank ${w.r}</span>` : fin ? (SAVE.fin === w.id ? '<span class="mkTag max">Wearing</span>' : `<button class="btn sm alt" data-fin="${w.id}">Apply Finish</button>`) : '<span class="mkTag max">Earned</span>';
+        return `<div class="rew${have ? ' got' : ''}"><i>${ico[w.k]}</i><div><b>${rewName(w)}</b><small>Rank ${w.r} · ${rewDesc(w)}</small></div>${act}</div>` }).join('')}</div>
+      ${(got.some(x => RANK_REW.find(w => w.r === x && w.k === 'fin'))) ? `<p class="mut" style="font-size:13px;margin-top:8px">${SAVE.fin ? `<button class="btn sm alt" data-fin="">Back To Factory Paint</button>` : 'Wearing factory paint.'}</p>` : ''}`;
+    B.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { SAVE.fin = b.dataset.fin; save(); sfx('alert', .5); if (HG && HG.shipK) HG.shipK = null; stTabSet('rew') });
   } else if (t === 'rep') {
     B.innerHTML = repHTML();
   } else if (t === 'sup') {
@@ -4830,7 +4841,7 @@ function hgSetShip(k) {
   const d = SHIPS[k], sm = shipMesh(d, d.tex), g = new THREE.Group(); g.add(sm.m);
   H0.flames = [];
   for (const sx of [-1, 1]) { const f = new THREE.Sprite(H0.engMat); f.position.set(sx * sm.w * .2, 0, -sm.l * .5); f.scale.setScalar(sm.w * .22); g.add(f); H0.flames.push(f) }
-  g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;
+  if (SAVE.fin) applyFinish(g, SAVE.fin); g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;
 }
 function hgSpark(p, n) { const H0 = HG; for (let i = 0; i < n; i++) { let j = -1; for (let k = 0; k < H0.sparkL.length; k++) if (H0.sparkL[k] <= 0) { j = k; break } if (j < 0) return; H0.sparkP.set([p.x, p.y, p.z], j * 3); H0.sparkV.set([rnd(-8, 8), rnd(2, 12), rnd(-8, 8)], j * 3); H0.sparkL[j] = rnd(.3, .9) } }
 
@@ -5002,9 +5013,10 @@ function repHTML() {
 // In a fleet battle, kills and objectives earn Battle Points. At HERO_COST you can call in the
 // Vanguard, a hero gunship with double hull, heavier guns and more missiles, until it's destroyed.
 const HERO_COST = 1500, HERO_T = 'insurgent';
-function heroPts(n) { const B = GAME.battle; if (!B || B.won || (PLAYER && PLAYER.hero)) return; const was = (B.bp || 0) >= HERO_COST; B.bp = M.min(HERO_COST, (B.bp || 0) + n); if (!was && B.bp >= HERO_COST) { banner('Hero Ship Ready', IS_TOUCH ? 'Tap Hero to call in the Vanguard' : 'Press H to call in the Vanguard'); sfx('alert', .6); say('hero_ready', true) } }
+const heroCost = () => M.round(HERO_COST * (typeof buff === 'function' && buff('hero') ? .75 : 1)); /* Squadron Leader reward (Rank 38) */
+function heroPts(n) { const B = GAME.battle; if (!B || B.won || (PLAYER && PLAYER.hero)) return; const was = (B.bp || 0) >= heroCost(); B.bp = M.min(heroCost(), (B.bp || 0) + n); if (!was && B.bp >= heroCost()) { banner('Hero Ship Ready', IS_TOUCH ? 'Tap Hero to call in the Vanguard' : 'Press H to call in the Vanguard'); sfx('alert', .6); say('hero_ready', true) } }
 function heroCall() {
-  const B = GAME.battle; if (!B || B.won || !PLAYER || !PLAYER.alive || PLAYER.hero || (B.bp || 0) < HERO_COST || GAME.dock) return;
+  const B = GAME.battle; if (!B || B.won || !PLAYER || !PLAYER.alive || PLAYER.hero || (B.bp || 0) < heroCost() || GAME.dock) return;
   B.bp = 0; const pos = PLAYER.pos.clone(), look = pos.clone().add(_v1.copy(FWD).applyQuaternion(PLAYER.q).multiplyScalar(1000)), spd = PLAYER.spd;
   const keep = SAVE.ship; SAVE.ship = HERO_T; spawnPlayer(pos, look, spd); SAVE.ship = keep;
   PLAYER.hero = true; PLAYER.hpMax = PLAYER.hp = PLAYER.hpMax * 2.2; PLAYER.shMax = PLAYER.sh = PLAYER.shMax * 2; PLAYER.misN = PLAYER.misMax = PLAYER.misMax + 3;
@@ -5016,7 +5028,7 @@ function heroHud() {
   const b = $('heroBtn'), B = GAME.battle; if (!b) return;
   const show = !!B && !B.won && !!PLAYER && PLAYER.alive && !PLAYER.hero && GAME.mode !== 'title';
   b.classList.toggle('hide', !show); if (!show) return;
-  const p = M.min(1, (B.bp || 0) / HERO_COST); b.classList.toggle('ready', p >= 1);
+  const p = M.min(1, (B.bp || 0) / heroCost()); b.classList.toggle('ready', p >= 1);
   b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero ${M.floor(p * 100)}%`;
 }
 
@@ -5049,11 +5061,66 @@ const PERKS = [
 const perkReq = l => l <= 1 ? 1 : (l - 1) * 5;
 if (!SAVE.perks) SAVE.perks = {};
 const perk = k => SAVE.perks[k] || 0;
-const perkPts = () => rankOf() - 1 - Object.values(SAVE.perks).reduce((a, b) => a + b, 0);
+const perkPts = () => rankOf() - 1 + (SAVE.perkB || 0) - Object.values(SAVE.perks).reduce((a, b) => a + b, 0);
+
+// ================= rank rewards (Rank 14 and up, after the last ship unlock at 13) =================
+// Granted automatically the moment you reach the rank: nothing to claim. Legendary guns arrive at Mk III and
+// fit any ship; hull finishes are metal only (Jacob: metallic textures and colours, no flat paint).
+Object.assign(WPN, {
+  cinder: { s: 'gun', n: 'Cinder Lance', d: 'Legendary. Long molten-gold bolts that hit a third harder than any laser.', p: 0, leg: 1, rof: .85, dmg: 1.35, v: 1.25, col: [1.6, .95, .35], big: 1.15, snd: .9 },
+  storm: { s: 'gun', n: 'Stormcaller', d: 'Legendary. An ion gun that strips shields and still bites hull.', p: 0, leg: 1, rof: .95, dmg: 1.05, v: 1.1, col: [.55, .8, 1.8], ion: [1.9, .85], snd: .8 },
+  grave: { s: 'gun', n: 'Grave Driver', d: 'Legendary. Massive slugs that throw ships off course and crack capital armour.', p: 0, leg: 1, rof: 2, dmg: 3.7, v: 1.45, col: [1.5, .55, .3], big: 1.75, knock: 1, snd: .5 },
+  needle: { s: 'gun', n: 'Void Needle', d: 'Legendary. A violet stream so fast it reads as one beam.', p: 0, leg: 1, rof: .3, dmg: .72, v: 1.35, col: [1.05, .45, 1.7], snd: 1.5 },
+});
+const FINISH = {
+  gunmetal: { n: 'Gunmetal', d: 'Dark blued steel with a soft sheen.', c: 0x5d636c, m: .85, r: .38 },
+  chrome: { n: 'Mirror Chrome', d: 'Polished chrome that throws back every star.', c: 0xdfe5ec, m: 1, r: .28 },
+  gold: { n: 'Burnished Gold', d: 'Hand-rubbed gold plate. Pirates notice.', c: 0xdcb25a, m: .95, r: .3 },
+  void: { n: 'Void Black', d: 'Near-black metal with a violet flash where the light hits.', c: 0x2b2640, m: .92, r: .18, e: 0x1a0d33 },
+};
+const RANK_REW = [
+  { r: 14, k: 'gun', id: 'cinder' },
+  { r: 16, k: 'fin', id: 'gunmetal' },
+  { r: 18, k: 'gun', id: 'storm' },
+  { r: 20, k: 'cash', v: 500000, n: 'Legend Bounty', d: '500,000 cr from the Ash Accord for reaching Legend.' },
+  { r: 22, k: 'fin', id: 'chrome' },
+  { r: 24, k: 'gun', id: 'grave' },
+  { r: 26, k: 'perk', v: 1, n: 'Veteran Insight', d: 'A bonus Perk Point on top of your normal one.' },
+  { r: 28, k: 'fin', id: 'gold' },
+  { r: 30, k: 'gun', id: 'needle' },
+  { r: 33, k: 'buff', id: 'rep', n: 'Field Engineer', d: 'Emergency Repair recharges 25% faster.' },
+  { r: 35, k: 'cash', v: 1500000, n: 'Accord Honour', d: '1,500,000 cr and the thanks of every station you have saved.' },
+  { r: 38, k: 'buff', id: 'hero', n: 'Squadron Leader', d: 'Hero call-ins need 25% fewer Battle Points.' },
+  { r: 40, k: 'perk', v: 2, n: 'Master Pilot', d: 'Two bonus Perk Points.' },
+  { r: 45, k: 'fin', id: 'void' },
+  { r: 50, k: 'cash', v: 5000000, n: 'Void Ace', d: 'The title the game is named for, and 5,000,000 cr.' },
+];
+const rewName = w => w.k === 'gun' ? WPN[w.id].n : w.k === 'fin' ? FINISH[w.id].n + ' Hull Finish' : w.n;
+const rewDesc = w => w.k === 'gun' ? WPN[w.id].d + ' Arrives at Mk III.' : w.k === 'fin' ? FINISH[w.id].d : w.d;
+const buff = id => (SAVE.rew || []).some(r => RANK_REW.find(w => w.r === r && w.k === 'buff' && w.id === id));
+function grantRewards(quiet) {
+  if (!SAVE.rew) SAVE.rew = []; const got = [], r = rankOf();
+  for (const w of RANK_REW) if (r >= w.r && !SAVE.rew.includes(w.r)) {
+    SAVE.rew.push(w.r); got.push(rewName(w));
+    if (w.k === 'gun') { const ws = WS(); ws.own[w.id] = 3 }
+    else if (w.k === 'cash') SAVE.cash += w.v;
+    else if (w.k === 'perk') SAVE.perkB = (SAVE.perkB || 0) + w.v;
+    else if (w.k === 'fin') { if (!SAVE.fin) SAVE.fin = w.id }
+  }
+  if (got.length) save(); return got;
+}
+grantRewards(true); /* saves already past a reward rank get it on load */
+// metal hull finishes: tint every lit hull material toward the finish and make it read as real metal
+function applyFinish(obj, key) {
+  const F = FINISH[key]; if (!F || !obj) return; const tc = new THREE.Color(F.c);
+  obj.traverse(o => { if (!o.isMesh || !o.material || o.userData.turret) return; const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const out = mats.map(m => { if (!m.isMeshStandardMaterial) return m; const n = m.clone(); n.map = null; n.color.copy(tc); if (n.normalScale) n.normalScale.multiplyScalar(.18); n.metalness = F.m; /* the paint map goes; panel lines stay in the normal map */ n.roughness = F.r; n.envMapIntensity = M.max(n.envMapIntensity || 1, 1.3); if (F.e && n.emissive && !n.emissiveMap) n.emissive.setHex(F.e); return n });
+    o.material = Array.isArray(o.material) ? out : out[0] });
+}
 const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12, corsair: 2, delta: 4, reaper: 6, wraith: 9, northstar: 11, lancer: 13 };
 function gainXP(n) {
   if (GAME.mode !== 'camp' || !n) return; const r0 = rankOf(); SAVE.xp += M.round(n); const r1 = rankOf();
-  if (r1 > r0) { setTimeout(() => say('rank_up_t' + denTier(r1), true), 2200); setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : [])].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
+  if (r1 > r0) { setTimeout(() => say('rank_up_t' + denTier(r1), true), 2200); setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : []), ...grantRewards()].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
   rankHud();
 }
 function rankHud() { const el = $('shipNm'); if (el && PLAYER) el.textContent = `${SHIPS[SAVE.ship].name} · R${rankOf()}` }
@@ -5371,7 +5438,7 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
@@ -5480,7 +5547,7 @@ boot();
 })();
 </script>
 
-<script>window.JSS_CFG={slug:'nova-lanes',title:'#title',orient:'landscape',uiSfx:false}</script>
+<script>window.JSS_CFG={slug:'void-ace',title:'#title',orient:'landscape',uiSfx:false}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.
      2) Turn card: shows the instant the phone is the wrong way round, stays up until the screen has finished
