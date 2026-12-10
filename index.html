@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796861454">
+<meta name="build" content="1796863129">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -319,7 +319,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 #hyper span{font-size:max(13px,1.5vw)!important}
 #hgSys,#hgRank{font-size:13px!important}
 .hs{min-height:46px;padding-top:6px!important;padding-bottom:6px!important}.hs b{font-size:13px!important}.hs small,.hs span{font-size:13px!important}
-#stat em,#stat .nm,#shipNm,#sysNm,#shV,#hpV,#kMis,#kNano,#kBat,#kCar,#spd small,#sub b,#bMisN,#bRepN{font-size:13px!important}
+#stat em,#stat .nm,#shipNm,#sysNm,#shV,#hpV,#kMis,#kRep,#kCar,#spd small,#sub b,#bMisN,#bRepN{font-size:13px!important}
 .cbtn{font-size:13px!important;line-height:1.05}#afire{font-size:13px!important}
 body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
 @media (max-height:500px){#title h1{font-size:clamp(34px,11vh,56px)!important}#title .col{gap:6px}#title .bd{font-size:13px;line-height:1.3;margin-top:0}#title .tag{margin-bottom:4px}}
@@ -355,7 +355,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
     <div class="row sh"><em>Shield</em><div class="bar" id="shB"><i></i></div><u id="shV">100</u></div>
     <div class="row hp"><em>Hull</em><div class="bar" id="hpB"><i></i></div><u id="hpV">100</u></div>
     <div class="row bs"><em>Boost</em><div class="bar" id="bsB"><i></i></div><u></u></div>
-    <div class="kit"><span title="Missiles"><svg viewBox="0 0 24 24"><path d="M5 19l4-4M14 4l6 6-8 8-6-6zM16 2l6 6"/></svg><b id="kMis">2</b></span><span title="Nanobots"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><b id="kNano">2</b></span><span title="Batteries"><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><b id="kBat">2</b></span><span title="Cargo"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><b id="kCar">0</b></span></div></div>
+    <div class="kit"><span title="Missiles"><svg viewBox="0 0 24 24"><path d="M5 19l4-4M14 4l6 6-8 8-6-6zM16 2l6 6"/></svg><b id="kMis">2</b></span><span title="Emergency Repair"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><b id="kRep">Ready</b></span><span title="Cargo"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><b id="kCar">0</b></span></div></div>
   <div id="obj"><b id="objT">Free Flight</b><span id="objS"></span></div>
   <div id="topR"><span id="cash">0 cr</span>
     <button class="ib" id="bView" aria-label="Switch view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -377,7 +377,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
   <div class="cbtn" id="bBrake"><svg viewBox="0 0 24 24"><path d="M5 7l7 6 7-6M5 13l7 6 7-6"/></svg>Brake</div>
   <div class="cbtn" id="bBoost"><svg viewBox="0 0 24 24"><path d="M5 17l7-6 7 6M5 11l7-6 7 6"/></svg>Boost</div>
   <div class="cbtn" id="bEvade"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h-4"/></svg>Evade</div>
-  <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">2</em></div>
+  <div class="cbtn" id="bRep"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Repair<em id="bRepN">Ready</em></div>
   <div class="cbtn" id="bCruise"><svg viewBox="0 0 24 24"><path d="M4 7l6 5-6 5M12 7l6 5-6 5"/></svg>Cruise</div>
   <div id="afire">Auto Fire</div>
 </div>
@@ -404,16 +404,16 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
     <button data-t="yard"><svg viewBox="0 0 24 24"><path d="M12 3l3 7 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z"/></svg><span>Shipyard<small id="hgYardS"></small></span></button>
     <button data-t="upg"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Upgrades<small id="hgUpgS"></small></span></button>
     <button data-t="trade"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><span>Trade<small id="hgTrS"></small></span></button>
-    <button data-t="sup"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Supplies<small id="hgSupS"></small></span></button>
+    <button data-t="sup"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Systems<small id="hgSupS"></small></span></button>
     <button data-t="set"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings<small>Sound, controls, camera</small></span></button>
   </div>
-  <div id="hgHot"><button class="hs" data-t="mis"><b>Briefing Room</b><small id="hsMis">Missions</small></button><button class="hs" data-t="yard"><b>Shipyard</b><small id="hsYard">Ships</small></button><button class="hs" data-t="load"><b>Workshop</b><small>Loadout · upgrades</small></button><button class="hs" data-t="trade"><b>Cargo Hold</b><small id="hsTr">Trade</small></button><button class="hs" data-t="sup"><b>Supply Locker</b><small id="hsSup">Supplies</small></button></div>
+  <div id="hgHot"><button class="hs" data-t="mis"><b>Briefing Room</b><small id="hsMis">Missions</small></button><button class="hs" data-t="yard"><b>Shipyard</b><small id="hsYard">Ships</small></button><button class="hs" data-t="load"><b>Workshop</b><small>Loadout · upgrades</small></button><button class="hs" data-t="trade"><b>Cargo Hold</b><small id="hsTr">Trade</small></button><button class="hs" data-t="sup"><b>Ship Systems</b><small id="hsSup">Supplies</small></button></div>
   <div class="hgShip"><b id="hgShipNm">Striker</b><span id="hgShipCl">Interceptor</span><div class="hgSt" id="hgShipSt"></div><em class="hgDrag">Drag the ship to turn it</em></div>
   <button class="btn am hgGo" id="hgLaunch">Launch <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
-  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Supplies</button><button data-t="perk">Perks</button><button data-t="rep">Standing</button></div>
+  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Systems</button><button data-t="perk">Perks</button><button data-t="rep">Standing</button></div>
   <div class="cbody" id="stBody"></div>
   <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
@@ -1348,7 +1348,7 @@ function damageShip(s, dmg, by, at) {
   if (!s.alive) return;
   if (s.player && GAME.god) return;
   if (s.evadeT > 0) dmg *= .5;
-  s.hitT = .25; s.shT = 2.8; s.lastHitBy = by;
+  s.hitT = .25; s.shT = s.player ? 2.4 : 2.8; s.lastHitBy = by;
   if (by && by !== s) { s.lastHit = performance.now(); if (by.player) s.provoked = true; if (!s.player && (!s.tgt || M.random() < .5) && by.team !== s.team) s.tgt = by }
   let left = dmg;
   if (s.sh > 0) { const a = M.min(s.sh, left); s.sh -= a; left -= a; sparks(at, [.4, .8, 1], 7); shieldFlash(s, at); sfx('shield', s.player ? .5 : .32, s.player ? 1 : 1.25, s.player ? null : at, .06) }
@@ -1720,21 +1720,13 @@ function buildCap(o) {
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];
   for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
   if (o.team === 1) {
-    // two shield generator domes
-    for (const x of [-.2, .2]) {
-      const dome = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(20, 24, 14, 16), MAT.hullDark); dome.add(base);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(18, 20, 12), new THREE.MeshStandardMaterial({ color: 0x223344, emissive: 0x47d7ff, emissiveIntensity: 1.6, metalness: .3, roughness: .2 })); ball.position.y = 16; dome.add(ball);
-      add('shield', V3(x * w, h * .55, -L * .08), 520, dome, 26);
-    }
+    // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
+    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, shieldGenObj(), 24, V3(0, M.sign(y), 0));
     // reactor: a glowing core at the stern, sealed until the shields drop
     const rc = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshStandardMaterial({ color: 0x331a10, emissive: 0xff7a2a, emissiveIntensity: 2.2 })); rc.add(core);
     const cage = new THREE.Mesh(new THREE.TorusGeometry(28, 4, 8, 24), MAT.hullDark); rc.add(cage); const cage2 = cage.clone(); cage2.rotation.y = M.PI / 2; rc.add(cage2);
     c.reactor = add('reactor', V3(0, h * .05, -L * .5), 1400, rc, 30, V3(0, 0, -1));
-    // energy bubble over the reactor while shields are up
-    c.bubble = new THREE.Mesh(new THREE.SphereGeometry(46, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.4), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    c.bubble.position.copy(c.reactor.off); g.add(c.bubble);
   }
   // hangar glow (fighters launch from here)
   const hang = new THREE.Mesh(new THREE.PlaneGeometry(w * .3, h * .22), o.team === 1 ? MAT.glowR : MAT.glowC); hang.position.set(0, -h * .2, L * .1); hang.rotation.x = M.PI / 2; g.add(hang);
@@ -1748,7 +1740,7 @@ function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.ali
 function hitPart(pt, dmg, by, at) {
   if (!pt.alive) return;
   const c = pt.cap;
-  if (pt.kind === 'reactor' && capShieldsUp(c)) { sparks(at, [.4, .8, 1], 6); if (by && by.player) { HUDS.shielded = .8 } return }
+  if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by); return }
   pt.hp -= dmg; sparks(at, [1, .7, .3], 6);
   if (by && by.player) { HUDS.hitMark = .15; sfx('caphit', .55, 1, at, .08) }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(0xffa050); IL.l.intensity = 1400; IL.l.distance = 220; IL.t = .15 }
@@ -1758,7 +1750,7 @@ function hitPart(pt, dmg, by, at) {
     if (pt.obj) { pt.obj.visible = false }
     if (by && by.player) onPartKill(pt);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
-    if (pt.kind === 'shield' && !capShieldsUp(c)) { if (c.bubble) c.bubble.visible = false; GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    if (pt.kind === 'shield' && !capShieldsUp(c)) { shellDown(c); GAME.onShieldsDown && GAME.onShieldsDown(c) }
     if (pt.kind === 'beam' || pt.kind === 'flak') { feed(`<b>${partName(pt)}</b> destroyed`); if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
     if (pt.kind === 'reactor') capDie(c, by);
   }
@@ -1772,14 +1764,18 @@ function capHit(b, step) {
   for (const c of CAPS) {
     if (!c.alive || c.team === b.team) continue;
     if (b.p.distanceTo(c.pos) > c.L * .7 + step) continue;
+    const up = capShieldsUp(c), pl = b.owner && b.owner.player;
     for (const pt of c.parts) {
-      if (!pt.alive) continue; capWorld(c, pt.off, pt.wpos);
-      const t = segSphere(b.p, b.d, step, pt.wpos, pt.r * (b.owner && b.owner.player ? 1.25 : 1));
+      if (!pt.alive || (up && pt.kind !== 'shield')) continue; capWorld(c, pt.off, pt.wpos);
+      const t = segSphere(b.p, b.d, step, pt.wpos, pt.r * (pl ? 1.25 : 1));
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg, b.owner, _v2); return true }
+    }
+    if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
+      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
     }
     for (const s of c.spheres) {
       capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (b.owner && b.owner.player) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
@@ -1817,11 +1813,11 @@ function updCaps(dt) {
       if (c.dying <= 0) { capBreak(c); c.alive = false; scene.remove(c.g); CAPS.splice(ci, 1) }
       continue;
     }
-    if (c.bubble) c.bubble.material.opacity = .16 + .08 * M.sin(performance.now() / 300);
+    updShell(c, dt);
     // turrets
     for (const pt of c.parts) {
       if (!pt.alive) continue; capWorld(c, pt.off, pt.wpos);
-      if (pt.kind === 'shield' && pt.obj) pt.obj.children[1].material.emissiveIntensity = 1.3 + .5 * M.sin(performance.now() / 200);
+      if (pt.kind === 'shield' && pt.obj) animGen(pt.obj, dt);
       if (pt.kind !== 'turret') continue;
       pt.cd -= dt; if (pt.cd > 0) continue;
       let best = null, bd = 1700 * 1700;
@@ -1909,20 +1905,115 @@ function fsDress(c, o) {
   for (const [x, y, z] of aaa) mk('beam', V3(x * w, y * h, z * L), red ? 450 : 1e9, 18, false);
   if (red) for (const [x, y, z] of [[.2, -.5, .2], [-.2, -.5, .2], [.18, .5, -.3], [-.18, .5, -.3]]) mk('flak', V3(x * w, y * h, z * L), 300, 14);
   c.beacons = [];
+  if (red) { makeShell(c); c.shellOn = true }
   c.hull = c.hullMax = red ? 16000 : 1e9;
   c.fires = []; c.scorch = 0;
 }
 // the targeting line a beam draws on you while it charges: watch for it and move off the line
 const aimLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(1, .25, .2).multiplyScalar(2.5), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
 aimLines.frustumCulled = false; scene.add(aimLines); const aimBuf = new Float32Array(12 * 6); aimLines.geometry.setAttribute('position', new THREE.BufferAttribute(aimBuf, 3).setUsage(THREE.DynamicDrawUsage)); let aimN = 0;
+// ----- shield generators: built from Quaternius sci-fi kit pieces (a ringed platform, four emitter pylons, cable runs)
+// around a pulsing energy core held in two spinning rings, with arcs crackling from the pylon tips into the core -----
+function kitPiece(name, size, axis) { // a kit piece scaled so its longest side (or the given axis) is `size` metres
+  const src = MODELS.hangar_kit.getObjectByName(name); if (!src) return new THREE.Group();
+  const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3()), k = size / (axis ? sz[axis] : M.max(sz.x, sz.y, sz.z));
+  o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
+}
+const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 1 } }, vertexShader: BEAM_VS,
+  fragmentShader: `uniform float uT, uK; varying vec3 vN, vV; varying vec2 vUv;
+    void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float sw = .6 + .4 * sin(vUv.y * 30. + uT * 6.) * sin(vUv.x * 40. - uT * 4.);
+      vec3 c = mix(vec3(.25, .8, 1.6), vec3(2.4, 2.8, 3.), pow(f, 3.)) * (.8 + .5 * sw) * uK; gl_FragColor = vec4(c, 1.); }`, toneMapped: false });
+const genArcMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, 1.2, 2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+function shieldGenObj() {
+  const g = new THREE.Group();
+  const base = kitPiece('Platform_Round1', 44); hpTint(base, .75); g.add(base);
+  const ring = kitPiece('Platform_Rails_4Wide', 12); // a railing skirt broken up around the platform edge
+  for (let i = 0; i < 4; i++) { const r = ring.clone(true); const a = i * M.PI / 2 + M.PI / 4; r.position.set(M.sin(a) * 15, 1.2, M.cos(a) * 15); r.rotation.y = a; hpTint(r, .6); g.add(r) }
+  const tips = [];
+  for (let i = 0; i < 4; i++) { // emitter pylons leaning in toward the core
+    const a = i * M.PI / 2, py = kitPiece('Column_Pipes', 24, 'y'); hpTint(py, .9);
+    const piv = new THREE.Group(); piv.position.set(M.sin(a) * 15, 1.5, M.cos(a) * 15); piv.rotation.y = a; piv.add(py); py.rotation.x = -.32; g.add(piv);
+    const tip = new THREE.Object3D(); tip.position.set(0, 23, 0); py.add(tip); tips.push(tip);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 8), MAT.glowC); tip.add(cap);
+  }
+  const vent = kitPiece('Prop_Vent_Big', 14); vent.position.y = 2; hpTint(vent, .7); g.add(vent);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(7.5, 28, 18), genCoreMat); core.position.y = 17; g.add(core);
+  const rm = new THREE.MeshStandardMaterial({ color: 0x5a6470, metalness: .9, roughness: .3, envMapIntensity: 1.5 });
+  const r1 = new THREE.Mesh(new THREE.TorusGeometry(11, .9, 10, 48), rm), r2 = new THREE.Mesh(new THREE.TorusGeometry(9.5, .7, 10, 48), rm);
+  r1.position.y = r2.position.y = 17; g.add(r1); g.add(r2);
+  const arcs = new THREE.LineSegments(new THREE.BufferGeometry(), genArcMat); arcs.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * 6 * 6), 3).setUsage(THREE.DynamicDrawUsage)); arcs.frustumCulled = false; g.add(arcs);
+  g.userData = { core, r1, r2, arcs, tips, t: rnd(0, 9) };
+  return g;
+}
+const _ga = V3(), _gb = V3();
+function animGen(g, dt) {
+  const u = g.userData; u.t += dt; u.r1.rotation.set(u.t * .9, u.t * .4, 0); u.r2.rotation.set(-u.t * .5, 0, u.t * 1.1);
+  const k = .9 + .25 * M.sin(u.t * 5); u.core.scale.setScalar(k); genCoreMat.uniforms.uT.value = u.t;
+  if (M.random() < dt * 12) { // re-strike the arcs: jagged lines from each pylon tip into the core
+    const a = u.arcs.geometry.attributes.position, arr = a.array; let n = 0; g.updateMatrixWorld(true);
+    for (const tp of u.tips) {
+      tp.getWorldPosition(_ga); g.worldToLocal(_ga); _gb.set(0, 17, 0);
+      let px = _ga.x, py = _ga.y, pz = _ga.z;
+      for (let j = 1; j <= 6; j++) { const f = j / 6, j2 = j < 6 ? 2.2 : 0; const nx = _ga.x + (_gb.x - _ga.x) * f + rnd(-j2, j2), ny = _ga.y + (_gb.y - _ga.y) * f + rnd(-j2, j2), nz = _ga.z + (_gb.z - _ga.z) * f + rnd(-j2, j2);
+        arr[n++] = px; arr[n++] = py; arr[n++] = pz; arr[n++] = nx; arr[n++] = ny; arr[n++] = nz; px = nx; py = ny; pz = nz }
+    }
+    a.needsUpdate = true; genArcMat.opacity = rnd(.5, 1);
+  }
+}
+
+// ----- the shield shell: a faint FreeSpace-style bubble over the whole warship that lights up where shots splash off it -----
+const SHELL_VS = `varying vec3 vN, vV, vL; void main(){ vL = position; vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`;
+function capShellMat() {
+  const hits = []; for (let i = 0; i < 6; i++) hits.push(new THREE.Vector4(0, 0, 0, 0));
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: .05 }, uH: { value: hits } }, vertexShader: SHELL_VS,
+    fragmentShader: `uniform float uT, uA; uniform vec4 uH[6]; varying vec3 vN, vV, vL;
+      void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV)));
+        vec3 p = normalize(vL); float hex = abs(sin(p.x * 60. + uT) * sin(p.y * 60.) * sin(p.z * 60. - uT * .5));
+        float a = pow(f, 3.) * uA * (.6 + .4 * hex);
+        for (int i = 0; i < 6; i++) { float d = distance(p, uH[i].xyz); a += uH[i].w * (smoothstep(.22, 0., d) * (.5 + .8 * hex) + smoothstep(.03, 0., abs(d - (1. - uH[i].w) * .35)) * .8); }
+        gl_FragColor = vec4(vec3(.3, .75, 1.5) * a, a); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+}
+function makeShell(c) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), capShellMat()); m.scale.set(c.w * .72, c.h * .95, c.L * .6); m.renderOrder = 3;
+  c.g.add(m); c.shell = m; c.shellHit = 0; c.hitI = 0; c.shellK = 1;
+}
+function updShell(c, dt) {
+  if (!c.shell) return; const u = c.shell.material.uniforms; u.uT.value += dt;
+  if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.2); u.uA.value = c.shellK * 1.5; if (c.shellK <= 0) c.shell.visible = false } else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
+  for (const h of u.uH.value) h.w = M.max(0, h.w - dt * 1.6);
+}
+function shellHit(c, at, by) {
+  sparks(at, [.4, .85, 1.3], 7);
+  if (c.shell) { const h = c.shell.material.uniforms.uH.value[c.hitI = (c.hitI + 1) % 6]; c.shell.worldToLocal(_ga.copy(at)); h.set(..._ga.normalize().toArray(), 1) }
+  if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12) }
+}
+function shellDown(c) { c.shellOn = false; c.shellK = 1; if (c.shell) for (const h of c.shell.material.uniforms.uH.value) h.set(0, 1, 0, 0); sfx('capboom', .6, 1.6, c.pos) }
+const _el1 = V3(), _el2 = V3(), _qel = new THREE.Quaternion();
+function segEllip(p, d, len, c) { // segment vs the shell ellipsoid: work in the shell's unit-sphere space
+  const s = c.shell.scale; _qel.copy(c.q).invert();
+  _el1.copy(p).sub(c.pos).applyQuaternion(_qel).divide(s); _el2.copy(d).applyQuaternion(_qel).divide(s);
+  const a = _el2.lengthSq(), b = _el1.dot(_el2), cc = _el1.lengthSq() - 1; if (cc < 0) return -1; // already inside: let it through
+  const disc = b * b - a * cc; if (disc < 0) return -1; const t = (-b - M.sqrt(disc)) / a; return t >= 0 && t <= len ? t : -1;
+}
+function nearGen(c, at) { for (const p of c.parts) if (p.kind === 'shield' && p.alive) { capWorld(c, p.off, _gb); if (_gb.distanceToSquared(at) < 85 * 85) return true } return false }
+
 const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', beam: 'Beam Cannon', flak: 'Flak Gun' };
 // can you actually hit this hardpoint from where you are, or is the hull in the way?
-const _ls1 = V3(), _ls2 = V3();
+const _ls1 = V3(), _ls2 = V3(), _vrc = new THREE.Raycaster();
 function partVisible(c, p, from) {
-  _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.6; if (len <= 0) return true; _ls1.normalize();
-  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .72) >= 0) return false }
-  return true;
+  _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.3; if (len <= 0) return true; _ls1.normalize();
+  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .6) >= 0) return false }
+  // then ask the real hull: cast a ray at the hardpoint and see if plating gets there first (cached for a moment, it's not cheap)
+  const now = performance.now();
+  if (p.visT && now - p.visT < 280 && p.visFrom && p.visFrom.distanceToSquared(from) < 900) return p.vis;
+  _vrc.set(from, _ls1); _vrc.far = len; _vrc.firstHitOnly = true;
+  p.vis = _vrc.intersectObject(c.hullObj, true).length === 0; p.visT = now; (p.visFrom || (p.visFrom = V3())).copy(from);
+  return p.vis;
 }
+// can this part be shot right now? while the shields are up only the generators can
+function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shield' : p.kind !== 'shield') }
 function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
 
 // ----- hull damage -----
@@ -2016,7 +2107,7 @@ function updBeamPart(c, pt, dt) {
         if (M.random() < dt * 14) { sparks(hp, [1, .7, .3], 14); puff(hp, [1, .5, .15], R * 4, .7, 10) }
         if (M.random() < dt * 4) boom(hp, pt.big ? 1.6 : .7, M.random() < .4);
         emit(hp, null, .06, R * 5, R * 8, [2, 1.6, 1.2], 1);
-        if (pt.big) { hullHit(o, (c.team === 1 ? 0 : 220) * dt, null, hp); for (const p of o.parts) if (p.alive && p.kind !== 'reactor' && p.kind !== 'shield') { capWorld(o, p.off, p.wpos); if (p.wpos.distanceTo(hp) < 60) hitPart(p, 300 * dt, null, p.wpos) } }
+        if (pt.big) { hullHit(o, (c.team === 1 ? 0 : 220) * dt, null, hp); for (const p of o.parts) if (partOpen(o, p) && p.kind !== 'reactor') { capWorld(o, p.off, p.wpos); if (p.wpos.distanceTo(hp) < 60) hitPart(p, 300 * dt, null, p.wpos) } }
         o.scorch = M.min(1, o.scorch + dt * .2);
       }
     }
@@ -2570,6 +2661,40 @@ function collectWeapon(d) {
   w.own[d.k] = cur + 1; save();
   banner(`${WPN[d.k].n} ${MK[cur]}`, cur ? 'Weapon upgraded. Fit it in the Workshop.' : `New weapon! Fit it in the Workshop (${SLOT_N[WPN[d.k].s]}).`); sfx('alert', .6); say('mod');
 }
+// ================= tail gun: a belly turret on every ship that guards your six =================
+// It only covers what the nose guns can't: fighters behind or below you, and only up close.
+const TAIL_R = 450;
+let tailT = 0;
+function mountTail(P) {
+  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .85); t.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(t), k = P.w * .2 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k);
+  const mg = new THREE.Group(); mg.position.set(0, -P.h * .42, -P.l * .1); mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
+  P.tail = { mg, obj: t, tgt: null, fireT: 0 };
+}
+const _tw = V3(), _tf = V3(), _td = V3();
+function updTail(dt) {
+  const P = PLAYER; if (!P || !P.alive || !P.tail || GAME.lane || GAME.dock || GAME.jump || P.cruise === 2 || GAME.mode === 'title') return;
+  const T = P.tail; T.fireT = M.max(0, T.fireT - dt);
+  T.mg.getWorldPosition(_tw); fwdOf(P, _tf);
+  if ((tailT -= dt) > 0) return;
+  let best = null, bd = TAIL_R;
+  for (const s of SHIPS_LIVE) {
+    if (!s.alive || s.team !== 1) continue;
+    const d = s.pos.distanceTo(_tw); if (d > bd) continue;
+    _td.copy(s.pos).sub(_tw).divideScalar(d);
+    if (_td.dot(_tf) > .45) continue; // in front: that's the main guns' job
+    best = s; bd = d;
+  }
+  T.tgt = best;
+  if (!best) { tailT = .2; return }
+  tailT = .19;
+  const tof = bd / BOLT_V; _td.copy(best.pos).addScaledVector(best.vel, tof).addScaledVector(P.vel, -tof * .5); // lead it, allowing for our own speed
+  const lp = T.mg.worldToLocal(_v1.copy(_td)); T.obj.rotation.y = M.atan2(lp.x, lp.z);
+  const dir = _td.sub(_tw).normalize(); dir.x += rnd(-.02, .02); dir.y += rnd(-.02, .02); dir.z += rnd(-.02, .02); dir.normalize();
+  const from = _v2.copy(_tw).addScaledVector(dir, P.w * .2);
+  fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.5, 1.5, 2.2], .8);
+  flash(from, [.5, 1.5, 2.2], .8); sfx('laser', .16, 1.7, null, .06); T.fireT = .35;
+}
 
 
 // ================= random events: things happen while you fly =================
@@ -2844,7 +2969,7 @@ function spawnPlayer(pos, look, spd) {
   PLAYER = spawnShip({ type: SAVE.ship, player: true, ai: false, team: 0, fac: 'coal', pos, look, name: SAVE.name });
   PLAYER.shMax = PLAYER.sh = st.sh; PLAYER.hpMax = PLAYER.hp = st.hp; PLAYER.misN = PLAYER.misMax = st.mis; PLAYER.thr = .75;
   PLAYER.spd = spd || 40; PLAYER.vel.copy(FWD).applyQuaternion(PLAYER.q).multiplyScalar(PLAYER.spd);
-  PLAYER.cruise = 0; PLAYER.cruiseSpd = 0; PLAYER.cruiseCh = 0; PLAYER.misRe = 0;
+  PLAYER.cruise = 0; PLAYER.cruiseSpd = 0; PLAYER.cruiseCh = 0; PLAYER.misRe = 0; PLAYER.repCd = 0; PLAYER.repT = 0; mountTail(PLAYER);
   GAME.tgt = null; GAME.launchT = 25; snapCam();
   $('shipNm').textContent = SHIPS[SAVE.ship].name; if (GAME.mode === 'camp') rankHud();
   return PLAYER;
@@ -3206,7 +3331,8 @@ function updPlayer(dt) {
   const P = PLAYER; if (!P || !P.alive) return;
   P.hitT = M.max(0, P.hitT - dt);
   // shields recharge after a pause
-  P.shT -= dt; if (P.shT <= 0 && P.sh < P.shMax) P.sh = M.min(P.shMax, P.sh + P.shMax * .13 * DIFF().regen * dt);
+  P.shT -= dt; if (P.shT <= 0 && P.sh < P.shMax) P.sh = M.min(P.shMax, P.sh + P.shMax * .16 * DIFF().regen * dt);
+  updRepair(P, dt);
   // missiles recharge (Battlefront-style cooldown)
   if (P.misN < P.misMax) { P.misRe += dt; if (P.misRe > 7) { P.misRe = 0; P.misN++ } } else P.misRe = 0;
   P.evadeT -= dt; P.evadeCd -= dt;
@@ -3336,11 +3462,22 @@ function bump(P, c, rr, d) {
 }
 function startCruise() { const P = PLAYER; if (hostileNear(1200)) { banner('Cruise Blocked', 'Hostiles nearby'); return } P.cruise = 1; P.cruiseCh = 0; sfx('cruiseon', .6) }
 function hostileNear(r) { for (const s of SHIPS_LIVE) if (s.team === 1 && s.pos.distanceTo(PLAYER.pos) < r) return true; return false }
-function useRepair() {
-  const P = PLAYER;
-  if (SAVE.nano > 0 && P.hp < P.hpMax * .85) { SAVE.nano--; P.hp = M.min(P.hpMax, P.hp + P.hpMax * .5); say('repair'); banner('Nanobots', 'Hull repaired'); save() }
-  else if (SAVE.bat > 0 && P.sh < P.shMax * .7) { SAVE.bat--; P.sh = P.shMax; sfx('shield', .7, .7); banner('Shield Battery', 'Shields restored'); save() }
-  else sfx('click', .4);
+// Emergency Repair is a built-in ability, not an item: it fires on its own when the hull gets low (or press R),
+// snaps the shields back to full, knits the hull back over a few seconds, then recharges
+const RPR_CD = 45, RPR_T = 3, RPR_AMT = .45, RPR_AUTO = .3;
+function repCdMax() { return RPR_CD * (1 - perk('arm') * .04) }
+function useRepair(auto) {
+  const P = PLAYER; if (!P || !P.alive) return;
+  if (P.repCd > 0) { if (!auto) { sfx('click', .4); feed(`Repair recharging · ${M.ceil(P.repCd)}s`) } return }
+  if (!auto && P.hp >= P.hpMax * .98 && P.sh >= P.shMax * .95) { sfx('click', .4); return }
+  P.repCd = repCdMax(); P.repT = RPR_T; P.sh = P.shMax; P.shT = 0;
+  say('repair'); sfx('shield', .7, .7); banner(auto ? 'Auto Repair' : 'Emergency Repair', 'Shields restored · hull repairing');
+  emit(P.pos, null, .5, P.r * 2.2, P.r * 3.5, [.4, 1.2, 1.8], .9);
+}
+function updRepair(P, dt) {
+  P.repCd = M.max(0, (P.repCd || 0) - dt);
+  if (P.repT > 0) { const k = M.min(dt, P.repT); P.repT -= dt; P.hp = M.min(P.hpMax, P.hp + P.hpMax * RPR_AMT * k / RPR_T); if (M.random() < dt * 14) sparks(_v1.set(rnd(-1, 1), rnd(-.5, .5), rnd(-1, 1)).multiplyScalar(P.r * .6).add(P.pos), [.5, 1.3, 2], 3) }
+  if (P.repCd <= 0 && P.hp < P.hpMax * RPR_AUTO && !GAME.dock && !GAME.lane) useRepair(true);
 }
 // mouse aiming (Freelancer style): the crosshair sits on the pointer and the guns fire where it points,
 // while the ship still turns toward it. Touch and gamepad keep the crosshair on the nose.
@@ -3367,7 +3504,7 @@ function targetables(rocks) {
   if (rocks && CUR) for (const F of CUR.fields) { for (const rk of F.rocks) if ((rk.rich || rk.vol) && !rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1600 * 1600) out.push(rk); }
   if (rocks) for (const rk of CHUNKS) if (!rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1200 * 1200) out.push(rk);
   baseTargets(out);
-  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (p.alive && !(p.kind === 'reactor' && capShieldsUp(c))) { capWorld(c, p.off, p.wpos); if (p.wpos.distanceToSquared(PLAYER.pos) < 2200 * 2200 && partVisible(c, p, PLAYER.pos)) out.push(p) } // hardpoints only count once you're close enough to shoot them, and only ones the hull isn't hiding
+  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (partOpen(c, p)) { capWorld(c, p.off, p.wpos); if (p.wpos.distanceToSquared(PLAYER.pos) < 2200 * 2200 && partVisible(c, p, PLAYER.pos)) out.push(p) } // shields first, then the rest; only parts in gun range that the hull isn't hiding
   return out;
 }
 // FreeSpace-style subsystem targeting: B steps through the parts of the capital ship you're facing
@@ -3375,7 +3512,7 @@ function cycleSub() {
   let c = GAME.tgt && GAME.tgt.cap;
   if (!c) { let bd = 1e12; for (const o of CAPS) if (o.team === 1 && o.alive && !o.dying) { const d = o.pos.distanceToSquared(PLAYER.pos); if (d < bd) { bd = d; c = o } } }
   if (!c) return;
-  const order = ['beam', 'flak', 'turret', 'shield', 'reactor'], parts = c.parts.filter(p => p.alive && !(p.kind === 'reactor' && capShieldsUp(c)) && (capWorld(c, p.off, p.wpos), partVisible(c, p, PLAYER.pos))).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.big - a.big);
+  const order = ['beam', 'flak', 'turret', 'shield', 'reactor'], parts = c.parts.filter(p => partOpen(c, p) && (capWorld(c, p.off, p.wpos), partVisible(c, p, PLAYER.pos))).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.big - a.big);
   if (!parts.length) return;
   const i = parts.indexOf(GAME.tgt); GAME.tgt = parts[(i + 1) % parts.length]; GAME.tgtAuto = false; capWorld(c, GAME.tgt.off, GAME.tgt.wpos); sfx('click', .45);
 }
@@ -3460,8 +3597,8 @@ function updHud(dt) {
   if (hudT <= 0) {
     hudT = .15;
     $('cash').textContent = fmt(SAVE.cash) + ' cr';
-    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; $('kNano').textContent = SAVE.nano; $('kBat').textContent = SAVE.bat;
-    $('bMisN').textContent = P.misN; $('bRepN').textContent = SAVE.nano + SAVE.bat;
+    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; const rp = P.repCd > 0 ? M.ceil(P.repCd) + 's' : 'Ready'; $('kRep').textContent = rp;
+    $('bMisN').textContent = P.misN; $('bRepN').textContent = rp; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = $('stat').getBoundingClientRect(), cb = $('bCruise'), top = M.round(sb.bottom + 10) + 'px'; if (sb.height && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
     $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF);
@@ -3486,7 +3623,7 @@ function hintFor(P) {
   if (GAME.lane) return [chip('ctx', 'Exit Lane'), 0];
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
-  if (HUDS.shielded > 0) return ['<span class="tx">The reactor is shielded. Take out the shield generators first.</span>', 0];
+  if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];
   if (P.lockT >= 1 && P.misN > 0) return [chip('mis', 'Fire Missile', 1), 0];
   if (P.cruise === 1) return [`<span class="tx">Cruise engine charging…</span>${chip('cruise', 'Cancel')}`, 0];
   if (P.cruise === 2) return [`<span class="tx">Cruising</span>${chip('cruise', 'Stop')}`, 0];
@@ -3611,14 +3748,16 @@ function drawOverlay() {
     for (const p of c.parts) {
       if (!p.alive) continue; capWorld(c, p.off, p.wpos);
       const [x, y, on, bh] = proj(p.wpos); const d = p.wpos.distanceTo(P.pos);
+      if (!partOpen(c, p)) continue; // shields up: only the generators are marked
+      if (!on && p.kind === 'shield' && !arrowed.has('shield') && arrowed.add('shield')) { edgeArrow(x, y, bh, '#7fd8ff', 'Shield Gen'); continue }
       if (d > HP_RANGE || !partVisible(c, p, P.pos)) continue; // hidden behind the hull: no marker
-      const col = p.kind === 'reactor' ? (capShieldsUp(c) ? '#7fd8ff' : '#ffbf3c') : p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
-      if (!on) { if (p.kind !== 'turret' && !(p.kind === 'reactor' && capShieldsUp(c)) && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, p.kind === 'shield' ? 'Shield Gen' : partName(p)); continue }
+      const col = p.kind === 'reactor' || p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
+      if (!on) { if (p.kind !== 'turret' && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, partName(p)); continue }
       oc.strokeStyle = col; oc.fillStyle = col;
       const s = p.kind === 'turret' || p.kind === 'flak' ? 7 : 11;
       oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
       oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * p.hp / p.hpMax, 4);
-      if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText((p.kind === 'reactor' && capShieldsUp(c) ? 'Reactor (Shielded)' : partName(p)) + ' · ' + fmtD(d), x, y - s - 6) }
+      if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText(partName(p) + ' · ' + fmtD(d), x, y - s - 6) }
     }
   }
   // waypoint
@@ -3658,6 +3797,9 @@ function drawOverlay() {
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
+  if (P.tail && P.tail.tgt) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
+    const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
+    oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText('Tail Gun · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)), W / 2, ty); oc.restore() }
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
     const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
@@ -3812,7 +3954,7 @@ function hgRefresh() {
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-in systems';
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
   $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }
@@ -3894,9 +4036,8 @@ function stTabSet(t) {
   } else if (t === 'rep') {
     B.innerHTML = repHTML();
   } else if (t === 'sup') {
-    const row = (k, n, d, price) => (price *= 15, `<div class="up"><h3>${n}<span class="mut">${SAVE[k]}/6</span></h3><p>${d}</p><button class="btn sm am" data-s="${k}" data-p="${price}" ${SAVE.cash < price || SAVE[k] >= 6 ? 'disabled' : ''}>Buy · ${fmt(price)} cr</button></div>`);
-    B.innerHTML = `<div class="upg">${row('nano', 'Nanobots', 'Repair half your hull in flight. Press Repair.', 300)}${row('bat', 'Shield Batteries', 'Refill your shields in flight. Used when the hull is fine.', 250)}<div class="up"><h3>Repairs</h3><p>Your ship is fully repaired and re-armed for free every time you dock.</p></div></div>`;
-    B.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, p = +b.dataset.p; if (SAVE.cash < p || SAVE[k] >= 6) return; SAVE.cash -= p; SAVE[k]++; save(); sfx('click', .5); stTabSet('sup') });
+    const card = (n, tag, d) => `<div class="up"><h3>${n}<span class="mut">${tag}</span></h3><p>${d}</p></div>`;
+    B.innerHTML = `<div class="upg">${card('Emergency Repair', 'Built In', `Fires by itself when your hull drops below 30%, or press Repair. Shields snap back to full and the hull knits back ${M.round(RPR_AMT * 100)}% over ${RPR_T} seconds. Recharges in ${M.round(repCdMax())} seconds. The Armour perk shortens it.`)}${card('Shields', 'Built In', 'Rebuild by themselves 2.4 seconds after the last hit. Shield upgrades and the Shields perk make them bigger.')}${card('Tail Gun', 'Built In', `A belly turret that watches behind and below you. It locks on and fires by itself at fighters within ${TAIL_R} m.`)}${card('Docking', 'Free', 'Your ship is fully repaired and re-armed every time you dock.')}</div>`;
   }
 }
 $('stTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sfx('droidui', .4); stTabSet(b.dataset.t) } });
@@ -4474,6 +4615,7 @@ const RANKS = ['Cadet', 'Ensign', 'Pilot', 'Flight Officer', 'Lieutenant', 'Wing
 const xpFor = r => r <= 1 ? 0 : M.round(500 * (r - 1) ** 1.85);
 if (SAVE.xp === undefined) SAVE.xp = 0; if (SAVE.story === undefined) SAVE.story = 0;
 if (!SAVE.crV2) { SAVE.cash = M.round((SAVE.cash || 0) * CR); if (SAVE.mission && SAVE.mission.reward) SAVE.mission.reward *= CR; SAVE.crV2 = 1 }
+if (!SAVE.supV2) { const v = ((SAVE.nano || 0) * 300 + (SAVE.bat || 0) * 250) * 15; if (v) SAVE.cash += v; SAVE.nano = SAVE.bat = 0; SAVE.supV2 = 1; SAVE.supRef = v } // supplies are abilities now: refund what was in the locker
 if (!SAVE.xpV2) { const old = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6); let r = 1; while (r < 20 && SAVE.xp >= old(r + 1)) r++; const f = r < 20 ? (SAVE.xp - old(r)) / (old(r + 1) - old(r)) : 0; SAVE.xp = M.round(xpFor(r) + f * (xpFor(r + 1) - xpFor(r))); SAVE.xpV2 = 1 } // keep your rank on the new curve
 const rankOf = () => { let r = 1; while (r < RANK_CAP && SAVE.xp >= xpFor(r + 1)) r++; return r };
 const rankName = r => r <= 20 ? RANKS[r - 1] : `Legend ${r - 19}`;
@@ -4670,7 +4812,7 @@ function step(dt) {
   if (GAME.mode !== 'title') updPlayer(dt);
   for (let i = SHIPS_LIVE.length - 1; i >= 0; i--) { const s = SHIPS_LIVE[i]; if (!s.player && s.ai) { aiThink(s, dt); if (GAME.battle) capCollide(s) } s.hitT && (s.hitT = M.max(0, s.hitT - dt)); if (!s.player && s.shT !== undefined) { s.shT -= dt; if (s.shT <= 0 && s.sh < s.shMax) s.sh = M.min(s.shMax, s.sh + s.shMax * .08 * dt) } }
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
-  updBattle(dt); updCaps(dt); updFS(dt); updTurrets(dt);
+  updBattle(dt); updCaps(dt); updFS(dt); updTail(dt); updTurrets(dt);
   updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt);
   if (GAME.mode === 'camp') { updMission(dt); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
@@ -4754,15 +4896,17 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { PIP: () => PIP, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Fallout-style trading: stations pay 25% of an item\'s value (more with the Barter perk) and only have so many credits on hand; they refill over time, so sell around the sector',
-  'Perks: every rank gives a Perk Point to spend in the new Perks tab (Gunner, Shield Tech, Armour Plating, Missile Expert, Afterburner, Barter, Scrapper, Lucky Find, Strong Back, Prospector). Higher perk levels need a higher rank',
-  '50 ranks to climb, each one longer than the last',
-  'Bigger money and pricier gear: earnings 10x, ships and upgrades 30x, so the best gear is a long-term goal',
+  'Tail Gun: every ship now has a belly turret that locks on and fires by itself at fighters behind or below you, up close only (450 m)',
+  'Warship shields come first: a blue shield covers the whole ship and shots splash off it. Only the shield generators can be targeted and hit until they are all down, then the turrets, beams and reactor open up',
+  'Four new shield generators (two on the deck, two on the belly), built from real sci-fi kit pieces: emitter pylons, spinning rings and a crackling energy core',
+  'Targeting and auto-fire now check the real hull shape, so they only lock onto parts you can actually hit',
+  'Emergency Repair is now a built-in ability, not an item: it fires by itself below 30% hull (or press Repair), refills your shields, repairs 45% of the hull, then recharges in 45 s. Leftover nanobots and batteries were refunded as credits',
+  'Shields rebuild a little sooner and faster after a hit',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';
@@ -4791,7 +4935,7 @@ function startShowcase() {
     [16, () => { PRESS.add('evade'); cap('Evasive Roll', 'Shakes off locked missiles') }],
     [22, () => { PRESS.add('view'); cap('Cockpit View', 'Fly it from the pilot’s seat') }],
     [29, () => { PRESS.add('view'); if (PLAYER) PLAYER.hp = M.min(PLAYER.hp, PLAYER.hpMax * .6); }],
-    [30, () => { SAVE.nano = M.max(SAVE.nano || 0, 1); PRESS.add('rep'); cap('Nanobots', 'Patch the hull mid-fight') }],
+    [30, () => { if (PLAYER) PLAYER.repCd = 0; PRESS.add('rep'); cap('Emergency Repair', 'Recharges on its own. Fires by itself when the hull runs low') }],
     [36, () => { if (GAME.battle) GAME.battle.bp = 1e6; PRESS.add('hero'); cap('Hero Ship', 'Fill the Hero meter and call in the Vanguard') }],
     [44, () => { PRESS.add('evade'); boostT = 2 }],
   ];

@@ -41,7 +41,7 @@ function hgRefresh() {
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-in systems';
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
   $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }
@@ -123,9 +123,8 @@ function stTabSet(t) {
   } else if (t === 'rep') {
     B.innerHTML = repHTML();
   } else if (t === 'sup') {
-    const row = (k, n, d, price) => (price *= 15, `<div class="up"><h3>${n}<span class="mut">${SAVE[k]}/6</span></h3><p>${d}</p><button class="btn sm am" data-s="${k}" data-p="${price}" ${SAVE.cash < price || SAVE[k] >= 6 ? 'disabled' : ''}>Buy · ${fmt(price)} cr</button></div>`);
-    B.innerHTML = `<div class="upg">${row('nano', 'Nanobots', 'Repair half your hull in flight. Press Repair.', 300)}${row('bat', 'Shield Batteries', 'Refill your shields in flight. Used when the hull is fine.', 250)}<div class="up"><h3>Repairs</h3><p>Your ship is fully repaired and re-armed for free every time you dock.</p></div></div>`;
-    B.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, p = +b.dataset.p; if (SAVE.cash < p || SAVE[k] >= 6) return; SAVE.cash -= p; SAVE[k]++; save(); sfx('click', .5); stTabSet('sup') });
+    const card = (n, tag, d) => `<div class="up"><h3>${n}<span class="mut">${tag}</span></h3><p>${d}</p></div>`;
+    B.innerHTML = `<div class="upg">${card('Emergency Repair', 'Built In', `Fires by itself when your hull drops below 30%, or press Repair. Shields snap back to full and the hull knits back ${M.round(RPR_AMT * 100)}% over ${RPR_T} seconds. Recharges in ${M.round(repCdMax())} seconds. The Armour perk shortens it.`)}${card('Shields', 'Built In', 'Rebuild by themselves 2.4 seconds after the last hit. Shield upgrades and the Shields perk make them bigger.')}${card('Tail Gun', 'Built In', `A belly turret that watches behind and below you. It locks on and fires by itself at fighters within ${TAIL_R} m.`)}${card('Docking', 'Free', 'Your ship is fully repaired and re-armed every time you dock.')}</div>`;
   }
 }
 $('stTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sfx('droidui', .4); stTabSet(b.dataset.t) } });

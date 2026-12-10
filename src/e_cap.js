@@ -17,21 +17,13 @@ function buildCap(o) {
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];
   for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
   if (o.team === 1) {
-    // two shield generator domes
-    for (const x of [-.2, .2]) {
-      const dome = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(20, 24, 14, 16), MAT.hullDark); dome.add(base);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(18, 20, 12), new THREE.MeshStandardMaterial({ color: 0x223344, emissive: 0x47d7ff, emissiveIntensity: 1.6, metalness: .3, roughness: .2 })); ball.position.y = 16; dome.add(ball);
-      add('shield', V3(x * w, h * .55, -L * .08), 520, dome, 26);
-    }
+    // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
+    for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, shieldGenObj(), 24, V3(0, M.sign(y), 0));
     // reactor: a glowing core at the stern, sealed until the shields drop
     const rc = new THREE.Group();
     const core = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 14), new THREE.MeshStandardMaterial({ color: 0x331a10, emissive: 0xff7a2a, emissiveIntensity: 2.2 })); rc.add(core);
     const cage = new THREE.Mesh(new THREE.TorusGeometry(28, 4, 8, 24), MAT.hullDark); rc.add(cage); const cage2 = cage.clone(); cage2.rotation.y = M.PI / 2; rc.add(cage2);
     c.reactor = add('reactor', V3(0, h * .05, -L * .5), 1400, rc, 30, V3(0, 0, -1));
-    // energy bubble over the reactor while shields are up
-    c.bubble = new THREE.Mesh(new THREE.SphereGeometry(46, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.4), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    c.bubble.position.copy(c.reactor.off); g.add(c.bubble);
   }
   // hangar glow (fighters launch from here)
   const hang = new THREE.Mesh(new THREE.PlaneGeometry(w * .3, h * .22), o.team === 1 ? MAT.glowR : MAT.glowC); hang.position.set(0, -h * .2, L * .1); hang.rotation.x = M.PI / 2; g.add(hang);
@@ -45,7 +37,7 @@ function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.ali
 function hitPart(pt, dmg, by, at) {
   if (!pt.alive) return;
   const c = pt.cap;
-  if (pt.kind === 'reactor' && capShieldsUp(c)) { sparks(at, [.4, .8, 1], 6); if (by && by.player) { HUDS.shielded = .8 } return }
+  if (pt.kind !== 'shield' && capShieldsUp(c)) { shellHit(c, at, by); return }
   pt.hp -= dmg; sparks(at, [1, .7, .3], 6);
   if (by && by.player) { HUDS.hitMark = .15; sfx('caphit', .55, 1, at, .08) }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(0xffa050); IL.l.intensity = 1400; IL.l.distance = 220; IL.t = .15 }
@@ -55,7 +47,7 @@ function hitPart(pt, dmg, by, at) {
     if (pt.obj) { pt.obj.visible = false }
     if (by && by.player) onPartKill(pt);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
-    if (pt.kind === 'shield' && !capShieldsUp(c)) { if (c.bubble) c.bubble.visible = false; GAME.onShieldsDown && GAME.onShieldsDown(c) }
+    if (pt.kind === 'shield' && !capShieldsUp(c)) { shellDown(c); GAME.onShieldsDown && GAME.onShieldsDown(c) }
     if (pt.kind === 'beam' || pt.kind === 'flak') { feed(`<b>${partName(pt)}</b> destroyed`); if (pt.fx) { pt.fx.busy = false; pt.fx.g.visible = false; pt.fx = null } if (pt.spr) scene.remove(pt.spr); for (let i = 0; i < 3; i++) c.fires.push({ off: pt.off.clone(), t: rnd(20, 40) }) }
     if (pt.kind === 'reactor') capDie(c, by);
   }
@@ -69,14 +61,18 @@ function capHit(b, step) {
   for (const c of CAPS) {
     if (!c.alive || c.team === b.team) continue;
     if (b.p.distanceTo(c.pos) > c.L * .7 + step) continue;
+    const up = capShieldsUp(c), pl = b.owner && b.owner.player;
     for (const pt of c.parts) {
-      if (!pt.alive) continue; capWorld(c, pt.off, pt.wpos);
-      const t = segSphere(b.p, b.d, step, pt.wpos, pt.r * (b.owner && b.owner.player ? 1.25 : 1));
+      if (!pt.alive || (up && pt.kind !== 'shield')) continue; capWorld(c, pt.off, pt.wpos);
+      const t = segSphere(b.p, b.d, step, pt.wpos, pt.r * (pl ? 1.25 : 1));
       if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); hitPart(pt, b.dmg, b.owner, _v2); return true }
+    }
+    if (up && c.shell) { // the shield shell sits a little outside the hull: bolts splash off it
+      const t = segEllip(b.p, b.d, step, c); if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (!nearGen(c, _v2)) { shellHit(c, _v2, b.owner); return true } } // the shield is open right around each generator, so you can reach them
     }
     for (const s of c.spheres) {
       capWorld(c, s.off, _v3); const t = segSphere(b.p, b.d, step, _v3, s.r * .82);
-      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (b.owner && b.owner.player) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
+      if (t >= 0) { _v2.copy(b.p).addScaledVector(b.d, t); if (up) { shellHit(c, _v2, b.owner); return true } if (pl) microBoom(_v2); else sparks(_v2, b.c, b.big > 2 ? 14 : 5); if (b.big > 2) { puff(_v2, [1, .5, .15], 18, .9, 8) } hullHit(c, b.dmg, b.owner, _v2); return true }
     }
   }
   return false;
@@ -114,11 +110,11 @@ function updCaps(dt) {
       if (c.dying <= 0) { capBreak(c); c.alive = false; scene.remove(c.g); CAPS.splice(ci, 1) }
       continue;
     }
-    if (c.bubble) c.bubble.material.opacity = .16 + .08 * M.sin(performance.now() / 300);
+    updShell(c, dt);
     // turrets
     for (const pt of c.parts) {
       if (!pt.alive) continue; capWorld(c, pt.off, pt.wpos);
-      if (pt.kind === 'shield' && pt.obj) pt.obj.children[1].material.emissiveIntensity = 1.3 + .5 * M.sin(performance.now() / 200);
+      if (pt.kind === 'shield' && pt.obj) animGen(pt.obj, dt);
       if (pt.kind !== 'turret') continue;
       pt.cd -= dt; if (pt.cd > 0) continue;
       let best = null, bd = 1700 * 1700;

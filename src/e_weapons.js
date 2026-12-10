@@ -89,3 +89,37 @@ function collectWeapon(d) {
   w.own[d.k] = cur + 1; save();
   banner(`${WPN[d.k].n} ${MK[cur]}`, cur ? 'Weapon upgraded. Fit it in the Workshop.' : `New weapon! Fit it in the Workshop (${SLOT_N[WPN[d.k].s]}).`); sfx('alert', .6); say('mod');
 }
+// ================= tail gun: a belly turret on every ship that guards your six =================
+// It only covers what the nose guns can't: fighters behind or below you, and only up close.
+const TAIL_R = 450;
+let tailT = 0;
+function mountTail(P) {
+  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .85); t.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(t), k = P.w * .2 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k);
+  const mg = new THREE.Group(); mg.position.set(0, -P.h * .42, -P.l * .1); mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
+  P.tail = { mg, obj: t, tgt: null, fireT: 0 };
+}
+const _tw = V3(), _tf = V3(), _td = V3();
+function updTail(dt) {
+  const P = PLAYER; if (!P || !P.alive || !P.tail || GAME.lane || GAME.dock || GAME.jump || P.cruise === 2 || GAME.mode === 'title') return;
+  const T = P.tail; T.fireT = M.max(0, T.fireT - dt);
+  T.mg.getWorldPosition(_tw); fwdOf(P, _tf);
+  if ((tailT -= dt) > 0) return;
+  let best = null, bd = TAIL_R;
+  for (const s of SHIPS_LIVE) {
+    if (!s.alive || s.team !== 1) continue;
+    const d = s.pos.distanceTo(_tw); if (d > bd) continue;
+    _td.copy(s.pos).sub(_tw).divideScalar(d);
+    if (_td.dot(_tf) > .45) continue; // in front: that's the main guns' job
+    best = s; bd = d;
+  }
+  T.tgt = best;
+  if (!best) { tailT = .2; return }
+  tailT = .19;
+  const tof = bd / BOLT_V; _td.copy(best.pos).addScaledVector(best.vel, tof).addScaledVector(P.vel, -tof * .5); // lead it, allowing for our own speed
+  const lp = T.mg.worldToLocal(_v1.copy(_td)); T.obj.rotation.y = M.atan2(lp.x, lp.z);
+  const dir = _td.sub(_tw).normalize(); dir.x += rnd(-.02, .02); dir.y += rnd(-.02, .02); dir.z += rnd(-.02, .02); dir.normalize();
+  const from = _v2.copy(_tw).addScaledVector(dir, P.w * .2);
+  fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.5, 1.5, 2.2], .8);
+  flash(from, [.5, 1.5, 2.2], .8); sfx('laser', .16, 1.7, null, .06); T.fireT = .35;
+}

@@ -68,20 +68,115 @@ function fsDress(c, o) {
   for (const [x, y, z] of aaa) mk('beam', V3(x * w, y * h, z * L), red ? 450 : 1e9, 18, false);
   if (red) for (const [x, y, z] of [[.2, -.5, .2], [-.2, -.5, .2], [.18, .5, -.3], [-.18, .5, -.3]]) mk('flak', V3(x * w, y * h, z * L), 300, 14);
   c.beacons = [];
+  if (red) { makeShell(c); c.shellOn = true }
   c.hull = c.hullMax = red ? 16000 : 1e9;
   c.fires = []; c.scorch = 0;
 }
 // the targeting line a beam draws on you while it charges: watch for it and move off the line
 const aimLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(1, .25, .2).multiplyScalar(2.5), transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
 aimLines.frustumCulled = false; scene.add(aimLines); const aimBuf = new Float32Array(12 * 6); aimLines.geometry.setAttribute('position', new THREE.BufferAttribute(aimBuf, 3).setUsage(THREE.DynamicDrawUsage)); let aimN = 0;
+// ----- shield generators: built from Quaternius sci-fi kit pieces (a ringed platform, four emitter pylons, cable runs)
+// around a pulsing energy core held in two spinning rings, with arcs crackling from the pylon tips into the core -----
+function kitPiece(name, size, axis) { // a kit piece scaled so its longest side (or the given axis) is `size` metres
+  const src = MODELS.hangar_kit.getObjectByName(name); if (!src) return new THREE.Group();
+  const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3()), k = size / (axis ? sz[axis] : M.max(sz.x, sz.y, sz.z));
+  o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
+}
+const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 1 } }, vertexShader: BEAM_VS,
+  fragmentShader: `uniform float uT, uK; varying vec3 vN, vV; varying vec2 vUv;
+    void main(){ float f = abs(dot(normalize(vN), normalize(vV))); float sw = .6 + .4 * sin(vUv.y * 30. + uT * 6.) * sin(vUv.x * 40. - uT * 4.);
+      vec3 c = mix(vec3(.25, .8, 1.6), vec3(2.4, 2.8, 3.), pow(f, 3.)) * (.8 + .5 * sw) * uK; gl_FragColor = vec4(c, 1.); }`, toneMapped: false });
+const genArcMat = new THREE.LineBasicMaterial({ color: new THREE.Color(.5, 1.2, 2.2), transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+function shieldGenObj() {
+  const g = new THREE.Group();
+  const base = kitPiece('Platform_Round1', 44); hpTint(base, .75); g.add(base);
+  const ring = kitPiece('Platform_Rails_4Wide', 12); // a railing skirt broken up around the platform edge
+  for (let i = 0; i < 4; i++) { const r = ring.clone(true); const a = i * M.PI / 2 + M.PI / 4; r.position.set(M.sin(a) * 15, 1.2, M.cos(a) * 15); r.rotation.y = a; hpTint(r, .6); g.add(r) }
+  const tips = [];
+  for (let i = 0; i < 4; i++) { // emitter pylons leaning in toward the core
+    const a = i * M.PI / 2, py = kitPiece('Column_Pipes', 24, 'y'); hpTint(py, .9);
+    const piv = new THREE.Group(); piv.position.set(M.sin(a) * 15, 1.5, M.cos(a) * 15); piv.rotation.y = a; piv.add(py); py.rotation.x = -.32; g.add(piv);
+    const tip = new THREE.Object3D(); tip.position.set(0, 23, 0); py.add(tip); tips.push(tip);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 8), MAT.glowC); tip.add(cap);
+  }
+  const vent = kitPiece('Prop_Vent_Big', 14); vent.position.y = 2; hpTint(vent, .7); g.add(vent);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(7.5, 28, 18), genCoreMat); core.position.y = 17; g.add(core);
+  const rm = new THREE.MeshStandardMaterial({ color: 0x5a6470, metalness: .9, roughness: .3, envMapIntensity: 1.5 });
+  const r1 = new THREE.Mesh(new THREE.TorusGeometry(11, .9, 10, 48), rm), r2 = new THREE.Mesh(new THREE.TorusGeometry(9.5, .7, 10, 48), rm);
+  r1.position.y = r2.position.y = 17; g.add(r1); g.add(r2);
+  const arcs = new THREE.LineSegments(new THREE.BufferGeometry(), genArcMat); arcs.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * 6 * 6), 3).setUsage(THREE.DynamicDrawUsage)); arcs.frustumCulled = false; g.add(arcs);
+  g.userData = { core, r1, r2, arcs, tips, t: rnd(0, 9) };
+  return g;
+}
+const _ga = V3(), _gb = V3();
+function animGen(g, dt) {
+  const u = g.userData; u.t += dt; u.r1.rotation.set(u.t * .9, u.t * .4, 0); u.r2.rotation.set(-u.t * .5, 0, u.t * 1.1);
+  const k = .9 + .25 * M.sin(u.t * 5); u.core.scale.setScalar(k); genCoreMat.uniforms.uT.value = u.t;
+  if (M.random() < dt * 12) { // re-strike the arcs: jagged lines from each pylon tip into the core
+    const a = u.arcs.geometry.attributes.position, arr = a.array; let n = 0; g.updateMatrixWorld(true);
+    for (const tp of u.tips) {
+      tp.getWorldPosition(_ga); g.worldToLocal(_ga); _gb.set(0, 17, 0);
+      let px = _ga.x, py = _ga.y, pz = _ga.z;
+      for (let j = 1; j <= 6; j++) { const f = j / 6, j2 = j < 6 ? 2.2 : 0; const nx = _ga.x + (_gb.x - _ga.x) * f + rnd(-j2, j2), ny = _ga.y + (_gb.y - _ga.y) * f + rnd(-j2, j2), nz = _ga.z + (_gb.z - _ga.z) * f + rnd(-j2, j2);
+        arr[n++] = px; arr[n++] = py; arr[n++] = pz; arr[n++] = nx; arr[n++] = ny; arr[n++] = nz; px = nx; py = ny; pz = nz }
+    }
+    a.needsUpdate = true; genArcMat.opacity = rnd(.5, 1);
+  }
+}
+
+// ----- the shield shell: a faint FreeSpace-style bubble over the whole warship that lights up where shots splash off it -----
+const SHELL_VS = `varying vec3 vN, vV, vL; void main(){ vL = position; vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`;
+function capShellMat() {
+  const hits = []; for (let i = 0; i < 6; i++) hits.push(new THREE.Vector4(0, 0, 0, 0));
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: .05 }, uH: { value: hits } }, vertexShader: SHELL_VS,
+    fragmentShader: `uniform float uT, uA; uniform vec4 uH[6]; varying vec3 vN, vV, vL;
+      void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV)));
+        vec3 p = normalize(vL); float hex = abs(sin(p.x * 60. + uT) * sin(p.y * 60.) * sin(p.z * 60. - uT * .5));
+        float a = pow(f, 3.) * uA * (.6 + .4 * hex);
+        for (int i = 0; i < 6; i++) { float d = distance(p, uH[i].xyz); a += uH[i].w * (smoothstep(.22, 0., d) * (.5 + .8 * hex) + smoothstep(.03, 0., abs(d - (1. - uH[i].w) * .35)) * .8); }
+        gl_FragColor = vec4(vec3(.3, .75, 1.5) * a, a); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+}
+function makeShell(c) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), capShellMat()); m.scale.set(c.w * .72, c.h * .95, c.L * .6); m.renderOrder = 3;
+  c.g.add(m); c.shell = m; c.shellHit = 0; c.hitI = 0; c.shellK = 1;
+}
+function updShell(c, dt) {
+  if (!c.shell) return; const u = c.shell.material.uniforms; u.uT.value += dt;
+  if (!c.shellOn) { c.shellK = M.max(0, c.shellK - dt * 1.2); u.uA.value = c.shellK * 1.5; if (c.shellK <= 0) c.shell.visible = false } else u.uA.value = .14 + .05 * M.sin(u.uT.value * 2);
+  for (const h of u.uH.value) h.w = M.max(0, h.w - dt * 1.6);
+}
+function shellHit(c, at, by) {
+  sparks(at, [.4, .85, 1.3], 7);
+  if (c.shell) { const h = c.shell.material.uniforms.uH.value[c.hitI = (c.hitI + 1) % 6]; c.shell.worldToLocal(_ga.copy(at)); h.set(..._ga.normalize().toArray(), 1) }
+  if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12) }
+}
+function shellDown(c) { c.shellOn = false; c.shellK = 1; if (c.shell) for (const h of c.shell.material.uniforms.uH.value) h.set(0, 1, 0, 0); sfx('capboom', .6, 1.6, c.pos) }
+const _el1 = V3(), _el2 = V3(), _qel = new THREE.Quaternion();
+function segEllip(p, d, len, c) { // segment vs the shell ellipsoid: work in the shell's unit-sphere space
+  const s = c.shell.scale; _qel.copy(c.q).invert();
+  _el1.copy(p).sub(c.pos).applyQuaternion(_qel).divide(s); _el2.copy(d).applyQuaternion(_qel).divide(s);
+  const a = _el2.lengthSq(), b = _el1.dot(_el2), cc = _el1.lengthSq() - 1; if (cc < 0) return -1; // already inside: let it through
+  const disc = b * b - a * cc; if (disc < 0) return -1; const t = (-b - M.sqrt(disc)) / a; return t >= 0 && t <= len ? t : -1;
+}
+function nearGen(c, at) { for (const p of c.parts) if (p.kind === 'shield' && p.alive) { capWorld(c, p.off, _gb); if (_gb.distanceToSquared(at) < 85 * 85) return true } return false }
+
 const PART_NAME = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor', beam: 'Beam Cannon', flak: 'Flak Gun' };
 // can you actually hit this hardpoint from where you are, or is the hull in the way?
-const _ls1 = V3(), _ls2 = V3();
+const _ls1 = V3(), _ls2 = V3(), _vrc = new THREE.Raycaster();
 function partVisible(c, p, from) {
-  _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.6; if (len <= 0) return true; _ls1.normalize();
-  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .72) >= 0) return false }
-  return true;
+  _ls1.copy(p.wpos).sub(from); const len = _ls1.length() - p.r * 1.3; if (len <= 0) return true; _ls1.normalize();
+  for (const sp of c.spheres) { capWorld(c, sp.off, _ls2); if (segSphere(from, _ls1, len, _ls2, sp.r * .6) >= 0) return false }
+  // then ask the real hull: cast a ray at the hardpoint and see if plating gets there first (cached for a moment, it's not cheap)
+  const now = performance.now();
+  if (p.visT && now - p.visT < 280 && p.visFrom && p.visFrom.distanceToSquared(from) < 900) return p.vis;
+  _vrc.set(from, _ls1); _vrc.far = len; _vrc.firstHitOnly = true;
+  p.vis = _vrc.intersectObject(c.hullObj, true).length === 0; p.visT = now; (p.visFrom || (p.visFrom = V3())).copy(from);
+  return p.vis;
 }
+// can this part be shot right now? while the shields are up only the generators can
+function partOpen(c, p) { return p.alive && (capShieldsUp(c) ? p.kind === 'shield' : p.kind !== 'shield') }
 function partName(p) { return p.kind === 'beam' ? (p.big ? 'Main Beam Cannon' : 'Anti-Fighter Beam') : PART_NAME[p.kind] || 'Subsystem' }
 
 // ----- hull damage -----
@@ -175,7 +270,7 @@ function updBeamPart(c, pt, dt) {
         if (M.random() < dt * 14) { sparks(hp, [1, .7, .3], 14); puff(hp, [1, .5, .15], R * 4, .7, 10) }
         if (M.random() < dt * 4) boom(hp, pt.big ? 1.6 : .7, M.random() < .4);
         emit(hp, null, .06, R * 5, R * 8, [2, 1.6, 1.2], 1);
-        if (pt.big) { hullHit(o, (c.team === 1 ? 0 : 220) * dt, null, hp); for (const p of o.parts) if (p.alive && p.kind !== 'reactor' && p.kind !== 'shield') { capWorld(o, p.off, p.wpos); if (p.wpos.distanceTo(hp) < 60) hitPart(p, 300 * dt, null, p.wpos) } }
+        if (pt.big) { hullHit(o, (c.team === 1 ? 0 : 220) * dt, null, hp); for (const p of o.parts) if (partOpen(o, p) && p.kind !== 'reactor') { capWorld(o, p.off, p.wpos); if (p.wpos.distanceTo(hp) < 60) hitPart(p, 300 * dt, null, p.wpos) } }
         o.scorch = M.min(1, o.scorch + dt * .2);
       }
     }

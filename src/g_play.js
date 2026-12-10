@@ -5,7 +5,8 @@ function updPlayer(dt) {
   const P = PLAYER; if (!P || !P.alive) return;
   P.hitT = M.max(0, P.hitT - dt);
   // shields recharge after a pause
-  P.shT -= dt; if (P.shT <= 0 && P.sh < P.shMax) P.sh = M.min(P.shMax, P.sh + P.shMax * .13 * DIFF().regen * dt);
+  P.shT -= dt; if (P.shT <= 0 && P.sh < P.shMax) P.sh = M.min(P.shMax, P.sh + P.shMax * .16 * DIFF().regen * dt);
+  updRepair(P, dt);
   // missiles recharge (Battlefront-style cooldown)
   if (P.misN < P.misMax) { P.misRe += dt; if (P.misRe > 7) { P.misRe = 0; P.misN++ } } else P.misRe = 0;
   P.evadeT -= dt; P.evadeCd -= dt;
@@ -135,11 +136,22 @@ function bump(P, c, rr, d) {
 }
 function startCruise() { const P = PLAYER; if (hostileNear(1200)) { banner('Cruise Blocked', 'Hostiles nearby'); return } P.cruise = 1; P.cruiseCh = 0; sfx('cruiseon', .6) }
 function hostileNear(r) { for (const s of SHIPS_LIVE) if (s.team === 1 && s.pos.distanceTo(PLAYER.pos) < r) return true; return false }
-function useRepair() {
-  const P = PLAYER;
-  if (SAVE.nano > 0 && P.hp < P.hpMax * .85) { SAVE.nano--; P.hp = M.min(P.hpMax, P.hp + P.hpMax * .5); say('repair'); banner('Nanobots', 'Hull repaired'); save() }
-  else if (SAVE.bat > 0 && P.sh < P.shMax * .7) { SAVE.bat--; P.sh = P.shMax; sfx('shield', .7, .7); banner('Shield Battery', 'Shields restored'); save() }
-  else sfx('click', .4);
+// Emergency Repair is a built-in ability, not an item: it fires on its own when the hull gets low (or press R),
+// snaps the shields back to full, knits the hull back over a few seconds, then recharges
+const RPR_CD = 45, RPR_T = 3, RPR_AMT = .45, RPR_AUTO = .3;
+function repCdMax() { return RPR_CD * (1 - perk('arm') * .04) }
+function useRepair(auto) {
+  const P = PLAYER; if (!P || !P.alive) return;
+  if (P.repCd > 0) { if (!auto) { sfx('click', .4); feed(`Repair recharging · ${M.ceil(P.repCd)}s`) } return }
+  if (!auto && P.hp >= P.hpMax * .98 && P.sh >= P.shMax * .95) { sfx('click', .4); return }
+  P.repCd = repCdMax(); P.repT = RPR_T; P.sh = P.shMax; P.shT = 0;
+  say('repair'); sfx('shield', .7, .7); banner(auto ? 'Auto Repair' : 'Emergency Repair', 'Shields restored · hull repairing');
+  emit(P.pos, null, .5, P.r * 2.2, P.r * 3.5, [.4, 1.2, 1.8], .9);
+}
+function updRepair(P, dt) {
+  P.repCd = M.max(0, (P.repCd || 0) - dt);
+  if (P.repT > 0) { const k = M.min(dt, P.repT); P.repT -= dt; P.hp = M.min(P.hpMax, P.hp + P.hpMax * RPR_AMT * k / RPR_T); if (M.random() < dt * 14) sparks(_v1.set(rnd(-1, 1), rnd(-.5, .5), rnd(-1, 1)).multiplyScalar(P.r * .6).add(P.pos), [.5, 1.3, 2], 3) }
+  if (P.repCd <= 0 && P.hp < P.hpMax * RPR_AUTO && !GAME.dock && !GAME.lane) useRepair(true);
 }
 // mouse aiming (Freelancer style): the crosshair sits on the pointer and the guns fire where it points,
 // while the ship still turns toward it. Touch and gamepad keep the crosshair on the nose.
@@ -166,7 +178,7 @@ function targetables(rocks) {
   if (rocks && CUR) for (const F of CUR.fields) { for (const rk of F.rocks) if ((rk.rich || rk.vol) && !rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1600 * 1600) out.push(rk); }
   if (rocks) for (const rk of CHUNKS) if (!rk.gone && rk.p.distanceToSquared(PLAYER.pos) < 1200 * 1200) out.push(rk);
   baseTargets(out);
-  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (p.alive && !(p.kind === 'reactor' && capShieldsUp(c))) { capWorld(c, p.off, p.wpos); if (p.wpos.distanceToSquared(PLAYER.pos) < 2200 * 2200 && partVisible(c, p, PLAYER.pos)) out.push(p) } // hardpoints only count once you're close enough to shoot them, and only ones the hull isn't hiding
+  for (const c of CAPS) if (c.team === 1 && c.alive && !c.dying) for (const p of c.parts) if (partOpen(c, p)) { capWorld(c, p.off, p.wpos); if (p.wpos.distanceToSquared(PLAYER.pos) < 2200 * 2200 && partVisible(c, p, PLAYER.pos)) out.push(p) } // shields first, then the rest; only parts in gun range that the hull isn't hiding
   return out;
 }
 // FreeSpace-style subsystem targeting: B steps through the parts of the capital ship you're facing
@@ -174,7 +186,7 @@ function cycleSub() {
   let c = GAME.tgt && GAME.tgt.cap;
   if (!c) { let bd = 1e12; for (const o of CAPS) if (o.team === 1 && o.alive && !o.dying) { const d = o.pos.distanceToSquared(PLAYER.pos); if (d < bd) { bd = d; c = o } } }
   if (!c) return;
-  const order = ['beam', 'flak', 'turret', 'shield', 'reactor'], parts = c.parts.filter(p => p.alive && !(p.kind === 'reactor' && capShieldsUp(c)) && (capWorld(c, p.off, p.wpos), partVisible(c, p, PLAYER.pos))).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.big - a.big);
+  const order = ['beam', 'flak', 'turret', 'shield', 'reactor'], parts = c.parts.filter(p => partOpen(c, p) && (capWorld(c, p.off, p.wpos), partVisible(c, p, PLAYER.pos))).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.big - a.big);
   if (!parts.length) return;
   const i = parts.indexOf(GAME.tgt); GAME.tgt = parts[(i + 1) % parts.length]; GAME.tgtAuto = false; capWorld(c, GAME.tgt.off, GAME.tgt.wpos); sfx('click', .45);
 }
@@ -259,8 +271,8 @@ function updHud(dt) {
   if (hudT <= 0) {
     hudT = .15;
     $('cash').textContent = fmt(SAVE.cash) + ' cr';
-    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; $('kNano').textContent = SAVE.nano; $('kBat').textContent = SAVE.bat;
-    $('bMisN').textContent = P.misN; $('bRepN').textContent = SAVE.nano + SAVE.bat;
+    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; const rp = P.repCd > 0 ? M.ceil(P.repCd) + 's' : 'Ready'; $('kRep').textContent = rp;
+    $('bMisN').textContent = P.misN; $('bRepN').textContent = rp; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = $('stat').getBoundingClientRect(), cb = $('bCruise'), top = M.round(sb.bottom + 10) + 'px'; if (sb.height && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
     $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF);
@@ -285,7 +297,7 @@ function hintFor(P) {
   if (GAME.lane) return [chip('ctx', 'Exit Lane'), 0];
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
-  if (HUDS.shielded > 0) return ['<span class="tx">The reactor is shielded. Take out the shield generators first.</span>', 0];
+  if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];
   if (P.lockT >= 1 && P.misN > 0) return [chip('mis', 'Fire Missile', 1), 0];
   if (P.cruise === 1) return [`<span class="tx">Cruise engine charging…</span>${chip('cruise', 'Cancel')}`, 0];
   if (P.cruise === 2) return [`<span class="tx">Cruising</span>${chip('cruise', 'Stop')}`, 0];
@@ -410,14 +422,16 @@ function drawOverlay() {
     for (const p of c.parts) {
       if (!p.alive) continue; capWorld(c, p.off, p.wpos);
       const [x, y, on, bh] = proj(p.wpos); const d = p.wpos.distanceTo(P.pos);
+      if (!partOpen(c, p)) continue; // shields up: only the generators are marked
+      if (!on && p.kind === 'shield' && !arrowed.has('shield') && arrowed.add('shield')) { edgeArrow(x, y, bh, '#7fd8ff', 'Shield Gen'); continue }
       if (d > HP_RANGE || !partVisible(c, p, P.pos)) continue; // hidden behind the hull: no marker
-      const col = p.kind === 'reactor' ? (capShieldsUp(c) ? '#7fd8ff' : '#ffbf3c') : p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
-      if (!on) { if (p.kind !== 'turret' && !(p.kind === 'reactor' && capShieldsUp(c)) && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, p.kind === 'shield' ? 'Shield Gen' : partName(p)); continue }
+      const col = p.kind === 'reactor' || p.kind === 'shield' ? '#ffbf3c' : '#ff7a6a';
+      if (!on) { if (p.kind !== 'turret' && !arrowed.has(p.kind) && arrowed.add(p.kind)) edgeArrow(x, y, bh, col, partName(p)); continue }
       oc.strokeStyle = col; oc.fillStyle = col;
       const s = p.kind === 'turret' || p.kind === 'flak' ? 7 : 11;
       oc.beginPath(); oc.moveTo(x, y - s); oc.lineTo(x + s, y); oc.lineTo(x, y + s); oc.lineTo(x - s, y); oc.closePath(); oc.stroke();
       oc.fillStyle = '#0008'; oc.fillRect(x - 18, y + s + 4, 36, 4); oc.fillStyle = col; oc.fillRect(x - 18, y + s + 4, 36 * p.hp / p.hpMax, 4);
-      if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText((p.kind === 'reactor' && capShieldsUp(c) ? 'Reactor (Shielded)' : partName(p)) + ' · ' + fmtD(d), x, y - s - 6) }
+      if (p.kind !== 'turret' && p.kind !== 'flak' && p !== GAME.tgt) { oc.fillStyle = col; oc.fillText(partName(p) + ' · ' + fmtD(d), x, y - s - 6) }
     }
   }
   // waypoint
@@ -457,6 +471,9 @@ function drawOverlay() {
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
+  if (P.tail && P.tail.tgt) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
+    const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
+    oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText('Tail Gun · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)), W / 2, ty); oc.restore() }
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
     const lk = !!PIP.t; oc.strokeStyle = lk ? '#ff5a4a' : '#e8fbff'; oc.fillStyle = oc.strokeStyle; oc.lineWidth = 2; oc.globalAlpha = .95;
