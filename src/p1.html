@@ -106,7 +106,8 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 
 /* ---------- HUD ---------- */
 #hud{position:absolute;inset:0;z-index:5;pointer-events:none}
-#stat{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(200px,24vw,280px);background:linear-gradient(90deg,#060b16e8,#060b1690);padding:7px 14px 8px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);border-left:2px solid var(--cy)}
+#stat .row.sh,#stat .row.hp{display:none}/* Dec 10: no health or shield bars, Halo / Gears style; the screen shows damage instead */
+#stat{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(160px,17vw,210px);background:linear-gradient(90deg,#060b16e8,#060b1690);padding:7px 14px 8px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);border-left:2px solid var(--cy)}
 #stat .nm{font:400 13px Orbitron;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;white-space:nowrap}#stat .nm b{font-weight:400;overflow:hidden;text-overflow:ellipsis}#stat .nm span{color:var(--mut);font:600 12px 'Exo 2';letter-spacing:.06em}
 #stat .row{display:grid;grid-template-columns:40px 1fr 28px;align-items:center;gap:6px;margin-top:4px}
 #stat .row em{font:400 9.5px Orbitron;font-style:normal;letter-spacing:.1em;color:var(--mut)}

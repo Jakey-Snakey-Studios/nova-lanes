@@ -1,7 +1,7 @@
 
 // ================= game state =================
 const GAME = { mode: 'title', lane: null, jump: null, dock: null, ap: null, wp: null, combatT: 0, mood: 'calm', god: false, aggro: 1, misRate: 1, leash: null, capPartsFor: null, capAvoid, frontWon: 0, encT: 40, battle: null, paused: false, frozen: false, spawnT: 0, deadT: 0, lastSt: null, tut: 0 };
-const HUDS = { misWarn: 0, dmgFlash: 0, hitMark: 0, shielded: 0 };
+const HUDS = { misWarn: 0, dmgFlash: 0, hitMark: 0, shielded: 0, shHit: 0 };
 let camPos = V3(), camVel = V3(), camQ = new THREE.Quaternion(), camFov = 68;
 
 function playerStats() {

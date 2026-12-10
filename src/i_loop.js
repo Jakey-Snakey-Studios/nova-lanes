@@ -214,6 +214,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Halo / Gears style health: no shield or hull bars. A crimson ring closes in as your hull goes (with a heartbeat pulse when it is low), a cold blue rim shows your shields are down, and both grow back: shields about 3 s after the last hit, the hull after 6 s clear',
   'Mission intros: Fleet Battle and your first flight open on a short film (your warship, the enemy, a fly-by, then the camera settles behind you) instead of dropping you straight into a dogfight. Tap to skip',
   'Tail gun is now a small ball gun port set into the belly, and every turret wears its ship\'s own paint',
   'Docking recut from a frame-by-frame review: a shot down the approach lane with the station ahead, a low side angle as you cross, then a close over-the-shoulder chase into the port. The ship now flies into the hangar through the bay door instead of appearing behind the camera',

@@ -356,7 +356,7 @@ function damageShip(s, dmg, by, at) {
     if (s.player) { addTrauma(.1); buzz(10); if (left > s.hpMax * .08 && M.random() < .3) say('hit') }
   }
   const IL = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; if (IL.t <= 0) { IL.l.position.copy(at); IL.l.color.set(s.sh > 0 ? 0x66ccff : 0xffa050); IL.l.intensity = 450; IL.l.distance = 140; IL.t = .12 }
-  if (s.player) HUDS.dmgFlash = .4;
+  if (s.player) { s.hullT = 6; if (left > 0) HUDS.dmgFlash = .4; else HUDS.shHit = .5 } // shields soak it: a blue flicker; hull hit: the red flash
   if (by && by.player) { HUDS.hitMark = .15 }
   if (s.hp <= 0) killShip(s, by);
 }

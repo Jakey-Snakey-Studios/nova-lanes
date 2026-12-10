@@ -5,7 +5,12 @@ function updPlayer(dt) {
   const P = PLAYER; if (!P || !P.alive) return;
   P.hitT = M.max(0, P.hitT - dt);
   // shields recharge after a pause
-  P.shT -= dt; if (P.shT <= 0 && P.sh < P.shMax) P.sh = M.min(P.shMax, P.sh + P.shMax * .16 * DIFF().regen * dt);
+  // Halo / Gears of War style (Jacob, Dec 10): no bars on screen, the screen itself tells you how hurt you are, and both layers grow back.
+  // Shields refill about 3 s after the last hit and take ~3.5 s to fill; the hull starts mending after 6 s clear and takes ~9 s,
+  // so breaking off to recover is a real choice and a fight still leaves you exposed for a while
+  P.shT -= dt; if (P.shT <= 0 && P.sh < P.shMax) { if (P.sh <= 0 && !P.shUp) { P.shUp = 1; sfx('shield', .4, .7) } P.sh = M.min(P.shMax, P.sh + P.shMax * .29 * DIFF().regen * dt) }
+  if (P.sh > 0) P.shUp = 0;
+  P.hullT = (P.hullT || 0) - dt; if (P.hullT <= 0 && P.hp < P.hpMax) P.hp = M.min(P.hpMax, P.hp + P.hpMax * .11 * DIFF().regen * dt);
   updRepair(P, dt);
   // missiles recharge (Battlefront-style cooldown)
   if (P.misN < P.misMax) { P.misRe += dt; if (P.misRe > 7) { P.misRe = 0; P.misN++ } } else P.misRe = 0;
@@ -281,7 +286,7 @@ function updHud(dt) {
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
     const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse);
   }
-  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
+  HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); HUDS.shHit = M.max(0, (HUDS.shHit || 0) - dt * 4); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
 }
 $('ctxB').addEventListener('click', () => PRESS.add('ctx'));
 // button hints along the bottom, in the words of whatever you're holding
@@ -390,6 +395,14 @@ function drawOverlay() {
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
+  // damage you can feel instead of read: a crimson ring that closes in as the hull goes (Gears' crimson omen), a heartbeat pulse when it's
+  // low, a cold blue rim when the shields are down, and a quick blue flicker when they take a hit
+  if (P.alive && !GAME.intro) {
+    const hf = P.hp / P.hpMax, d = clamp((.85 - hf) / .7, 0, 1), now = performance.now() / 1000;
+    if (d > 0) { const beat = hf < .35 && !RM() ? .82 + .18 * M.max(0, M.sin(now * 7.5)) ** 8 : 1, R0 = M.hypot(W, H) / 2, g = oc.createRadialGradient(W / 2, H / 2, R0 * (.55 - .3 * d), W / 2, H / 2, R0); g.addColorStop(0, 'rgba(170,0,8,0)'); g.addColorStop(.45, `rgba(170,0,8,${.38 * d * beat})`); g.addColorStop(1, `rgba(90,0,0,${.92 * d * beat})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
+    if (P.sh <= 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .55, W / 2, H / 2, H * .95); g.addColorStop(0, 'rgba(60,180,255,0)'); g.addColorStop(1, `rgba(60,180,255,${(.13 + (RM() ? 0 : .05 * M.sin(now * 14))) * (1 - d * .7)})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
+    if (HUDS.shHit > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .5, W / 2, H / 2, H * .9); g.addColorStop(0, 'rgba(120,210,255,0)'); g.addColorStop(1, `rgba(120,210,255,${HUDS.shHit * .5})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
+  }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
   if (!P.alive || GAME.jump || GAME.dock || GAME.launchCam || GAME.intro) return;
   oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
