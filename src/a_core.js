@@ -57,10 +57,11 @@ function resize() {
   a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : '';
   a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520); a.classList.toggle('touch', IS_TOUCH);
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2) * dprScale;
+  const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
-  bloom.resolution.set(W * DPR / 2, H * DPR / 2);
+  bloom.resolution.set(W * DPR / 2, H * DPR / 2) }
   cam.aspect = W / H; cam.updateProjectionMatrix();
-  const od = M.min(window.devicePixelRatio || 1, 3); ov.width = W * od; ov.height = H * od; oc.setTransform(ov.width / W, 0, 0, ov.height / H, 0, 0);
+  const od = M.min(window.devicePixelRatio || 1, 3); if (ov.width !== M.floor(W * od) || ov.height !== M.floor(H * od)) { ov.width = W * od; ov.height = H * od } oc.setTransform(ov.width / W, 0, 0, ov.height / H, 0, 0);
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); window.visualViewport && visualViewport.addEventListener('resize', resize);
 resize();
