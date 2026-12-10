@@ -273,13 +273,22 @@ function buildStation(st) {
     const t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(32); hpTint(t, .8); t.position.set(M.cos(a) * 300, 36, M.sin(a) * 300); t.rotation.y = -a + M.PI / 2; g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
+  // FreeSpace-style beam cannons on the hub, top and bottom: they charge, then slash a white-hot beam through raiders
+  const beams = [];
+  if (MODELS.turret_Laser_Doble) for (const [y, z, flip] of [[176, -50, 0], [-176, 50, 1]]) {
+    const mg = new THREE.Group(); mg.position.set(0, y, z); if (flip) mg.rotation.x = M.PI; g.add(mg);
+    const ped = new THREE.Mesh(uvMul(new THREE.CylinderGeometry(20, 26, 16, 24), 4, .6), S.dark); ped.position.y = 2; mg.add(ped);
+    const obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(34); hpTint(obj, .95); obj.position.y = 10; mg.add(obj);
+    const tip = V3(0, 1.55, 2.25), em = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 8), MAT.glowC); em.position.copy(tip); obj.add(em);
+    beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
+  }
   // heavy quad batteries on the hub caps: long range, hard hitting. Pirates don't loiter near a station.
   if (MODELS.turret_Laser_Quad) for (const [x, y, flip] of [[48, 186, 0], [-48, 186, 0], [48, -186, 1], [-48, -186, 1]]) {
     const t = MODELS.turret_Laser_Quad.clone(); t.scale.setScalar(11); t.position.set(x, y, 0); if (flip) t.rotation.x = M.PI; g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
-  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, nav, beam, tur, rot: rnd(0, TAU) };
+  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, nav, beam, tur, beams, stc: { team: 0, pos: st.pos }, rot: rnd(0, TAU) };
 }
 
 const holeFound = gt => !!(SAVE.found && SAVE.found[gt.from + '>' + gt.to]);
@@ -400,7 +409,8 @@ function buildPlanet(p) {
 
 function clearWorld() {
   WORLD.traverse(o => { if (o.geometry && !(ROCK_GEOS || []).includes(o.geometry) && !o.userData.keepGeo) o.geometry.dispose(); if (o.material && o.material.map && o.material.map.isCanvasTexture && o.material !== ROCK_MAT && !Object.values(MAT).includes(o.material)) o.material.map.dispose() });
-  WORLD.clear(); OBST.length = 0; clearChunks();
+  if (CUR) for (const o of CUR.stations) for (const p of o.beams || []) if (p.spr) scene.remove(p.spr);
+  WORLD.clear(); OBST.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } // station beams of the last system let go of their effects clearChunks();
 }
 
 function buildSystem(id) {

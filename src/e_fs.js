@@ -218,7 +218,7 @@ function updBeamPart(c, pt, dt) {
   if (pt.state === 'idle') {
     pt.cd -= dt; if (pt.cd > 0) return;
     if (pt.big) { const foe = CAPS.find(o => o.team !== c.team && o.alive && !o.dying); if (!foe || foe.pos.distanceTo(c.pos) > 7000) { pt.cd = 2; return } pt.tc = foe; pt.tgt = null }
-    else { const f = beamFoeFighter(c, pt, 1500); if (!f) { pt.cd = 1; return } pt.tgt = f; pt.tc = null }
+    else { const f = beamFoeFighter(c, pt, pt.stn ? 2600 : 1500); if (!f) { pt.cd = 1; return } pt.tgt = f; pt.tc = null }
     pt.state = 'charge'; pt.st = pt.big ? 2.4 : 1.3;
     pt.spr = pt.spr || new THREE.Sprite(chargeMat.clone()); pt.spr.material.color.setRGB(...pt.col); scene.add(pt.spr);
     sfx('bcharge', pt.big ? .7 : .4, pt.big ? .85 : 1.15, muz);
@@ -247,7 +247,7 @@ function updBeamPart(c, pt, dt) {
     // anti-fighter beams track their target a little as they sweep
     if (pt.tgt && pt.tgt.alive && !pt.tgt.player) { const lag = 1 - M.exp(-dt * 1.6); pt.s0.lerp(pt.tgt.pos, lag * .5); pt.s1.lerp(pt.tgt.pos, lag * .5) } // AI pilots get tracked a little; you can always dodge
     const aim = _bB.copy(pt.s0).lerp(pt.s1, k), dir = (pt.dir = pt.dir || V3()).copy(aim).sub(muz); const dist = dir.length(); dir.divideScalar(dist);
-    const len = M.min(pt.big ? 8000 : 3000, dist + (pt.big ? 700 : 500)), R = pt.big ? 7 : 2.2;
+    const len = M.min(pt.big ? 8000 : 3000, dist + (pt.big ? 700 : 500)), R = pt.big ? 7 : pt.stn ? 4.5 : 2.2;
     const fade = M.min(1, k * 8, (1 - k) * 6);
     fx.g.position.copy(muz); fx.g.lookAt(_bD.copy(muz).add(dir)); fx.core.scale.set(R, R, len); fx.glow.scale.set(R * 3.4, R * 3.4, len);
     for (const m of [fx.core, fx.glow]) { const u = m.material.uniforms; u.uA.value = fade * (.9 + .1 * M.random()); u.uT.value = performance.now() / 1000; u.uL.value = len }
@@ -257,7 +257,7 @@ function updBeamPart(c, pt, dt) {
     // damage: fighters caught in the beam
     for (const s of SHIPS_LIVE) {
       if (s.team === c.team || s.team === 2 || !s.alive) continue;
-      if (segDist(s.pos, a, b) < R * 2 + s.r) damageShip(s, (s.player ? (pt.big ? 130 : 45 * DIFF().dmg) : (pt.big ? 450 : 70)) * dt, null, s.pos);
+      if (segDist(s.pos, a, b) < R * 2 + s.r) damageShip(s, (s.player ? (pt.big ? 130 : 45 * DIFF().dmg) : (pt.big ? 450 : pt.stn ? 420 : 70)) * dt, null, s.pos);
     }
     // capital hulls the beam is cutting into
     for (const o of CAPS) {

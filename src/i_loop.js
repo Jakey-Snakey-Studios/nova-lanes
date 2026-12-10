@@ -44,6 +44,7 @@ function updEncounters(dt) {
 }
 function updTurrets(dt) {
   if (!CUR) return;
+  for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt) }
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
     if (t.stnGun && !t.alive) { // knocked out: smoke, then the crew gets it back online once the raid is over
@@ -106,7 +107,7 @@ function updRaids(dt) {
   if (!st || (raidT -= dt) > 0) return;
   const n = M.min(6, 3 + M.floor(rankOf() / 8) + (M.random() < .4 ? 1 : 0)), a = rnd(0, TAU);
   const pk = spawnPack(st.st.pos.clone().add(V3(M.cos(a) * 2800, rnd(80, 300), M.sin(a) * 2800)), n, 'pir', 'raid', .55);
-  for (const s of pk) { s.siege = st; s.provoked = true; s.tgt = siegeTarget(s) }
+  for (const s of pk) { s.siege = st; s.provoked = true; s.tgt = siegeTarget(s); s.hp = s.hpMax = s.hpMax * 2.5; s.sh = s.shMax = s.shMax * 2.5 } // armoured raiders: the fight should last long enough to see the station's guns work
   GAME.raid = { st, ships: pk }; setObj();
   banner('Station Under Attack', `Pirates are raiding ${st.st.name}. Defend it for a bounty`); sfx('alarm', .5); say('hostile', true);
 }
@@ -207,6 +208,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Station beam cannons: two giant FreeSpace-style beam turrets on every station hub (top and bottom) charge up and slash a white-blue beam through attacking pirates. They never target you or traders',
+  'Raiders are armoured (2.5x shields and hull) so station fights last long enough to watch the guns work',
   'Giant defence cannons replace the cargo boxes on every station ring. They swing round, track raiders and fire heavy shells',
   'Station raids: every few minutes pirates attack the nearest station and go for its cannons. Help drive them off for a 25,000 cr bounty. Knocked-out cannons come back online after the raid',
   'Docking bay housing and spokes rebuilt with plating, ribs, vents and antennas instead of flat slabs',

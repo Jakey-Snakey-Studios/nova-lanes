@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796865047">
+<meta name="build" content="1796865889">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1007,13 +1007,22 @@ function buildStation(st) {
     const t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(32); hpTint(t, .8); t.position.set(M.cos(a) * 300, 36, M.sin(a) * 300); t.rotation.y = -a + M.PI / 2; g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
+  // FreeSpace-style beam cannons on the hub, top and bottom: they charge, then slash a white-hot beam through raiders
+  const beams = [];
+  if (MODELS.turret_Laser_Doble) for (const [y, z, flip] of [[176, -50, 0], [-176, 50, 1]]) {
+    const mg = new THREE.Group(); mg.position.set(0, y, z); if (flip) mg.rotation.x = M.PI; g.add(mg);
+    const ped = new THREE.Mesh(uvMul(new THREE.CylinderGeometry(20, 26, 16, 24), 4, .6), S.dark); ped.position.y = 2; mg.add(ped);
+    const obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(34); hpTint(obj, .95); obj.position.y = 10; mg.add(obj);
+    const tip = V3(0, 1.55, 2.25), em = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 8), MAT.glowC); em.position.copy(tip); obj.add(em);
+    beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
+  }
   // heavy quad batteries on the hub caps: long range, hard hitting. Pirates don't loiter near a station.
   if (MODELS.turret_Laser_Quad) for (const [x, y, flip] of [[48, 186, 0], [-48, 186, 0], [48, -186, 1], [-48, -186, 1]]) {
     const t = MODELS.turret_Laser_Quad.clone(); t.scale.setScalar(11); t.position.set(x, y, 0); if (flip) t.rotation.x = M.PI; g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
-  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, nav, beam, tur, rot: rnd(0, TAU) };
+  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, nav, beam, tur, beams, stc: { team: 0, pos: st.pos }, rot: rnd(0, TAU) };
 }
 
 const holeFound = gt => !!(SAVE.found && SAVE.found[gt.from + '>' + gt.to]);
@@ -1134,7 +1143,8 @@ function buildPlanet(p) {
 
 function clearWorld() {
   WORLD.traverse(o => { if (o.geometry && !(ROCK_GEOS || []).includes(o.geometry) && !o.userData.keepGeo) o.geometry.dispose(); if (o.material && o.material.map && o.material.map.isCanvasTexture && o.material !== ROCK_MAT && !Object.values(MAT).includes(o.material)) o.material.map.dispose() });
-  WORLD.clear(); OBST.length = 0; clearChunks();
+  if (CUR) for (const o of CUR.stations) for (const p of o.beams || []) if (p.spr) scene.remove(p.spr);
+  WORLD.clear(); OBST.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } // station beams of the last system let go of their effects clearChunks();
 }
 
 function buildSystem(id) {
@@ -2168,7 +2178,7 @@ function updBeamPart(c, pt, dt) {
   if (pt.state === 'idle') {
     pt.cd -= dt; if (pt.cd > 0) return;
     if (pt.big) { const foe = CAPS.find(o => o.team !== c.team && o.alive && !o.dying); if (!foe || foe.pos.distanceTo(c.pos) > 7000) { pt.cd = 2; return } pt.tc = foe; pt.tgt = null }
-    else { const f = beamFoeFighter(c, pt, 1500); if (!f) { pt.cd = 1; return } pt.tgt = f; pt.tc = null }
+    else { const f = beamFoeFighter(c, pt, pt.stn ? 2600 : 1500); if (!f) { pt.cd = 1; return } pt.tgt = f; pt.tc = null }
     pt.state = 'charge'; pt.st = pt.big ? 2.4 : 1.3;
     pt.spr = pt.spr || new THREE.Sprite(chargeMat.clone()); pt.spr.material.color.setRGB(...pt.col); scene.add(pt.spr);
     sfx('bcharge', pt.big ? .7 : .4, pt.big ? .85 : 1.15, muz);
@@ -2197,7 +2207,7 @@ function updBeamPart(c, pt, dt) {
     // anti-fighter beams track their target a little as they sweep
     if (pt.tgt && pt.tgt.alive && !pt.tgt.player) { const lag = 1 - M.exp(-dt * 1.6); pt.s0.lerp(pt.tgt.pos, lag * .5); pt.s1.lerp(pt.tgt.pos, lag * .5) } // AI pilots get tracked a little; you can always dodge
     const aim = _bB.copy(pt.s0).lerp(pt.s1, k), dir = (pt.dir = pt.dir || V3()).copy(aim).sub(muz); const dist = dir.length(); dir.divideScalar(dist);
-    const len = M.min(pt.big ? 8000 : 3000, dist + (pt.big ? 700 : 500)), R = pt.big ? 7 : 2.2;
+    const len = M.min(pt.big ? 8000 : 3000, dist + (pt.big ? 700 : 500)), R = pt.big ? 7 : pt.stn ? 4.5 : 2.2;
     const fade = M.min(1, k * 8, (1 - k) * 6);
     fx.g.position.copy(muz); fx.g.lookAt(_bD.copy(muz).add(dir)); fx.core.scale.set(R, R, len); fx.glow.scale.set(R * 3.4, R * 3.4, len);
     for (const m of [fx.core, fx.glow]) { const u = m.material.uniforms; u.uA.value = fade * (.9 + .1 * M.random()); u.uT.value = performance.now() / 1000; u.uL.value = len }
@@ -2207,7 +2217,7 @@ function updBeamPart(c, pt, dt) {
     // damage: fighters caught in the beam
     for (const s of SHIPS_LIVE) {
       if (s.team === c.team || s.team === 2 || !s.alive) continue;
-      if (segDist(s.pos, a, b) < R * 2 + s.r) damageShip(s, (s.player ? (pt.big ? 130 : 45 * DIFF().dmg) : (pt.big ? 450 : 70)) * dt, null, s.pos);
+      if (segDist(s.pos, a, b) < R * 2 + s.r) damageShip(s, (s.player ? (pt.big ? 130 : 45 * DIFF().dmg) : (pt.big ? 450 : pt.stn ? 420 : 70)) * dt, null, s.pos);
     }
     // capital hulls the beam is cutting into
     for (const o of CAPS) {
@@ -4926,6 +4936,7 @@ function updEncounters(dt) {
 }
 function updTurrets(dt) {
   if (!CUR) return;
+  for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt) }
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
     if (t.stnGun && !t.alive) { // knocked out: smoke, then the crew gets it back online once the raid is over
@@ -4988,7 +4999,7 @@ function updRaids(dt) {
   if (!st || (raidT -= dt) > 0) return;
   const n = M.min(6, 3 + M.floor(rankOf() / 8) + (M.random() < .4 ? 1 : 0)), a = rnd(0, TAU);
   const pk = spawnPack(st.st.pos.clone().add(V3(M.cos(a) * 2800, rnd(80, 300), M.sin(a) * 2800)), n, 'pir', 'raid', .55);
-  for (const s of pk) { s.siege = st; s.provoked = true; s.tgt = siegeTarget(s) }
+  for (const s of pk) { s.siege = st; s.provoked = true; s.tgt = siegeTarget(s); s.hp = s.hpMax = s.hpMax * 2.5; s.sh = s.shMax = s.shMax * 2.5 } // armoured raiders: the fight should last long enough to see the station's guns work
   GAME.raid = { st, ships: pk }; setObj();
   banner('Station Under Attack', `Pirates are raiding ${st.st.name}. Defend it for a bounty`); sfx('alarm', .5); say('hostile', true);
 }
@@ -5089,6 +5100,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Station beam cannons: two giant FreeSpace-style beam turrets on every station hub (top and bottom) charge up and slash a white-blue beam through attacking pirates. They never target you or traders',
+  'Raiders are armoured (2.5x shields and hull) so station fights last long enough to watch the guns work',
   'Giant defence cannons replace the cargo boxes on every station ring. They swing round, track raiders and fire heavy shells',
   'Station raids: every few minutes pirates attack the nearest station and go for its cannons. Help drive them off for a 25,000 cr bounty. Knocked-out cannons come back online after the raid',
   'Docking bay housing and spokes rebuilt with plating, ribs, vents and antennas instead of flat slabs',
