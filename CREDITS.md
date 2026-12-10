@@ -36,3 +36,6 @@ Reduced and re-textured for the game. Licence: https://creativecommons.org/licen
 - Lancer: "Cool Spaceship With Logo" by forbesandrew602 — https://sketchfab.com/3d-models/f4fc805112f542c89a04fc56847f1aac
 - Wraith: "Silver Wing" by VertaScan — https://sketchfab.com/3d-models/f171cbff472e4e73acfeca86409d69b6
 - Corsair: "Space Ship" by yanix — https://sketchfab.com/3d-models/356a3acb00164c698d657146caa5ebf3
+
+- Station hull panels and radiator grilles: ambientCG MetalPlates008 and MetalPlates017A (CC0), https://ambientcg.com
+- Station and pirate outpost guns (Gun_8, Gun_9, Long_1): Quaternius Turret Pack, March 2020 (CC0), https://quaternius.com
