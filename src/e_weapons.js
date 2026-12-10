@@ -94,9 +94,21 @@ function collectWeapon(d) {
 const TAIL_R = 550;
 let tailT = 0;
 function mountTail(P) {
-  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .38); t.traverse(o => { if (o.isMesh) { o.material.metalness = .55; o.material.roughness = .6 } }); t.updateMatrixWorld(true); // dark, matte: reads as part of the hull
-  const bb = new THREE.Box3().setFromObject(t), k = P.w * .085 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k); // small: a discreet ball turret, not a second gun
-  const mg = new THREE.Group(); mg.position.set(0, -P.h * .3, -P.l * .18); mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // tucked up into the belly toward the tail, hung upside down
+  // a small ball gun port: just the dome and twin barrels of the Quaternius twin laser (no big base),
+  // set into the real belly plating where a ray finds it, and painted in the ship's own main colour
+  const t = MODELS.turret_Laser_Doble.clone(); t.userData.turret = 1;
+  t.traverse(o => { if (o.name === 'Laser_Doble_Base') o.visible = false });
+  t.updateMatrixWorld(true);
+  t.traverse(o => { if (o.isMesh && o.visible) { o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; if (b.max.x - b.min.x < .2 && b.max.z - b.min.z < .2) o.visible = false } }); // the thin antenna spike
+  const bb = new THREE.Box3(); t.traverseVisible(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)) } });
+  const k = P.w * .075 / M.max(.01, bb.max.x - bb.min.x); t.scale.setScalar(k); t.position.y = -bb.min.y * k; // dome base at the mount
+  const hull = P.m.children[0] || P.m; P.m.updateMatrixWorld(true);
+  const z = -P.l * .18, from = P.m.localToWorld(V3(0, -P.h * 2, z)), dn = V3(0, 1, 0).applyQuaternion(P.m.quaternion);
+  _rc.set(from, dn); _rc.far = P.h * 4; const hit = _rc.intersectObject(hull, true).find(h => h.object.isMesh && h.object.visible);
+  const mg = new THREE.Group(); mg.rotation.x = M.PI; // hung upside down under the belly
+  paintTurret(t, shipPaint(hull) || hullCol(hit)); if (hit) mg.position.copy(P.m.worldToLocal(hit.point.clone())); else mg.position.set(0, -P.h * .3, z);
+  mg.translateY(-(bb.max.y - bb.min.y) * k * .35); // sink the dome into the plating so it reads as a port, never a gap
+  mg.add(t); P.m.add(mg);
   P.tail = { mg, obj: t, tgt: null, fireT: 0 };
 }
 const _tw = V3(), _tf = V3(), _td = V3(), _tu = V3();

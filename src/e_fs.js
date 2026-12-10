@@ -38,7 +38,7 @@ function mountPoint(c, off, dir) {
   _rc.set(start, wd); _rc.far = c.L * 2.5;
   const hit = _rc.intersectObject(c.hullObj, true)[0]; if (!hit) return null;
   const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(c.g.quaternion.clone().invert());
-  return { p: c.g.worldToLocal(hit.point.clone()), n };
+  return { p: c.g.worldToLocal(hit.point.clone()), n, hit };
 }
 function mountPart(c, obj, off, dir) {
   dir = dir || V3(0, off.y >= 0 ? 1 : -1, 0);
@@ -46,6 +46,7 @@ function mountPart(c, obj, off, dir) {
   const mg = new THREE.Group();
   if (mp) { const n = mp.n.dot(dir) < .6 ? dir.clone() : mp.n.clone().lerp(dir, .5).normalize(); mg.position.copy(mp.p); mg.quaternion.setFromUnitVectors(V3(0, 1, 0), n); mg.translateY(-.6) } // seat it a little into the plating
   else { mg.position.copy(off).multiplyScalar(.3); mg.quaternion.setFromUnitVectors(V3(0, 1, 0), dir) } // no hull found: tuck it in close to the centre rather than leave it floating
+  if (obj.userData.turret) paintTurret(obj, shipPaint(c.hullObj) || (mp && hullCol(mp.hit))); // turrets wear the ship's main paint
   obj.position.set(0, 0, 0); mg.add(obj); c.g.add(mg); return mg;
 }
 // ----- dressing a capital ship with FreeSpace weapons and subsystems (real turret models, mounted on the hull) -----
@@ -56,9 +57,9 @@ function fsDress(c, o) {
   const mk = (kind, off, hp, r, big) => {
     let obj, tip = null;
     if (kind === 'beam') { // a twin-barrel laser turret with a glowing emitter at the barrels' tips
-      obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(big ? 30 : 15); hpTint(obj, big ? .95 : .85);
+      obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(big ? 30 : 15); hpTint(obj, big ? .95 : .85); obj.userData.turret = 1;
       tip = V3(0, 1.55, 2.25); const em = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 8), red ? MAT.glowR : MAT.glowC); em.position.copy(tip); obj.add(em);
-    } else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7) } // flak: a quad battery
+    } else { obj = MODELS.turret_Laser_Quad.clone(); obj.scale.setScalar(11); hpTint(obj, .7); obj.userData.turret = 1 } // flak: a quad battery
     const pt = { kind, off, wpos: V3(), hp, hpMax: hp, r, obj, cap: c, team: c.team, alive: true, cd: big ? rnd(10, 16) : rnd(3, 7), name: o.name, big: !!big, state: 'idle', st: 0, col, tip };
     pt.mount = mountPart(c, obj, off); pt.off = pt.mount.position.clone().add(V3(0, r * .4, 0).applyQuaternion(pt.mount.quaternion));
     c.parts.push(pt); return pt;

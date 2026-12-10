@@ -15,7 +15,7 @@ function buildCap(o) {
   // turrets along the deck
   const tg = MODELS.turret_Laser_Quad;
   const tPos = o.team === 1 ? [[.36, .44, .3], [-.36, .44, .3], [.38, .36, -.12], [-.38, .36, -.12]] : [[.3, .42, .26], [-.3, .42, .26], [.32, .4, -.18], [-.32, .4, -.18]];
-  for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
+  for (const [x, y, z] of tPos) { const t = tg.clone(); t.scale.setScalar(o.team === 1 ? 12 : 10); hpTint(t, .8); t.userData.turret = 1; add('turret', V3(x * w, y * h, z * L), 380, t, 22) }
   if (o.team === 1) {
     // four shield generators (two on the deck, two on the belly), kitbashed from real sci-fi kit pieces
     for (const [x, y, z] of [[-.2, .55, -.08], [.2, .55, -.08], [-.18, -.55, .02], [.18, -.55, .02]]) add('shield', V3(x * w, y * h, z * L), 450, shieldGenObj(), 24, V3(0, M.sign(y), 0));

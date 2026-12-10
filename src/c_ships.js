@@ -94,6 +94,44 @@ function shipMesh(def, tex) {
   return { m, w: p.w, h: p.h, l: p.l };
 }
 
+// ----- turret paint: every turret wears the paint of the hull it sits on (Jacob, Dec 10: "it always needs to be the same colours as the ship") -----
+// the colour is read from the ship's own texture at the exact spot the turret is bolted to; "Light" parts get it, "Dark" parts a deeper shade
+const _pxc = {};
+function texPx(t, u, v) {
+  const im = t && t.image; if (!im || !im.width) return null;
+  let c = _pxc[t.uuid];
+  if (!c) { const cv = document.createElement('canvas'); cv.width = M.min(256, im.width); cv.height = M.min(256, im.height); const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, cv.width, cv.height); c = _pxc[t.uuid] = { w: cv.width, h: cv.height, d: x.getImageData(0, 0, cv.width, cv.height).data } }
+  u = ((u % 1) + 1) % 1; v = ((v % 1) + 1) % 1; const X = M.min(c.w - 1, u * c.w | 0), Y = M.min(c.h - 1, (t.flipY ? 1 - v : v) * c.h | 0), i = (Y * c.w + X) * 4;
+  return new THREE.Color().setRGB(c.d[i] / 255, c.d[i + 1] / 255, c.d[i + 2] / 255, THREE.SRGBColorSpace);
+}
+function hullCol(hit) {
+  if (!hit) return null; let mt = hit.object.material; if (Array.isArray(mt)) mt = mt[hit.face && hit.face.materialIndex || 0];
+  const col = (mt.color ? mt.color.clone() : new THREE.Color(1, 1, 1)), px = mt.map && hit.uv ? texPx(mt.map, hit.uv.x, hit.uv.y) : null; if (px) col.multiply(px); return col;
+}
+// the ship's main paint: the most common colour across the hull, read from many rays fired at it from all round
+const _shipCol = new WeakMap(), _rc2 = new THREE.Raycaster();
+function shipPaint(hull) {
+  if (_shipCol.has(hull)) return _shipCol.get(hull);
+  hull.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(hull), c = bb.getCenter(V3()), R = bb.getSize(V3()).length();
+  const bins = new Map();
+  for (let i = 0; i < 96; i++) {
+    const z = 1 - 2 * (i + .5) / 96, r = M.sqrt(1 - z * z), a = i * 2.39996, d = V3(r * M.cos(a), z, r * M.sin(a));
+    _rc2.set(c.clone().addScaledVector(d, R), d.clone().negate()); _rc2.far = R * 2;
+    const h = _rc2.intersectObject(hull, true).find(h => h.object.isMesh && h.object.visible); const col = hullCol(h); if (!col) continue;
+    const hsl = {}; col.getHSL(hsl); if (hsl.l < .06) continue;   // skip black vents and shadows
+    const k = (hsl.h * 12 | 0) + '_' + (hsl.s * 4 | 0) + '_' + (hsl.l * 5 | 0), e = bins.get(k) || { n: 0, c: new THREE.Color(0, 0, 0) };
+    e.n++; e.c.add(col); bins.set(k, e);
+  }
+  let best = null; for (const e of bins.values()) if (!best || e.n > best.n) best = e;
+  const col = best ? best.c.multiplyScalar(1 / best.n) : null; _shipCol.set(hull, col); return col;
+}
+function paintTurret(obj, col) {
+  if (!col) return;
+  const light = new THREE.MeshPhysicalMaterial({ color: col, metalness: .45, roughness: .5, clearcoat: .3, clearcoatRoughness: .3, envMapIntensity: 1.1 });
+  const dark = light.clone(); dark.color = col.clone().multiplyScalar(.42); dark.roughness = .6;
+  obj.traverse(o => { if (o.isMesh) o.material = (o.material && o.material.name === 'Dark') ? dark : light });
+}
+
 // ================= ship entities =================
 const SHIPS_LIVE = [];
 let PLAYER = null;
