@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796868531">
+<meta name="build" content="1796868645">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -2796,9 +2796,9 @@ function collectWeapon(d) {
 const TAIL_R = 450;
 let tailT = 0;
 function mountTail(P) {
-  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .85); t.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(t), k = P.w * .2 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k);
-  const mg = new THREE.Group(); mg.position.set(0, -P.h * .42, -P.l * .1); mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
+  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .38); t.traverse(o => { if (o.isMesh) { o.material.metalness = .55; o.material.roughness = .6 } }); t.updateMatrixWorld(true); // dark, matte: reads as part of the hull
+  const bb = new THREE.Box3().setFromObject(t), k = P.w * .085 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k); // small: a discreet ball turret, not a second gun
+  const mg = new THREE.Group(); mg.position.set(0, -P.h * .3, -P.l * .18); // tucked up into the belly, toward the tail mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
   P.tail = { mg, obj: t, tgt: null, fireT: 0 };
 }
 const _tw = V3(), _tf = V3(), _td = V3();
@@ -5107,6 +5107,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Tail gun turret is smaller, darker and tucked up into the belly so it blends into the ship',
   'Station lights (runway beacons, nav lights, the mast beacon) are soft round glows now, not bright squares',
   'Station beam cannons: two giant FreeSpace-style beam turrets on every station hub (top and bottom) charge up and slash a white-blue beam through attacking pirates. They never target you or traders',
   'Raiders are armoured (2.5x shields and hull) so station fights last long enough to watch the guns work',

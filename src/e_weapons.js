@@ -94,9 +94,9 @@ function collectWeapon(d) {
 const TAIL_R = 450;
 let tailT = 0;
 function mountTail(P) {
-  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .85); t.updateMatrixWorld(true);
-  const bb = new THREE.Box3().setFromObject(t), k = P.w * .2 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k);
-  const mg = new THREE.Group(); mg.position.set(0, -P.h * .42, -P.l * .1); mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
+  const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .38); t.traverse(o => { if (o.isMesh) { o.material.metalness = .55; o.material.roughness = .6 } }); t.updateMatrixWorld(true); // dark, matte: reads as part of the hull
+  const bb = new THREE.Box3().setFromObject(t), k = P.w * .085 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k); // small: a discreet ball turret, not a second gun
+  const mg = new THREE.Group(); mg.position.set(0, -P.h * .3, -P.l * .18); // tucked up into the belly, toward the tail mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
   P.tail = { mg, obj: t, tgt: null, fireT: 0 };
 }
 const _tw = V3(), _tf = V3(), _td = V3();
