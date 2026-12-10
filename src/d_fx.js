@@ -256,7 +256,7 @@ function trailsDraw() {
         _tc.set(P.x - cp.x, P.y - cp.y, P.z - cp.z); _ts.crossVectors(_tt, _tc).normalize();
         const age = clamp((now - P.t) / life, 0, 1), f = 1 - age, w = w0 * (.25 + .75 * f);
         trPos.set([P.x + _ts.x * w, P.y + _ts.y * w, P.z + _ts.z * w, P.x - _ts.x * w, P.y - _ts.y * w, P.z - _ts.z * w], v * 3);
-        const al = M.pow(f, 1.6) * 1.15; trCol.set([c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al, c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al], v * 4);
+        const cd = M.sqrt(_tc.lengthSq()), near = clamp((cd - 4) / 16, 0, 1), al = M.pow(f, 1.6) * 1.15 * near * near; /* ribbons fade out as they pass close to the camera, so a hard turn never paints the screen */ trCol.set([c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al, c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al], v * 4);
         if (k > 0) { const q = v - 2; trIdx.set([q, q + 1, v, q + 1, v + 1, v], ix); ix += 6 }
         v += 2;
       }
