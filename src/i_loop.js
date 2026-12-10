@@ -44,7 +44,7 @@ function updEncounters(dt) {
 }
 function updTurrets(dt) {
   if (!CUR) return;
-  for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt) }
+  for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt); if (pt.state !== pt._ps) { if (pt.state === 'charge' && PLAYER && PLAYER.pos.distanceTo(pt.wpos) < 3500) say('stn_beam'); pt._ps = pt.state } }
   for (const st of CUR.stations) if (st.st.pos.distanceToSquared(cam.position) < 6000 * 6000) { for (const t of st.tur) { const mx = t.obj.userData.mixer; if (mx) mx.update(dt) } for (const pt of st.beams || []) { const mx = pt.obj.userData.mixer; if (mx) mx.update(dt) } } // Sketchfab gun animations
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
@@ -84,7 +84,7 @@ function stnGunHit(b, step) {
       if (!t.stnGun || !t.alive) continue; _sg.copy(t.wpos); _sg.y += 24;
       const tt = segSphere(b.p, b.d, step, _sg, t.r); if (tt < 0) continue;
       _v2.copy(b.p).addScaledVector(b.d, tt); sparks(_v2, [1, .7, .3], 6); t.hp -= b.dmg;
-      if (t.hp <= 0) { t.alive = false; t.downT = 150; t.obj.visible = false; t.ring2.visible = false; boom(_sg, 3, true); feed(`<b>${st.st.name}</b> lost a defence cannon`) }
+      if (t.hp <= 0) { t.alive = false; t.downT = 150; t.obj.visible = false; t.ring2.visible = false; boom(_sg, 3, true); feed(`<b>${st.st.name}</b> lost a defence cannon`); if (PLAYER && PLAYER.pos.distanceTo(_sg) < 4000) say('stn_gun_down') }
       return true;
     }
   }
@@ -112,7 +112,7 @@ function updRaids(dt) {
   const pk = spawnPack(st.st.pos.clone().add(V3(M.cos(a) * 2800, rnd(80, 300), M.sin(a) * 2800)), n, 'pir', 'raid', .55);
   for (const s of pk) { s.siege = st; s.provoked = true; s.tgt = siegeTarget(s); s.hp = s.hpMax = s.hpMax * 2.5; s.sh = s.shMax = s.shMax * 2.5 } // armoured raiders: the fight should last long enough to see the station's guns work
   GAME.raid = { st, ships: pk }; setObj();
-  banner('Station Under Attack', `Pirates are raiding ${st.st.name}. Defend it for a bounty`); sfx('alarm', .5); say('hostile', true);
+  banner('Station Under Attack', `Pirates are raiding ${st.st.name}. Defend it for a bounty`); sfx('alarm', .5); say('raid_start', true);
 }
 
 // ================= step =================
@@ -214,6 +214,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'D.E.N.I.S.E. is now a real costar: a new, more expressive voice, 149 rewritten lines with a calm-then-snap delivery, and useful calls first: enemies on your six, swarms, finish-him, what to shoot on shielded capital ships and pirate hubs, station raids and beam shots, tail-gun kills, auto-repair, hero ship ready, sky clear. New Co-Pilot Chatter setting: Quiet, Normal or Chatty',
   'Halo / Gears style health: no shield or hull bars. A crimson ring closes in as your hull goes (with a heartbeat pulse when it is low), a cold blue rim shows your shields are down, and both grow back: shields about 3 s after the last hit, the hull after 6 s clear',
   'Mission intros: Fleet Battle and your first flight open on a short film (your warship, the enemy, a fly-by, then the camera settles behind you) instead of dropping you straight into a dogfight. Tap to skip',
   'Tail gun is now a small ball gun port set into the belly, and every turret wears its ship\'s own paint',

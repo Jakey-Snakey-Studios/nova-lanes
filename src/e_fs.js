@@ -151,7 +151,7 @@ function updShell(c, dt) {
 function shellHit(c, at, by) {
   sparks(at, [.4, .85, 1.3], 7);
   if (c.shell) { const h = c.shell.material.uniforms.uH.value[c.hitI = (c.hitI + 1) % 6]; c.shell.worldToLocal(_ga.copy(at)); h.set(..._ga.normalize().toArray(), 1) }
-  if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12) }
+  if (by && by.player) { HUDS.shielded = 1.2; sfx('shield', .25, 1.4, at, .12); say('cap_shielded') }
 }
 function shellDown(c) { c.shellOn = false; c.shellK = 1; if (c.shell) for (const h of c.shell.material.uniforms.uH.value) h.set(0, 1, 0, 0); sfx('capboom', .6, 1.6, c.pos) }
 const _el1 = V3(), _el2 = V3(), _qel = new THREE.Quaternion();

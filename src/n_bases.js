@@ -55,7 +55,7 @@ function buildBase(b) {
 const genAlive = B => B.parts.some(p => p.kind === 'gen' && p.alive);
 function baseHit(pt, dmg, by, at) {
   const B = pt.base; if (!pt.alive || !B.alive) return;
-  if (pt.kind === 'core' && genAlive(B)) { sparks(at, [1, .4, .3], 8); if (by && by.player) HUDS.shielded = .8; return }
+  if (pt.kind === 'core' && genAlive(B)) { sparks(at, [1, .4, .3], 8); if (by && by.player) { HUDS.shielded = .8; say('cap_shielded') } return }
   if (!(by && by.player) && by) return;
   pt.hp -= dmg; sparks(at, [1, .7, .4], 6); if (by && by.player) { B.aware = true; HUDS.hitMark = .15 }
   if (pt.hp > 0) return;
@@ -72,7 +72,7 @@ function baseDestroyed(B) {
   const big = B.b.big, cash = (big ? 9000 : 3500) * CR;
   SAVE.cash += cash; gainXP(big ? 1500 : 600); repAdd({ pir: big ? -15 : -10, coal: big ? 12 : 8 }); save();
   if (SAVE.mission && SAVE.mission.kind === 'raid' && SAVE.mission.base === B.b.id) setTimeout(completeMission, 2500);
-  banner(`${B.b.name} Destroyed`, `+${fmt(cash)} credits · grab the loot`); say('cruiser_kill', true);
+  banner(`${B.b.name} Destroyed`, `+${fmt(cash)} credits · grab the loot`); say('base_kill', true);
   for (let i = 0; i < (big ? 4 : 2); i++) dropPod(B.b.pos, 'box', { name: 'Pirate Stash', items: rollBox(i ? 'pir' : 'cap', 6 + M.floor(M.random() * 4)) });
   dropPod(B.b.pos, 'mod', rollMod(big ? .6 : .35)); if (big) dropPod(B.b.pos, 'mod', rollMod(.5));
   if (big || M.random() < .5) { const r = rollWeapon(); r && dropPod(B.b.pos, 'wpn', r) }
@@ -92,7 +92,7 @@ function updBases(dt) {
     B.ring.rotation.z += dt * .1; B.shield.material.uniforms.t.value += dt; B.lamp.visible = (performance.now() / 600 | 0) % 2 === 0; if (B.b.pos.distanceToSquared(cam.position) < 4000 * 4000) for (const p of B.parts) if (p.kind === 'gen' && p.alive && p.obj && p.obj.userData.gen) animGen(p.obj.userData.gen, dt);
     if (!P || !P.alive) continue;
     const d = P.pos.distanceTo(B.b.pos);
-    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('hostile', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6); for (const s of pk) s.tgt = P }
+    if (!B.aware && d < 4200) { B.aware = true; banner(B.b.name, 'Pirate base · knock out the shield generators'); say('base_near', true); const pk = spawnPack(B.b.pos.clone().add(V3(0, B.R * 1.5, B.R * 2.5)), B.b.big ? 4 : 3, 'pir', 'base', .6); for (const s of pk) s.tgt = P }
     if (!B.aware || d > 6000) continue;
     // turrets
     for (const t of B.parts) {

@@ -47,3 +47,6 @@ Textures downsized for phones; the point-defence gun repainted in metal plating.
 - Station beam emplacements: "Railgun Turret" by Yudha Mfr — https://sketchfab.com/3d-models/1b079166156d406d87ee710bbc6a0233
 - Point-defence guns: "PDC-G1-A Turret \"Gnade\"" by LBruene — https://sketchfab.com/3d-models/0cfec21df3dc449cacfdae6ac2dbec90
 - Pirate hub: "Gangut space hub" by Comrade1280 — https://sketchfab.com/3d-models/db9e338f04ae402c82f8ebdf12b55f9e
+
+## Co-Pilot Voice
+- D.E.N.I.S.E.'s voice: Kokoro-82M text-to-speech, "af_heart" voice (Apache 2.0), https://github.com/hexgrad/kokoro, via kokoro-onnx. Lines are original.

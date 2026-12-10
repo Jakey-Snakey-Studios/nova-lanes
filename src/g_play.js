@@ -112,7 +112,7 @@ function updPlayer(dt) {
   if (t && P.misN > 0) { const tp = t.pos || t.wpos; _v1.copy(tp).sub(P.pos); const d = _v1.length(); if (d < 2100 && aimFwd(P, _v4).dot(_v1.divideScalar(d)) > M.cos(.36)) lockable = true }
   if (lockable) { const was = P.lockT; P.lockT = M.min(1.5, P.lockT + dt * 2.4); P.lockGr = .6; if (was < 1 && P.lockT >= 1) { say('lock'); sfx('click', .5) } } else if ((P.lockGr = (P.lockGr || 0) - dt) <= 0 || !t) P.lockT = 0;
   if (PRESS.has('mis')) {
-    if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0 } else sfx('click', .4);
+    if (P.misN > 0) { P.misN--; fireMissile(P, P.lockT >= 1 ? t : null); P.lockT = 0; if (!P.misN) setTimeout(() => say('mis_out'), 1500) } else sfx('click', .4);
   }
   if (PRESS.has('evade') && P.evadeCd <= 0) { P.evadeT = 1; P.evadeCd = 7; P.evadeDir = evadeSide = -evadeSide; P.boost = M.min(1, P.boost + .2); sfx('whoosh', .6, 1.3); for (const k of MISSILES) if (k.tgt === P) k.lost = true }
   if (PRESS.has('rep')) useRepair();
@@ -151,11 +151,11 @@ function useRepair(auto) {
   if (P.repCd > 0) { if (!auto) { sfx('click', .4); feed(`Repair recharging · ${M.ceil(P.repCd)}s`) } return }
   if (!auto && P.hp >= P.hpMax * .98 && P.sh >= P.shMax * .95) { sfx('click', .4); return }
   P.repCd = repCdMax(); P.repT = RPR_T; P.sh = P.shMax; P.shT = 0;
-  say('repair'); sfx('shield', .7, .7); banner(auto ? 'Auto Repair' : 'Emergency Repair', 'Shields restored · hull repairing');
+  say(auto ? 'repair_auto' : 'repair', !!auto); sfx('shield', .7, .7); banner(auto ? 'Auto Repair' : 'Emergency Repair', 'Shields restored · hull repairing');
   emit(P.pos, null, .5, P.r * 2.2, P.r * 3.5, [.4, 1.2, 1.8], .9);
 }
 function updRepair(P, dt) {
-  P.repCd = M.max(0, (P.repCd || 0) - dt);
+  const cd0 = P.repCd || 0; P.repCd = M.max(0, cd0 - dt); if (cd0 > 0 && P.repCd <= 0 && P.hp < P.hpMax * .6) say('repair_ready');
   if (P.repT > 0) { const k = M.min(dt, P.repT); P.repT -= dt; P.hp = M.min(P.hpMax, P.hp + P.hpMax * RPR_AMT * k / RPR_T); if (M.random() < dt * 14) sparks(_v1.set(rnd(-1, 1), rnd(-.5, .5), rnd(-1, 1)).multiplyScalar(P.r * .6).add(P.pos), [.5, 1.3, 2], 3) }
   if (P.repCd <= 0 && P.hp < P.hpMax * RPR_AUTO && !GAME.dock && !GAME.lane) useRepair(true);
 }

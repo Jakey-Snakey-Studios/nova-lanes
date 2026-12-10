@@ -53,7 +53,7 @@ function repHTML() {
 // In a fleet battle, kills and objectives earn Battle Points. At HERO_COST you can call in the
 // Vanguard, a hero gunship with double hull, heavier guns and more missiles, until it's destroyed.
 const HERO_COST = 1500, HERO_T = 'insurgent';
-function heroPts(n) { const B = GAME.battle; if (!B || B.won || (PLAYER && PLAYER.hero)) return; const was = (B.bp || 0) >= HERO_COST; B.bp = M.min(HERO_COST, (B.bp || 0) + n); if (!was && B.bp >= HERO_COST) { banner('Hero Ship Ready', IS_TOUCH ? 'Tap Hero to call in the Vanguard' : 'Press H to call in the Vanguard'); sfx('alert', .6) } }
+function heroPts(n) { const B = GAME.battle; if (!B || B.won || (PLAYER && PLAYER.hero)) return; const was = (B.bp || 0) >= HERO_COST; B.bp = M.min(HERO_COST, (B.bp || 0) + n); if (!was && B.bp >= HERO_COST) { banner('Hero Ship Ready', IS_TOUCH ? 'Tap Hero to call in the Vanguard' : 'Press H to call in the Vanguard'); sfx('alert', .6); say('hero_ready', true) } }
 function heroCall() {
   const B = GAME.battle; if (!B || B.won || !PLAYER || !PLAYER.alive || PLAYER.hero || (B.bp || 0) < HERO_COST || GAME.dock) return;
   B.bp = 0; const pos = PLAYER.pos.clone(), look = pos.clone().add(_v1.copy(FWD).applyQuaternion(PLAYER.q).multiplyScalar(1000)), spd = PLAYER.spd;
@@ -61,7 +61,7 @@ function heroCall() {
   PLAYER.hero = true; PLAYER.hpMax = PLAYER.hp = PLAYER.hpMax * 2.2; PLAYER.shMax = PLAYER.sh = PLAYER.shMax * 2; PLAYER.misN = PLAYER.misMax = PLAYER.misMax + 3;
   $('shipNm').textContent = 'Vanguard · Hero';
   shockwave(pos.clone().addScaledVector(_v1.copy(FWD).applyQuaternion(PLAYER.q), 60), .5, [.5, .9, 1.4]); addTrauma(.35); sfx('bigboom', .5, 1.3); sfx('boost', .6);
-  banner('Vanguard Inbound', 'Hero gunship online. Make it count.'); say('streak', true);
+  banner('Vanguard Inbound', 'Hero gunship online. Make it count.'); say('hero_call', true);
 }
 function heroHud() {
   const b = $('heroBtn'), B = GAME.battle; if (!b) return;

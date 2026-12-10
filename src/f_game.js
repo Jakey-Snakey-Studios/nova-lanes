@@ -113,6 +113,7 @@ function onKill(s) {
   save();
 }
 function onPartKill(pt) {
+  if (pt.kind !== 'shield' && pt.kind !== 'reactor') say('sub_kill');
   const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor' }[pt.kind];
   const pts = pt.kind === 'reactor' ? 2000 : pt.kind === 'shield' ? 600 : 300;
   if (B) { B.parts = (B.parts || 0) + 1; B.score += pts; heroPts(pts / 2) } gainXP(pts / 5);

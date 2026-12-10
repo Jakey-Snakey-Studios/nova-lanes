@@ -115,6 +115,7 @@ const _tw = V3(), _tf = V3(), _td = V3(), _tu = V3();
 function updTail(dt) {
   const P = PLAYER; if (!P || !P.alive || !P.tail || GAME.lane || GAME.dock || GAME.jump || P.cruise === 2 || GAME.mode === 'title') return;
   const T = P.tail; T.fireT = M.max(0, T.fireT - dt);
+  if (T.last && !T.last.alive) { if (performance.now() / 1000 - T.lastT < .7) say('tail_kill'); T.last = null }
   T.mg.getWorldPosition(_tw); fwdOf(P, _tf); _tu.set(0, 1, 0).applyQuaternion(P.q);
   if ((tailT -= dt) > 0) return;
   let best = null, bd = TAIL_R;
@@ -135,5 +136,5 @@ function updTail(dt) {
   const dir = _td.sub(_tw).normalize(); dir.x += rnd(-.02, .02); dir.y += rnd(-.02, .02); dir.z += rnd(-.02, .02); dir.normalize();
   const from = _v2.copy(_tw).addScaledVector(dir, P.w * .2);
   fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.6, 1.7, 2.6], 1.5); // bigger, brighter tracers so you can see it working
-  flash(from, [.6, 1.7, 2.6], 2.2); sfx('laser', .26, 1.6, null, .06); T.fireT = .35;
+  flash(from, [.6, 1.7, 2.6], 2.2); sfx('laser', .26, 1.6, null, .06); T.fireT = .35; T.last = best; T.lastT = performance.now() / 1000;
 }
