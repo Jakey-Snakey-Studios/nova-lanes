@@ -356,3 +356,9 @@ if (window.JSSDEV) JSSDEV.setup({
     { label: 'No Damage', toggle: { get: () => !!GAME.god, set: v => { GAME.god = !!v } } },
   ]
 });
+
+// ----- Jakey Snakey Control Kit (Dec 10): the touch buttons wear the Void Ace theme: cut-corner glass, cyan edge light, gold Missile -----
+// The kit only restyles: every button keeps its id, position, size, handlers and counters
+if (window.JSSCTL) JSSCTL.skin({ theme: 'void', buttons: {
+  '#bMis': { icon: 'missile', pri: 1 }, '#bBoost': { icon: 'turbo' }, '#bEvade': { icon: 'evade' }, '#bBrake': { icon: 'brake' },
+  '#bRep': { icon: 'repair' }, '#bCruise': { icon: 'cruise' } } });

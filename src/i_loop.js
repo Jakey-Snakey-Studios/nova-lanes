@@ -214,6 +214,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New touch controls from the studio Control Kit: cut-corner glass buttons with cyan edge light and proper icons, a gold Missile button, and a segmented flight stick',
   'D.E.N.I.S.E. is now a real costar: a new, more expressive voice, 149 rewritten lines with a calm-then-snap delivery, and useful calls first: enemies on your six, swarms, finish-him, what to shoot on shielded capital ships and pirate hubs, station raids and beam shots, tail-gun kills, auto-repair, hero ship ready, sky clear. New Co-Pilot Chatter setting: Quiet, Normal or Chatty',
   'Halo / Gears style health: no shield or hull bars. A crimson ring closes in as your hull goes (with a heartbeat pulse when it is low), a cold blue rim shows your shields are down, and both grow back: shields about 3 s after the last hit, the hull after 6 s clear',
   'Mission intros: Fleet Battle and your first flight open on a short film (your warship, the enemy, a fly-by, then the camera settles behind you) instead of dropping you straight into a dogfight. Tap to skip',
