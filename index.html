@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796901670">
+<meta name="build" content="1796911772">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -472,6 +472,7 @@ const CR = 10, PR = 30;
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -538,7 +539,7 @@ function toApp(cx, cy) { if (!ROT) return [cx, cy]; const [iw] = vpSize(); retur
 // ================= loaders =================
 const gltfL = new GLTFLoader(), texL = new THREE.TextureLoader();
 { const dr = new DRACOLoader(); dr.setDecoderPath('lib/draco/'); dr.setDecoderConfig({ type: 'wasm' }); gltfL.setDRACOLoader(dr) } // NASA models ship Draco-compressed
-async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); MODELS[k] = g.scene; return g.scene }
+async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = g.scene; return g.scene }
 const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
 async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', res, rej)) }
@@ -905,6 +906,32 @@ function stMats(kind) {
 }
 // a Quaternius turret (Turret Pack) repainted in the station livery: its "Light" parts take the white panels, "Dark" parts gunmetal
 function stTurret(name, S, scale) { const t = MODELS[name].clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? S.dark : S.tw }); t.scale.setScalar(scale); return t }
+// Sketchfab models (CC-BY, credited in CREDITS.md): cloned with their skeletons, turned so +Z is forward,
+// sized to `size` metres across the footprint and sat on y=0. Animations come along in userData.anims.
+function sfModel(k, size, ry = 0) {
+  const src = MODELS[k]; if (!src) return null;
+  const o = SkeletonUtils.clone(src), inner = new THREE.Group(), w = new THREE.Group(); inner.add(o); inner.rotation.y = ry; w.add(inner);
+  w.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(w); const sz = bb.getSize(V3()); inner.scale.setScalar(size / M.max(sz.x, sz.z));
+  w.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(w); const c = bb.getCenter(V3()); inner.position.set(-c.x, -bb.min.y, -c.z);
+  w.userData.anims = src.userData.anims || []; w.userData.root = o; return w;
+}
+// the PDC gun ships untextured (flat blue plastic): give it UVs and brushed gunmetal plating so it matches the station's metals
+function sfPdcMats() {
+  if (MAT.sfPdc) return MAT.sfPdc; const src = MODELS.sf_pdc; if (!src) return null;
+  src.traverse(o => { if (o.isMesh && !o.geometry.attributes.uv) { const n = o.geometry.attributes.position.count; o.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); boxUV(o.geometry, .45) } });
+  const tc = (k, r = 1) => { const t = TEX[k].clone(); t.repeat.set(r, r); t.needsUpdate = true; return t };
+  const body = new THREE.MeshStandardMaterial({ map: tc('pnl_c'), normalMap: tc('pnl_n'), roughnessMap: tc('pnl_r'), color: 0x8a9098, metalness: .7, roughness: .5, envMapIntensity: 1.3 });
+  const dark = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0x3a3f47, metalness: .8, roughness: .4, envMapIntensity: 1.4 });
+  const chrome = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0xc4c9d0, metalness: .95, roughness: .25, envMapIntensity: 1.6 });
+  return MAT.sfPdc = { metal_body: body, darkmetal: dark, metal: chrome };
+}
+function sfPdc(size) { const P = sfPdcMats(); const w = sfModel('sf_pdc', size, -M.PI / 2); if (!w) return null; w.traverse(o => { if (o.isMesh) o.material = P[o.material.name] || P.metal_body }); return w }
+// play a clip on a model made by sfModel: loop for idles, once for one-shots (a recoil)
+function sfPlay(w, name, once) {
+  const u = w.userData; if (!u.anims || !u.anims.length) return; u.mixer = u.mixer || new THREE.AnimationMixer(u.root);
+  const clip = u.anims.find(a => a.name === name); if (!clip) return; const a = u.mixer.clipAction(clip);
+  if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = false; a.reset() } a.play(); return a;
+}
 function stPiece(name, size, axis, model) { // a real kit model scaled to `size` metres, sitting on its base
   const src = (model || MODELS.hangar_kit).getObjectByName(name); if (!src) return new THREE.Group();
   const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
@@ -977,20 +1004,25 @@ function buildStation(st) {
   for (let z = L0 + 25; z <= L1 - 10; z += 40) OBST.push({ pos: st.pos.clone().add(V3(0, ST_PY, z)), r: 48, obj: g });
   // turrets: Quaternius Turret Pack guns in station paint, seated on the hull
   const tur = [], beams = [], hasT = !!MODELS.turret_Gun_9, at = f => L0 + (L1 - L0) * f;
-  const seat = (name, sc, x, z, dir) => { const p = onHull(x, z, dir); if (!p) return null; const t = stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
+  const seat = (name, sc, x, z, dir, mk) => { const p = onHull(x, z, dir); if (!p) return null; const t = (mk && mk()) || stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
   if (hasT) for (const [f, dir] of [[.18, 1], [.42, 1], [.66, -1], [.3, -1]]) { // giant twin-barrel cannons
-    const t = seat('turret_Gun_8', 24, 0, at(f), dir); if (!t) continue;
+    const t = seat('turret_Gun_8', 24, 0, at(f), dir, () => sfModel('sf_railgun', 62)); if (!t) continue; // a big animated railgun (recoils when it fires)
     const ring2 = new THREE.Object3D(); // (status marker hook; the gun itself shows when it's knocked out)
-    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
+    tur.push({ obj: t, muzY: t.userData.anims ? 14 : 40, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
   if (hasT) for (const [f, x, dir] of [[.1, 14, 1], [.55, -14, 1], [.8, 14, -1], [.48, -14, -1]]) { // rotary point defence
-    const t = seat('turret_Gun_9', 12, x, at(f), dir); if (t) tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
+    const t = seat('turret_Gun_9', 12, x, at(f), dir, () => sfPdc(16)); if (t) tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
   }
   if (hasT) for (const [f, dir] of [[.55, 1], [.12, -1]]) { // FreeSpace-style beam emitters
     const p = onHull(0, at(f), dir); if (!p) continue;
     const mg = new THREE.Group(); mg.position.copy(p); if (dir < 0) mg.rotation.x = M.PI; g.add(mg);
-    const obj = stTurret('turret_Long_1', S, 26); mg.add(obj);
-    const tip = V3(0, 1.25, 1.7), em = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 8), MAT.glowC); em.position.copy(tip); obj.add(em);
+    let obj = sfModel('sf_emplacement', 40), tip;
+    if (obj) { // the railgun emplacement: its barrel tip is the highest point of the gun head
+      sfPlay(obj, 'Take 001'); obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
+      obj.traverse(o => { if (!o.isMesh || !/Head/.test(o.name + (o.parent && o.parent.name))) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y > best) { best = v.y; tip.copy(v) } } });
+      if (best < -1e8) tip.set(0, 30, 0);
+    } else { obj = stTurret('turret_Long_1', S, 26); tip = V3(0, 1.25, 1.7) }
+    mg.add(obj); const em = glowSprite(0x7fe0ff, 6); em.position.copy(tip); obj.add(em);
     beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
   }
   const dock = st.pos.clone().add(V3(0, ST_PY, 470));
@@ -2918,20 +2950,18 @@ function buildBase(b) {
   const rust = MAT.hull, dk = MAT.hullDark, T = 26;
   if (!MAT.pirRed) { const tc = k => { const t = TEX[k].clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t }; MAT.pirRed = new THREE.MeshStandardMaterial({ map: tc('pnl_c'), normalMap: tc('pnl_n'), roughnessMap: tc('pnl_r'), color: 0x7c2a20, metalness: .3, roughness: .7, envMapIntensity: .9 }) }
   const red = MAT.pirRed, oct = (r1, r2, h, open) => new THREE.CylinderGeometry(r1, r2, h, 8, 1, !!open);
-  const rock = new THREE.Mesh(ROCK_GEOS[1], ROCK_MAT); rock.scale.set(R * .95, R * .8, R * .95); g.add(rock); // the asteroid the outpost is dug into
-  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
-  // salvaged station modules (NASA Gateway parts) jammed into the rock in rusty pirate paint
   const pirMat = new Map(), pirate = o => { o.traverse(m => { if (m.isMesh) { let pm = pirMat.get(m.material); if (!pm) { pm = m.material.clone(); pm.color = new THREE.Color(0x8a5242); pm.roughness = .85; pm.metalness = .35; pirMat.set(m.material, pm) } m.material = pm } }); return o };
-  const parts = MODELS.gateway ? ['iHAB', 'ERMXL', 'airlock', 'NG_HALO', 'Maxar_PPE'] : [], K = R / 7;
-  for (let i = 0; i < (big ? 5 : 3); i++) {
-    const src = MODELS.gateway && MODELS.gateway.getObjectByName(parts[i % parts.length]); if (!src) continue;
-    const m = pirate(src.clone(true)); m.position.set(0, 0, 0); m.scale.multiplyScalar(K);
-    const wrap = new THREE.Group(); wrap.add(m); const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(V3()); m.position.sub(c);
-    const a = i / (big ? 5 : 3) * TAU + .4; wrap.position.set(M.cos(a) * R * .7, rnd(-.2, .3) * R, M.sin(a) * R * .7); wrap.lookAt(wrap.position.clone().multiplyScalar(2)); wrap.rotateY(M.PI / 2); wrap.rotateX(rnd(-.4, .4)); g.add(wrap);
-    const lt = glowSprite(i % 2 ? 0xff4a3a : 0xffb060, R * .3); lt.position.copy(wrap.position).multiplyScalar(1.25); g.add(lt);
+  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
+  const hub = sfModel('sf_pirhub', R * 2.5);
+  if (hub) { // Gangut space hub (Sketchfab, CC-BY): a gritty ringed station the pirates have taken over. Its own metal textures, lifted a touch so it reads against space
+    if (!MAT.pirHub) MAT.pirHub = new Map();
+    hub.traverse(o => { if (o.isMesh) { let pm = MAT.pirHub.get(o.material); if (!pm) { pm = o.material.clone(); pm.color = new THREE.Color(0xd8c4b4).multiplyScalar(1.7); pm.metalness = M.min(pm.metalness, .7); pm.envMapIntensity = 1.6; MAT.pirHub.set(o.material, pm) } o.material = pm } });
+    hub.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(hub); hub.position.y = -(bb.max.y - bb.min.y) / 2; g.add(hub);
+    for (let i = 0; i < (big ? 8 : 5); i++) { const a = i / (big ? 8 : 5) * TAU, lt = glowSprite(i % 2 ? 0xff4a3a : 0xffb060, R * .22); lt.position.set(M.cos(a) * R * 1.2, rnd(-.1, .15) * R, M.sin(a) * R * 1.2); g.add(lt) } // nav lamps round the ring
+  } else { // fallback: the old asteroid outpost
+    const rock = new THREE.Mesh(ROCK_GEOS[1], ROCK_MAT); rock.scale.set(R * .95, R * .8, R * .95); g.add(rock);
   }
   B.ring = new THREE.Group(); g.add(B.ring);
-  for (const [x, z, h] of [[R * .2, 0, R * .9], [-R * .25, R * .15, R * .6]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, R * .55, z); g.add(c) }
   const lamp = glowSprite(0xff3a2a, R * .45); lamp.position.y = R * 1.45; g.add(lamp); B.lamp = lamp;
   // the core: a caged reactor glowing out of the rock face
   const eye = new THREE.Mesh(new THREE.SphereGeometry(R * .1, 20, 14), MAT.glowR); eye.position.set(0, -R * .1, R * .78); g.add(eye);
@@ -2944,7 +2974,7 @@ function buildBase(b) {
     const sg = shieldGenObj(); sg.scale.setScalar(.62); sg.position.y = -6; gg.add(sg); gg.userData.gen = sg; // the same kitbashed generator as the warships, pirate-mounted
     const pt = add('gen', off.clone().add(V3(0, 22, 0)), big ? 900 : 650, 22, 'Shield Generator', null); gg.position.copy(off); g.add(gg); pt.obj = gg;
   }
-  if (MODELS.turret_Gun_8) for (let i = 0; i < nT; i++) { const a = i / nT * TAU, t = MODELS.turret_Gun_8.clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? MAT.hullDark : MAT.hull }); t.scale.setScalar(big ? 19 : 16); /* pirate-built: the same twin guns as the stations, in bare rusty plating */ add('tur', V3(M.cos(a) * R * 1.3, R * .12, M.sin(a) * R * 1.3), big ? 520 : 400, 16, 'Defence Turret', t) }
+  if (MODELS.turret_Gun_8 || MODELS.sf_pdc) for (let i = 0; i < nT; i++) { const a = i / nT * TAU; let t = sfPdc(big ? 26 : 22); if (!t) { t = MODELS.turret_Gun_8.clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? MAT.hullDark : MAT.hull }); t.scale.setScalar(big ? 19 : 16) } /* pirate-built: the same twin guns as the stations, in bare rusty plating */ add('tur', V3(M.cos(a) * R * 1.3, R * .12, M.sin(a) * R * 1.3), big ? 520 : 400, 16, 'Defence Turret', t) }
   for (let i = 0; i < nH; i++) {
     const a = M.PI + i * .9 - (nH - 1) * .45, hg = new THREE.Group();
     { const src = MODELS.gateway && MODELS.gateway.getObjectByName('ERMXL'); if (src) { const m = pirate(src.clone(true)); m.position.set(0, 0, 0); m.scale.multiplyScalar(9); const bb = new THREE.Box3().setFromObject(m); m.position.sub(bb.getCenter(V3())); hg.add(m) } }
@@ -4478,6 +4508,7 @@ function buildHangar() {
     for (const [n, x, y, z, r] of [['cargo_A_stacked', 8, 0, 0, 0], ['cargo_B_stacked', 8, 0, 5.2, 0], ['cargo_A_stacked', 8, 5, 2.6, .05], ['cargo_B_stacked', 3, 0, 9, .1], ['cargo_A_stacked', 8, 0, 10.4, 0]]) prop(g, n, x, y, z, r, 5);
     prop(g, 'spacetruck', 0, .55, 2, .4, 7);
     for (const [n, x, z] of [['containers_A', -3, 8], ['containers_C', -5, 10], ['containers_B', 2, -5]]) prop(g, n, x, 0, z, 0, 7);
+    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const m = o.material, c = m.color, l = (c.r + c.g + c.b) / 3 * .5 + .12; c.setRGB(l * .93, l * .98, l * 1.06); m.metalness = .8; m.roughness = .42; m.envMapIntensity = 1.4; if (TEX.metal_n) { m.normalMap = TEX.metal_n; m.normalScale = new THREE.Vector2(.6, .6) } m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.299, .587, .114)));') }; m.customProgramCacheKey = () => 'gunmetal' } }); // gunmetal freight: the painted colours greyed out of the texture
     HOT.trade = { g, at: V3(24, 10, 26), cam: [V3(6, 7, 8), V3(24, 3, 28)] };
   }
   { // supply locker: a bank of lockers, supply shelves, ammo and med kits
@@ -4926,6 +4957,7 @@ function updEncounters(dt) {
 function updTurrets(dt) {
   if (!CUR) return;
   for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt) }
+  for (const st of CUR.stations) if (st.st.pos.distanceToSquared(cam.position) < 6000 * 6000) { for (const t of st.tur) { const mx = t.obj.userData.mixer; if (mx) mx.update(dt) } for (const pt of st.beams || []) { const mx = pt.obj.userData.mixer; if (mx) mx.update(dt) } } // Sketchfab gun animations
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
     if (t.stnGun && !t.alive) { // knocked out: smoke, then the crew gets it back online once the raid is over
@@ -4946,7 +4978,7 @@ function updTurrets(dt) {
     if (t.big) { const lp = t.obj.parent.worldToLocal(_v4.copy(best.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z); if (M.abs(M.atan2(M.sin(want - t.obj.rotation.y), M.cos(want - t.obj.rotation.y))) > .25) { t.cd = .1; continue } } // still slewing
     t.cd = rnd(...(t.rof || [.45, .8])); const V = t.big ? 1500 : t.heavy ? 1300 : 1100, tof = M.sqrt(bd) / V;
     _v1.copy(best.pos).addScaledVector(best.vel, tof).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(t.big ? 10 : 4)); // full lead, tight spread: station guns rarely miss
-    const from = _v3.copy(t.wpos); if (t.big) from.y += 40;
+    const from = _v3.copy(t.wpos); if (t.big) { from.y += t.muzY || 40; sfPlay(t.obj, 'Shooting', true) }
     _v2.copy(_v1).sub(from).normalize(); from.addScaledVector(_v2, t.big ? 50 : t.heavy ? 22 : 14);
     fireBolt(from, _v2, V, 0, t.dmg, null, t.big ? [1.4, .9, .35] : t.heavy ? [1, .85, .3] : [.35, 1, .55], t.big ? 4.2 : t.heavy ? 2.6 : 1.8); { const b = BOLTS[BOLTS.length - 1]; b.stn = 1; b.life = 2.6 }
     if (t.big) { flash(from, [1.4, .9, .35], 14); puff(from, [1, .6, .25], 20, .5, 10); sfx('cannon', .7, .55, t.wpos, .1) } else sfx('cannon', t.heavy ? .4 : .3, t.heavy ? .8 : 1.2, t.wpos, .12);
@@ -5060,6 +5092,7 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
     T.textContent = 'Loading sound…';
     RAW = await loadSfx(p => setP(.65 + p * .2)); denLoad();
@@ -5090,6 +5123,9 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',
+  'Pirate outposts are now the Gangut space hub, a gritty ringed station, with point-defence guns and shield generators around it',
+  'Hangar freight is gunmetal: the red-and-white crates and coloured blocks are gone',
   'Stations are now NASA\'s Lunar Gateway, a real, fully modelled station (public domain), scaled up with its solar wings, robotic arm and docking ports. Guns are mounted on the actual hull, freighters park alongside, and docking ends at the front port',
   'Pirate outposts are built from salvaged Gateway modules in rusty paint, jammed into an asteroid. The hand-built tubes, girders and tanks are gone',
   'Stations redesigned in a Starfield-style NASA-punk look: off-white painted panels with real panel detail, an octagonal core, sixteen hab modules round the ring joined by gunmetal collars, radiator fins, solar wings and freighters docked to the ring',

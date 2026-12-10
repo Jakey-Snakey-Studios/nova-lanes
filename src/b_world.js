@@ -168,6 +168,32 @@ function stMats(kind) {
 }
 // a Quaternius turret (Turret Pack) repainted in the station livery: its "Light" parts take the white panels, "Dark" parts gunmetal
 function stTurret(name, S, scale) { const t = MODELS[name].clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? S.dark : S.tw }); t.scale.setScalar(scale); return t }
+// Sketchfab models (CC-BY, credited in CREDITS.md): cloned with their skeletons, turned so +Z is forward,
+// sized to `size` metres across the footprint and sat on y=0. Animations come along in userData.anims.
+function sfModel(k, size, ry = 0) {
+  const src = MODELS[k]; if (!src) return null;
+  const o = SkeletonUtils.clone(src), inner = new THREE.Group(), w = new THREE.Group(); inner.add(o); inner.rotation.y = ry; w.add(inner);
+  w.updateMatrixWorld(true); let bb = new THREE.Box3().setFromObject(w); const sz = bb.getSize(V3()); inner.scale.setScalar(size / M.max(sz.x, sz.z));
+  w.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(w); const c = bb.getCenter(V3()); inner.position.set(-c.x, -bb.min.y, -c.z);
+  w.userData.anims = src.userData.anims || []; w.userData.root = o; return w;
+}
+// the PDC gun ships untextured (flat blue plastic): give it UVs and brushed gunmetal plating so it matches the station's metals
+function sfPdcMats() {
+  if (MAT.sfPdc) return MAT.sfPdc; const src = MODELS.sf_pdc; if (!src) return null;
+  src.traverse(o => { if (o.isMesh && !o.geometry.attributes.uv) { const n = o.geometry.attributes.position.count; o.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2)); boxUV(o.geometry, .45) } });
+  const tc = (k, r = 1) => { const t = TEX[k].clone(); t.repeat.set(r, r); t.needsUpdate = true; return t };
+  const body = new THREE.MeshStandardMaterial({ map: tc('pnl_c'), normalMap: tc('pnl_n'), roughnessMap: tc('pnl_r'), color: 0x8a9098, metalness: .7, roughness: .5, envMapIntensity: 1.3 });
+  const dark = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0x3a3f47, metalness: .8, roughness: .4, envMapIntensity: 1.4 });
+  const chrome = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0xc4c9d0, metalness: .95, roughness: .25, envMapIntensity: 1.6 });
+  return MAT.sfPdc = { metal_body: body, darkmetal: dark, metal: chrome };
+}
+function sfPdc(size) { const P = sfPdcMats(); const w = sfModel('sf_pdc', size, -M.PI / 2); if (!w) return null; w.traverse(o => { if (o.isMesh) o.material = P[o.material.name] || P.metal_body }); return w }
+// play a clip on a model made by sfModel: loop for idles, once for one-shots (a recoil)
+function sfPlay(w, name, once) {
+  const u = w.userData; if (!u.anims || !u.anims.length) return; u.mixer = u.mixer || new THREE.AnimationMixer(u.root);
+  const clip = u.anims.find(a => a.name === name); if (!clip) return; const a = u.mixer.clipAction(clip);
+  if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = false; a.reset() } a.play(); return a;
+}
 function stPiece(name, size, axis, model) { // a real kit model scaled to `size` metres, sitting on its base
   const src = (model || MODELS.hangar_kit).getObjectByName(name); if (!src) return new THREE.Group();
   const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
@@ -240,20 +266,25 @@ function buildStation(st) {
   for (let z = L0 + 25; z <= L1 - 10; z += 40) OBST.push({ pos: st.pos.clone().add(V3(0, ST_PY, z)), r: 48, obj: g });
   // turrets: Quaternius Turret Pack guns in station paint, seated on the hull
   const tur = [], beams = [], hasT = !!MODELS.turret_Gun_9, at = f => L0 + (L1 - L0) * f;
-  const seat = (name, sc, x, z, dir) => { const p = onHull(x, z, dir); if (!p) return null; const t = stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
+  const seat = (name, sc, x, z, dir, mk) => { const p = onHull(x, z, dir); if (!p) return null; const t = (mk && mk()) || stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
   if (hasT) for (const [f, dir] of [[.18, 1], [.42, 1], [.66, -1], [.3, -1]]) { // giant twin-barrel cannons
-    const t = seat('turret_Gun_8', 24, 0, at(f), dir); if (!t) continue;
+    const t = seat('turret_Gun_8', 24, 0, at(f), dir, () => sfModel('sf_railgun', 62)); if (!t) continue; // a big animated railgun (recoils when it fires)
     const ring2 = new THREE.Object3D(); // (status marker hook; the gun itself shows when it's knocked out)
-    tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
+    tur.push({ obj: t, muzY: t.userData.anims ? 14 : 40, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
   if (hasT) for (const [f, x, dir] of [[.1, 14, 1], [.55, -14, 1], [.8, 14, -1], [.48, -14, -1]]) { // rotary point defence
-    const t = seat('turret_Gun_9', 12, x, at(f), dir); if (t) tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
+    const t = seat('turret_Gun_9', 12, x, at(f), dir, () => sfPdc(16)); if (t) tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
   }
   if (hasT) for (const [f, dir] of [[.55, 1], [.12, -1]]) { // FreeSpace-style beam emitters
     const p = onHull(0, at(f), dir); if (!p) continue;
     const mg = new THREE.Group(); mg.position.copy(p); if (dir < 0) mg.rotation.x = M.PI; g.add(mg);
-    const obj = stTurret('turret_Long_1', S, 26); mg.add(obj);
-    const tip = V3(0, 1.25, 1.7), em = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 8), MAT.glowC); em.position.copy(tip); obj.add(em);
+    let obj = sfModel('sf_emplacement', 40), tip;
+    if (obj) { // the railgun emplacement: its barrel tip is the highest point of the gun head
+      sfPlay(obj, 'Take 001'); obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
+      obj.traverse(o => { if (!o.isMesh || !/Head/.test(o.name + (o.parent && o.parent.name))) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y > best) { best = v.y; tip.copy(v) } } });
+      if (best < -1e8) tip.set(0, 30, 0);
+    } else { obj = stTurret('turret_Long_1', S, 26); tip = V3(0, 1.25, 1.7) }
+    mg.add(obj); const em = glowSprite(0x7fe0ff, 6); em.position.copy(tip); obj.add(em);
     beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
   }
   const dock = st.pos.clone().add(V3(0, ST_PY, 470));

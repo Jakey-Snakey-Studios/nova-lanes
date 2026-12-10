@@ -75,6 +75,7 @@ function buildHangar() {
     for (const [n, x, y, z, r] of [['cargo_A_stacked', 8, 0, 0, 0], ['cargo_B_stacked', 8, 0, 5.2, 0], ['cargo_A_stacked', 8, 5, 2.6, .05], ['cargo_B_stacked', 3, 0, 9, .1], ['cargo_A_stacked', 8, 0, 10.4, 0]]) prop(g, n, x, y, z, r, 5);
     prop(g, 'spacetruck', 0, .55, 2, .4, 7);
     for (const [n, x, z] of [['containers_A', -3, 8], ['containers_C', -5, 10], ['containers_B', 2, -5]]) prop(g, n, x, 0, z, 0, 7);
+    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const m = o.material, c = m.color, l = (c.r + c.g + c.b) / 3 * .5 + .12; c.setRGB(l * .93, l * .98, l * 1.06); m.metalness = .8; m.roughness = .42; m.envMapIntensity = 1.4; if (TEX.metal_n) { m.normalMap = TEX.metal_n; m.normalScale = new THREE.Vector2(.6, .6) } m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.299, .587, .114)));') }; m.customProgramCacheKey = () => 'gunmetal' } }); // gunmetal freight: the painted colours greyed out of the texture
     HOT.trade = { g, at: V3(24, 10, 26), cam: [V3(6, 7, 8), V3(24, 3, 28)] };
   }
   { // supply locker: a bank of lockers, supply shelves, ammo and med kits

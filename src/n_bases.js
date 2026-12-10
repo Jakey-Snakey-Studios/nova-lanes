@@ -16,20 +16,18 @@ function buildBase(b) {
   const rust = MAT.hull, dk = MAT.hullDark, T = 26;
   if (!MAT.pirRed) { const tc = k => { const t = TEX[k].clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t }; MAT.pirRed = new THREE.MeshStandardMaterial({ map: tc('pnl_c'), normalMap: tc('pnl_n'), roughnessMap: tc('pnl_r'), color: 0x7c2a20, metalness: .3, roughness: .7, envMapIntensity: .9 }) }
   const red = MAT.pirRed, oct = (r1, r2, h, open) => new THREE.CylinderGeometry(r1, r2, h, 8, 1, !!open);
-  const rock = new THREE.Mesh(ROCK_GEOS[1], ROCK_MAT); rock.scale.set(R * .95, R * .8, R * .95); g.add(rock); // the asteroid the outpost is dug into
-  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
-  // salvaged station modules (NASA Gateway parts) jammed into the rock in rusty pirate paint
   const pirMat = new Map(), pirate = o => { o.traverse(m => { if (m.isMesh) { let pm = pirMat.get(m.material); if (!pm) { pm = m.material.clone(); pm.color = new THREE.Color(0x8a5242); pm.roughness = .85; pm.metalness = .35; pirMat.set(m.material, pm) } m.material = pm } }); return o };
-  const parts = MODELS.gateway ? ['iHAB', 'ERMXL', 'airlock', 'NG_HALO', 'Maxar_PPE'] : [], K = R / 7;
-  for (let i = 0; i < (big ? 5 : 3); i++) {
-    const src = MODELS.gateway && MODELS.gateway.getObjectByName(parts[i % parts.length]); if (!src) continue;
-    const m = pirate(src.clone(true)); m.position.set(0, 0, 0); m.scale.multiplyScalar(K);
-    const wrap = new THREE.Group(); wrap.add(m); const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(V3()); m.position.sub(c);
-    const a = i / (big ? 5 : 3) * TAU + .4; wrap.position.set(M.cos(a) * R * .7, rnd(-.2, .3) * R, M.sin(a) * R * .7); wrap.lookAt(wrap.position.clone().multiplyScalar(2)); wrap.rotateY(M.PI / 2); wrap.rotateX(rnd(-.4, .4)); g.add(wrap);
-    const lt = glowSprite(i % 2 ? 0xff4a3a : 0xffb060, R * .3); lt.position.copy(wrap.position).multiplyScalar(1.25); g.add(lt);
+  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
+  const hub = sfModel('sf_pirhub', R * 2.5);
+  if (hub) { // Gangut space hub (Sketchfab, CC-BY): a gritty ringed station the pirates have taken over. Its own metal textures, lifted a touch so it reads against space
+    if (!MAT.pirHub) MAT.pirHub = new Map();
+    hub.traverse(o => { if (o.isMesh) { let pm = MAT.pirHub.get(o.material); if (!pm) { pm = o.material.clone(); pm.color = new THREE.Color(0xd8c4b4).multiplyScalar(1.7); pm.metalness = M.min(pm.metalness, .7); pm.envMapIntensity = 1.6; MAT.pirHub.set(o.material, pm) } o.material = pm } });
+    hub.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(hub); hub.position.y = -(bb.max.y - bb.min.y) / 2; g.add(hub);
+    for (let i = 0; i < (big ? 8 : 5); i++) { const a = i / (big ? 8 : 5) * TAU, lt = glowSprite(i % 2 ? 0xff4a3a : 0xffb060, R * .22); lt.position.set(M.cos(a) * R * 1.2, rnd(-.1, .15) * R, M.sin(a) * R * 1.2); g.add(lt) } // nav lamps round the ring
+  } else { // fallback: the old asteroid outpost
+    const rock = new THREE.Mesh(ROCK_GEOS[1], ROCK_MAT); rock.scale.set(R * .95, R * .8, R * .95); g.add(rock);
   }
   B.ring = new THREE.Group(); g.add(B.ring);
-  for (const [x, z, h] of [[R * .2, 0, R * .9], [-R * .25, R * .15, R * .6]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, R * .55, z); g.add(c) }
   const lamp = glowSprite(0xff3a2a, R * .45); lamp.position.y = R * 1.45; g.add(lamp); B.lamp = lamp;
   // the core: a caged reactor glowing out of the rock face
   const eye = new THREE.Mesh(new THREE.SphereGeometry(R * .1, 20, 14), MAT.glowR); eye.position.set(0, -R * .1, R * .78); g.add(eye);
@@ -42,7 +40,7 @@ function buildBase(b) {
     const sg = shieldGenObj(); sg.scale.setScalar(.62); sg.position.y = -6; gg.add(sg); gg.userData.gen = sg; // the same kitbashed generator as the warships, pirate-mounted
     const pt = add('gen', off.clone().add(V3(0, 22, 0)), big ? 900 : 650, 22, 'Shield Generator', null); gg.position.copy(off); g.add(gg); pt.obj = gg;
   }
-  if (MODELS.turret_Gun_8) for (let i = 0; i < nT; i++) { const a = i / nT * TAU, t = MODELS.turret_Gun_8.clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? MAT.hullDark : MAT.hull }); t.scale.setScalar(big ? 19 : 16); /* pirate-built: the same twin guns as the stations, in bare rusty plating */ add('tur', V3(M.cos(a) * R * 1.3, R * .12, M.sin(a) * R * 1.3), big ? 520 : 400, 16, 'Defence Turret', t) }
+  if (MODELS.turret_Gun_8 || MODELS.sf_pdc) for (let i = 0; i < nT; i++) { const a = i / nT * TAU; let t = sfPdc(big ? 26 : 22); if (!t) { t = MODELS.turret_Gun_8.clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? MAT.hullDark : MAT.hull }); t.scale.setScalar(big ? 19 : 16) } /* pirate-built: the same twin guns as the stations, in bare rusty plating */ add('tur', V3(M.cos(a) * R * 1.3, R * .12, M.sin(a) * R * 1.3), big ? 520 : 400, 16, 'Defence Turret', t) }
   for (let i = 0; i < nH; i++) {
     const a = M.PI + i * .9 - (nH - 1) * .45, hg = new THREE.Group();
     { const src = MODELS.gateway && MODELS.gateway.getObjectByName('ERMXL'); if (src) { const m = pirate(src.clone(true)); m.position.set(0, 0, 0); m.scale.multiplyScalar(9); const bb = new THREE.Box3().setFromObject(m); m.position.sub(bb.getCenter(V3())); hg.add(m) } }

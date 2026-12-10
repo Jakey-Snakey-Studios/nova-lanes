@@ -45,6 +45,7 @@ function updEncounters(dt) {
 function updTurrets(dt) {
   if (!CUR) return;
   for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt) }
+  for (const st of CUR.stations) if (st.st.pos.distanceToSquared(cam.position) < 6000 * 6000) { for (const t of st.tur) { const mx = t.obj.userData.mixer; if (mx) mx.update(dt) } for (const pt of st.beams || []) { const mx = pt.obj.userData.mixer; if (mx) mx.update(dt) } } // Sketchfab gun animations
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
     if (t.stnGun && !t.alive) { // knocked out: smoke, then the crew gets it back online once the raid is over
@@ -65,7 +66,7 @@ function updTurrets(dt) {
     if (t.big) { const lp = t.obj.parent.worldToLocal(_v4.copy(best.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z); if (M.abs(M.atan2(M.sin(want - t.obj.rotation.y), M.cos(want - t.obj.rotation.y))) > .25) { t.cd = .1; continue } } // still slewing
     t.cd = rnd(...(t.rof || [.45, .8])); const V = t.big ? 1500 : t.heavy ? 1300 : 1100, tof = M.sqrt(bd) / V;
     _v1.copy(best.pos).addScaledVector(best.vel, tof).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(t.big ? 10 : 4)); // full lead, tight spread: station guns rarely miss
-    const from = _v3.copy(t.wpos); if (t.big) from.y += 40;
+    const from = _v3.copy(t.wpos); if (t.big) { from.y += t.muzY || 40; sfPlay(t.obj, 'Shooting', true) }
     _v2.copy(_v1).sub(from).normalize(); from.addScaledVector(_v2, t.big ? 50 : t.heavy ? 22 : 14);
     fireBolt(from, _v2, V, 0, t.dmg, null, t.big ? [1.4, .9, .35] : t.heavy ? [1, .85, .3] : [.35, 1, .55], t.big ? 4.2 : t.heavy ? 2.6 : 1.8); { const b = BOLTS[BOLTS.length - 1]; b.stn = 1; b.life = 2.6 }
     if (t.big) { flash(from, [1.4, .9, .35], 14); puff(from, [1, .6, .25], 20, .5, 10); sfx('cannon', .7, .55, t.wpos, .1) } else sfx('cannon', t.heavy ? .4 : .3, t.heavy ? .8 : 1.2, t.wpos, .12);
@@ -179,6 +180,7 @@ async function boot() {
     const mods = ['Striker', 'Bob', 'Dispatcher', 'Challenger', 'Spitfire', 'Executioner', 'Omen', 'Pancake', 'Zenith', 'Insurgent', 'Imperial', 'Reaper', 'Northstar', 'Delta', 'Lancer', 'Wraith', 'Corsair'].map(k => 'ship_' + k).concat(['turret_Laser_Quad', 'turret_Laser_Doble', 'turret_Gun_8', 'turret_Gun_9', 'turret_Long_1', 'hangar_kit', 'hangar_props']);
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
+    await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
     T.textContent = 'Loading sound…';
     RAW = await loadSfx(p => setP(.65 + p * .2)); denLoad();
@@ -209,6 +211,9 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',
+  'Pirate outposts are now the Gangut space hub, a gritty ringed station, with point-defence guns and shield generators around it',
+  'Hangar freight is gunmetal: the red-and-white crates and coloured blocks are gone',
   'Stations are now NASA\'s Lunar Gateway, a real, fully modelled station (public domain), scaled up with its solar wings, robotic arm and docking ports. Guns are mounted on the actual hull, freighters park alongside, and docking ends at the front port',
   'Pirate outposts are built from salvaged Gateway modules in rusty paint, jammed into an asteroid. The hand-built tubes, girders and tanks are gone',
   'Stations redesigned in a Starfield-style NASA-punk look: off-white painted panels with real panel detail, an octagonal core, sixteen hab modules round the ring joined by gunmetal collars, radiator fins, solar wings and freighters docked to the ring',
