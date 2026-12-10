@@ -77,14 +77,14 @@ function shatterRock(rk, o, by, at) {
   // loot: chunks carry the rest, so the first crack pays a little and the pieces pay the rest
   const tbl = ORE[rk.field] || ['iron'];
   const n = rk.chunk ? (M.random() < (rk.rich ? 1 : .55) ? 1 + (rk.rich && M.random() < .5 ? 1 : 0) : 0) : M.max(1, M.round(rk.s / 40)) + (rk.rich ? 1 : 0);
-  for (let i = 0; i < n; i++) { const k = rk.rich && M.random() < .6 ? tbl[tbl.length - 1] : pick(tbl); dropPod(rk.p, 'com', { k, q: 1 + M.floor(M.random() * (rk.rich ? 3 : 2)) }) }
+  for (let i = 0; i < n; i++) { const k = rk.rich && M.random() < .6 ? tbl[tbl.length - 1] : pick(tbl); dropPod(rk.p, 'com', { k, q: M.round((1 + M.floor(M.random() * (rk.rich ? 3 : 2))) * (1 + perk('pro') * .25)) }) }
   if (rk.rich && !rk.chunk && M.random() < .12) dropPod(rk.p, 'mod', rollMod(.1));
   if (rk === GAME.tgt) GAME.tgt = null;
   // combo: keep breaking rocks for a bonus
   if (by && by.player) {
-    rockCombo++; rockComboT = 3; const bonus = rockCombo >= 3 ? M.min(60, rockCombo * 4) : 0; rockComboCash += bonus; SAVE.cash += bonus;
+    rockCombo++; rockComboT = 3; const bonus = (rockCombo >= 3 ? M.min(60, rockCombo * 4) : 0) * CR; rockComboCash += bonus; SAVE.cash += bonus;
     if (rockCombo >= 3) feed(`<b>Rock Breaker x${rockCombo}</b> +${bonus} cr`);
-    gainXP(rk.vol ? 25 : rk.chunk ? 5 : rk.rich ? 25 : 12);
+    if ((GAME.mineXP || 0) < 120) { const x = rk.chunk ? 0 : rk.vol || rk.rich ? 6 : 3; GAME.mineXP = (GAME.mineXP || 0) + x; gainXP(x) } // mining is a trickle of XP, and it runs dry after a while in each system
     if (!rk.vol && (rockCombo === 1 || rockCombo % 6 === 0) && !rk.chunk) say('mine');
   }
   if (rk.vol) volatileBlast(rk, by);

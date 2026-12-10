@@ -61,6 +61,7 @@ const COM = {
 };
 // loot is light: a wreck crate weighs about a tonne, so you can loot for a long time before the hold fills (ore and trade goods stay at their full weight)
 for (const k in COM) if (!['Ore', 'Trade'].includes(COM[k].cat)) COM[k].w = M.max(.02, M.round(COM[k].w * 20) / 100);
+for (const k in COM) COM[k].p *= CR; // inflated prices: a junk bolt bag is 60 cr, an Alien Idol 14,000
 const CATS = ['Junk', 'Salvage', 'Tech', 'Ore', 'Trade', 'Contraband', 'Relic'];
 const RCOL = ['#d8dee6', '#6fe08a', '#47a8ff', '#ffbf3c'];
 // loot tables: what each kind of wreck tends to carry
@@ -70,7 +71,7 @@ const LOOT_T = {
   cap: [['alloy', 6], ['parts', 5], ['plas', 4], ['nav', 3], ['shgen', 3], ['cell', 4], ['optic', 3], ['data', 4], ['chip', 3], ['core', 2], ['blk', 2], ['arms', 3], ['badge', 1], ['medal', 1], ['idol', .4], ['map', .4], ['gem', .4]],
   cache: [['scrap', 5], ['bolts', 4], ['toy', 3], ['helm', 3], ['pad', 3], ['mug', 2], ['wire', 4], ['board', 4], ['cool', 3], ['gyro', 3], ['thr', 3], ['cell', 2], ['holo', 2], ['nav', 2], ['blk', 2], ['lux', 2], ['med', 2], ['food', 2], ['spice', 1.5], ['badge', .7], ['idol', .3], ['map', .3], ['gem', .3]],
 };
-function rollTbl(t) { const T = LOOT_T[t] || LOOT_T.pir; let s = 0; for (const [, w] of T) s += w; let r = M.random() * s; for (const [k, w] of T) { r -= w; if (r <= 0) return k } return T[0][0] }
+function rollTbl(t) { const T = (LOOT_T[t] || LOOT_T.pir).map(([k, w]) => [k, COM[k].r >= 2 ? w * (1 + perk('luk') * .5) : w]); let s = 0; for (const [, w] of T) s += w; let r = M.random() * s; for (const [k, w] of T) { r -= w; if (r <= 0) return k } return T[0][0] }
 function rollBox(t, n) { const o = {}; for (let i = 0; i < n; i++) { const k = rollTbl(t), q = COM[k].r >= 2 ? 1 : 1 + M.floor(M.random() * (COM[k].w <= .2 ? 4 : 2)); o[k] = (o[k] || 0) + q } return Object.entries(o) }
 
 // what each station pays (multiplier) and sells cheap: trade runs between systems pay off
@@ -89,7 +90,7 @@ if (!SAVE.cargo) SAVE.cargo = {}; if (!SAVE.mods) SAVE.mods = {};
 const modPct = k => SAVE.mods[k] ? SAVE.mods[k].pct / 100 : 0;
 for (const k in SAVE.cargo) if (!COM[k]) delete SAVE.cargo[k];
 const cargoUsed = () => M.round(Object.entries(SAVE.cargo).reduce((a, [k, q]) => a + q * (COM[k] ? COM[k].w : 1), 0) * 100) / 100; // tonnes
-const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0); // tonnes: a big hold, and each Cargo Hold level adds 80 t
+const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0) + 40 * perk('bak'); // tonnes: a big hold, and each Cargo Hold level adds 80 t
 const fmtT = t => (t < 10 ? M.round(t * 100) / 100 : M.round(t * 10) / 10).toLocaleString() + ' t';
 // add as much of an item as fits; returns how many went in
 function addCargo(k, q) { const room = cargoCap() - cargoUsed(), n = M.max(0, M.min(q, M.floor((room + 1e-6) / COM[k].w))); if (n > 0) SAVE.cargo[k] = (SAVE.cargo[k] || 0) + n; return n }
@@ -101,6 +102,7 @@ const podMat = new THREE.MeshStandardMaterial({ color: 0x8a96a8, metalness: .8, 
 const bandMats = {};
 function bandMat(c) { const k = c.join(); return bandMats[k] || (bandMats[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]).multiplyScalar(2), toneMapped: false })) }
 function dropPod(p, kind, data) {
+  if (kind === 'cash' && !data.scaled) { data.v *= CR; data.scaled = 1 }
   if (PODS.length > 60) { const i = PODS.findIndex(o => !o.cache); if (i >= 0) { scene.remove(PODS[i].m); PODS.splice(i, 1) } }
   const c = kind === 'wpn' ? [1.6, .9, .2] : kind === 'mod' ? RAR[data.tier].v : kind === 'cash' ? [1, .85, .25] : kind === 'box' ? (data.items.some(([k]) => COM[k].r >= 2) ? [.5, .7, 1.6] : [.5, 1.2, .9]) : COM[data.k].c;
   const g = new THREE.Group(); const body = new THREE.Mesh(podGeo, podMat); g.add(body);
@@ -113,7 +115,7 @@ function dropPod(p, kind, data) {
 function lootFor(s) {
   const fac = s.fac === 'dom' ? 'dom' : 'pir';
   if (M.random() < .55) dropPod(s.pos, 'cash', { v: M.round(rnd(60, 160) / 10) * 10 });
-  dropPod(s.pos, 'box', { name: `${s.def.name} Wreck`, items: rollBox(fac, (fac === 'dom' ? 4 : 3) + M.floor(M.random() * 3)) }); // a wreck: a crate of mixed salvage
+  dropPod(s.pos, 'box', { name: `${s.def.name} Wreck`, items: rollBox(fac, (fac === 'dom' ? 4 : 3) + M.floor(M.random() * 3) + perk('scr')) }); // a wreck: a crate of mixed salvage
   if (M.random() < (fac === 'dom' ? .14 : .09)) dropPod(s.pos, 'mod', rollMod(0));
 }
 function rollMod(boost) {
@@ -160,7 +162,7 @@ function updPods(dt) {
 }
 function collect(o) {
   sfx('pickup', .5, rnd(.95, 1.08));
-  if (o.kind === 'cash') { SAVE.cash += o.data.v; feed(`<b>+${o.data.v} cr</b> Credit chip`) }
+  if (o.kind === 'cash') { SAVE.cash += o.data.v; feed(`<b>+${fmt(o.data.v)} cr</b> Credit chip`) }
   else if (o.kind === 'com') { const q = addCargo(o.data.k, o.data.q); if (q > 0) feed(`<b>+${q}</b> <span style="color:${RCOL[COM[o.data.k].r]}">${COM[o.data.k].n}</span>`); if (q < o.data.q) { o.data.q -= q; save(); return false } }
   else if (o.kind === 'box') { // a wreck crate: take everything that fits, leave the rest floating
     const got = [], left = [];
@@ -173,7 +175,7 @@ function collect(o) {
   else if (o.kind === 'mod') {
     const m = o.data, cur = SAVE.mods[m.k];
     if (!cur || m.pct > cur.pct) { SAVE.mods[m.k] = m; banner(`${m.name}`, `Equipped: +${m.pct}% ${MOD_TXT[m.k]}`); sfx('alert', .55); say('mod'); applyMods() }
-    else { const v = 150 * (m.tier + 1); SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${m.name}`) }
+    else { const v = 150 * (m.tier + 1) * CR; SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${m.name}`) }
   }
   save(); return true;
 }

@@ -1,3 +1,5 @@
+// economy: everything you earn is 10x bigger (it should feel like a fortune), and what you buy is 30x bigger, so gear costs three times more work than before
+const CR = 10, PR = 30;
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';

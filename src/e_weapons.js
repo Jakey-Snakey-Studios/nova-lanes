@@ -20,7 +20,8 @@ const WPN = {
   mines: { s: 'util', n: 'Mine Layer', d: 'Drops a proximity mine when someone sits on your tail.', p: 11000 },
   flares: { s: 'util', n: 'Countermeasures', d: 'Missiles fired at you often chase a flare instead.', p: 7000 },
 };
-const MK = ['Mk I', 'Mk II', 'Mk III'], MK_MUL = [1, 1.3, 1.65];
+for (const k in WPN) if (WPN[k].p) WPN[k].p *= PR;
+const MK = ['Mk I', 'Mk II', 'Mk III'], MK_MUL = [1, 1.3, 1.65], MK_RANK = [1, 3, 6]; // Mk II needs Rank 3, Mk III needs Rank 6
 const mkCost = (k, l) => M.round((WPN[k].p || 5000) * [.6, 1.1][l - 1] / 100) * 100; // price to go from Mk l to Mk l+1
 function WS() {
   if (!SAVE.wpn) SAVE.wpn = { own: { pulse: 1, homing: 1 }, fit: { gun: 'pulse', mis: 'homing' } };
@@ -84,7 +85,7 @@ function rollWeapon() {
 }
 function collectWeapon(d) {
   const w = WS(), cur = w.own[d.k] || 0;
-  if (cur >= 3) { const v = 1500; SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${WPN[d.k].n}`); return }
+  if (cur >= 3) { const v = 1500 * CR; SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${WPN[d.k].n}`); return }
   w.own[d.k] = cur + 1; save();
   banner(`${WPN[d.k].n} ${MK[cur]}`, cur ? 'Weapon upgraded. Fit it in the Workshop.' : `New weapon! Fit it in the Workshop (${SLOT_N[WPN[d.k].s]}).`); sfx('alert', .6); say('mod');
 }

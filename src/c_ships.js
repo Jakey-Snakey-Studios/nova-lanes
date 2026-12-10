@@ -19,6 +19,7 @@ const SHIPS = {
   insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'A flying fortress with heavy guns.' },
   lancer: { name: 'Lancer', cls: 'Strike Fighter', model: 'Lancer', own: 1, len: 18, spd: 134, trn: 1.85, sh: 280, hp: 280, dmg: 19, rof: .1, mis: 4, price: 58000, blurb: 'Long white strike ship with twin prong cannons. The best fighter money can buy.' },
 };
+for (const k in SHIPS) SHIPS[k].price *= PR; // ships cost real money
 const SHIP_ORDER = ['striker', 'bob', 'corsair', 'dispatcher', 'challenger', 'delta', 'spitfire', 'reaper', 'executioner', 'omen', 'pancake', 'wraith', 'zenith', 'northstar', 'insurgent', 'lancer'];
 // AI factions
 const FAC = {
@@ -148,7 +149,7 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   // run the tank dry and the booster locks until it has refilled a third AND you've let go: no stuttering on/off while the button is held
   if (s.boost <= .005) s.boostLock = true;
   if (s.boostLock && s.boost >= .33 && !boost) s.boostLock = false;
-  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
+  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28 / (s.player ? 1 + perk('brn') * .15 : 1)) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : 1.1) : 1.4)));
   const fw = fwdOf(s, _v3);
@@ -237,7 +238,7 @@ function updBolts(dt) {
 }
 
 function shoot(s, aimAt) {
-  const d = s.def, dm = s.player ? d.dmg * (1 + SAVE.upg.gun * .15 + modPct('gun')) : d.dmg * (s.fac === 'dom' ? .75 : .6) * DIFF().dmg;
+  const d = s.def, dm = s.player ? d.dmg * (1 + SAVE.upg.gun * .15 + modPct('gun') + perk('gun') * .06) : d.dmg * (s.fac === 'dom' ? .75 : .6) * DIFF().dmg;
   const g = s.guns[s.gunSide = 1 - s.gunSide];
   const p = _v1.copy(g).applyQuaternion(s.q).add(s.pos);
   const dir = _v2;

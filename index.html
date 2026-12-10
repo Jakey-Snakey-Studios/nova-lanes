@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796860143">
+<meta name="build" content="1796861454">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -339,6 +339,10 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .short .itN{font-size:12.5px}.short .itN small{font-size:11px}.short .itB .btn.sm{min-height:28px;font-size:11px;padding:2px 11px}.short .chip{font-size:11.5px;min-height:26px;padding:3px 9px}
 #bsB .lock{background:#ff5a4a!important;opacity:.8}
 #hgPause{pointer-events:auto;flex-shrink:0;margin-left:4px;width:42px;height:42px}
+.purse{grid-column:1/-1;font-size:12.5px;color:var(--mut)}.short .purse{font-size:11px}
+.perkHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.perkHead span{color:var(--mut);font-size:13px}.perks{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.perks .up p{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
+.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{flex-shrink:0}.short .tabs button{padding:7px 9px 6px;font-size:12.5px}
+.short .perks .up p{display:block!important;font-size:11px;line-height:1.25;margin:1px 0 4px}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -409,7 +413,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
-  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Supplies</button><button data-t="rep">Standing</button></div>
+  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Supplies</button><button data-t="perk">Perks</button><button data-t="rep">Standing</button></div>
   <div class="cbody" id="stBody"></div>
   <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
@@ -435,6 +439,8 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 <div id="load"><div class="sub">Loading Sector</div><h1>Void Ace</h1><div id="ldBar"><i></i></div><div id="ldT">Warming up the engines…</div></div>
 </div>
 <script type="module">
+// economy: everything you earn is 10x bigger (it should feel like a fortune), and what you buy is 30x bigger, so gear costs three times more work than before
+const CR = 10, PR = 30;
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -1056,6 +1062,7 @@ const SHIPS = {
   insurgent: { name: 'Insurgent', cls: 'Heavy Gunship', model: 'Insurgent', tex: 'insurgent_blue', len: 18, spd: 102, trn: 1.45, sh: 320, hp: 360, dmg: 18, rof: .11, mis: 4, price: 49000, blurb: 'A flying fortress with heavy guns.' },
   lancer: { name: 'Lancer', cls: 'Strike Fighter', model: 'Lancer', own: 1, len: 18, spd: 134, trn: 1.85, sh: 280, hp: 280, dmg: 19, rof: .1, mis: 4, price: 58000, blurb: 'Long white strike ship with twin prong cannons. The best fighter money can buy.' },
 };
+for (const k in SHIPS) SHIPS[k].price *= PR; // ships cost real money
 const SHIP_ORDER = ['striker', 'bob', 'corsair', 'dispatcher', 'challenger', 'delta', 'spitfire', 'reaper', 'executioner', 'omen', 'pancake', 'wraith', 'zenith', 'northstar', 'insurgent', 'lancer'];
 // AI factions
 const FAC = {
@@ -1185,7 +1192,7 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   // run the tank dry and the booster locks until it has refilled a third AND you've let go: no stuttering on/off while the button is held
   if (s.boost <= .005) s.boostLock = true;
   if (s.boostLock && s.boost >= .33 && !boost) s.boostLock = false;
-  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
+  if (boost && !s.boostLock) { want = top * 1.7; s.boosting = true; s.boost = M.max(0, s.boost - dt * .28 / (s.player ? 1 + perk('brn') * .15 : 1)) } else s.boost = M.min(1, s.boost + dt * (s.boostLock ? .16 : .14));
   if (s.cruise > 0) want = s.cruiseSpd;
   s.spd += (want - s.spd) * (1 - M.exp(-dt * (want > s.spd ? (s.cruise > 0 ? .9 : 1.1) : 1.4)));
   const fw = fwdOf(s, _v3);
@@ -1274,7 +1281,7 @@ function updBolts(dt) {
 }
 
 function shoot(s, aimAt) {
-  const d = s.def, dm = s.player ? d.dmg * (1 + SAVE.upg.gun * .15 + modPct('gun')) : d.dmg * (s.fac === 'dom' ? .75 : .6) * DIFF().dmg;
+  const d = s.def, dm = s.player ? d.dmg * (1 + SAVE.upg.gun * .15 + modPct('gun') + perk('gun') * .06) : d.dmg * (s.fac === 'dom' ? .75 : .6) * DIFF().dmg;
   const g = s.guns[s.gunSide = 1 - s.gunSide];
   const p = _v1.copy(g).applyQuaternion(s.q).add(s.pos);
   const dir = _v2;
@@ -2184,6 +2191,7 @@ const COM = {
 };
 // loot is light: a wreck crate weighs about a tonne, so you can loot for a long time before the hold fills (ore and trade goods stay at their full weight)
 for (const k in COM) if (!['Ore', 'Trade'].includes(COM[k].cat)) COM[k].w = M.max(.02, M.round(COM[k].w * 20) / 100);
+for (const k in COM) COM[k].p *= CR; // inflated prices: a junk bolt bag is 60 cr, an Alien Idol 14,000
 const CATS = ['Junk', 'Salvage', 'Tech', 'Ore', 'Trade', 'Contraband', 'Relic'];
 const RCOL = ['#d8dee6', '#6fe08a', '#47a8ff', '#ffbf3c'];
 // loot tables: what each kind of wreck tends to carry
@@ -2193,7 +2201,7 @@ const LOOT_T = {
   cap: [['alloy', 6], ['parts', 5], ['plas', 4], ['nav', 3], ['shgen', 3], ['cell', 4], ['optic', 3], ['data', 4], ['chip', 3], ['core', 2], ['blk', 2], ['arms', 3], ['badge', 1], ['medal', 1], ['idol', .4], ['map', .4], ['gem', .4]],
   cache: [['scrap', 5], ['bolts', 4], ['toy', 3], ['helm', 3], ['pad', 3], ['mug', 2], ['wire', 4], ['board', 4], ['cool', 3], ['gyro', 3], ['thr', 3], ['cell', 2], ['holo', 2], ['nav', 2], ['blk', 2], ['lux', 2], ['med', 2], ['food', 2], ['spice', 1.5], ['badge', .7], ['idol', .3], ['map', .3], ['gem', .3]],
 };
-function rollTbl(t) { const T = LOOT_T[t] || LOOT_T.pir; let s = 0; for (const [, w] of T) s += w; let r = M.random() * s; for (const [k, w] of T) { r -= w; if (r <= 0) return k } return T[0][0] }
+function rollTbl(t) { const T = (LOOT_T[t] || LOOT_T.pir).map(([k, w]) => [k, COM[k].r >= 2 ? w * (1 + perk('luk') * .5) : w]); let s = 0; for (const [, w] of T) s += w; let r = M.random() * s; for (const [k, w] of T) { r -= w; if (r <= 0) return k } return T[0][0] }
 function rollBox(t, n) { const o = {}; for (let i = 0; i < n; i++) { const k = rollTbl(t), q = COM[k].r >= 2 ? 1 : 1 + M.floor(M.random() * (COM[k].w <= .2 ? 4 : 2)); o[k] = (o[k] || 0) + q } return Object.entries(o) }
 
 // what each station pays (multiplier) and sells cheap: trade runs between systems pay off
@@ -2212,7 +2220,7 @@ if (!SAVE.cargo) SAVE.cargo = {}; if (!SAVE.mods) SAVE.mods = {};
 const modPct = k => SAVE.mods[k] ? SAVE.mods[k].pct / 100 : 0;
 for (const k in SAVE.cargo) if (!COM[k]) delete SAVE.cargo[k];
 const cargoUsed = () => M.round(Object.entries(SAVE.cargo).reduce((a, [k, q]) => a + q * (COM[k] ? COM[k].w : 1), 0) * 100) / 100; // tonnes
-const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0); // tonnes: a big hold, and each Cargo Hold level adds 80 t
+const cargoCap = () => (SHIP_CARGO[SAVE.ship] || 20) * 8 + 80 * (SAVE.upg.cargo || 0) + 40 * perk('bak'); // tonnes: a big hold, and each Cargo Hold level adds 80 t
 const fmtT = t => (t < 10 ? M.round(t * 100) / 100 : M.round(t * 10) / 10).toLocaleString() + ' t';
 // add as much of an item as fits; returns how many went in
 function addCargo(k, q) { const room = cargoCap() - cargoUsed(), n = M.max(0, M.min(q, M.floor((room + 1e-6) / COM[k].w))); if (n > 0) SAVE.cargo[k] = (SAVE.cargo[k] || 0) + n; return n }
@@ -2224,6 +2232,7 @@ const podMat = new THREE.MeshStandardMaterial({ color: 0x8a96a8, metalness: .8, 
 const bandMats = {};
 function bandMat(c) { const k = c.join(); return bandMats[k] || (bandMats[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]).multiplyScalar(2), toneMapped: false })) }
 function dropPod(p, kind, data) {
+  if (kind === 'cash' && !data.scaled) { data.v *= CR; data.scaled = 1 }
   if (PODS.length > 60) { const i = PODS.findIndex(o => !o.cache); if (i >= 0) { scene.remove(PODS[i].m); PODS.splice(i, 1) } }
   const c = kind === 'wpn' ? [1.6, .9, .2] : kind === 'mod' ? RAR[data.tier].v : kind === 'cash' ? [1, .85, .25] : kind === 'box' ? (data.items.some(([k]) => COM[k].r >= 2) ? [.5, .7, 1.6] : [.5, 1.2, .9]) : COM[data.k].c;
   const g = new THREE.Group(); const body = new THREE.Mesh(podGeo, podMat); g.add(body);
@@ -2236,7 +2245,7 @@ function dropPod(p, kind, data) {
 function lootFor(s) {
   const fac = s.fac === 'dom' ? 'dom' : 'pir';
   if (M.random() < .55) dropPod(s.pos, 'cash', { v: M.round(rnd(60, 160) / 10) * 10 });
-  dropPod(s.pos, 'box', { name: `${s.def.name} Wreck`, items: rollBox(fac, (fac === 'dom' ? 4 : 3) + M.floor(M.random() * 3)) }); // a wreck: a crate of mixed salvage
+  dropPod(s.pos, 'box', { name: `${s.def.name} Wreck`, items: rollBox(fac, (fac === 'dom' ? 4 : 3) + M.floor(M.random() * 3) + perk('scr')) }); // a wreck: a crate of mixed salvage
   if (M.random() < (fac === 'dom' ? .14 : .09)) dropPod(s.pos, 'mod', rollMod(0));
 }
 function rollMod(boost) {
@@ -2283,7 +2292,7 @@ function updPods(dt) {
 }
 function collect(o) {
   sfx('pickup', .5, rnd(.95, 1.08));
-  if (o.kind === 'cash') { SAVE.cash += o.data.v; feed(`<b>+${o.data.v} cr</b> Credit chip`) }
+  if (o.kind === 'cash') { SAVE.cash += o.data.v; feed(`<b>+${fmt(o.data.v)} cr</b> Credit chip`) }
   else if (o.kind === 'com') { const q = addCargo(o.data.k, o.data.q); if (q > 0) feed(`<b>+${q}</b> <span style="color:${RCOL[COM[o.data.k].r]}">${COM[o.data.k].n}</span>`); if (q < o.data.q) { o.data.q -= q; save(); return false } }
   else if (o.kind === 'box') { // a wreck crate: take everything that fits, leave the rest floating
     const got = [], left = [];
@@ -2296,7 +2305,7 @@ function collect(o) {
   else if (o.kind === 'mod') {
     const m = o.data, cur = SAVE.mods[m.k];
     if (!cur || m.pct > cur.pct) { SAVE.mods[m.k] = m; banner(`${m.name}`, `Equipped: +${m.pct}% ${MOD_TXT[m.k]}`); sfx('alert', .55); say('mod'); applyMods() }
-    else { const v = 150 * (m.tier + 1); SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${m.name}`) }
+    else { const v = 150 * (m.tier + 1) * CR; SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${m.name}`) }
   }
   save(); return true;
 }
@@ -2405,14 +2414,14 @@ function shatterRock(rk, o, by, at) {
   // loot: chunks carry the rest, so the first crack pays a little and the pieces pay the rest
   const tbl = ORE[rk.field] || ['iron'];
   const n = rk.chunk ? (M.random() < (rk.rich ? 1 : .55) ? 1 + (rk.rich && M.random() < .5 ? 1 : 0) : 0) : M.max(1, M.round(rk.s / 40)) + (rk.rich ? 1 : 0);
-  for (let i = 0; i < n; i++) { const k = rk.rich && M.random() < .6 ? tbl[tbl.length - 1] : pick(tbl); dropPod(rk.p, 'com', { k, q: 1 + M.floor(M.random() * (rk.rich ? 3 : 2)) }) }
+  for (let i = 0; i < n; i++) { const k = rk.rich && M.random() < .6 ? tbl[tbl.length - 1] : pick(tbl); dropPod(rk.p, 'com', { k, q: M.round((1 + M.floor(M.random() * (rk.rich ? 3 : 2))) * (1 + perk('pro') * .25)) }) }
   if (rk.rich && !rk.chunk && M.random() < .12) dropPod(rk.p, 'mod', rollMod(.1));
   if (rk === GAME.tgt) GAME.tgt = null;
   // combo: keep breaking rocks for a bonus
   if (by && by.player) {
-    rockCombo++; rockComboT = 3; const bonus = rockCombo >= 3 ? M.min(60, rockCombo * 4) : 0; rockComboCash += bonus; SAVE.cash += bonus;
+    rockCombo++; rockComboT = 3; const bonus = (rockCombo >= 3 ? M.min(60, rockCombo * 4) : 0) * CR; rockComboCash += bonus; SAVE.cash += bonus;
     if (rockCombo >= 3) feed(`<b>Rock Breaker x${rockCombo}</b> +${bonus} cr`);
-    gainXP(rk.vol ? 25 : rk.chunk ? 5 : rk.rich ? 25 : 12);
+    if ((GAME.mineXP || 0) < 120) { const x = rk.chunk ? 0 : rk.vol || rk.rich ? 6 : 3; GAME.mineXP = (GAME.mineXP || 0) + x; gainXP(x) } // mining is a trickle of XP, and it runs dry after a while in each system
     if (!rk.vol && (rockCombo === 1 || rockCombo % 6 === 0) && !rk.chunk) say('mine');
   }
   if (rk.vol) volatileBlast(rk, by);
@@ -2492,7 +2501,8 @@ const WPN = {
   mines: { s: 'util', n: 'Mine Layer', d: 'Drops a proximity mine when someone sits on your tail.', p: 11000 },
   flares: { s: 'util', n: 'Countermeasures', d: 'Missiles fired at you often chase a flare instead.', p: 7000 },
 };
-const MK = ['Mk I', 'Mk II', 'Mk III'], MK_MUL = [1, 1.3, 1.65];
+for (const k in WPN) if (WPN[k].p) WPN[k].p *= PR;
+const MK = ['Mk I', 'Mk II', 'Mk III'], MK_MUL = [1, 1.3, 1.65], MK_RANK = [1, 3, 6]; // Mk II needs Rank 3, Mk III needs Rank 6
 const mkCost = (k, l) => M.round((WPN[k].p || 5000) * [.6, 1.1][l - 1] / 100) * 100; // price to go from Mk l to Mk l+1
 function WS() {
   if (!SAVE.wpn) SAVE.wpn = { own: { pulse: 1, homing: 1 }, fit: { gun: 'pulse', mis: 'homing' } };
@@ -2556,7 +2566,7 @@ function rollWeapon() {
 }
 function collectWeapon(d) {
   const w = WS(), cur = w.own[d.k] || 0;
-  if (cur >= 3) { const v = 1500; SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${WPN[d.k].n}`); return }
+  if (cur >= 3) { const v = 1500 * CR; SAVE.cash += v; feed(`<b>+${v} cr</b> Sold spare ${WPN[d.k].n}`); return }
   w.own[d.k] = cur + 1; save();
   banner(`${WPN[d.k].n} ${MK[cur]}`, cur ? 'Weapon upgraded. Fit it in the Workshop.' : `New weapon! Fit it in the Workshop (${SLOT_N[WPN[d.k].s]}).`); sfx('alert', .6); say('mod');
 }
@@ -2605,7 +2615,7 @@ function evStorm() {
   for (let i = 0; i < 9; i++) { const o = dropPod(EV.pos.clone().add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500))), 'com', { k: 'ion', q: 1 + M.floor(M.random() * 2) }); o.cache = true; o.life = 1e9; o.v.set(0, 0, 0) }
 }
 function evReward(cash, xp, txt) {
-  SAVE.cash += cash; gainXP(xp); save(); banner(txt, `+${fmt(cash)} credits`); sfx('alert', .55);
+  cash *= CR; SAVE.cash += cash; gainXP(xp); save(); banner(txt, `+${fmt(cash)} credits`); sfx('alert', .55);
   for (let i = 0; i < 3; i++) dropPod(EV.pos, 'com', { k: pick(['parts', 'data', 'med', 'alloy']), q: 2 })
 }
 function updEvents(dt) {
@@ -2726,7 +2736,7 @@ function baseHit(pt, dmg, by, at) {
 }
 function baseDestroyed(B) {
   B.alive = false; B.dying = 3.2; SAVE.bases = SAVE.bases || {}; SAVE.bases[B.b.id] = Date.now();
-  const big = B.b.big, cash = big ? 9000 : 3500;
+  const big = B.b.big, cash = (big ? 9000 : 3500) * CR;
   SAVE.cash += cash; gainXP(big ? 1500 : 600); repAdd({ pir: big ? -15 : -10, coal: big ? 12 : 8 }); save();
   if (SAVE.mission && SAVE.mission.kind === 'raid' && SAVE.mission.base === B.b.id) setTimeout(completeMission, 2500);
   banner(`${B.b.name} Destroyed`, `+${fmt(cash)} credits · grab the loot`); say('cruiser_kill', true);
@@ -2826,7 +2836,7 @@ let camPos = V3(), camVel = V3(), camQ = new THREE.Quaternion(), camFov = 68;
 
 function playerStats() {
   const d = SHIPS[SAVE.ship], u = SAVE.upg;
-  return { sh: d.sh * (1 + u.shd * .15 + modPct('shd')), hp: d.hp * (1 + u.hull * .15 + modPct('hull')), mis: d.mis + (u.mis >= 3 ? 1 : 0) + (u.mis >= 5 ? 1 : 0) };
+  return { sh: d.sh * (1 + u.shd * .15 + modPct('shd') + perk('shd') * .06), hp: d.hp * (1 + u.hull * .15 + modPct('hull') + perk('arm') * .06), mis: d.mis + (u.mis >= 3 ? 1 : 0) + (u.mis >= 5 ? 1 : 0) + perk('mis') };
 }
 function spawnPlayer(pos, look, spd) {
   if (PLAYER && PLAYER.alive) removeShip(PLAYER);
@@ -2845,6 +2855,7 @@ function clearShips() { clearPods(); clearMines(); for (const s of [...SHIPS_LIV
 
 // ================= systems: enter, spawn life =================
 function enterSystem(id, how) {
+  GAME.mineXP = 0; // a fresh system: mining pays a little XP again
   evClear(); evT = 40;
   clearShips();
   buildSystem(id);
@@ -2888,7 +2899,7 @@ function startBattle(solo) {
       banner('Tyrant Destroyed', 'The Dominion fleet is falling back'); sfx('bigboom', 1); say('cruiser_kill', true);
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
-      const pay = B.solo ? 0 : 15000; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
+      const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
       if (SAVE.mission && SAVE.mission.kind === 'assault') completeMission();
       save();
       if (B.solo) setTimeout(() => battleResults(true), 13000); // let the death throes, the break-up and the shockwave play out first
@@ -2920,7 +2931,7 @@ function battleResults(won) {
 
 // ================= kills and rewards =================
 function onKill(s) {
-  const B = GAME.battle; let pay = s.bounty || 150;
+  const B = GAME.battle; let pay = (s.bounty || 150) * CR;
   if (GAME.mode === 'battle') { pay = 0; B.kills++; B.score += 100 }
   else if (B) { B.kills++ }
   SAVE.kills++;
@@ -2935,7 +2946,7 @@ function onPartKill(pt) {
   const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor' }[pt.kind];
   const pts = pt.kind === 'reactor' ? 2000 : pt.kind === 'shield' ? 600 : 300;
   if (B) { B.parts = (B.parts || 0) + 1; B.score += pts; heroPts(pts / 2) } gainXP(pts / 5);
-  if (GAME.mode === 'camp') { SAVE.cash += pts; feed(`<b>+${pts} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);
+  if (GAME.mode === 'camp') { SAVE.cash += pts * CR; feed(`<b>+${fmt(pts * CR)} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);
   setObj();
 }
 function playerDied(by) {
@@ -2972,12 +2983,12 @@ function genMissions(stId) {
     const pos = f ? f.pos.clone().add(V3(f.r * .6, 0, 0)) : V3((r(i + 2) - .5) * 18000, (r(i + 3) - .5) * 1200, (r(i + 4) - .5) * 18000);
     const n = 2 + M.floor(r(i + 7) * 3) + (SAVE.done > 4 ? 1 : 0), risk = n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High';
     const who = pick(['Red Fang', 'Ash Riders', 'Void Jackals', 'Black Comet Gang', 'The Rust Kings']);
-    list.push({ id: 'b' + SAVE.done + i, kind: 'bounty', sys: k, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: 1200 + n * 700 + (k !== sys ? 1500 : 0), risk, title: `Bounty: ${who}`, desc: `${n} ${who} fighters are hiding ${f ? 'in the ' + f.name : 'in deep space'} of the ${S.name} system. Wipe them out.` });
+    list.push({ id: 'b' + SAVE.done + i, kind: 'bounty', sys: k, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1200 + n * 700 + (k !== sys ? 1500 : 0)), risk, title: `Bounty: ${who}`, desc: `${n} ${who} fighters are hiding ${f ? 'in the ' + f.name : 'in deep space'} of the ${S.name} system. Wipe them out.` });
   }
   const story = storyMission(); const extra = extraMissions(stId, r);
   list.length = 1; // keep one bounty
-  list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: 2600, risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
-  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: 15000, risk: 'Extreme', title: 'Fleet Assault: Tyrant', desc: 'Join the battle in the Frontline system. Destroy the Tyrant\'s two shield generators, then its reactor.' });
+  list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: CR * (2600), risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
+  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: 'Fleet Assault: Tyrant', desc: 'Join the battle in the Frontline system. Destroy the Tyrant\'s two shield generators, then its reactor.' });
   const pool = [...list.slice(1), ...extra].sort((a, b) => r(a.id.length + b.reward) - .5); const out = [list[0], ...pool.slice(0, 4)];
   return story ? [story, ...out] : out;
 }
@@ -2988,7 +2999,7 @@ function checkMission() {
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
 }
 function completeMission() {
-  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 8);
+  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
   if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Campaign Complete' : `Chapter ${m.story + 1} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
   save();
   banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); say('mission_done', true);
@@ -3758,6 +3769,12 @@ function updCockpit(dt) {
 }
 function toggleView() { SAVE.set.view = SAVE.set.view === 1 ? 0 : 1; save(); sfx('click', .5); banner(SAVE.set.view ? 'Cockpit View' : 'Chase View', ''); if (!SAVE.set.view) snapCam() }
 
+const PURSE_MAX = 40000, PURSE_RATE = 1500; // a station's credit chest, and how much it refills per real minute
+function stPurse(id) {
+  SAVE.purse = SAVE.purse || {}; const mx = M.round(PURSE_MAX * (1 + perk('bar') * .25)), now = Date.now();
+  const p = SAVE.purse[id] || (SAVE.purse[id] = { c: mx, t: now });
+  p.c = M.min(mx, p.c + (now - p.t) / 60000 * PURSE_RATE); p.t = now; p.c = M.floor(p.c); p.max = mx; return p;
+}
 
 // ================= panels =================
 function show(id, on) { $(id).classList.toggle('hide', !on) }
@@ -3789,13 +3806,13 @@ function hangarUI(on) { show('hgUI', on); $('hgUI').classList.remove('sub'); if 
 function hgRefresh() {
   if (!STN) return; const r = rankOf(), d = SHIPS[SAVE.ship], u = SAVE.upg;
   $('hgSt').textContent = STN.st.name; $('hgSys').textContent = `${SYS[CUR.id].name} System · Bay 07`;
-  $('hgRank').textContent = `Rank ${r} · ${RANKS[r - 1]}`; $('hgXp').style.width = (r < 20 ? (SAVE.xp - xpFor(r)) / (xpFor(r + 1) - xpFor(r)) * 100 : 100) + '%';
+  $('hgRank').textContent = `Rank ${r} · ${rankName(r)}${perkPts() > 0 ? ` · ${perkPts()} Perk Point${perkPts() > 1 ? 's' : ''}` : ''}`; $('hgXp').style.width = (r < RANK_CAP ? (SAVE.xp - xpFor(r)) / (xpFor(r + 1) - xpFor(r)) * 100 : 100) + '%';
   $('hgCash').textContent = fmt(SAVE.cash) + ' cr';
   $('hgMisS').textContent = SAVE.mission ? 'Active: ' + SAVE.mission.title : `${MIS_LIST.length} contracts on the board`;
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${cargoUsed()}/${cargoCap()}`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
   $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }
@@ -3812,7 +3829,7 @@ $('hgMenu').addEventListener('click', e => { const b = e.target.closest('button'
 $('hgLaunch').onclick = () => { sfx('click', .5); launch() };
 function stTabSet(t) {
   stTab = t; for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.t === t);
-  $('stCash').textContent = fmt(SAVE.cash) + ' cr'; { const r = rankOf(); $('stSys').textContent = `${SYS[CUR.id].name} System · Rank ${r} ${RANKS[r - 1]} · ${fmt(SAVE.xp - xpFor(r))}/${r < 20 ? fmt(xpFor(r + 1) - xpFor(r)) : 'max'} XP` }
+  $('stCash').textContent = fmt(SAVE.cash) + ' cr'; { const r = rankOf(); $('stSys').textContent = `${SYS[CUR.id].name} System · Rank ${r} ${rankName(r)} · ${fmt(SAVE.xp - xpFor(r))}/${r < RANK_CAP ? fmt(xpFor(r + 1) - xpFor(r)) : 'max'} XP` }
   const B = $('stBody'); pvStop(); if (t !== 'yard' && GAME.hangar) hgSetShip(SAVE.ship); if (HG && GAME.hangar && !$('station').classList.contains('hide')) HG.view = HG_VIEW[t] || 'ship'; hgRefresh();
   if (t === 'mis') {
     const cur = SAVE.mission;
@@ -3831,44 +3848,53 @@ function stTabSet(t) {
       const open = sl.includes(slot), cur = w.fit[slot];
       const rows = Object.keys(WPN).filter(k => WPN[k].s === slot).map(k => { const o = WPN[k], l = w.own[k] || 0, fit = cur === k && open;
         const btn = !l ? `<button class="btn sm${SAVE.cash < o.p ? ' alt' : ''}" data-buy="${k}" ${SAVE.cash < o.p || !open ? 'disabled' : ''}>${fmt(o.p)} cr</button>` : fit ? `<button class="btn sm alt" disabled>Fitted</button>` : `<button class="btn sm" data-fit="${k}" ${open ? '' : 'disabled'}>Fit</button>`;
-        const upb = l && l < 3 ? `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>` : '';
+        const upb = l && l < 3 ? (rankOf() < MK_RANK[l] ? `<button class="btn sm alt" disabled>${MK[l]} · Rank ${MK_RANK[l]}</button>` : `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>`) : '';
         return `<div class="wrow${fit ? ' on' : ''}"><div><b>${o.n}</b> ${l ? pips(l) : ''}<small>${o.d}</small></div><div class="wb">${upb}${btn}</div></div>` }).join('');
       return `<div class="mis slot${open ? '' : ' locked'}"><h3>${SLOT_N[slot]} <span class="mut" style="font-family:'Exo 2';font-size:13px">${open ? SLOT_D[slot] : slot === 'tur' ? 'Needs a medium or heavy ship' : 'Needs a heavy ship'}</span></h3>${rows}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, o = WPN[k]; if (SAVE.cash < o.p) return; SAVE.cash -= o.p; w.own[k] = 1; w.fit[o.s] = k; save(); sfx('alert', .5); say('upgrade', true); stTabSet('load') });
     B.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { const k = b.dataset.fit; w.fit[WPN[k].s] = k; save(); sfx('droidui', .4); stTabSet('load') });
-    B.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, l = w.own[k], c = mkCost(k, l); if (SAVE.cash < c || l >= 3) return; SAVE.cash -= c; w.own[k] = l + 1; save(); sfx('alert', .5); stTabSet('load') });
+    B.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, l = w.own[k], c = mkCost(k, l); if (SAVE.cash < c || l >= 3 || rankOf() < MK_RANK[l]) return; SAVE.cash -= c; w.own[k] = l + 1; save(); sfx('alert', .5); stTabSet('load') });
   } else if (t === 'upg') {
     const U = [['gun', 'Laser Cannons', 'More damage per bolt (+15% each level).'], ['shd', 'Shield Generator', 'Stronger shields (+15% each level).'], ['hull', 'Armour Plating', 'Tougher hull (+15% each level).'], ['eng', 'Engines', 'More speed, turning and cruise speed.'], ['mis', 'Missile Rack', 'Harder-hitting missiles. Extra missile at levels 3 and 5.'], ['cargo', 'Cargo Hold', 'Expanded hold: +10 cargo slots each level, on every ship you fly.']];
-    const cost = (l, k) => k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l];
+    const cost = (l, k) => PR * (k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l]);
     B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l < 5 ? `<button class="btn sm am" data-k="${k}" ${SAVE.cash < cost(l, k) ? 'disabled' : ''}><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>` : '<button class="btn sm alt" disabled>Maxed</button>'}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
     // the hold works like a Fallout pack: everything you've picked up, sorted by type, weighed in tonnes
     const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, lawless = STN.st.id === 'freeport';
     const catMul = k => COM[k].cat === 'Contraband' ? (lawless ? 1.7 : .55) : 1;
-    const price = (k, sell) => M.max(1, M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1) * catMul(k)) * repPrice(sell)));
+    // Fallout-style trading: a station pays only part of an item's value (more with Barter), and it only has so many credits on hand
+    const SELLF = .25 + .06 * perk('bar'), pu = stPurse(STN.st.id);
+    const price = (k, sell) => M.max(1, M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1) * catMul(k) * SELLF) * repPrice(sell)));
     const have = Object.entries(SAVE.cargo).filter(([k, q]) => q > 0 && COM[k]);
     const f = STN.cargoF || 'All', shown = have.filter(([k]) => f === 'All' || COM[k].cat === f).sort((a, b) => CATS.indexOf(COM[a[0]].cat) - CATS.indexOf(COM[b[0]].cat) || COM[b[0]].r - COM[a[0]].r || COM[a[0]].n.localeCompare(COM[b[0]].n));
     const used = cargoUsed(), cap = cargoCap(), tot = have.reduce((a, [k, q]) => a + price(k) * q, 0), junkTot = have.filter(([k]) => COM[k].cat === 'Junk').reduce((a, [k, q]) => a + price(k) * q, 0);
     const cats = ['All', ...CATS.filter(c => have.some(([k]) => COM[k].cat === c))];
     const tag = k => { const m = mk.pay[k] || 1, c = catMul(k); return m * c > 1.1 ? ' <span class="grn">▲</span>' : m * c < .95 ? ' <span class="red">▼</span>' : '' };
-    B.innerHTML = `<div class="hold"><div class="holdHead"><h3>Cargo Hold</h3><span class="mut">${fmtT(used)} of ${fmtT(cap)}</span><div class="wbar"><i style="width:${M.min(100, used / cap * 100)}%"></i></div></div>
+    B.innerHTML = `<div class="hold"><div class="holdHead"><h3>Cargo Hold</h3><span class="mut">${fmtT(used)} of ${fmtT(cap)}</span><span class="purse">Station credits <b class="am">${fmt(pu.c)} cr</b>${pu.c < pu.max ? ` · refills ${fmt(PURSE_RATE)} cr a minute` : ''} · pays ${M.round(SELLF * 100)}% of value</span><div class="wbar"><i style="width:${M.min(100, used / cap * 100)}%"></i></div></div>
       <div class="chips">${cats.map(c => `<button class="chip${c === f ? ' on' : ''}" data-f="${c}">${c}</button>`).join('')}</div>
-      ${have.length ? `<div class="inv">${shown.map(([k, q]) => { const I = COM[k]; return `<div class="it"><div class="itN"><b style="color:${RCOL[I.r]}">${I.n}</b> <span class="mut">×${q}</span>${tag(k)}<small>${I.cat} · ${fmtT(I.w * q)} · ${I.d}</small></div><div class="itB"><b class="am">${price(k)} cr</b><button class="btn sm alt" data-s1="${k}">Sell 1</button>${q > 1 ? `<button class="btn sm alt" data-sa="${k}">All</button>` : ''}</div></div>` }).join('')}</div>
-      <div class="row holdFoot">${junkTot ? `<button class="btn sm alt" id="sellJunk">Sell Junk · ${fmt(junkTot)} cr</button>` : '<span></span>'}<button class="btn sm am" id="sellAll">Sell Everything · ${fmt(tot)} cr</button></div>` : '<p class="mut">Your hold is empty. Shoot down ships and fly through their wrecks, crack open salvage caches and mine asteroids, then sell it all here.</p>'}</div>
+      ${have.length ? `<div class="inv">${shown.map(([k, q]) => { const I = COM[k]; return `<div class="it"><div class="itN"><b style="color:${RCOL[I.r]}">${I.n}</b> <span class="mut">×${q}</span>${tag(k)}<small>${I.cat} · ${fmtT(I.w * q)} · ${I.d}</small></div><div class="itB"><b class="am">${price(k)} cr</b><button class="btn sm alt" data-s1="${k}" ${pu.c < price(k) ? 'disabled' : ''}>Sell 1</button>${q > 1 ? `<button class="btn sm alt" data-sa="${k}" ${pu.c < price(k) ? 'disabled' : ''}>All</button>` : ''}</div></div>` }).join('')}</div>
+      <div class="row holdFoot">${junkTot ? `<button class="btn sm alt" id="sellJunk">Sell Junk · ${fmt(M.min(junkTot, pu.c))} cr</button>` : '<span></span>'}<button class="btn sm am" id="sellAll">Sell Everything · ${fmt(M.min(tot, pu.c))} cr</button></div>` : '<p class="mut">Your hold is empty. Shoot down ships and fly through their wrecks, crack open salvage caches and mine asteroids, then sell it all here.</p>'}</div>
     <div class="mis buy"><h3>Buy Goods</h3><p>Cheap here. Sell them in another system for a profit.</p>${Object.keys(mk.sell).filter(k => COM[k]).map(k => `<div class="kv"><span>${COM[k].n} <small class="mut">${fmtT(COM[k].w)}</small></span><span><b class="am">${price(k, 1)} cr</b> <button class="btn sm alt" data-buy="${k}" ${SAVE.cash < price(k, 1) || cap - used < COM[k].w ? 'disabled' : ''}>Buy 1</button> <button class="btn sm alt" data-buy5="${k}" ${SAVE.cash < price(k, 1) * 5 || cap - used < COM[k].w * 5 ? 'disabled' : ''}>Buy 5</button></span></div>`).join('')}</div>`;
-    const sellK = (k, q) => { if (!SAVE.cargo[k]) return; q = M.min(q, SAVE.cargo[k]); SAVE.cash += price(k) * q; gainXP(price(k) * q / 25); SAVE.cargo[k] -= q; if (SAVE.cargo[k] <= 0) delete SAVE.cargo[k] };
+    const sellK = (k, q) => { if (!SAVE.cargo[k]) return; q = M.min(q, SAVE.cargo[k], M.floor(pu.c / price(k))); if (q <= 0) return; pu.c -= price(k) * q; SAVE.cash += price(k) * q; gainXP(price(k) * q / 150 / CR); SAVE.cargo[k] -= q; if (SAVE.cargo[k] <= 0) delete SAVE.cargo[k] };
     const done = () => { save(); sfx('pickup', .5); stTabSet('trade') };
     B.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { STN.cargoF = b.dataset.f; sfx('click', .4); stTabSet('trade') });
     B.querySelectorAll('[data-s1]').forEach(b => b.onclick = () => { sellK(b.dataset.s1, 1); done() });
     B.querySelectorAll('[data-sa]').forEach(b => b.onclick = () => { sellK(b.dataset.sa, 1e9); done() });
     const sj = $('sellJunk'); if (sj) sj.onclick = () => { for (const [k, q] of have) if (COM[k].cat === 'Junk') sellK(k, q); done() };
-    const sa = $('sellAll'); if (sa) sa.onclick = () => { for (const [k, q] of have) sellK(k, q); say('sold'); STN.cargoF = 'All'; done() };
+    const sa = $('sellAll'); if (sa) sa.onclick = () => { for (const [k, q] of [...have].sort((a, b) => price(b[0]) - price(a[0]))) sellK(k, q); say('sold'); STN.cargoF = 'All'; done() };
     B.querySelectorAll('[data-buy],[data-buy5]').forEach(b => b.onclick = () => { const k = b.dataset.buy || b.dataset.buy5, q = b.dataset.buy5 ? 5 : 1; if (SAVE.cash < price(k, 1) * q || cargoCap() - cargoUsed() < COM[k].w * q) return; SAVE.cash -= price(k, 1) * q; addCargo(k, q); save(); sfx('click', .5); stTabSet('trade') });
+  } else if (t === 'perk') {
+    // Fallout-style perk chart: one point per level, and higher perk levels need a higher rank
+    const r = rankOf(), pts = perkPts();
+    B.innerHTML = `<div class="perkHead"><h3>Perks</h3><span>${pts > 0 ? `<b class="am">${pts} point${pts > 1 ? 's' : ''} to spend</b>` : 'No points to spend'} · Rank ${r} of ${RANK_CAP} · one point every rank</span></div>
+      <div class="upg perks">${PERKS.map(p => { const l = perk(p.k), next = l + 1, req = perkReq(next), can = l < p.max && pts > 0 && r >= req;
+        return `<div class="up"><h3>${p.n}<span class="mut">${l}/${p.max}</span></h3><div class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${p.d}</p>${l >= p.max ? '<button class="btn sm alt" disabled>Maxed</button>' : r < req ? `<button class="btn sm alt" disabled>Needs Rank ${req}</button>` : `<button class="btn sm${can ? ' am' : ' alt'}" data-pk="${p.k}" ${can ? '' : 'disabled'}>Take Level ${next}</button>`}</div>` }).join('')}</div>`;
+    B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk, p = PERKS.find(x => x.k === k); if (perkPts() <= 0 || perk(k) >= p.max || rankOf() < perkReq(perk(k) + 1)) return; SAVE.perks[k] = perk(k) + 1; save(); sfx('alert', .5); stTabSet('perk') });
   } else if (t === 'rep') {
     B.innerHTML = repHTML();
   } else if (t === 'sup') {
-    const row = (k, n, d, price) => `<div class="up"><h3>${n}<span class="mut">${SAVE[k]}/6</span></h3><p>${d}</p><button class="btn sm am" data-s="${k}" data-p="${price}" ${SAVE.cash < price || SAVE[k] >= 6 ? 'disabled' : ''}>Buy · ${price} cr</button></div>`;
+    const row = (k, n, d, price) => (price *= 15, `<div class="up"><h3>${n}<span class="mut">${SAVE[k]}/6</span></h3><p>${d}</p><button class="btn sm am" data-s="${k}" data-p="${price}" ${SAVE.cash < price || SAVE[k] >= 6 ? 'disabled' : ''}>Buy · ${fmt(price)} cr</button></div>`);
     B.innerHTML = `<div class="upg">${row('nano', 'Nanobots', 'Repair half your hull in flight. Press Repair.', 300)}${row('bat', 'Shield Batteries', 'Refill your shields in flight. Used when the hull is fine.', 250)}<div class="up"><h3>Repairs</h3><p>Your ship is fully repaired and re-armed for free every time you dock.</p></div></div>`;
     B.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, p = +b.dataset.p; if (SAVE.cash < p || SAVE[k] >= 6) return; SAVE.cash -= p; SAVE[k]++; save(); sfx('click', .5); stTabSet('sup') });
   }
@@ -4442,27 +4468,50 @@ function heroHud() {
 
 
 // ================= pilot rank (everything you do earns XP) =================
+const RANK_CAP = 50;
 const RANKS = ['Cadet', 'Ensign', 'Pilot', 'Flight Officer', 'Lieutenant', 'Wing Leader', 'Captain', 'Squadron Leader', 'Commander', 'Ace', 'Ace II', 'Ace III', 'Veteran', 'Veteran II', 'Veteran III', 'Elite', 'Elite II', 'Elite III', 'Hero', 'Legend'];
-const xpFor = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6);
+// a rank takes real work: about 500 XP for Rank 2, 3,800 for Rank 4, 29,000 for Rank 10. Combat and contracts are the main source.
+const xpFor = r => r <= 1 ? 0 : M.round(500 * (r - 1) ** 1.85);
 if (SAVE.xp === undefined) SAVE.xp = 0; if (SAVE.story === undefined) SAVE.story = 0;
-const rankOf = () => { let r = 1; while (r < 20 && SAVE.xp >= xpFor(r + 1)) r++; return r };
+if (!SAVE.crV2) { SAVE.cash = M.round((SAVE.cash || 0) * CR); if (SAVE.mission && SAVE.mission.reward) SAVE.mission.reward *= CR; SAVE.crV2 = 1 }
+if (!SAVE.xpV2) { const old = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6); let r = 1; while (r < 20 && SAVE.xp >= old(r + 1)) r++; const f = r < 20 ? (SAVE.xp - old(r)) / (old(r + 1) - old(r)) : 0; SAVE.xp = M.round(xpFor(r) + f * (xpFor(r + 1) - xpFor(r))); SAVE.xpV2 = 1 } // keep your rank on the new curve
+const rankOf = () => { let r = 1; while (r < RANK_CAP && SAVE.xp >= xpFor(r + 1)) r++; return r };
+const rankName = r => r <= 20 ? RANKS[r - 1] : `Legend ${r - 19}`;
+// ----- perks (Fallout style): every level after the first gives one point to spend in the Perks tab -----
+const PERKS = [
+  { k: 'gun', n: 'Gunner', d: '+6% gun damage per level', max: 5 },
+  { k: 'shd', n: 'Shield Tech', d: '+6% shields per level', max: 5 },
+  { k: 'arm', n: 'Armour Plating', d: '+6% hull per level', max: 5 },
+  { k: 'mis', n: 'Missile Expert', d: '+1 missile per level', max: 2 },
+  { k: 'brn', n: 'Afterburner', d: 'Boost lasts 15% longer per level', max: 3 },
+  { k: 'bar', n: 'Barter', d: 'Stations pay 6% more of an item\'s value, and keep more credits for you', max: 4 },
+  { k: 'scr', n: 'Scrapper', d: 'Every wreck holds one more item per level', max: 3 },
+  { k: 'luk', n: 'Lucky Find', d: 'Rare, epic and legendary loot turns up more often', max: 3 },
+  { k: 'bak', n: 'Strong Back', d: '+40 t of cargo space per level', max: 3 },
+  { k: 'pro', n: 'Prospector', d: '+25% ore from every asteroid per level', max: 3 },
+];
+// each perk level after the first needs a higher rank: level 2 at Rank 5, level 3 at Rank 10, then 15 and 20
+const perkReq = l => l <= 1 ? 1 : (l - 1) * 5;
+if (!SAVE.perks) SAVE.perks = {};
+const perk = k => SAVE.perks[k] || 0;
+const perkPts = () => rankOf() - 1 - Object.values(SAVE.perks).reduce((a, b) => a + b, 0);
 const SHIP_RANK = { striker: 1, bob: 2, dispatcher: 3, challenger: 4, spitfire: 5, executioner: 6, omen: 7, pancake: 8, zenith: 10, insurgent: 12, corsair: 2, delta: 4, reaper: 6, wraith: 9, northstar: 11, lancer: 13 };
 function gainXP(n) {
   if (GAME.mode !== 'camp' || !n) return; const r0 = rankOf(); SAVE.xp += M.round(n); const r1 = rankOf();
-  if (r1 > r0) { setTimeout(() => { banner(`Rank Up: ${RANKS[r1 - 1]}`, `Rank ${r1}${Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => ` · ${SHIPS[k].name} unlocked`).join('')}`); sfx('alert', .7); say('upgrade', true) }, 600) }
+  if (r1 > r0) { setTimeout(() => { banner(`Rank Up: ${rankName(r1)}`, [`+${r1 - r0} Perk Point${r1 - r0 > 1 ? 's' : ''}`, ...Object.entries(SHIP_RANK).filter(([, v]) => v === r1).map(([k]) => `${SHIPS[k].name} Unlocked`), ...(r1 === MK_RANK[1] ? ['Mk II Weapon Upgrades'] : []), ...(r1 === MK_RANK[2] ? ['Mk III Weapon Upgrades'] : [])].join(' · ')); sfx('alert', .7); say('upgrade', true) }, 600) }
   rankHud();
 }
 function rankHud() { const el = $('shipNm'); if (el && PLAYER) el.textContent = `${SHIPS[SAVE.ship].name} · R${rankOf()}` }
 
 // ================= story: The Ash Accord =================
 const STORY = [
-  { t: 'Cold Trail', rank: 1, brief: 'Haven Command: the raid on the station was no accident. Those pirates came out of the Kessler Belt. Sweep three nav points there and see what\'s hiding in the rocks.', m: { kind: 'patrol', sys: 'haven', pts: [{ x: 8800, y: 0, z: 8200 }, { x: 11200, y: 150, z: 9800 }, { x: 10200, y: -100, z: 11600 }], n: 3, fac: 'pir', reward: 3000 } },
-  { t: 'Convoy Duty', rank: 2, brief: 'A medical convoy is leaving Haven Station for the belt colonies. The same pirates have been hitting every shipment. Fly escort and keep at least one freighter alive.', m: { kind: 'escort', sys: 'haven', from: { x: 300, y: 0, z: 700 }, to: { x: 5200, y: 0, z: 7400 }, reward: 4500 } },
-  { t: 'Red Fang', rank: 3, brief: 'The raids lead back to one pilot: Vex Marrow of the Red Fang, hiding in Cinder\'s Ember Field. She flies a tuned interceptor and never fights alone. Bring her down.', m: { kind: 'ace', sys: 'cinder', pos: { x: 6500, y: 0, z: 2500 }, name: 'Vex Marrow', fac: 'pir', reward: 7000 } },
-  { t: 'Freeport Run', rank: 4, brief: 'Vex was carrying a Dominion data core. Our analysts can\'t crack it, but the brokers at Freeport Cinder can. Carry it there, and don\'t get shot on the way.', m: { kind: 'deliver', to: 'freeport', reward: 5000 } },
-  { t: 'Hold The Line', rank: 5, brief: 'The core was a Dominion supply list. Every pirate gang in the sector is on their payroll, and now they know we know. They\'re coming for Freeport. Hold the station through three waves.', m: { kind: 'defend', sys: 'cinder', pos: { x: 2500, y: 0, z: -2080 }, waves: 3, reward: 9000 } },
-  { t: 'Ghosts In The Veil', rank: 6, brief: 'Dominion scouts are mapping the Veil for an invasion route. They\'re cloaked in the Shroud Rocks. Find them and make sure no report gets home.', m: { kind: 'bounty', sys: 'veil', pos: { x: -7500, y: -200, z: 2500 }, n: 4, fac: 'dom', reward: 10000 } },
-  { t: 'The Tyrant', rank: 7, brief: 'This is it. The Dominion warship Tyrant is the hub of the whole operation. The Resolute is moving in. Take down its shields, hit the reactor, end this.', m: { kind: 'assault', sys: 'front', reward: 25000 } },
+  { t: 'Cold Trail', rank: 1, brief: 'Haven Command: the raid on the station was no accident. Those pirates came out of the Kessler Belt. Sweep three nav points there and see what\'s hiding in the rocks.', m: { kind: 'patrol', sys: 'haven', pts: [{ x: 8800, y: 0, z: 8200 }, { x: 11200, y: 150, z: 9800 }, { x: 10200, y: -100, z: 11600 }], n: 3, fac: 'pir', reward: CR * (3000) } },
+  { t: 'Convoy Duty', rank: 2, brief: 'A medical convoy is leaving Haven Station for the belt colonies. The same pirates have been hitting every shipment. Fly escort and keep at least one freighter alive.', m: { kind: 'escort', sys: 'haven', from: { x: 300, y: 0, z: 700 }, to: { x: 5200, y: 0, z: 7400 }, reward: CR * (4500) } },
+  { t: 'Red Fang', rank: 3, brief: 'The raids lead back to one pilot: Vex Marrow of the Red Fang, hiding in Cinder\'s Ember Field. She flies a tuned interceptor and never fights alone. Bring her down.', m: { kind: 'ace', sys: 'cinder', pos: { x: 6500, y: 0, z: 2500 }, name: 'Vex Marrow', fac: 'pir', reward: CR * (7000) } },
+  { t: 'Freeport Run', rank: 4, brief: 'Vex was carrying a Dominion data core. Our analysts can\'t crack it, but the brokers at Freeport Cinder can. Carry it there, and don\'t get shot on the way.', m: { kind: 'deliver', to: 'freeport', reward: CR * (5000) } },
+  { t: 'Hold The Line', rank: 5, brief: 'The core was a Dominion supply list. Every pirate gang in the sector is on their payroll, and now they know we know. They\'re coming for Freeport. Hold the station through three waves.', m: { kind: 'defend', sys: 'cinder', pos: { x: 2500, y: 0, z: -2080 }, waves: 3, reward: CR * (9000) } },
+  { t: 'Ghosts In The Veil', rank: 6, brief: 'Dominion scouts are mapping the Veil for an invasion route. They\'re cloaked in the Shroud Rocks. Find them and make sure no report gets home.', m: { kind: 'bounty', sys: 'veil', pos: { x: -7500, y: -200, z: 2500 }, n: 4, fac: 'dom', reward: CR * (10000) } },
+  { t: 'The Tyrant', rank: 7, brief: 'This is it. The Dominion warship Tyrant is the hub of the whole operation. The Resolute is moving in. Take down its shields, hit the reactor, end this.', m: { kind: 'assault', sys: 'front', reward: CR * (25000) } },
 ];
 function storyMission() {
   const i = SAVE.story; if (i >= STORY.length) return null; const c = STORY[i];
@@ -4476,17 +4525,17 @@ function extraMissions(stId, r) {
   const st = SYS[sys].stations.find(s => s.id === stId), dock = st.pos.clone().add(V3(0, 0, 420));
   // escort: a convoy leaves this station for a lane end
   const L = CUR.lanes[0];
-  if (L) out.push({ id: 'esc' + SAVE.done, kind: 'escort', sys, from: { x: dock.x + 200, y: dock.y, z: dock.z + 300 }, to: (() => { const p = L.ln.a.clone().lerp(L.ln.b, .45); return { x: p.x, y: p.y, z: p.z } })(), reward: 3500 + rk * 300, risk: 'Medium', title: 'Escort: Supply Convoy', desc: `Two freighters are leaving ${st.name}. Pirates are waiting along the route. Keep at least one alive.` });
+  if (L) out.push({ id: 'esc' + SAVE.done, kind: 'escort', sys, from: { x: dock.x + 200, y: dock.y, z: dock.z + 300 }, to: (() => { const p = L.ln.a.clone().lerp(L.ln.b, .45); return { x: p.x, y: p.y, z: p.z } })(), reward: CR * (3500 + rk * 300), risk: 'Medium', title: 'Escort: Supply Convoy', desc: `Two freighters are leaving ${st.name}. Pirates are waiting along the route. Keep at least one alive.` });
   // defend this station
-  out.push({ id: 'def' + SAVE.done, kind: 'defend', sys, pos: { x: dock.x, y: dock.y, z: dock.z + 200 }, waves: 2 + (rk > 4 ? 1 : 0), fac: SYS[sys].hostile > .6 ? 'dom' : 'pir', reward: 4000 + rk * 400, risk: 'High', title: `Defend ${st.name}`, desc: `Raiders are inbound to ${st.name}. Hold them off wave after wave. Station turrets will help.` });
+  out.push({ id: 'def' + SAVE.done, kind: 'defend', sys, pos: { x: dock.x, y: dock.y, z: dock.z + 200 }, waves: 2 + (rk > 4 ? 1 : 0), fac: SYS[sys].hostile > .6 ? 'dom' : 'pir', reward: CR * (4000 + rk * 400), risk: 'High', title: `Defend ${st.name}`, desc: `Raiders are inbound to ${st.name}. Hold them off wave after wave. Station turrets will help.` });
   // ace bounty
-  if (rk >= 3) { const f = SYS[sys].fields[0] || null, p = f ? f.pos.clone().add(V3(f.r * .4, 0, -f.r * .3)) : V3(6000, 0, -6000); out.push({ id: 'ace' + SAVE.done, kind: 'ace', sys, pos: { x: p.x, y: p.y, z: p.z }, name: ACE_NAMES[(SAVE.done + stId.length) % ACE_NAMES.length], fac: rk > 6 ? 'dom' : 'pir', reward: 6000 + rk * 600, risk: 'Extreme', title: 'Ace Bounty', desc: `A named ace has been picking off traders${f ? ' near the ' + f.name : ''}. Tougher than a whole squadron, and never alone.` }) }
+  if (rk >= 3) { const f = SYS[sys].fields[0] || null, p = f ? f.pos.clone().add(V3(f.r * .4, 0, -f.r * .3)) : V3(6000, 0, -6000); out.push({ id: 'ace' + SAVE.done, kind: 'ace', sys, pos: { x: p.x, y: p.y, z: p.z }, name: ACE_NAMES[(SAVE.done + stId.length) % ACE_NAMES.length], fac: rk > 6 ? 'dom' : 'pir', reward: CR * (6000 + rk * 600), risk: 'Extreme', title: 'Ace Bounty', desc: `A named ace has been picking off traders${f ? ' near the ' + f.name : ''}. Tougher than a whole squadron, and never alone.` }) }
   // raid: hit a pirate base in this or a neighbouring system
-  if (rk >= 2) { const near = [sys, ...SYS[sys].gates.filter(g => !g.hole).map(g => g.to)]; for (const k of near) for (const b of SYS[k].bases || []) if (!baseDead(b.id) && !out.some(o => o.kind === 'raid')) out.push({ id: 'raid' + b.id + SAVE.done, kind: 'raid', sys: k, base: b.id, pos: { x: b.pos.x, y: b.pos.y, z: b.pos.z }, reward: b.big ? 12000 : 6000, risk: b.big ? 'Extreme' : 'High', rank: b.big ? 6 : 2, title: `Raid: ${b.name}`, desc: `Knock out the shield generators of ${b.name} in ${SYS[k].name}, then destroy the core. Bring torpedoes if you have them.` }) }
+  if (rk >= 2) { const near = [sys, ...SYS[sys].gates.filter(g => !g.hole).map(g => g.to)]; for (const k of near) for (const b of SYS[k].bases || []) if (!baseDead(b.id) && !out.some(o => o.kind === 'raid')) out.push({ id: 'raid' + b.id + SAVE.done, kind: 'raid', sys: k, base: b.id, pos: { x: b.pos.x, y: b.pos.y, z: b.pos.z }, reward: CR * (b.big ? 12000 : 6000), risk: b.big ? 'Extreme' : 'High', rank: b.big ? 6 : 2, title: `Raid: ${b.name}`, desc: `Knock out the shield generators of ${b.name} in ${SYS[k].name}, then destroy the core. Bring torpedoes if you have them.` }) }
   // courier: carry a sealed package to another station
   const others = []; for (const k in SYS) for (const s of SYS[k].stations) if (s.id !== stId) others.push(s);
   const to = others[(SAVE.done + 1) % others.length];
-  if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: 2200 + (stationSys(to.id) !== sys ? 1800 : 0), risk: 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}. No questions asked. Pirates may come asking.` });
+  if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: CR * (2200 + (stationSys(to.id) !== sys ? 1800 : 0)), risk: 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}. No questions asked. Pirates may come asking.` });
   // mining contract
   const want = { haven_st: 'nio', freeport: 'gold', veil_obs: 'crys' }[stId] || 'iron', q = 6 + rk;
   out.push({ id: 'min' + SAVE.done, kind: 'mine', st: stId, k: want, q, reward: M.round(COM[want].p * q * 1.6), risk: 'Low', title: `Mining Contract: ${COM[want].n}`, desc: `Bring ${q} ${COM[want].n} to ${st.name}. Shoot glowing ore-rich asteroids to find it. Pays well above market.` });
@@ -4627,7 +4676,7 @@ function step(dt) {
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
   // tutorial raid
-  if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000; save(); banner('Raid Repelled', '+1,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
+  if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
   if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
@@ -4705,13 +4754,15 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { PIP: () => PIP, partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { PIP: () => PIP, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'A Menu button in the hangar (top right): Settings, Controls, and Save And Quit',
-  'The game now checks for a newer version when it opens and reloads into it, so phones and the Home Screen app stop showing an old copy',
+  'Fallout-style trading: stations pay 25% of an item\'s value (more with the Barter perk) and only have so many credits on hand; they refill over time, so sell around the sector',
+  'Perks: every rank gives a Perk Point to spend in the new Perks tab (Gunner, Shield Tech, Armour Plating, Missile Expert, Afterburner, Barter, Scrapper, Lucky Find, Strong Back, Prospector). Higher perk levels need a higher rank',
+  '50 ranks to climb, each one longer than the last',
+  'Bigger money and pricier gear: earnings 10x, ships and upgrades 30x, so the best gear is a long-term goal',
 ];
 function startWatch() {
   const p = document.createElement('div'); p.id = 'newPanel';

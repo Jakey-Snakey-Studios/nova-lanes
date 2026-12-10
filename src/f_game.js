@@ -6,7 +6,7 @@ let camPos = V3(), camVel = V3(), camQ = new THREE.Quaternion(), camFov = 68;
 
 function playerStats() {
   const d = SHIPS[SAVE.ship], u = SAVE.upg;
-  return { sh: d.sh * (1 + u.shd * .15 + modPct('shd')), hp: d.hp * (1 + u.hull * .15 + modPct('hull')), mis: d.mis + (u.mis >= 3 ? 1 : 0) + (u.mis >= 5 ? 1 : 0) };
+  return { sh: d.sh * (1 + u.shd * .15 + modPct('shd') + perk('shd') * .06), hp: d.hp * (1 + u.hull * .15 + modPct('hull') + perk('arm') * .06), mis: d.mis + (u.mis >= 3 ? 1 : 0) + (u.mis >= 5 ? 1 : 0) + perk('mis') };
 }
 function spawnPlayer(pos, look, spd) {
   if (PLAYER && PLAYER.alive) removeShip(PLAYER);
@@ -25,6 +25,7 @@ function clearShips() { clearPods(); clearMines(); for (const s of [...SHIPS_LIV
 
 // ================= systems: enter, spawn life =================
 function enterSystem(id, how) {
+  GAME.mineXP = 0; // a fresh system: mining pays a little XP again
   evClear(); evT = 40;
   clearShips();
   buildSystem(id);
@@ -68,7 +69,7 @@ function startBattle(solo) {
       banner('Tyrant Destroyed', 'The Dominion fleet is falling back'); sfx('bigboom', 1); say('cruiser_kill', true);
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
-      const pay = B.solo ? 0 : 15000; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
+      const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
       if (SAVE.mission && SAVE.mission.kind === 'assault') completeMission();
       save();
       if (B.solo) setTimeout(() => battleResults(true), 13000); // let the death throes, the break-up and the shockwave play out first
@@ -100,7 +101,7 @@ function battleResults(won) {
 
 // ================= kills and rewards =================
 function onKill(s) {
-  const B = GAME.battle; let pay = s.bounty || 150;
+  const B = GAME.battle; let pay = (s.bounty || 150) * CR;
   if (GAME.mode === 'battle') { pay = 0; B.kills++; B.score += 100 }
   else if (B) { B.kills++ }
   SAVE.kills++;
@@ -115,7 +116,7 @@ function onPartKill(pt) {
   const B = GAME.battle; const nm = { turret: 'Turret', shield: 'Shield Generator', reactor: 'Reactor' }[pt.kind];
   const pts = pt.kind === 'reactor' ? 2000 : pt.kind === 'shield' ? 600 : 300;
   if (B) { B.parts = (B.parts || 0) + 1; B.score += pts; heroPts(pts / 2) } gainXP(pts / 5);
-  if (GAME.mode === 'camp') { SAVE.cash += pts; feed(`<b>+${pts} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);
+  if (GAME.mode === 'camp') { SAVE.cash += pts * CR; feed(`<b>+${fmt(pts * CR)} cr</b> ${nm} destroyed`) } else feed(`<b>+${pts}</b> ${nm} destroyed`);
   setObj();
 }
 function playerDied(by) {
@@ -152,12 +153,12 @@ function genMissions(stId) {
     const pos = f ? f.pos.clone().add(V3(f.r * .6, 0, 0)) : V3((r(i + 2) - .5) * 18000, (r(i + 3) - .5) * 1200, (r(i + 4) - .5) * 18000);
     const n = 2 + M.floor(r(i + 7) * 3) + (SAVE.done > 4 ? 1 : 0), risk = n <= 2 ? 'Low' : n <= 3 ? 'Medium' : 'High';
     const who = pick(['Red Fang', 'Ash Riders', 'Void Jackals', 'Black Comet Gang', 'The Rust Kings']);
-    list.push({ id: 'b' + SAVE.done + i, kind: 'bounty', sys: k, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: 1200 + n * 700 + (k !== sys ? 1500 : 0), risk, title: `Bounty: ${who}`, desc: `${n} ${who} fighters are hiding ${f ? 'in the ' + f.name : 'in deep space'} of the ${S.name} system. Wipe them out.` });
+    list.push({ id: 'b' + SAVE.done + i, kind: 'bounty', sys: k, pos: { x: pos.x, y: pos.y, z: pos.z }, n, reward: CR * (1200 + n * 700 + (k !== sys ? 1500 : 0)), risk, title: `Bounty: ${who}`, desc: `${n} ${who} fighters are hiding ${f ? 'in the ' + f.name : 'in deep space'} of the ${S.name} system. Wipe them out.` });
   }
   const story = storyMission(); const extra = extraMissions(stId, r);
   list.length = 1; // keep one bounty
-  list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: 2600, risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
-  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: 15000, risk: 'Extreme', title: 'Fleet Assault: Tyrant', desc: 'Join the battle in the Frontline system. Destroy the Tyrant\'s two shield generators, then its reactor.' });
+  list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: CR * (2600), risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
+  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: 'Fleet Assault: Tyrant', desc: 'Join the battle in the Frontline system. Destroy the Tyrant\'s two shield generators, then its reactor.' });
   const pool = [...list.slice(1), ...extra].sort((a, b) => r(a.id.length + b.reward) - .5); const out = [list[0], ...pool.slice(0, 4)];
   return story ? [story, ...out] : out;
 }
@@ -168,7 +169,7 @@ function checkMission() {
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
 }
 function completeMission() {
-  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 8);
+  const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
   if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Campaign Complete' : `Chapter ${m.story + 1} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
   save();
   banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); say('mission_done', true);

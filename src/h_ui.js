@@ -1,3 +1,9 @@
+const PURSE_MAX = 40000, PURSE_RATE = 1500; // a station's credit chest, and how much it refills per real minute
+function stPurse(id) {
+  SAVE.purse = SAVE.purse || {}; const mx = M.round(PURSE_MAX * (1 + perk('bar') * .25)), now = Date.now();
+  const p = SAVE.purse[id] || (SAVE.purse[id] = { c: mx, t: now });
+  p.c = M.min(mx, p.c + (now - p.t) / 60000 * PURSE_RATE); p.t = now; p.c = M.floor(p.c); p.max = mx; return p;
+}
 
 // ================= panels =================
 function show(id, on) { $(id).classList.toggle('hide', !on) }
@@ -29,13 +35,13 @@ function hangarUI(on) { show('hgUI', on); $('hgUI').classList.remove('sub'); if 
 function hgRefresh() {
   if (!STN) return; const r = rankOf(), d = SHIPS[SAVE.ship], u = SAVE.upg;
   $('hgSt').textContent = STN.st.name; $('hgSys').textContent = `${SYS[CUR.id].name} System · Bay 07`;
-  $('hgRank').textContent = `Rank ${r} · ${RANKS[r - 1]}`; $('hgXp').style.width = (r < 20 ? (SAVE.xp - xpFor(r)) / (xpFor(r + 1) - xpFor(r)) * 100 : 100) + '%';
+  $('hgRank').textContent = `Rank ${r} · ${rankName(r)}${perkPts() > 0 ? ` · ${perkPts()} Perk Point${perkPts() > 1 ? 's' : ''}` : ''}`; $('hgXp').style.width = (r < RANK_CAP ? (SAVE.xp - xpFor(r)) / (xpFor(r + 1) - xpFor(r)) * 100 : 100) + '%';
   $('hgCash').textContent = fmt(SAVE.cash) + ' cr';
   $('hgMisS').textContent = SAVE.mission ? 'Active: ' + SAVE.mission.title : `${MIS_LIST.length} contracts on the board`;
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${cargoUsed()}/${cargoCap()}`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = `${SAVE.nano} nano · ${SAVE.bat} batt`; $('hgSupS').textContent = `${SAVE.nano} nanobots · ${SAVE.bat} batteries`;
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
   $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }
@@ -52,7 +58,7 @@ $('hgMenu').addEventListener('click', e => { const b = e.target.closest('button'
 $('hgLaunch').onclick = () => { sfx('click', .5); launch() };
 function stTabSet(t) {
   stTab = t; for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.t === t);
-  $('stCash').textContent = fmt(SAVE.cash) + ' cr'; { const r = rankOf(); $('stSys').textContent = `${SYS[CUR.id].name} System · Rank ${r} ${RANKS[r - 1]} · ${fmt(SAVE.xp - xpFor(r))}/${r < 20 ? fmt(xpFor(r + 1) - xpFor(r)) : 'max'} XP` }
+  $('stCash').textContent = fmt(SAVE.cash) + ' cr'; { const r = rankOf(); $('stSys').textContent = `${SYS[CUR.id].name} System · Rank ${r} ${rankName(r)} · ${fmt(SAVE.xp - xpFor(r))}/${r < RANK_CAP ? fmt(xpFor(r + 1) - xpFor(r)) : 'max'} XP` }
   const B = $('stBody'); pvStop(); if (t !== 'yard' && GAME.hangar) hgSetShip(SAVE.ship); if (HG && GAME.hangar && !$('station').classList.contains('hide')) HG.view = HG_VIEW[t] || 'ship'; hgRefresh();
   if (t === 'mis') {
     const cur = SAVE.mission;
@@ -71,44 +77,53 @@ function stTabSet(t) {
       const open = sl.includes(slot), cur = w.fit[slot];
       const rows = Object.keys(WPN).filter(k => WPN[k].s === slot).map(k => { const o = WPN[k], l = w.own[k] || 0, fit = cur === k && open;
         const btn = !l ? `<button class="btn sm${SAVE.cash < o.p ? ' alt' : ''}" data-buy="${k}" ${SAVE.cash < o.p || !open ? 'disabled' : ''}>${fmt(o.p)} cr</button>` : fit ? `<button class="btn sm alt" disabled>Fitted</button>` : `<button class="btn sm" data-fit="${k}" ${open ? '' : 'disabled'}>Fit</button>`;
-        const upb = l && l < 3 ? `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>` : '';
+        const upb = l && l < 3 ? (rankOf() < MK_RANK[l] ? `<button class="btn sm alt" disabled>${MK[l]} · Rank ${MK_RANK[l]}</button>` : `<button class="btn sm alt" data-mk="${k}" ${SAVE.cash < mkCost(k, l) ? 'disabled' : ''}>${MK[l]} · ${fmt(mkCost(k, l))}</button>`) : '';
         return `<div class="wrow${fit ? ' on' : ''}"><div><b>${o.n}</b> ${l ? pips(l) : ''}<small>${o.d}</small></div><div class="wb">${upb}${btn}</div></div>` }).join('');
       return `<div class="mis slot${open ? '' : ' locked'}"><h3>${SLOT_N[slot]} <span class="mut" style="font-family:'Exo 2';font-size:13px">${open ? SLOT_D[slot] : slot === 'tur' ? 'Needs a medium or heavy ship' : 'Needs a heavy ship'}</span></h3>${rows}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy, o = WPN[k]; if (SAVE.cash < o.p) return; SAVE.cash -= o.p; w.own[k] = 1; w.fit[o.s] = k; save(); sfx('alert', .5); say('upgrade', true); stTabSet('load') });
     B.querySelectorAll('[data-fit]').forEach(b => b.onclick = () => { const k = b.dataset.fit; w.fit[WPN[k].s] = k; save(); sfx('droidui', .4); stTabSet('load') });
-    B.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, l = w.own[k], c = mkCost(k, l); if (SAVE.cash < c || l >= 3) return; SAVE.cash -= c; w.own[k] = l + 1; save(); sfx('alert', .5); stTabSet('load') });
+    B.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const k = b.dataset.mk, l = w.own[k], c = mkCost(k, l); if (SAVE.cash < c || l >= 3 || rankOf() < MK_RANK[l]) return; SAVE.cash -= c; w.own[k] = l + 1; save(); sfx('alert', .5); stTabSet('load') });
   } else if (t === 'upg') {
     const U = [['gun', 'Laser Cannons', 'More damage per bolt (+15% each level).'], ['shd', 'Shield Generator', 'Stronger shields (+15% each level).'], ['hull', 'Armour Plating', 'Tougher hull (+15% each level).'], ['eng', 'Engines', 'More speed, turning and cruise speed.'], ['mis', 'Missile Rack', 'Harder-hitting missiles. Extra missile at levels 3 and 5.'], ['cargo', 'Cargo Hold', 'Expanded hold: +10 cargo slots each level, on every ship you fly.']];
-    const cost = (l, k) => k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l];
+    const cost = (l, k) => PR * (k === 'cargo' ? [1200, 2600, 4500, 7000, 10500][l] : [2000, 4500, 8000, 13000, 21000][l]);
     B.innerHTML = `<div class="upg">${U.map(([k, n, d]) => { const l = SAVE.upg[k]; return `<div class="up"><h3>${n}<span class="mut">Lv ${l}/5</span></h3><div class="pips">${[0, 1, 2, 3, 4].map(i => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${d}</p>${l < 5 ? `<button class="btn sm am" data-k="${k}" ${SAVE.cash < cost(l, k) ? 'disabled' : ''}><span class="ul">Upgrade · </span><span class="us">▲ </span>${fmt(cost(l, k))} cr</button>` : '<button class="btn sm alt" disabled>Maxed</button>'}</div>` }).join('')}</div><p class="mut" style="font-size:13px;margin-top:10px">Upgrades belong to you, not the ship, so they carry over when you buy a new one.</p>`;
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
     // the hold works like a Fallout pack: everything you've picked up, sorted by type, weighed in tonnes
     const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, lawless = STN.st.id === 'freeport';
     const catMul = k => COM[k].cat === 'Contraband' ? (lawless ? 1.7 : .55) : 1;
-    const price = (k, sell) => M.max(1, M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1) * catMul(k)) * repPrice(sell)));
+    // Fallout-style trading: a station pays only part of an item's value (more with Barter), and it only has so many credits on hand
+    const SELLF = .25 + .06 * perk('bar'), pu = stPurse(STN.st.id);
+    const price = (k, sell) => M.max(1, M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1) * catMul(k) * SELLF) * repPrice(sell)));
     const have = Object.entries(SAVE.cargo).filter(([k, q]) => q > 0 && COM[k]);
     const f = STN.cargoF || 'All', shown = have.filter(([k]) => f === 'All' || COM[k].cat === f).sort((a, b) => CATS.indexOf(COM[a[0]].cat) - CATS.indexOf(COM[b[0]].cat) || COM[b[0]].r - COM[a[0]].r || COM[a[0]].n.localeCompare(COM[b[0]].n));
     const used = cargoUsed(), cap = cargoCap(), tot = have.reduce((a, [k, q]) => a + price(k) * q, 0), junkTot = have.filter(([k]) => COM[k].cat === 'Junk').reduce((a, [k, q]) => a + price(k) * q, 0);
     const cats = ['All', ...CATS.filter(c => have.some(([k]) => COM[k].cat === c))];
     const tag = k => { const m = mk.pay[k] || 1, c = catMul(k); return m * c > 1.1 ? ' <span class="grn">▲</span>' : m * c < .95 ? ' <span class="red">▼</span>' : '' };
-    B.innerHTML = `<div class="hold"><div class="holdHead"><h3>Cargo Hold</h3><span class="mut">${fmtT(used)} of ${fmtT(cap)}</span><div class="wbar"><i style="width:${M.min(100, used / cap * 100)}%"></i></div></div>
+    B.innerHTML = `<div class="hold"><div class="holdHead"><h3>Cargo Hold</h3><span class="mut">${fmtT(used)} of ${fmtT(cap)}</span><span class="purse">Station credits <b class="am">${fmt(pu.c)} cr</b>${pu.c < pu.max ? ` · refills ${fmt(PURSE_RATE)} cr a minute` : ''} · pays ${M.round(SELLF * 100)}% of value</span><div class="wbar"><i style="width:${M.min(100, used / cap * 100)}%"></i></div></div>
       <div class="chips">${cats.map(c => `<button class="chip${c === f ? ' on' : ''}" data-f="${c}">${c}</button>`).join('')}</div>
-      ${have.length ? `<div class="inv">${shown.map(([k, q]) => { const I = COM[k]; return `<div class="it"><div class="itN"><b style="color:${RCOL[I.r]}">${I.n}</b> <span class="mut">×${q}</span>${tag(k)}<small>${I.cat} · ${fmtT(I.w * q)} · ${I.d}</small></div><div class="itB"><b class="am">${price(k)} cr</b><button class="btn sm alt" data-s1="${k}">Sell 1</button>${q > 1 ? `<button class="btn sm alt" data-sa="${k}">All</button>` : ''}</div></div>` }).join('')}</div>
-      <div class="row holdFoot">${junkTot ? `<button class="btn sm alt" id="sellJunk">Sell Junk · ${fmt(junkTot)} cr</button>` : '<span></span>'}<button class="btn sm am" id="sellAll">Sell Everything · ${fmt(tot)} cr</button></div>` : '<p class="mut">Your hold is empty. Shoot down ships and fly through their wrecks, crack open salvage caches and mine asteroids, then sell it all here.</p>'}</div>
+      ${have.length ? `<div class="inv">${shown.map(([k, q]) => { const I = COM[k]; return `<div class="it"><div class="itN"><b style="color:${RCOL[I.r]}">${I.n}</b> <span class="mut">×${q}</span>${tag(k)}<small>${I.cat} · ${fmtT(I.w * q)} · ${I.d}</small></div><div class="itB"><b class="am">${price(k)} cr</b><button class="btn sm alt" data-s1="${k}" ${pu.c < price(k) ? 'disabled' : ''}>Sell 1</button>${q > 1 ? `<button class="btn sm alt" data-sa="${k}" ${pu.c < price(k) ? 'disabled' : ''}>All</button>` : ''}</div></div>` }).join('')}</div>
+      <div class="row holdFoot">${junkTot ? `<button class="btn sm alt" id="sellJunk">Sell Junk · ${fmt(M.min(junkTot, pu.c))} cr</button>` : '<span></span>'}<button class="btn sm am" id="sellAll">Sell Everything · ${fmt(M.min(tot, pu.c))} cr</button></div>` : '<p class="mut">Your hold is empty. Shoot down ships and fly through their wrecks, crack open salvage caches and mine asteroids, then sell it all here.</p>'}</div>
     <div class="mis buy"><h3>Buy Goods</h3><p>Cheap here. Sell them in another system for a profit.</p>${Object.keys(mk.sell).filter(k => COM[k]).map(k => `<div class="kv"><span>${COM[k].n} <small class="mut">${fmtT(COM[k].w)}</small></span><span><b class="am">${price(k, 1)} cr</b> <button class="btn sm alt" data-buy="${k}" ${SAVE.cash < price(k, 1) || cap - used < COM[k].w ? 'disabled' : ''}>Buy 1</button> <button class="btn sm alt" data-buy5="${k}" ${SAVE.cash < price(k, 1) * 5 || cap - used < COM[k].w * 5 ? 'disabled' : ''}>Buy 5</button></span></div>`).join('')}</div>`;
-    const sellK = (k, q) => { if (!SAVE.cargo[k]) return; q = M.min(q, SAVE.cargo[k]); SAVE.cash += price(k) * q; gainXP(price(k) * q / 25); SAVE.cargo[k] -= q; if (SAVE.cargo[k] <= 0) delete SAVE.cargo[k] };
+    const sellK = (k, q) => { if (!SAVE.cargo[k]) return; q = M.min(q, SAVE.cargo[k], M.floor(pu.c / price(k))); if (q <= 0) return; pu.c -= price(k) * q; SAVE.cash += price(k) * q; gainXP(price(k) * q / 150 / CR); SAVE.cargo[k] -= q; if (SAVE.cargo[k] <= 0) delete SAVE.cargo[k] };
     const done = () => { save(); sfx('pickup', .5); stTabSet('trade') };
     B.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { STN.cargoF = b.dataset.f; sfx('click', .4); stTabSet('trade') });
     B.querySelectorAll('[data-s1]').forEach(b => b.onclick = () => { sellK(b.dataset.s1, 1); done() });
     B.querySelectorAll('[data-sa]').forEach(b => b.onclick = () => { sellK(b.dataset.sa, 1e9); done() });
     const sj = $('sellJunk'); if (sj) sj.onclick = () => { for (const [k, q] of have) if (COM[k].cat === 'Junk') sellK(k, q); done() };
-    const sa = $('sellAll'); if (sa) sa.onclick = () => { for (const [k, q] of have) sellK(k, q); say('sold'); STN.cargoF = 'All'; done() };
+    const sa = $('sellAll'); if (sa) sa.onclick = () => { for (const [k, q] of [...have].sort((a, b) => price(b[0]) - price(a[0]))) sellK(k, q); say('sold'); STN.cargoF = 'All'; done() };
     B.querySelectorAll('[data-buy],[data-buy5]').forEach(b => b.onclick = () => { const k = b.dataset.buy || b.dataset.buy5, q = b.dataset.buy5 ? 5 : 1; if (SAVE.cash < price(k, 1) * q || cargoCap() - cargoUsed() < COM[k].w * q) return; SAVE.cash -= price(k, 1) * q; addCargo(k, q); save(); sfx('click', .5); stTabSet('trade') });
+  } else if (t === 'perk') {
+    // Fallout-style perk chart: one point per level, and higher perk levels need a higher rank
+    const r = rankOf(), pts = perkPts();
+    B.innerHTML = `<div class="perkHead"><h3>Perks</h3><span>${pts > 0 ? `<b class="am">${pts} point${pts > 1 ? 's' : ''} to spend</b>` : 'No points to spend'} · Rank ${r} of ${RANK_CAP} · one point every rank</span></div>
+      <div class="upg perks">${PERKS.map(p => { const l = perk(p.k), next = l + 1, req = perkReq(next), can = l < p.max && pts > 0 && r >= req;
+        return `<div class="up"><h3>${p.n}<span class="mut">${l}/${p.max}</span></h3><div class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${p.d}</p>${l >= p.max ? '<button class="btn sm alt" disabled>Maxed</button>' : r < req ? `<button class="btn sm alt" disabled>Needs Rank ${req}</button>` : `<button class="btn sm${can ? ' am' : ' alt'}" data-pk="${p.k}" ${can ? '' : 'disabled'}>Take Level ${next}</button>`}</div>` }).join('')}</div>`;
+    B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk, p = PERKS.find(x => x.k === k); if (perkPts() <= 0 || perk(k) >= p.max || rankOf() < perkReq(perk(k) + 1)) return; SAVE.perks[k] = perk(k) + 1; save(); sfx('alert', .5); stTabSet('perk') });
   } else if (t === 'rep') {
     B.innerHTML = repHTML();
   } else if (t === 'sup') {
-    const row = (k, n, d, price) => `<div class="up"><h3>${n}<span class="mut">${SAVE[k]}/6</span></h3><p>${d}</p><button class="btn sm am" data-s="${k}" data-p="${price}" ${SAVE.cash < price || SAVE[k] >= 6 ? 'disabled' : ''}>Buy · ${price} cr</button></div>`;
+    const row = (k, n, d, price) => (price *= 15, `<div class="up"><h3>${n}<span class="mut">${SAVE[k]}/6</span></h3><p>${d}</p><button class="btn sm am" data-s="${k}" data-p="${price}" ${SAVE.cash < price || SAVE[k] >= 6 ? 'disabled' : ''}>Buy · ${fmt(price)} cr</button></div>`);
     B.innerHTML = `<div class="upg">${row('nano', 'Nanobots', 'Repair half your hull in flight. Press Repair.', 300)}${row('bat', 'Shield Batteries', 'Refill your shields in flight. Used when the hull is fine.', 250)}<div class="up"><h3>Repairs</h3><p>Your ship is fully repaired and re-armed for free every time you dock.</p></div></div>`;
     B.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const k = b.dataset.s, p = +b.dataset.p; if (SAVE.cash < p || SAVE[k] >= 6) return; SAVE.cash -= p; SAVE[k]++; save(); sfx('click', .5); stTabSet('sup') });
   }

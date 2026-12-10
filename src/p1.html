@@ -333,6 +333,10 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .short .itN{font-size:12.5px}.short .itN small{font-size:11px}.short .itB .btn.sm{min-height:28px;font-size:11px;padding:2px 11px}.short .chip{font-size:11.5px;min-height:26px;padding:3px 9px}
 #bsB .lock{background:#ff5a4a!important;opacity:.8}
 #hgPause{pointer-events:auto;flex-shrink:0;margin-left:4px;width:42px;height:42px}
+.purse{grid-column:1/-1;font-size:12.5px;color:var(--mut)}.short .purse{font-size:11px}
+.perkHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.perkHead span{color:var(--mut);font-size:13px}.perks{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.perks .up p{font-size:12.5px;color:var(--mut);margin:2px 0 6px}
+.tabs{scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs button{flex-shrink:0}.short .tabs button{padding:7px 9px 6px;font-size:12.5px}
+.short .perks .up p{display:block!important;font-size:11px;line-height:1.25;margin:1px 0 4px}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -403,7 +407,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
-  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Supplies</button><button data-t="rep">Standing</button></div>
+  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Supplies</button><button data-t="perk">Perks</button><button data-t="rep">Standing</button></div>
   <div class="cbody" id="stBody"></div>
   <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>

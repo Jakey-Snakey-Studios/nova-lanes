@@ -42,7 +42,7 @@ function evStorm() {
   for (let i = 0; i < 9; i++) { const o = dropPod(EV.pos.clone().add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500))), 'com', { k: 'ion', q: 1 + M.floor(M.random() * 2) }); o.cache = true; o.life = 1e9; o.v.set(0, 0, 0) }
 }
 function evReward(cash, xp, txt) {
-  SAVE.cash += cash; gainXP(xp); save(); banner(txt, `+${fmt(cash)} credits`); sfx('alert', .55);
+  cash *= CR; SAVE.cash += cash; gainXP(xp); save(); banner(txt, `+${fmt(cash)} credits`); sfx('alert', .55);
   for (let i = 0; i < 3; i++) dropPod(EV.pos, 'com', { k: pick(['parts', 'data', 'med', 'alloy']), q: 2 })
 }
 function updEvents(dt) {
