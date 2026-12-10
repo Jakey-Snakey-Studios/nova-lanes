@@ -144,31 +144,104 @@ const WORLD = new THREE.Group(); scene.add(WORLD);
 let SUN = null, HEMI = null, FILL = null, CUR = null; // CUR = runtime data for current system
 const OBST = []; // collision spheres {pos,r,obj}
 
+// ----- station plating: real PBR plate textures mapped in metres, so panels stay the same size on every surface -----
+function uvMul(geo, su, sv) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); uv.needsUpdate = true; return geo }
+function boxUV(geo, s) { // box-project: each face takes the two axes it lies along
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const ax = M.abs(n.getX(i)), ay = M.abs(n.getY(i)), az = M.abs(n.getZ(i)); if (ax >= ay && ax >= az) uv.setXY(i, p.getZ(i) / s, p.getY(i) / s); else if (ay >= az) uv.setXY(i, p.getX(i) / s, p.getZ(i) / s); else uv.setXY(i, p.getX(i) / s, p.getY(i) / s) }
+  uv.needsUpdate = true; return geo;
+}
+const ST_TILE = 26; // metres per plate texture tile
+const ST_ACC = { coalition: 0x2f7fd8, free: 0xd88a2f, research: 0x8a5ad8, mining: 0xd86a2f, trade: 0x3fb87a };
+function stMats(kind) {
+  const key = 'st_' + kind; if (MAT[key]) return MAT[key];
+  const tc = k => { const t = TEX[k].clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t };
+  const hull = new THREE.MeshStandardMaterial({ map: tc('plates_c'), normalMap: tc('plates_n'), roughnessMap: tc('plates_r'), normalScale: new THREE.Vector2(1.4, 1.4), color: 0xc8d4e0, metalness: .45, roughness: .62, envMapIntensity: 1.3 });
+  const dark = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0x6d7886, metalness: .7, roughness: .45, envMapIntensity: 1.4 });
+  const acc = new THREE.MeshStandardMaterial({ map: tc('plates_c'), normalMap: tc('plates_n'), color: ST_ACC[kind] || ST_ACC.coalition, metalness: .35, roughness: .5, envMapIntensity: 1.2 });
+  const wt = winTex(); const win = new THREE.MeshStandardMaterial({ color: 0x1a2230, emissive: 0xffe2b0, emissiveIntensity: 2.2, emissiveMap: wt, map: null, metalness: .6, roughness: .35, envMapIntensity: 1.5 });
+  return MAT[key] = { hull, dark, acc, win, wt };
+}
+function stPiece(name, size, axis, model) { // a real kit model scaled to `size` metres, sitting on its base
+  const src = (model || MODELS.hangar_kit).getObjectByName(name); if (!src) return new THREE.Group();
+  const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3()), k = size / (axis ? sz[axis] : M.max(sz.x, sz.y, sz.z));
+  o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
+}
+function stWeather(o, grey = .55, dim = .8) { o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); const c = m.material.color, l = (c.r + c.g + c.b) / 3; c.lerp(new THREE.Color(l, l, l), grey).multiplyScalar(dim); m.material.metalness = M.max(m.material.metalness, .5); m.material.roughness = .55 } }); return o } // knock the toy-bright paint back to weathered station livery
 function buildStation(st) {
   const g = new THREE.Group(); g.position.copy(st.pos);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 260, 24, 1), MAT.hull); hub.material.map.repeat && 0; g.add(hub);
-  const cap1 = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 12, 0, TAU, 0, M.PI / 2), MAT.hullDark); cap1.position.y = 130; g.add(cap1);
+  const S = stMats(st.kind), T = ST_TILE;
+  const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
+  // hub: plated core with dark trim collars, two lit window decks and accent bands
+  mesh(uvMul(new THREE.CylinderGeometry(70, 70, 260, 48, 1, true), TAU * 70 / T, 260 / T), S.hull);
+  for (const y of [-118, -62, 0, 62, 118]) mesh(uvMul(new THREE.CylinderGeometry(73, 73, y ? 8 : 14, 48, 1), TAU * 73 / T, .4), S.dark, 0, y, 0);
+  for (const y of [-90, 34, 90]) { const w = mesh(uvMul(new THREE.CylinderGeometry(70.6, 70.6, 12, 48, 1, true), 1, 1), S.win, 0, y, 0) }
+  S.wt.repeat.set(5, 1);
+  mesh(uvMul(new THREE.CylinderGeometry(70.8, 70.8, 5, 48, 1, true), TAU * 70 / T, .2), S.acc, 0, -30, 0);
+  const cap1 = mesh(uvMul(new THREE.SphereGeometry(70, 40, 16, 0, TAU, 0, M.PI / 2), TAU * 70 / T, M.PI * 35 / T), S.hull, 0, 130, 0);
   const cap2 = cap1.clone(); cap2.rotation.x = M.PI; cap2.position.y = -130; g.add(cap2);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(300, 26, 12, 64), MAT.hull); ring.rotation.x = M.PI / 2; g.add(ring);
-  const wins = new THREE.Mesh(new THREE.TorusGeometry(300, 26.6, 6, 64, TAU), MAT.win); wins.rotation.x = M.PI / 2; wins.scale.set(1, 1, .25); g.add(wins);
-  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(230, 14, 22), MAT.hullDark); s.rotation.y = i * M.PI / 2; s.position.set(M.cos(i * M.PI / 2) * 180, 0, -M.sin(i * M.PI / 2) * 180); g.add(s) }
-  // antenna mast and lights
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(4, 6, 160, 8), MAT.hullDark); mast.position.y = 240; g.add(mast);
-  const bl = new THREE.Mesh(new THREE.SphereGeometry(6, 8, 6), MAT.glowR); bl.position.y = 322; g.add(bl);
-  // docking port: an open tunnel raised above the ring on the +Z side, lit like a runway
+  // ring: plated torus with a lit window band round the outside and inside, accent stripe on top
+  const ring = mesh(uvMul(new THREE.TorusGeometry(300, 26, 20, 128), TAU * 300 / T, TAU * 26 / T), S.hull); ring.rotation.x = M.PI / 2;
+  for (const [r, y] of [[326.4, 0], [273.6, 0]]) { const w = mesh(new THREE.CylinderGeometry(r, r, 9, 128, 1, true), S.win, 0, y, 0); uvMul(w.geometry, 24, 1) }
+  const stripe = mesh(uvMul(new THREE.TorusGeometry(300, 26.4, 4, 128, TAU), TAU * 300 / T, 1), S.acc); stripe.rotation.x = M.PI / 2; stripe.scale.z = .12; stripe.position.y = 22;
+  for (let i = 0; i < 24; i++) { const a = i * TAU / 24; const c = mesh(boxUV(new THREE.BoxGeometry(10, 58, 58), T), S.dark, M.cos(a) * 300, 0, M.sin(a) * 300); c.rotation.y = -a } // structural frames every 15°
+  // spokes: trusses with an accent pipe
+  for (let i = 0; i < 4; i++) {
+    const a = i * M.PI / 2, sp = mesh(boxUV(new THREE.BoxGeometry(230, 14, 22), T), S.dark, M.cos(a) * 180, 0, -M.sin(a) * 180); sp.rotation.y = a;
+    const pipe = mesh(uvMul(new THREE.CylinderGeometry(4, 4, 230, 10), 1, 230 / T), S.acc, M.cos(a) * 180, 12, -M.sin(a) * 180); pipe.rotation.set(0, a, M.PI / 2);
+  }
+  // kitbashed detail from real CC0 kit models: cargo containers on the ring and spokes, lattice antennas, vents
+  const PR = MODELS.hangar_props;
+  for (let i = 0; i < 10; i++) {
+    const a = i * TAU / 10 + .3; if (M.abs(M.atan2(M.sin(a - M.PI / 2), M.cos(a - M.PI / 2))) < .5) continue; // keep the approach lane clear
+    const k = pick(['containers_A', 'containers_B', 'containers_C', 'containers_D', 'cargo_A_stacked', 'cargo_B_stacked']);
+    const c = stWeather(stPiece(k, rnd(34, 46), null, PR)); c.position.set(M.cos(a) * 300, 24, M.sin(a) * 300); c.rotation.y = -a + M.PI / 2 + rnd(-.15, .15); g.add(c);
+  }
+  for (let i = 0; i < 4; i++) { const a = i * M.PI / 2 + M.PI / 4, c = stWeather(stPiece(pick(['containers_A', 'containers_C']), 30, null, PR)); c.position.set(M.cos(a) * 190, -7, -M.sin(a) * 190); c.rotation.x = M.PI; c.rotation.y = a; g.add(c) }
+  for (const [x, z, h] of [[30, 20, 90], [-34, -10, 70], [8, -36, 110]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, 160, z); g.add(c) }
+  { const c = stPiece('Platform_Round1', 120); c.rotation.x = M.PI; c.position.y = -196; g.add(c) } // docking pad under the hub
+  // antenna mast and beacon
+  mesh(new THREE.CylinderGeometry(4, 6, 160, 8), S.dark, 0, 240, 0);
+  const bl = mesh(new THREE.SphereGeometry(6, 8, 6), MAT.glowR, 0, 322, 0);
+  // navigation lights round the ring: red to port, green to starboard, white on top, blinking in turn
+  const nav = [];
+  for (let i = 0; i < 16; i++) { const a = i * TAU / 16, m = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 4 ? (M.cos(a) > 0 ? 0x30ff70 : 0xff3a30) : 0xffffff).multiplyScalar(2.5), toneMapped: false })); m.position.set(M.cos(a) * 328, i % 2 ? 0 : 24, M.sin(a) * 328); g.add(m); nav.push({ m, i }) }
+  // floodlights: a cool key light and a warm one under the ring, so the station never sits as a black silhouette
+  const fl1 = new THREE.PointLight(0xcfe4ff, 4.5e4, 1400, 1.6); fl1.position.set(380, 240, 520); g.add(fl1);
+  const fl2 = new THREE.PointLight(0xffc890, 2.5e4, 1100, 1.6); fl2.position.set(-420, -200, 300); g.add(fl2);
+  // ---- docking port: a real kit-built bay raised above the ring on the +Z side ----
   const PY = 80, bay = new THREE.Group(); bay.position.set(0, PY, 0);
-  const TL = 130, T0 = 50, OW = 60, OH = 28, WT = 8;
-  for (const [w, h, x, y] of [[OW + WT * 2, WT, 0, OH / 2 + WT / 2], [OW + WT * 2, WT, 0, -OH / 2 - WT / 2], [WT, OH, -OW / 2 - WT / 2, 0], [WT, OH, OW / 2 + WT / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, TL), MAT.hullDark); m.position.set(x, y, T0 + TL / 2); bay.add(m) }
+  const T0 = 60, CELL = 20, NC = 6, TL = CELL * NC, OW = 60, OH = 28, K = CELL / 4, mz = T0 + TL;
+  const kp = (name, x, y, z, ry = 0, sc = K) => { const src = MODELS.hangar_kit.getObjectByName(name); if (!src) return null; const o = src.clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(sc); bay.add(o); return o };
+  const fy = -OH / 2, ch = 5 * K; // floor height and wall height (kit walls are 5 units tall)
+  for (let j = 0; j < NC; j++) {
+    const z = T0 + CELL * (j + .5);
+    for (let i = -1; i <= 1; i++) kp(i ? 'Platform_DarkPlates' : 'Platform_CenterPlate', i * CELL, fy, z);
+    kp(j % 2 ? 'WallAstra_Straight_Window' : 'WallAstra_Straight', -OW / 2 + 2 * K, fy, z, 0); kp('TopCables_Straight', -OW / 2 + 2 * K, fy, z, 0);
+    kp(j % 2 ? 'WallAstra_Straight_Window' : 'WallAstra_Straight', OW / 2 - 2 * K, fy, z, M.PI); kp('TopCables_Straight', OW / 2 - 2 * K, fy, z, M.PI);
+    if (j % 2 === 0) { kp('Prop_Light_Wide', -8, fy + ch - 1, z, 0); kp('Prop_Light_Wide', 8, fy + ch - 1, z, 0) }
+    if (j % 3 === 1) { kp('Prop_Crate3', -18, fy, z, .3, K * .9); kp('Prop_Barrel_Large', 19, fy, z - 4, 0, K * .9) }
+  }
+  for (let j = 0; j < NC; j += 2) kp('Decal_Dashes', 0, fy + .15, T0 + CELL * (j + .5), M.PI / 2);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(OW, TL), new THREE.MeshStandardMaterial({ color: 0x0b0f16, roughness: .9, metalness: .3 })); ceil.rotation.x = M.PI / 2; ceil.position.set(0, fy + ch, T0 + TL / 2); bay.add(ceil);
+  for (const sx of [-1, 1]) { const c = kp('Column_Large_Straight', sx * (OW / 2 - 3), fy, mz - 2, 0, K * .5); if (c) c.scale.y = K * .5 * (ch / (10 * K * .5)) }
+  // the bay's outer shell, in station plating
+  const SH = 10, SW = OW + 12, SHH = ch + 14;
+  for (const [w, h, x, y] of [[SW + SH * 2, SH, 0, fy + ch + SH / 2 + 1], [SW + SH * 2, SH, 0, fy - SH / 2 - .5], [SH, SHH, -SW / 2 - SH / 2, fy + ch / 2], [SH, SHH, SW / 2 + SH / 2, fy + ch / 2]]) { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w, h, TL + 8), T), S.dark); m.position.set(x, y, T0 + TL / 2 + 4); bay.add(m) }
+  const lip = new THREE.Mesh(boxUV(new THREE.BoxGeometry(SW + SH * 2 + 6, 6, 4), T), S.acc); lip.position.set(0, fy + ch + SH + 2, mz + 6); bay.add(lip);
+  // interior light: warm work lights down the bay so you can see into it from the runway
+  const il = new THREE.PointLight(0xffd6a0, 600, 260, 1.4); il.position.set(0, fy + ch - 4, T0 + TL * .55); bay.add(il);
   // the mouth: a lit frame, amber chevrons and a warm glow at the far end
-  const mz = T0 + TL;
   const frameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.2), toneMapped: false });
-  for (const [w, h, x, y] of [[OW, .8, 0, OH / 2], [OW, .8, 0, -OH / 2], [.8, OH, -OW / 2, 0], [.8, OH, OW / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .8), frameM); m.position.set(x, y, mz + .5); bay.add(m) }
-  const endGlow = new THREE.Mesh(new THREE.PlaneGeometry(OW, OH), MAT.glowA); endGlow.position.z = T0 + 2; bay.add(endGlow);
+  const fh = ch, fc = fy + ch / 2;
+  for (const [w, h, x, y] of [[OW + 4, 1, 0, fc + fh / 2 + 1], [OW + 4, 1, 0, fc - fh / 2], [1, fh, -OW / 2 - 2, fc], [1, fh, OW / 2 + 2, fc]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1), frameM); m.position.set(x, y, mz + 7); bay.add(m) }
+  const endGlow = new THREE.Mesh(new THREE.PlaneGeometry(OW, ch), MAT.glowA); endGlow.position.set(0, fc, T0 + 1); bay.add(endGlow);
   const chase = [];
-  for (let z = T0 + 10; z < mz; z += 12) for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.8, 3, 5), MAT.glowA.clone()); l.position.set(sx * (OW / 2 - .6), -OH / 2 + 3, z); bay.add(l); chase.push(l) }
+  for (let z = T0 + 10; z < mz; z += 12) for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.8, 1.2, 5), MAT.glowA.clone()); l.position.set(sx * (OW / 2 - 8), fy + .8, z); bay.add(l); chase.push(l) }
   // runway beacons leading out from the mouth
   const runway = [];
-  for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), MAT.glowC.clone()); b.position.set(sx * (OW / 2 + 10), -OH / 2, mz + 30 + i * 52); bay.add(b); runway.push({ m: b, i }) }
+  for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 6), MAT.glowC.clone()); b.position.set(sx * (OW / 2 + 12), fy, mz + 30 + i * 52); bay.add(b); runway.push({ m: b, i }) }
   // tractor beam (shown while docking)
   // soft light shaft: bright down the middle, fading to nothing at its edges and ends, with bands drifting inward
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(6, 16, 1, 32, 1, true), new THREE.ShaderMaterial({
@@ -180,7 +253,7 @@ function buildStation(st) {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   beam.rotation.x = M.PI / 2; beam.visible = false; beam.frustumCulled = false; g.add(beam);
   // a strut ties the tunnel to the ring below
-  const strut = new THREE.Mesh(new THREE.BoxGeometry(14, PY - 20, 14), MAT.hullDark); strut.position.set(0, PY / 2 - 5, mz - 20); g.add(strut);
+  for (const sx of [-1, 1]) { const strut = new THREE.Mesh(boxUV(new THREE.BoxGeometry(12, PY - 30, 12), T), S.dark); strut.position.set(sx * 26, PY / 2 - 12, mz - 30); g.add(strut) }
   g.add(bay);
   WORLD.add(g);
   OBST.push({ pos: st.pos.clone(), r: 150, obj: g }, { pos: st.pos.clone(), r: 330, obj: g, ring: true }, { pos: st.pos.clone().add(V3(-40, 80, 115)), r: 26, obj: g }, { pos: st.pos.clone().add(V3(40, 80, 115)), r: 26, obj: g });
@@ -196,7 +269,7 @@ function buildStation(st) {
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
-  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, beam, tur, rot: rnd(0, TAU) };
+  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, nav, beam, tur, rot: rnd(0, TAU) };
 }
 
 const holeFound = gt => !!(SAVE.found && SAVE.found[gt.from + '>' + gt.to]);

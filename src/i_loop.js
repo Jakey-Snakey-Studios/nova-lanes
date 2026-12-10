@@ -72,7 +72,7 @@ function step(dt) {
   if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);
@@ -152,6 +152,10 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Stations rebuilt: proper plated hulls with panels at true scale, lit window decks on the hub and ring, faction-coloured trim, structural frames, cargo pods and antennas from real sci-fi kit models, blinking navigation lights and floodlights',
+  'Docking bay is now a real hangar tunnel built from the same kit as the station interior: plated floor, windowed walls, work lights and crates',
+  'Docking is a three-shot cinematic: a wide shot of the station, a long-lens shot from the bay mouth as you come down the runway, then a chase shot into the bay. Tap or press a key to skip',
+  'Launching gets its own shot: a camera outside the bay watches you fly out, then hands back to the chase camera',
   'Tail Gun: every ship now has a belly turret that locks on and fires by itself at fighters behind or below you, up close only (450 m)',
   'Warship shields come first: a blue shield covers the whole ship and shots splash off it. Only the shield generators can be targeted and hit until they are all down, then the turrets, beams and reactor open up',
   'Four new shield generators (two on the deck, two on the belly), built from real sci-fi kit pieces: emitter pylons, spinning rings and a crackling energy core',

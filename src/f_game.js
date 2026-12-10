@@ -273,11 +273,11 @@ function updDock(dt) {
   const D = GAME.dock, P = PLAYER, st = D.st; D.t += dt;
   if (D.stage === 0) { // quick cut: fade, then you're lined up on the runway with the tractor beam locked
     if (!D.cut) { D.cut = true; $('veil').classList.add('on'); setTimeout(() => {
-      P.pos.copy(st.st.pos).add(V3(0, 80, 430)); P.q.copy(DOCK_Q); P.m.position.copy(P.pos); P.m.quaternion.copy(P.q); P.vel.set(0, 0, -110);
-      D.stage = 2; D.v = 110; D.snap = true; st.beam.visible = true; sfx('tractor', .55, .8); sfx('cruiseon', .3, .6);
+      P.pos.copy(st.st.pos).add(V3(0, 80, 900)); P.q.copy(DOCK_Q); P.m.position.copy(P.pos); P.m.quaternion.copy(P.q); P.vel.set(0, 0, -120);
+      D.stage = 2; D.v = 120; D.snap = true; st.beam.visible = true; sfx('tractor', .55, .8); sfx('cruiseon', .3, .6);
       $('veil').classList.remove('on') }, 260) }
   } else { // tractor beam: glides you down the centre line and into the tunnel
-    const lz0 = P.pos.z - st.st.pos.z; D.v += (clamp((lz0 - 110) * .45, 40, 120) - D.v) * (1 - M.exp(-dt * 2.5));
+    const lz0 = P.pos.z - st.st.pos.z; D.v += ((lz0 > 290 ? 120 : clamp((lz0 - 60) * .5, 55, 120)) - D.v) * (1 - M.exp(-dt * 2.5));
     P.q.slerp(DOCK_Q, 1 - M.exp(-dt * 2.2)); // turn to face straight down the tunnel (-z)
     P.pos.x += (st.st.pos.x - P.pos.x) * (1 - M.exp(-dt * 1.6)); P.pos.y += (st.axisY - P.pos.y) * (1 - M.exp(-dt * 1.6));
     P.pos.z -= D.v * dt; P.vel.set(0, 0, -D.v); P.spd = D.v;
@@ -286,7 +286,7 @@ function updDock(dt) {
     const lz = P.pos.z - st.st.pos.z, mz = 180; const len = M.max(1, lz - mz);
     st.beam.scale.set(1, len, 1); st.beam.position.set(0, 80, mz + len / 2); st.beam.material.uniforms.uT.value = D.t; st.beam.material.uniforms.uA.value = .38 + .06 * M.sin(D.t * 5);
     if (lz < 150) { if (!D.inT) { D.inT = true; sfx('whoosh', .45, .6) } }
-    if (lz < 150 && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); $('veil').classList.remove('on') }, 450) }
+    if ((lz < 100 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); $('veil').classList.remove('on') }, 450) }
   }
 }
 // docking port lights: chevrons chase inward, runway beacons ripple toward the mouth
@@ -296,18 +296,37 @@ function updPorts(t) {
     if (!st.chase || st.dock.distanceToSquared(cam.position) > 6000 * 6000) continue;
     const n = st.chase.length / 2;
     for (let i = 0; i < st.chase.length; i++) { const k = M.floor(i / 2), on = ((n - k + M.floor(t * 8)) % 6) === 0; st.chase[i].material.color.setRGB(on ? 2.6 : .5, on ? 1.9 : .35, on ? .6 : .1) }
+    if (st.nav) for (const n of st.nav) n.m.visible = ((M.floor(t * 2) + n.i) % 4) !== 0 || n.i % 4 === 0 && M.floor(t * 2) % 2 === 0;
     for (const r of st.runway) { const on = ((7 - r.i + M.floor(t * 6)) % 8) < 2; r.m.material.color.setRGB(on ? .6 : .1, on ? 2.4 : .4, on ? 2.8 : .5) }
   }
 }
-// docking cinematic: letterbox, a camera parked off the bay watches you come in, then rides in behind you
+// docking cinematic, three shots cut together like a film:
+// 1) wide: the whole station with your ship small on the approach lane, 2) from the bay mouth, looking back down the runway as you come in,
+// 3) tight behind you as you slide into the lit bay. Tap, click or press a key to skip.
 function updDockCam(dt) {
-  const D = GAME.dock, P = PLAYER, st = D.st;
-  if (!D.cam) { D.cam = st.st.pos.clone().add(V3(190, 150, 520)); D.look = P.pos.clone(); cineBars(true); show('hud', false); $('ctl').classList.add('off'); banner('Docking Clearance Granted', st.st.name) }
+  const D = GAME.dock, P = PLAYER, st = D.st, O = st.st.pos;
+  if (!D.init) { D.init = 1; D.look = V3(); D.shot = -1; cineBars(true); show('hud', false); $('ctl').classList.add('off'); banner('Docking Clearance Granted', st.st.name + ' · tap to skip'); setTimeout(() => cv.addEventListener('pointerdown', () => { if (GAME.dock) GAME.dock.skip = 1 }, { once: true }), 400) }
+  if (PRESS.has('ctx') || PRESS.has('pause') || PRESS.has('fire')) D.skip = 1;
   if (D.stage < 2) return; // the screen is fading; keep the last frame
-  const cp = D.stage < 2 ? D.cam : _v1.set(P.w * .35, P.h * .9 + 4, -(P.l * 1.6 + 14)).applyQuaternion(P.q).add(P.pos);
-  if (D.snap) { D.snap = false; cam.position.copy(cp); D.look.copy(st.bayPos) } else cam.position.lerp(cp, 1 - M.exp(-dt * 5));
-  D.look.lerp(D.stage === 2 ? _v2.copy(st.bayPos) : P.pos, 1 - M.exp(-dt * 4)); cam.up.set(0, 1, 0); cam.lookAt(D.look);
-  cam.fov += ((D.stage === 2 ? 62 : 46) - cam.fov) * (1 - M.exp(-dt * 2)); cam.updateProjectionMatrix();
+  const lz = P.pos.z - O.z, shot = lz > 600 ? 0 : lz > 290 ? 1 : 2, R = (x, y, z, o = _v1) => o.set(x, y, z).add(O);
+  const cut = shot !== D.shot; D.shot = shot;
+  let fov;
+  if (shot === 0) { // wide establishing shot, drifting slowly
+    const k = (900 - lz) / 300; R(-560 + 70 * k, 230 - 30 * k, 980 - 60 * k); _v2.copy(P.pos).lerp(R(0, 40, 0, _v3), .55); fov = 40;
+  } else if (shot === 1) { // low beside the runway: the ship sweeps past the camera
+    R(-38, 104, 205 + (600 - lz) * .08); _v2.copy(P.pos).lerp(R(0, 80, 600, _v3), .15); fov = 30; // just outside the bay mouth, looking back down the runway at the incoming ship
+  } else { // tight chase into the bay
+    _v1.set(P.w * .2, P.h * .7 + 3, -(P.l * 1.5 + 10)).applyQuaternion(P.q).add(P.pos); _v2.copy(st.bayPos); fov = 58 + 18 * clamp((290 - lz) / 190, 0, 1);
+  }
+  if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { cam.position.lerp(_v1, 1 - M.exp(-dt * (shot === 2 ? 6 : 2))); D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
+  cam.up.set(0, 1, 0); cam.lookAt(D.look); cam.fov += (fov - cam.fov) * (1 - M.exp(-dt * 3)); cam.updateProjectionMatrix();
+}
+// launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
+function updLaunchCam(dt) {
+  const L = GAME.launchCam, P = PLAYER; L.t += dt;
+  if (!L.init) { L.init = 1; L.pos = L.st.st.pos.clone().add(V3(-64, 128, 430)); L.look = P.pos.clone(); cam.position.copy(L.pos); cam.fov = 50; cineBars(true); show('hud', false) }
+  L.look.lerp(P.pos, 1 - M.exp(-dt * 10)); cam.position.copy(L.pos); cam.up.set(0, 1, 0); cam.lookAt(L.look); cam.updateProjectionMatrix();
+  if (L.t > 2.6 || P.pos.distanceTo(L.pos) > 700) { GAME.launchCam = null; cineBars(false); show('hud', true); snapCam() }
 }
 // ================= autopilot (Freelancer "Goto") =================
 function sysPath(from, to) { // BFS over gates

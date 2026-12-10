@@ -136,8 +136,8 @@ function launch() {
 }
 function doLaunch() {
   GAME.docked = false; const st = STN;
-  spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 90); sfx('whoosh', .5, .8);
-  show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
+  spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 110); sfx('whoosh', .5, .8); PLAYER.thr = 1; GAME.launchCam = { st, t: 0 };
+  show('hud', false); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
   setWaypointToMission(); setObj(); sfx('boost', .6, .8); banner('Launch', st.st.name); setTimeout(() => { if (!say.intro) { say.intro = 1; say('intro', true) } else say('launch', true) }, 700);
 }
 // shipyard preview (its own little renderer; turns only when dragged)
@@ -306,7 +306,7 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 // ================= modes =================
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
-  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
+  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
   veilDo(() => {
     GAME.mode = mode;
     if (mode === 'battle') {
@@ -334,7 +334,7 @@ let SAVE_SHIP_BACK = null;
 function toTitle() {
   for (const id of ['station', 'map', 'pause', 'dlg', 'hud', 'hgUI']) show(id, false); $('ctl').classList.add('off');
   veilDo(() => { hangarClose(); GAME.docked = false;
-    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
+    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
     enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true); GAME.battle.demo = true;
     show('title', true); show('credits', true); Music.set('calm'); GAME.mood = 'calm';
     $('tCamp').textContent = SAVE.started ? 'Continue Campaign' : 'Campaign';

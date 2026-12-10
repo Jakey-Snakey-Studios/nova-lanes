@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796863129">
+<meta name="build" content="1796864335">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -850,31 +850,104 @@ const WORLD = new THREE.Group(); scene.add(WORLD);
 let SUN = null, HEMI = null, FILL = null, CUR = null; // CUR = runtime data for current system
 const OBST = []; // collision spheres {pos,r,obj}
 
+// ----- station plating: real PBR plate textures mapped in metres, so panels stay the same size on every surface -----
+function uvMul(geo, su, sv) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); uv.needsUpdate = true; return geo }
+function boxUV(geo, s) { // box-project: each face takes the two axes it lies along
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const ax = M.abs(n.getX(i)), ay = M.abs(n.getY(i)), az = M.abs(n.getZ(i)); if (ax >= ay && ax >= az) uv.setXY(i, p.getZ(i) / s, p.getY(i) / s); else if (ay >= az) uv.setXY(i, p.getX(i) / s, p.getZ(i) / s); else uv.setXY(i, p.getX(i) / s, p.getY(i) / s) }
+  uv.needsUpdate = true; return geo;
+}
+const ST_TILE = 26; // metres per plate texture tile
+const ST_ACC = { coalition: 0x2f7fd8, free: 0xd88a2f, research: 0x8a5ad8, mining: 0xd86a2f, trade: 0x3fb87a };
+function stMats(kind) {
+  const key = 'st_' + kind; if (MAT[key]) return MAT[key];
+  const tc = k => { const t = TEX[k].clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t };
+  const hull = new THREE.MeshStandardMaterial({ map: tc('plates_c'), normalMap: tc('plates_n'), roughnessMap: tc('plates_r'), normalScale: new THREE.Vector2(1.4, 1.4), color: 0xc8d4e0, metalness: .45, roughness: .62, envMapIntensity: 1.3 });
+  const dark = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0x6d7886, metalness: .7, roughness: .45, envMapIntensity: 1.4 });
+  const acc = new THREE.MeshStandardMaterial({ map: tc('plates_c'), normalMap: tc('plates_n'), color: ST_ACC[kind] || ST_ACC.coalition, metalness: .35, roughness: .5, envMapIntensity: 1.2 });
+  const wt = winTex(); const win = new THREE.MeshStandardMaterial({ color: 0x1a2230, emissive: 0xffe2b0, emissiveIntensity: 2.2, emissiveMap: wt, map: null, metalness: .6, roughness: .35, envMapIntensity: 1.5 });
+  return MAT[key] = { hull, dark, acc, win, wt };
+}
+function stPiece(name, size, axis, model) { // a real kit model scaled to `size` metres, sitting on its base
+  const src = (model || MODELS.hangar_kit).getObjectByName(name); if (!src) return new THREE.Group();
+  const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3()), k = size / (axis ? sz[axis] : M.max(sz.x, sz.y, sz.z));
+  o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
+}
+function stWeather(o, grey = .55, dim = .8) { o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); const c = m.material.color, l = (c.r + c.g + c.b) / 3; c.lerp(new THREE.Color(l, l, l), grey).multiplyScalar(dim); m.material.metalness = M.max(m.material.metalness, .5); m.material.roughness = .55 } }); return o } // knock the toy-bright paint back to weathered station livery
 function buildStation(st) {
   const g = new THREE.Group(); g.position.copy(st.pos);
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 260, 24, 1), MAT.hull); hub.material.map.repeat && 0; g.add(hub);
-  const cap1 = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 12, 0, TAU, 0, M.PI / 2), MAT.hullDark); cap1.position.y = 130; g.add(cap1);
+  const S = stMats(st.kind), T = ST_TILE;
+  const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
+  // hub: plated core with dark trim collars, two lit window decks and accent bands
+  mesh(uvMul(new THREE.CylinderGeometry(70, 70, 260, 48, 1, true), TAU * 70 / T, 260 / T), S.hull);
+  for (const y of [-118, -62, 0, 62, 118]) mesh(uvMul(new THREE.CylinderGeometry(73, 73, y ? 8 : 14, 48, 1), TAU * 73 / T, .4), S.dark, 0, y, 0);
+  for (const y of [-90, 34, 90]) { const w = mesh(uvMul(new THREE.CylinderGeometry(70.6, 70.6, 12, 48, 1, true), 1, 1), S.win, 0, y, 0) }
+  S.wt.repeat.set(5, 1);
+  mesh(uvMul(new THREE.CylinderGeometry(70.8, 70.8, 5, 48, 1, true), TAU * 70 / T, .2), S.acc, 0, -30, 0);
+  const cap1 = mesh(uvMul(new THREE.SphereGeometry(70, 40, 16, 0, TAU, 0, M.PI / 2), TAU * 70 / T, M.PI * 35 / T), S.hull, 0, 130, 0);
   const cap2 = cap1.clone(); cap2.rotation.x = M.PI; cap2.position.y = -130; g.add(cap2);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(300, 26, 12, 64), MAT.hull); ring.rotation.x = M.PI / 2; g.add(ring);
-  const wins = new THREE.Mesh(new THREE.TorusGeometry(300, 26.6, 6, 64, TAU), MAT.win); wins.rotation.x = M.PI / 2; wins.scale.set(1, 1, .25); g.add(wins);
-  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(230, 14, 22), MAT.hullDark); s.rotation.y = i * M.PI / 2; s.position.set(M.cos(i * M.PI / 2) * 180, 0, -M.sin(i * M.PI / 2) * 180); g.add(s) }
-  // antenna mast and lights
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(4, 6, 160, 8), MAT.hullDark); mast.position.y = 240; g.add(mast);
-  const bl = new THREE.Mesh(new THREE.SphereGeometry(6, 8, 6), MAT.glowR); bl.position.y = 322; g.add(bl);
-  // docking port: an open tunnel raised above the ring on the +Z side, lit like a runway
+  // ring: plated torus with a lit window band round the outside and inside, accent stripe on top
+  const ring = mesh(uvMul(new THREE.TorusGeometry(300, 26, 20, 128), TAU * 300 / T, TAU * 26 / T), S.hull); ring.rotation.x = M.PI / 2;
+  for (const [r, y] of [[326.4, 0], [273.6, 0]]) { const w = mesh(new THREE.CylinderGeometry(r, r, 9, 128, 1, true), S.win, 0, y, 0); uvMul(w.geometry, 24, 1) }
+  const stripe = mesh(uvMul(new THREE.TorusGeometry(300, 26.4, 4, 128, TAU), TAU * 300 / T, 1), S.acc); stripe.rotation.x = M.PI / 2; stripe.scale.z = .12; stripe.position.y = 22;
+  for (let i = 0; i < 24; i++) { const a = i * TAU / 24; const c = mesh(boxUV(new THREE.BoxGeometry(10, 58, 58), T), S.dark, M.cos(a) * 300, 0, M.sin(a) * 300); c.rotation.y = -a } // structural frames every 15°
+  // spokes: trusses with an accent pipe
+  for (let i = 0; i < 4; i++) {
+    const a = i * M.PI / 2, sp = mesh(boxUV(new THREE.BoxGeometry(230, 14, 22), T), S.dark, M.cos(a) * 180, 0, -M.sin(a) * 180); sp.rotation.y = a;
+    const pipe = mesh(uvMul(new THREE.CylinderGeometry(4, 4, 230, 10), 1, 230 / T), S.acc, M.cos(a) * 180, 12, -M.sin(a) * 180); pipe.rotation.set(0, a, M.PI / 2);
+  }
+  // kitbashed detail from real CC0 kit models: cargo containers on the ring and spokes, lattice antennas, vents
+  const PR = MODELS.hangar_props;
+  for (let i = 0; i < 10; i++) {
+    const a = i * TAU / 10 + .3; if (M.abs(M.atan2(M.sin(a - M.PI / 2), M.cos(a - M.PI / 2))) < .5) continue; // keep the approach lane clear
+    const k = pick(['containers_A', 'containers_B', 'containers_C', 'containers_D', 'cargo_A_stacked', 'cargo_B_stacked']);
+    const c = stWeather(stPiece(k, rnd(34, 46), null, PR)); c.position.set(M.cos(a) * 300, 24, M.sin(a) * 300); c.rotation.y = -a + M.PI / 2 + rnd(-.15, .15); g.add(c);
+  }
+  for (let i = 0; i < 4; i++) { const a = i * M.PI / 2 + M.PI / 4, c = stWeather(stPiece(pick(['containers_A', 'containers_C']), 30, null, PR)); c.position.set(M.cos(a) * 190, -7, -M.sin(a) * 190); c.rotation.x = M.PI; c.rotation.y = a; g.add(c) }
+  for (const [x, z, h] of [[30, 20, 90], [-34, -10, 70], [8, -36, 110]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, 160, z); g.add(c) }
+  { const c = stPiece('Platform_Round1', 120); c.rotation.x = M.PI; c.position.y = -196; g.add(c) } // docking pad under the hub
+  // antenna mast and beacon
+  mesh(new THREE.CylinderGeometry(4, 6, 160, 8), S.dark, 0, 240, 0);
+  const bl = mesh(new THREE.SphereGeometry(6, 8, 6), MAT.glowR, 0, 322, 0);
+  // navigation lights round the ring: red to port, green to starboard, white on top, blinking in turn
+  const nav = [];
+  for (let i = 0; i < 16; i++) { const a = i * TAU / 16, m = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(i % 4 ? (M.cos(a) > 0 ? 0x30ff70 : 0xff3a30) : 0xffffff).multiplyScalar(2.5), toneMapped: false })); m.position.set(M.cos(a) * 328, i % 2 ? 0 : 24, M.sin(a) * 328); g.add(m); nav.push({ m, i }) }
+  // floodlights: a cool key light and a warm one under the ring, so the station never sits as a black silhouette
+  const fl1 = new THREE.PointLight(0xcfe4ff, 4.5e4, 1400, 1.6); fl1.position.set(380, 240, 520); g.add(fl1);
+  const fl2 = new THREE.PointLight(0xffc890, 2.5e4, 1100, 1.6); fl2.position.set(-420, -200, 300); g.add(fl2);
+  // ---- docking port: a real kit-built bay raised above the ring on the +Z side ----
   const PY = 80, bay = new THREE.Group(); bay.position.set(0, PY, 0);
-  const TL = 130, T0 = 50, OW = 60, OH = 28, WT = 8;
-  for (const [w, h, x, y] of [[OW + WT * 2, WT, 0, OH / 2 + WT / 2], [OW + WT * 2, WT, 0, -OH / 2 - WT / 2], [WT, OH, -OW / 2 - WT / 2, 0], [WT, OH, OW / 2 + WT / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, TL), MAT.hullDark); m.position.set(x, y, T0 + TL / 2); bay.add(m) }
+  const T0 = 60, CELL = 20, NC = 6, TL = CELL * NC, OW = 60, OH = 28, K = CELL / 4, mz = T0 + TL;
+  const kp = (name, x, y, z, ry = 0, sc = K) => { const src = MODELS.hangar_kit.getObjectByName(name); if (!src) return null; const o = src.clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(sc); bay.add(o); return o };
+  const fy = -OH / 2, ch = 5 * K; // floor height and wall height (kit walls are 5 units tall)
+  for (let j = 0; j < NC; j++) {
+    const z = T0 + CELL * (j + .5);
+    for (let i = -1; i <= 1; i++) kp(i ? 'Platform_DarkPlates' : 'Platform_CenterPlate', i * CELL, fy, z);
+    kp(j % 2 ? 'WallAstra_Straight_Window' : 'WallAstra_Straight', -OW / 2 + 2 * K, fy, z, 0); kp('TopCables_Straight', -OW / 2 + 2 * K, fy, z, 0);
+    kp(j % 2 ? 'WallAstra_Straight_Window' : 'WallAstra_Straight', OW / 2 - 2 * K, fy, z, M.PI); kp('TopCables_Straight', OW / 2 - 2 * K, fy, z, M.PI);
+    if (j % 2 === 0) { kp('Prop_Light_Wide', -8, fy + ch - 1, z, 0); kp('Prop_Light_Wide', 8, fy + ch - 1, z, 0) }
+    if (j % 3 === 1) { kp('Prop_Crate3', -18, fy, z, .3, K * .9); kp('Prop_Barrel_Large', 19, fy, z - 4, 0, K * .9) }
+  }
+  for (let j = 0; j < NC; j += 2) kp('Decal_Dashes', 0, fy + .15, T0 + CELL * (j + .5), M.PI / 2);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(OW, TL), new THREE.MeshStandardMaterial({ color: 0x0b0f16, roughness: .9, metalness: .3 })); ceil.rotation.x = M.PI / 2; ceil.position.set(0, fy + ch, T0 + TL / 2); bay.add(ceil);
+  for (const sx of [-1, 1]) { const c = kp('Column_Large_Straight', sx * (OW / 2 - 3), fy, mz - 2, 0, K * .5); if (c) c.scale.y = K * .5 * (ch / (10 * K * .5)) }
+  // the bay's outer shell, in station plating
+  const SH = 10, SW = OW + 12, SHH = ch + 14;
+  for (const [w, h, x, y] of [[SW + SH * 2, SH, 0, fy + ch + SH / 2 + 1], [SW + SH * 2, SH, 0, fy - SH / 2 - .5], [SH, SHH, -SW / 2 - SH / 2, fy + ch / 2], [SH, SHH, SW / 2 + SH / 2, fy + ch / 2]]) { const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w, h, TL + 8), T), S.dark); m.position.set(x, y, T0 + TL / 2 + 4); bay.add(m) }
+  const lip = new THREE.Mesh(boxUV(new THREE.BoxGeometry(SW + SH * 2 + 6, 6, 4), T), S.acc); lip.position.set(0, fy + ch + SH + 2, mz + 6); bay.add(lip);
+  // interior light: warm work lights down the bay so you can see into it from the runway
+  const il = new THREE.PointLight(0xffd6a0, 600, 260, 1.4); il.position.set(0, fy + ch - 4, T0 + TL * .55); bay.add(il);
   // the mouth: a lit frame, amber chevrons and a warm glow at the far end
-  const mz = T0 + TL;
   const frameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x47d7ff).multiplyScalar(1.2), toneMapped: false });
-  for (const [w, h, x, y] of [[OW, .8, 0, OH / 2], [OW, .8, 0, -OH / 2], [.8, OH, -OW / 2, 0], [.8, OH, OW / 2, 0]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .8), frameM); m.position.set(x, y, mz + .5); bay.add(m) }
-  const endGlow = new THREE.Mesh(new THREE.PlaneGeometry(OW, OH), MAT.glowA); endGlow.position.z = T0 + 2; bay.add(endGlow);
+  const fh = ch, fc = fy + ch / 2;
+  for (const [w, h, x, y] of [[OW + 4, 1, 0, fc + fh / 2 + 1], [OW + 4, 1, 0, fc - fh / 2], [1, fh, -OW / 2 - 2, fc], [1, fh, OW / 2 + 2, fc]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1), frameM); m.position.set(x, y, mz + 7); bay.add(m) }
+  const endGlow = new THREE.Mesh(new THREE.PlaneGeometry(OW, ch), MAT.glowA); endGlow.position.set(0, fc, T0 + 1); bay.add(endGlow);
   const chase = [];
-  for (let z = T0 + 10; z < mz; z += 12) for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.8, 3, 5), MAT.glowA.clone()); l.position.set(sx * (OW / 2 - .6), -OH / 2 + 3, z); bay.add(l); chase.push(l) }
+  for (let z = T0 + 10; z < mz; z += 12) for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.8, 1.2, 5), MAT.glowA.clone()); l.position.set(sx * (OW / 2 - 8), fy + .8, z); bay.add(l); chase.push(l) }
   // runway beacons leading out from the mouth
   const runway = [];
-  for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), MAT.glowC.clone()); b.position.set(sx * (OW / 2 + 10), -OH / 2, mz + 30 + i * 52); bay.add(b); runway.push({ m: b, i }) }
+  for (let i = 0; i < 10; i++) for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 6), MAT.glowC.clone()); b.position.set(sx * (OW / 2 + 12), fy, mz + 30 + i * 52); bay.add(b); runway.push({ m: b, i }) }
   // tractor beam (shown while docking)
   // soft light shaft: bright down the middle, fading to nothing at its edges and ends, with bands drifting inward
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(6, 16, 1, 32, 1, true), new THREE.ShaderMaterial({
@@ -886,7 +959,7 @@ function buildStation(st) {
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   beam.rotation.x = M.PI / 2; beam.visible = false; beam.frustumCulled = false; g.add(beam);
   // a strut ties the tunnel to the ring below
-  const strut = new THREE.Mesh(new THREE.BoxGeometry(14, PY - 20, 14), MAT.hullDark); strut.position.set(0, PY / 2 - 5, mz - 20); g.add(strut);
+  for (const sx of [-1, 1]) { const strut = new THREE.Mesh(boxUV(new THREE.BoxGeometry(12, PY - 30, 12), T), S.dark); strut.position.set(sx * 26, PY / 2 - 12, mz - 30); g.add(strut) }
   g.add(bay);
   WORLD.add(g);
   OBST.push({ pos: st.pos.clone(), r: 150, obj: g }, { pos: st.pos.clone(), r: 330, obj: g, ring: true }, { pos: st.pos.clone().add(V3(-40, 80, 115)), r: 26, obj: g }, { pos: st.pos.clone().add(V3(40, 80, 115)), r: 26, obj: g });
@@ -902,7 +975,7 @@ function buildStation(st) {
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
-  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, beam, tur, rot: rnd(0, TAU) };
+  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, 80, 95)), mouth: st.pos.clone().add(V3(0, 80, 180)), axisY: st.pos.y + 80, chase, runway, nav, beam, tur, rot: rnd(0, TAU) };
 }
 
 const holeFound = gt => !!(SAVE.found && SAVE.found[gt.from + '>' + gt.to]);
@@ -3228,11 +3301,11 @@ function updDock(dt) {
   const D = GAME.dock, P = PLAYER, st = D.st; D.t += dt;
   if (D.stage === 0) { // quick cut: fade, then you're lined up on the runway with the tractor beam locked
     if (!D.cut) { D.cut = true; $('veil').classList.add('on'); setTimeout(() => {
-      P.pos.copy(st.st.pos).add(V3(0, 80, 430)); P.q.copy(DOCK_Q); P.m.position.copy(P.pos); P.m.quaternion.copy(P.q); P.vel.set(0, 0, -110);
-      D.stage = 2; D.v = 110; D.snap = true; st.beam.visible = true; sfx('tractor', .55, .8); sfx('cruiseon', .3, .6);
+      P.pos.copy(st.st.pos).add(V3(0, 80, 900)); P.q.copy(DOCK_Q); P.m.position.copy(P.pos); P.m.quaternion.copy(P.q); P.vel.set(0, 0, -120);
+      D.stage = 2; D.v = 120; D.snap = true; st.beam.visible = true; sfx('tractor', .55, .8); sfx('cruiseon', .3, .6);
       $('veil').classList.remove('on') }, 260) }
   } else { // tractor beam: glides you down the centre line and into the tunnel
-    const lz0 = P.pos.z - st.st.pos.z; D.v += (clamp((lz0 - 110) * .45, 40, 120) - D.v) * (1 - M.exp(-dt * 2.5));
+    const lz0 = P.pos.z - st.st.pos.z; D.v += ((lz0 > 290 ? 120 : clamp((lz0 - 60) * .5, 55, 120)) - D.v) * (1 - M.exp(-dt * 2.5));
     P.q.slerp(DOCK_Q, 1 - M.exp(-dt * 2.2)); // turn to face straight down the tunnel (-z)
     P.pos.x += (st.st.pos.x - P.pos.x) * (1 - M.exp(-dt * 1.6)); P.pos.y += (st.axisY - P.pos.y) * (1 - M.exp(-dt * 1.6));
     P.pos.z -= D.v * dt; P.vel.set(0, 0, -D.v); P.spd = D.v;
@@ -3241,7 +3314,7 @@ function updDock(dt) {
     const lz = P.pos.z - st.st.pos.z, mz = 180; const len = M.max(1, lz - mz);
     st.beam.scale.set(1, len, 1); st.beam.position.set(0, 80, mz + len / 2); st.beam.material.uniforms.uT.value = D.t; st.beam.material.uniforms.uA.value = .38 + .06 * M.sin(D.t * 5);
     if (lz < 150) { if (!D.inT) { D.inT = true; sfx('whoosh', .45, .6) } }
-    if (lz < 150 && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); $('veil').classList.remove('on') }, 450) }
+    if ((lz < 100 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); $('veil').classList.remove('on') }, 450) }
   }
 }
 // docking port lights: chevrons chase inward, runway beacons ripple toward the mouth
@@ -3251,18 +3324,37 @@ function updPorts(t) {
     if (!st.chase || st.dock.distanceToSquared(cam.position) > 6000 * 6000) continue;
     const n = st.chase.length / 2;
     for (let i = 0; i < st.chase.length; i++) { const k = M.floor(i / 2), on = ((n - k + M.floor(t * 8)) % 6) === 0; st.chase[i].material.color.setRGB(on ? 2.6 : .5, on ? 1.9 : .35, on ? .6 : .1) }
+    if (st.nav) for (const n of st.nav) n.m.visible = ((M.floor(t * 2) + n.i) % 4) !== 0 || n.i % 4 === 0 && M.floor(t * 2) % 2 === 0;
     for (const r of st.runway) { const on = ((7 - r.i + M.floor(t * 6)) % 8) < 2; r.m.material.color.setRGB(on ? .6 : .1, on ? 2.4 : .4, on ? 2.8 : .5) }
   }
 }
-// docking cinematic: letterbox, a camera parked off the bay watches you come in, then rides in behind you
+// docking cinematic, three shots cut together like a film:
+// 1) wide: the whole station with your ship small on the approach lane, 2) from the bay mouth, looking back down the runway as you come in,
+// 3) tight behind you as you slide into the lit bay. Tap, click or press a key to skip.
 function updDockCam(dt) {
-  const D = GAME.dock, P = PLAYER, st = D.st;
-  if (!D.cam) { D.cam = st.st.pos.clone().add(V3(190, 150, 520)); D.look = P.pos.clone(); cineBars(true); show('hud', false); $('ctl').classList.add('off'); banner('Docking Clearance Granted', st.st.name) }
+  const D = GAME.dock, P = PLAYER, st = D.st, O = st.st.pos;
+  if (!D.init) { D.init = 1; D.look = V3(); D.shot = -1; cineBars(true); show('hud', false); $('ctl').classList.add('off'); banner('Docking Clearance Granted', st.st.name + ' · tap to skip'); setTimeout(() => cv.addEventListener('pointerdown', () => { if (GAME.dock) GAME.dock.skip = 1 }, { once: true }), 400) }
+  if (PRESS.has('ctx') || PRESS.has('pause') || PRESS.has('fire')) D.skip = 1;
   if (D.stage < 2) return; // the screen is fading; keep the last frame
-  const cp = D.stage < 2 ? D.cam : _v1.set(P.w * .35, P.h * .9 + 4, -(P.l * 1.6 + 14)).applyQuaternion(P.q).add(P.pos);
-  if (D.snap) { D.snap = false; cam.position.copy(cp); D.look.copy(st.bayPos) } else cam.position.lerp(cp, 1 - M.exp(-dt * 5));
-  D.look.lerp(D.stage === 2 ? _v2.copy(st.bayPos) : P.pos, 1 - M.exp(-dt * 4)); cam.up.set(0, 1, 0); cam.lookAt(D.look);
-  cam.fov += ((D.stage === 2 ? 62 : 46) - cam.fov) * (1 - M.exp(-dt * 2)); cam.updateProjectionMatrix();
+  const lz = P.pos.z - O.z, shot = lz > 600 ? 0 : lz > 290 ? 1 : 2, R = (x, y, z, o = _v1) => o.set(x, y, z).add(O);
+  const cut = shot !== D.shot; D.shot = shot;
+  let fov;
+  if (shot === 0) { // wide establishing shot, drifting slowly
+    const k = (900 - lz) / 300; R(-560 + 70 * k, 230 - 30 * k, 980 - 60 * k); _v2.copy(P.pos).lerp(R(0, 40, 0, _v3), .55); fov = 40;
+  } else if (shot === 1) { // low beside the runway: the ship sweeps past the camera
+    R(-38, 104, 205 + (600 - lz) * .08); _v2.copy(P.pos).lerp(R(0, 80, 600, _v3), .15); fov = 30; // just outside the bay mouth, looking back down the runway at the incoming ship
+  } else { // tight chase into the bay
+    _v1.set(P.w * .2, P.h * .7 + 3, -(P.l * 1.5 + 10)).applyQuaternion(P.q).add(P.pos); _v2.copy(st.bayPos); fov = 58 + 18 * clamp((290 - lz) / 190, 0, 1);
+  }
+  if (cut) { cam.position.copy(_v1); D.look.copy(_v2); cam.fov = fov } else { cam.position.lerp(_v1, 1 - M.exp(-dt * (shot === 2 ? 6 : 2))); D.look.lerp(_v2, 1 - M.exp(-dt * (shot === 1 ? 9 : 4))) }
+  cam.up.set(0, 1, 0); cam.lookAt(D.look); cam.fov += (fov - cam.fov) * (1 - M.exp(-dt * 3)); cam.updateProjectionMatrix();
+}
+// launch cinematic: a camera parked outside the bay watches you shoot out past it, then hands back to the chase camera
+function updLaunchCam(dt) {
+  const L = GAME.launchCam, P = PLAYER; L.t += dt;
+  if (!L.init) { L.init = 1; L.pos = L.st.st.pos.clone().add(V3(-64, 128, 430)); L.look = P.pos.clone(); cam.position.copy(L.pos); cam.fov = 50; cineBars(true); show('hud', false) }
+  L.look.lerp(P.pos, 1 - M.exp(-dt * 10)); cam.position.copy(L.pos); cam.up.set(0, 1, 0); cam.lookAt(L.look); cam.updateProjectionMatrix();
+  if (L.t > 2.6 || P.pos.distanceTo(L.pos) > 700) { GAME.launchCam = null; cineBars(false); show('hud', true); snapCam() }
 }
 // ================= autopilot (Freelancer "Goto") =================
 function sysPath(from, to) { // BFS over gates
@@ -3716,7 +3808,7 @@ function drawOverlay() {
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
-  if (!P.alive || GAME.jump || GAME.dock) return;
+  if (!P.alive || GAME.jump || GAME.dock || GAME.launchCam) return;
   oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
   arrowAngs.length = 0; LABS.length = 0;
   drawMarks(P);
@@ -4049,8 +4141,8 @@ function launch() {
 }
 function doLaunch() {
   GAME.docked = false; const st = STN;
-  spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 90); sfx('whoosh', .5, .8);
-  show('hud', true); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
+  spawnPlayer(st.mouth.clone(), st.mouth.clone().add(V3(0, 0, 1000)), 110); sfx('whoosh', .5, .8); PLAYER.thr = 1; GAME.launchCam = { st, t: 0 };
+  show('hud', false); $('ctl').classList.toggle('off', !IS_TOUCH); setStickHome();
   setWaypointToMission(); setObj(); sfx('boost', .6, .8); banner('Launch', st.st.name); setTimeout(() => { if (!say.intro) { say.intro = 1; say('intro', true) } else say('launch', true) }, 700);
 }
 // shipyard preview (its own little renderer; turns only when dragged)
@@ -4219,7 +4311,7 @@ $('tBattle').onclick = () => { unlockAudio(); sfx('click', .5); startMode('battl
 // ================= modes =================
 function startMode(mode) {
   show('title', false); show('credits', false); for (const id of ['station', 'map', 'pause', 'dlg', 'hgUI']) show(id, false); hangarClose();
-  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
+  GAME.paused = false; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.wp = null; tunnel.visible = false;
   veilDo(() => {
     GAME.mode = mode;
     if (mode === 'battle') {
@@ -4247,7 +4339,7 @@ let SAVE_SHIP_BACK = null;
 function toTitle() {
   for (const id of ['station', 'map', 'pause', 'dlg', 'hud', 'hgUI']) show(id, false); $('ctl').classList.add('off');
   veilDo(() => { hangarClose(); GAME.docked = false;
-    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
+    GAME.mode = 'title'; GAME.lane = null; GAME.jump = null; GAME.dock = null; GAME.launchCam = null; GAME.ap = null; GAME.tut = 0; tunnel.visible = false; $('hyper').classList.remove('on');
     enterSystem('front'); clearShips(); clearCaps(); GAME.frontWon = 0; startBattle(true); GAME.battle.demo = true;
     show('title', true); show('credits', true); Music.set('calm'); GAME.mood = 'calm';
     $('tCamp').textContent = SAVE.started ? 'Continue Campaign' : 'Campaign';
@@ -4821,7 +4913,7 @@ function step(dt) {
   if (GAME.tut === 1 && !SHIPS_LIVE.some(s => s.tag === 'tut')) { GAME.tut = 2; SAVE.cash += 1000 * CR; save(); banner('Raid Repelled', '+10,000 credits. Now dock at Haven Station'); say('raid_win', true); GAME.wp = { sys: CUR.id, pos: CUR.stations[0].dock.clone(), label: 'Haven Station', kind: 'st' }; setObj() }
   // death
   if (GAME.deadT > 0) { GAME.deadT -= dt; if (GAME.deadT <= 0) afterDeath() }
-  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
+  if (GAME.mode === 'title') { updDemoCam(dt); if (COCK) COCK.visible = false } else if (GAME.dock && PLAYER && PLAYER.alive) { updDockCam(dt); if (COCK) COCK.visible = false } else if (GAME.launchCam && PLAYER && PLAYER.alive) { updLaunchCam(dt); if (COCK) COCK.visible = false } else if (PLAYER && PLAYER.alive) { if (cockpitOn()) updCockpit(dt); else { updCockpit(dt); updCam(dt) } }
   updDust(PLAYER && PLAYER.alive ? PLAYER.vel : (demoS ? demoS.vel : _v1.set(0, 0, 0)), dt);
   if (GAME.mode !== 'title' && PLAYER) { updHud(dt); drawRadar() }
   updMood(dt); denTick(dt);
@@ -4901,6 +4993,10 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Stations rebuilt: proper plated hulls with panels at true scale, lit window decks on the hub and ring, faction-coloured trim, structural frames, cargo pods and antennas from real sci-fi kit models, blinking navigation lights and floodlights',
+  'Docking bay is now a real hangar tunnel built from the same kit as the station interior: plated floor, windowed walls, work lights and crates',
+  'Docking is a three-shot cinematic: a wide shot of the station, a long-lens shot from the bay mouth as you come down the runway, then a chase shot into the bay. Tap or press a key to skip',
+  'Launching gets its own shot: a camera outside the bay watches you fly out, then hands back to the chase camera',
   'Tail Gun: every ship now has a belly turret that locks on and fires by itself at fighters behind or below you, up close only (450 m)',
   'Warship shields come first: a blue shield covers the whole ship and shots splash off it. Only the shield generators can be targeted and hit until they are all down, then the turrets, beams and reactor open up',
   'Four new shield generators (two on the deck, two on the belly), built from real sci-fi kit pieces: emitter pylons, spinning rings and a crackling energy core',
