@@ -155,13 +155,19 @@ const ST_TILE = 26; // metres per plate texture tile
 const ST_ACC = { coalition: 0x2f7fd8, free: 0xd88a2f, research: 0x8a5ad8, mining: 0xd86a2f, trade: 0x3fb87a };
 function stMats(kind) {
   const key = 'st_' + kind; if (MAT[key]) return MAT[key];
-  const tc = k => { const t = TEX[k].clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t };
-  const hull = new THREE.MeshStandardMaterial({ map: tc('plates_c'), normalMap: tc('plates_n'), roughnessMap: tc('plates_r'), normalScale: new THREE.Vector2(1.4, 1.4), color: 0xc8d4e0, metalness: .45, roughness: .62, envMapIntensity: 1.3 });
-  const dark = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0x6d7886, metalness: .7, roughness: .45, envMapIntensity: 1.4 });
-  const acc = new THREE.MeshStandardMaterial({ map: tc('plates_c'), normalMap: tc('plates_n'), color: ST_ACC[kind] || ST_ACC.coalition, metalness: .35, roughness: .5, envMapIntensity: 1.2 });
+  const tc = (k, r = 1) => { const t = TEX[k].clone(); t.repeat.set(r, r); t.needsUpdate = true; return t };
+  // NASA-punk livery (Starfield): off-white painted panels (ambientCG MetalPlates008 seams and wear), gunmetal trim, a faction colour stripe
+  const hull = new THREE.MeshStandardMaterial({ map: tc('pnl_c'), normalMap: tc('pnl_n'), roughnessMap: tc('pnl_r'), normalScale: new THREE.Vector2(1.3, 1.3), color: 0xb9b6b0, metalness: .2, roughness: .8, envMapIntensity: .85 });
+  const dark = new THREE.MeshStandardMaterial({ map: tc('metal_c'), normalMap: tc('metal_n'), color: 0x3c424b, metalness: .75, roughness: .42, envMapIntensity: 1.4 });
+  const acc = new THREE.MeshStandardMaterial({ normalMap: tc('pnl_n'), color: ST_ACC[kind] || ST_ACC.coalition, metalness: .25, roughness: .5, envMapIntensity: 1.1 });
+  const hex = new THREE.MeshStandardMaterial({ map: tc('hex_c'), normalMap: tc('hex_n'), color: 0xb8bfc8, metalness: .65, roughness: .45, envMapIntensity: 1.3 }); // radiators and vents (ambientCG MetalPlates017A)
+  const solar = new THREE.MeshStandardMaterial({ normalMap: tc('hex_n'), color: 0x16264a, metalness: .55, roughness: .22, envMapIntensity: 1.8 });
+  const tw = new THREE.MeshStandardMaterial({ map: tc('pnl_c', .45), normalMap: tc('pnl_n', .45), roughnessMap: tc('pnl_r', .45), color: 0xb9b6b0, metalness: .25, roughness: .75, envMapIntensity: .9 }); // turret paint (model units)
   const wt = winTex(); const win = new THREE.MeshStandardMaterial({ color: 0x1a2230, emissive: 0xffe2b0, emissiveIntensity: 2.2, emissiveMap: wt, map: null, metalness: .6, roughness: .35, envMapIntensity: 1.5 });
-  return MAT[key] = { hull, dark, acc, win, wt };
+  return MAT[key] = { hull, dark, acc, hex, solar, tw, win, wt };
 }
+// a Quaternius turret (Turret Pack) repainted in the station livery: its "Light" parts take the white panels, "Dark" parts gunmetal
+function stTurret(name, S, scale) { const t = MODELS[name].clone(); t.traverse(o => { if (o.isMesh) o.material = o.material.name === 'Dark' ? S.dark : S.tw }); t.scale.setScalar(scale); return t }
 function stPiece(name, size, axis, model) { // a real kit model scaled to `size` metres, sitting on its base
   const src = (model || MODELS.hangar_kit).getObjectByName(name); if (!src) return new THREE.Group();
   const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
@@ -180,40 +186,66 @@ function buildStation(st) {
   const g = new THREE.Group(); g.position.copy(st.pos);
   const S = stMats(st.kind), T = ST_TILE;
   const mesh = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m };
-  // hub: plated core with dark trim collars, two lit window decks and accent bands
-  mesh(uvMul(new THREE.CylinderGeometry(70, 70, 260, 48, 1, true), TAU * 70 / T, 260 / T), S.hull);
-  for (const y of [-118, -62, 0, 62, 118]) mesh(uvMul(new THREE.CylinderGeometry(73, 73, y ? 8 : 14, 48, 1), TAU * 73 / T, .4), S.dark, 0, y, 0);
-  for (const y of [-90, 34, 90]) { const w = mesh(uvMul(new THREE.CylinderGeometry(70.6, 70.6, 12, 48, 1, true), 1, 1), S.win, 0, y, 0) }
-  S.wt.repeat.set(5, 1);
-  mesh(uvMul(new THREE.CylinderGeometry(70.8, 70.8, 5, 48, 1, true), TAU * 70 / T, .2), S.acc, 0, -30, 0);
-  const cap1 = mesh(uvMul(new THREE.SphereGeometry(70, 40, 16, 0, TAU, 0, M.PI / 2), TAU * 70 / T, M.PI * 35 / T), S.hull, 0, 130, 0);
-  const cap2 = cap1.clone(); cap2.rotation.x = M.PI; cap2.position.y = -130; g.add(cap2);
-  // ring: plated torus with a lit window band round the outside and inside, accent stripe on top
-  const ring = mesh(uvMul(new THREE.TorusGeometry(300, 26, 20, 128), TAU * 300 / T, TAU * 26 / T), S.hull); ring.rotation.x = M.PI / 2;
-  for (const [r, y] of [[326.4, 0], [273.6, 0]]) { const w = mesh(new THREE.CylinderGeometry(r, r, 9, 128, 1, true), S.win, 0, y, 0); uvMul(w.geometry, 24, 1) }
-  const stripe = mesh(uvMul(new THREE.TorusGeometry(300, 26.4, 4, 128, TAU), TAU * 300 / T, 1), S.acc); stripe.rotation.x = M.PI / 2; stripe.scale.z = .12; stripe.position.y = 22;
-  for (let i = 0; i < 24; i++) { const a = i * TAU / 24; const c = mesh(boxUV(new THREE.BoxGeometry(10, 58, 58), T), S.dark, M.cos(a) * 300, 0, M.sin(a) * 300); c.rotation.y = -a } // structural frames every 15°
-  // spokes: trusses with an accent pipe
+  const oct = (r1, r2, h, open) => new THREE.CylinderGeometry(r1, r2, h, 8, 1, !!open); // eight flat faces: hard-surface panels, not a smooth tube
+  // hub: an octagonal core of white panels with gunmetal collars, lit window decks and the faction stripe
+  { const h = mesh(uvMul(oct(70, 70, 260, true), 8 * 54 / T, 260 / T), S.hull); h.rotation.y = M.PI / 8 }
+  for (const y of [-118, -62, 0, 62, 118]) { const c = mesh(uvMul(oct(74, 74, y ? 8 : 14), 8 * 57 / T, .4), S.dark, 0, y, 0); c.rotation.y = M.PI / 8 }
+  for (const y of [-90, 34, 90]) { const w = mesh(oct(70.8, 70.8, 10, true), S.win, 0, y, 0); w.rotation.y = M.PI / 8 }
+  S.wt.repeat.set(6, 1);
+  for (const y of [-30, -24]) { const st2 = mesh(oct(71, 71, 3, true), S.acc, 0, y, 0); st2.rotation.y = M.PI / 8 }
+  for (let i = 0; i < 8; i++) { const a = i * TAU / 8; const sp = mesh(boxUV(new THREE.BoxGeometry(6, 250, 6), T), S.dark, M.cos(a) * 71, 0, M.sin(a) * 71); sp.rotation.y = -a } // service spines on every corner
+  for (const [y, f] of [[130, 1], [-130, -1]]) { // tapered octagonal end caps with a smaller module stacked on top
+    const c = mesh(uvMul(oct(f > 0 ? 44 : 70, f > 0 ? 70 : 44, 34), 8 * 45 / T, 34 / T), S.hull, 0, y + f * 17, 0); c.rotation.y = M.PI / 8;
+    const m2 = mesh(uvMul(oct(30, 30, 30), 8 * 23 / T, 30 / T), S.hull, 0, y + f * 49, 0); m2.rotation.y = M.PI / 8;
+    const r2 = mesh(oct(32, 32, 4), S.acc, 0, y + f * 49, 0); r2.rotation.y = M.PI / 8;
+  }
+  // radiator fins: four big hex-grille panels on gunmetal arms off the upper hub (Starfield stations wear them like wings)
   for (let i = 0; i < 4; i++) {
-    const a = i * M.PI / 2, sp = mesh(uvMul(new THREE.CylinderGeometry(11, 11, 232, 20, 1, true), TAU * 11 / T, 232 / T), S.hull, M.cos(a) * 185, 0, -M.sin(a) * 185); sp.rotation.set(0, a, M.PI / 2);
-    for (let j = 0; j < 5; j++) { const c = mesh(uvMul(new THREE.CylinderGeometry(13.5, 13.5, 5, 20), TAU * 13 / T, .3), S.dark, M.cos(a) * (95 + j * 45), 0, -M.sin(a) * (95 + j * 45)); c.rotation.set(0, a, M.PI / 2) }
+    const a = i * TAU / 4 + M.PI / 4, arm = new THREE.Group(); arm.position.set(0, 112, 0); arm.rotation.y = -a; g.add(arm);
+    const bar = new THREE.Mesh(boxUV(new THREE.BoxGeometry(150, 6, 8), T), S.dark); bar.position.x = 145; arm.add(bar);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(120, 2, 46), S.hex); uvMul(fin.geometry, 4, 1.6); fin.position.set(160, 0, 0); arm.add(fin);
+    const frame = new THREE.Mesh(boxUV(new THREE.BoxGeometry(124, 3, 3), T), S.dark); frame.position.set(160, 0, 24); arm.add(frame); const fr2 = frame.clone(); fr2.position.z = -24; arm.add(fr2);
+  }
+  // solar wings: two long trusses under the hub, each carrying three dark-blue panels
+  for (const sx of [-1, 1]) {
+    const tr = mesh(boxUV(new THREE.BoxGeometry(330, 6, 6), T), S.dark, sx * 235, -112, 0);
+    for (let j = 0; j < 3; j++) { const p = mesh(new THREE.BoxGeometry(78, 1.5, 54), S.solar, sx * (130 + j * 92), -112, 0); uvMul(p.geometry, 3, 2); const pf = mesh(boxUV(new THREE.BoxGeometry(80, 2.5, 3), T), S.dark, sx * (130 + j * 92), -112, 28); const pf2 = pf.clone(); pf2.position.z = -28; g.add(pf2) }
+  }
+  // ring: sixteen octagonal hab modules joined by gunmetal docking collars, a window strip down each side and the faction stripe on top
+  const RN = 16, segA = TAU / RN, segL = 300 * segA * .8;
+  for (let i = 0; i < RN; i++) {
+    const a = (i + .5) * segA, mg = new THREE.Group(); mg.position.set(M.cos(a) * 300, 0, M.sin(a) * 300); mg.rotation.y = -a; g.add(mg); // local x points out, z runs along the ring
+    const hm = new THREE.Mesh(uvMul(oct(26, 26, segL, true), 8 * 20 / T, segL / T), S.hull); hm.rotation.set(M.PI / 2, 0, 0); hm.rotation.order = 'XYZ'; mg.add(hm);
+    for (const sy of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(.6, 5, segL * .9), S.win); uvMul(w.geometry, 6, 1); w.position.set(24.2, sy * 7, 0); mg.add(w); const w2 = w.clone(); w2.position.x = -24.2; mg.add(w2) }
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(10, .8, segL * .96), S.acc); sp.position.y = 25.4; mg.add(sp);
+    const j = new THREE.Group(); j.position.set(M.cos(i * segA) * 300, 0, M.sin(i * segA) * 300); j.rotation.y = -i * segA; g.add(j);
+    const col = new THREE.Mesh(uvMul(oct(31, 31, segL * .26), 8 * 24 / T, 1), S.dark); col.rotation.x = M.PI / 2; j.add(col);
+    for (const sx of [-1, 1]) { const rib = new THREE.Mesh(boxUV(new THREE.BoxGeometry(4, 66, 4), T), S.dark); rib.position.set(sx * 30, 0, 0); j.add(rib) }
+  }
+  // spokes: octagonal white tubes with gunmetal collars and a stripe pipe
+  for (let i = 0; i < 4; i++) {
+    const a = i * M.PI / 2, sp = mesh(uvMul(oct(11, 11, 232, true), 8 * 9 / T, 232 / T), S.hull, M.cos(a) * 185, 0, -M.sin(a) * 185); sp.rotation.set(0, a, M.PI / 2);
+    for (let j = 0; j < 5; j++) { const c = mesh(uvMul(oct(14, 14, 5), 8 * 11 / T, .3), S.dark, M.cos(a) * (95 + j * 45), 0, -M.sin(a) * (95 + j * 45)); c.rotation.set(0, a, M.PI / 2) }
     const pipe = mesh(uvMul(new THREE.CylinderGeometry(3, 3, 232, 10), 1, 232 / T), S.acc, M.cos(a) * 185, 13, -M.sin(a) * 185); pipe.rotation.set(0, a, M.PI / 2);
   }
-  // kitbashed detail from real CC0 kit models: cargo containers on the ring and spokes, lattice antennas, vents
+  // freighters docked to the outside of the ring on gunmetal docking arms (never in the approach lane)
+  for (const [a, m, len, tx] of [[M.PI * 1.08, 'Insurgent', 62, 'insurgent_blue'], [M.PI * 1.72, 'Pancake', 46, 'pancake_orange']]) {
+    const sm = shipMesh({ model: m, len, tex: tx }, tx).m; sm.position.set(M.cos(a) * (338 + len * .3), 0, M.sin(a) * (338 + len * .3)); sm.lookAt(sm.position.clone().add(V3(-M.sin(a), 0, M.cos(a)))); g.add(sm);
+    const arm = mesh(boxUV(new THREE.BoxGeometry(8, 8, 24 + len * .3), T), S.dark, M.cos(a) * (320 + len * .15), 0, M.sin(a) * (320 + len * .15)); arm.rotation.y = -a + M.PI / 2;
+  }
   // giant defence cannons on the ring: they track raiders and hit hard (built with the turret list below)
   const bigGuns = [];
   for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + M.PI / 6; if (M.abs(M.atan2(M.sin(a - M.PI / 2), M.cos(a - M.PI / 2))) < .4) continue; bigGuns.push(a) }
-  for (const [x, z, h] of [[30, 20, 90], [-34, -10, 70], [8, -36, 110]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, 160, z); g.add(c) }
-  { const c = stPiece('Platform_Round1', 120); c.rotation.x = M.PI; c.position.y = -196; g.add(c) } // docking pad under the hub
+  for (const [x, z, h] of [[30, 22, 80], [-34, -12, 64], [10, -36, 96]]) { const c = stPiece('Column_Pipes', h, 'y'); c.position.set(x, 164, z); g.add(c) }
   // antenna mast and beacon
-  mesh(new THREE.CylinderGeometry(4, 6, 160, 8), S.dark, 0, 240, 0);
-  const bl = glowSprite(new THREE.Color(1, .25, .18).multiplyScalar(1.3), 26); bl.position.set(0, 322, 0); g.add(bl);
+  mesh(new THREE.CylinderGeometry(3, 5, 130, 8), S.dark, 16, 259, 16);
+  const bl = glowSprite(new THREE.Color(1, .25, .18).multiplyScalar(1.3), 26); bl.position.set(16, 326, 16); g.add(bl);
   // navigation lights round the ring: red to port, green to starboard, white on top, blinking in turn
   const nav = [];
   for (let i = 0; i < 16; i++) { const a = i * TAU / 16, m = glowSprite(new THREE.Color(i % 4 ? (M.cos(a) > 0 ? 0x30ff70 : 0xff3a30) : 0xffffff).multiplyScalar(1.2), 14); m.position.set(M.cos(a) * 328, i % 2 ? 0 : 24, M.sin(a) * 328); g.add(m); nav.push({ m, i }) }
   // floodlights: a cool key light and a warm one under the ring, so the station never sits as a black silhouette
-  const fl1 = new THREE.PointLight(0xcfe4ff, 4.5e4, 1400, 1.6); fl1.position.set(380, 240, 520); g.add(fl1);
-  const fl2 = new THREE.PointLight(0xffc890, 2.5e4, 1100, 1.6); fl2.position.set(-420, -200, 300); g.add(fl2);
+  const fl1 = new THREE.PointLight(0xcfe4ff, 1.8e4, 1400, 1.6); fl1.position.set(380, 240, 520); g.add(fl1);
+  const fl2 = new THREE.PointLight(0xffc890, 1e4, 1100, 1.6); fl2.position.set(-420, -200, 300); g.add(fl2);
   // ---- docking port: a real kit-built bay raised above the ring on the +Z side ----
   const PY = 80, bay = new THREE.Group(); bay.position.set(0, PY, 0);
   const T0 = 60, CELL = 20, NC = 6, TL = CELL * NC, OW = 60, OH = 28, K = CELL / 4, mz = T0 + TL;
@@ -268,30 +300,30 @@ function buildStation(st) {
   g.add(bay);
   WORLD.add(g);
   OBST.push({ pos: st.pos.clone(), r: 150, obj: g }, { pos: st.pos.clone(), r: 330, obj: g, ring: true }, { pos: st.pos.clone().add(V3(-40, 80, 115)), r: 26, obj: g }, { pos: st.pos.clone().add(V3(40, 80, 115)), r: 26, obj: g });
-  // turrets on the ring defend the station
-  const tur = [];
-  if (MODELS.turret_Laser_Doble) for (let i = 0; i < 4; i++) {
-    const a = i * M.PI / 2 + M.PI / 4, t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(9); t.position.set(M.cos(a) * 300, 26, M.sin(a) * 300); g.add(t);
+  // turrets on the ring defend the station: Quaternius Turret Pack guns in station livery
+  const tur = [], hasT = !!MODELS.turret_Gun_9;
+  if (hasT) for (let i = 0; i < 4; i++) { // rotary point-defence guns
+    const a = i * M.PI / 2 + M.PI / 4, t = stTurret('turret_Gun_9', S, 12); t.position.set(M.cos(a) * 300, 25, M.sin(a) * 300); g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2400, dmg: 40, rof: [.28, .42], col: 0 });
   }
-  if (MODELS.turret_Laser_Doble) for (const a of bigGuns) {
-    const base = mesh(uvMul(new THREE.CylinderGeometry(26, 32, 14, 24), 4, .5), S.dark, M.cos(a) * 300, 29, M.sin(a) * 300);
-    const ring2 = mesh(new THREE.TorusGeometry(29, 1.4, 6, 32), MAT.glowA, M.cos(a) * 300, 36, M.sin(a) * 300); ring2.rotation.x = M.PI / 2;
-    const t = MODELS.turret_Laser_Doble.clone(); t.scale.setScalar(32); hpTint(t, .8); t.position.set(M.cos(a) * 300, 36, M.sin(a) * 300); t.rotation.y = -a + M.PI / 2; g.add(t);
+  if (hasT) for (const a of bigGuns) { // giant twin-barrel naval cannons on armoured barbettes
+    const base = mesh(uvMul(oct(24, 30, 14), 8 * 22 / T, .5), S.dark, M.cos(a) * 300, 29, M.sin(a) * 300); base.rotation.y = M.PI / 8;
+    const ring2 = mesh(new THREE.TorusGeometry(27, 1, 6, 32), MAT.glowA, M.cos(a) * 300, 36.3, M.sin(a) * 300); ring2.rotation.x = M.PI / 2;
+    const t = stTurret('turret_Gun_8', S, 26); t.position.set(M.cos(a) * 300, 36, M.sin(a) * 300); t.rotation.y = -a + M.PI / 2; g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
-  // FreeSpace-style beam cannons on the hub, top and bottom: they charge, then slash a white-hot beam through raiders
+  // FreeSpace-style beam cannons on the hub, top and bottom: big lens-barrel emitters that charge, then slash a beam through raiders
   const beams = [];
-  if (MODELS.turret_Laser_Doble) for (const [y, z, flip] of [[176, -50, 0], [-176, 50, 1]]) {
+  if (hasT) for (const [y, z, flip] of [[194, -10, 0], [-194, 10, 1]]) {
     const mg = new THREE.Group(); mg.position.set(0, y, z); if (flip) mg.rotation.x = M.PI; g.add(mg);
-    const ped = new THREE.Mesh(uvMul(new THREE.CylinderGeometry(20, 26, 16, 24), 4, .6), S.dark); ped.position.y = 2; mg.add(ped);
-    const obj = MODELS.turret_Laser_Doble.clone(); obj.scale.setScalar(34); hpTint(obj, .95); obj.position.y = 10; mg.add(obj);
-    const tip = V3(0, 1.55, 2.25), em = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 8), MAT.glowC); em.position.copy(tip); obj.add(em);
+    const ped = new THREE.Mesh(uvMul(oct(18, 24, 14), 8 * 16 / T, .6), S.dark); ped.position.y = 2; ped.rotation.y = M.PI / 8; mg.add(ped);
+    const obj = stTurret('turret_Long_1', S, 28); obj.position.y = 9; mg.add(obj);
+    const tip = V3(0, 1.25, 1.7), em = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 8), MAT.glowC); em.position.copy(tip); obj.add(em);
     beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
   }
-  // heavy quad batteries on the hub caps: long range, hard hitting. Pirates don't loiter near a station.
-  if (MODELS.turret_Laser_Quad) for (const [x, y, flip] of [[48, 186, 0], [-48, 186, 0], [48, -186, 1], [-48, -186, 1]]) {
-    const t = MODELS.turret_Laser_Quad.clone(); t.scale.setScalar(11); t.position.set(x, y, 0); if (flip) t.rotation.x = M.PI; g.add(t);
+  // heavy batteries round the upper and lower hub modules
+  if (hasT) for (const [x, y, flip] of [[38, 164, 0], [-38, 164, 0], [38, -164, 1], [-38, -164, 1]]) {
+    const t = stTurret('turret_Gun_9', S, 13); t.position.set(x, y, 0); if (flip) t.rotation.x = M.PI; g.add(t);
     tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2900, dmg: 70, rof: [.5, .7], col: 0, heavy: 1 });
   }
   const dock = st.pos.clone().add(V3(0, 80, 470));
