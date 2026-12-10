@@ -91,26 +91,28 @@ function collectWeapon(d) {
 }
 // ================= tail gun: a belly turret on every ship that guards your six =================
 // It only covers what the nose guns can't: fighters behind or below you, and only up close.
-const TAIL_R = 450;
+const TAIL_R = 550;
 let tailT = 0;
 function mountTail(P) {
   const t = MODELS.turret_Laser_Quad.clone(); hpTint(t, .38); t.traverse(o => { if (o.isMesh) { o.material.metalness = .55; o.material.roughness = .6 } }); t.updateMatrixWorld(true); // dark, matte: reads as part of the hull
   const bb = new THREE.Box3().setFromObject(t), k = P.w * .085 / M.max(.01, bb.getSize(V3()).x); t.scale.multiplyScalar(k); // small: a discreet ball turret, not a second gun
-  const mg = new THREE.Group(); mg.position.set(0, -P.h * .3, -P.l * .18); // tucked up into the belly, toward the tail mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // hung upside down under the belly
+  const mg = new THREE.Group(); mg.position.set(0, -P.h * .3, -P.l * .18); mg.rotation.x = M.PI; mg.add(t); P.m.add(mg); // tucked up into the belly toward the tail, hung upside down
   P.tail = { mg, obj: t, tgt: null, fireT: 0 };
 }
-const _tw = V3(), _tf = V3(), _td = V3();
+const _tw = V3(), _tf = V3(), _td = V3(), _tu = V3();
 function updTail(dt) {
   const P = PLAYER; if (!P || !P.alive || !P.tail || GAME.lane || GAME.dock || GAME.jump || P.cruise === 2 || GAME.mode === 'title') return;
   const T = P.tail; T.fireT = M.max(0, T.fireT - dt);
-  T.mg.getWorldPosition(_tw); fwdOf(P, _tf);
+  T.mg.getWorldPosition(_tw); fwdOf(P, _tf); _tu.set(0, 1, 0).applyQuaternion(P.q);
   if ((tailT -= dt) > 0) return;
   let best = null, bd = TAIL_R;
   for (const s of SHIPS_LIVE) {
     if (!s.alive || s.team !== 1) continue;
     const d = s.pos.distanceTo(_tw); if (d > bd) continue;
     _td.copy(s.pos).sub(_tw).divideScalar(d);
-    if (_td.dot(_tf) > .45) continue; // in front: that's the main guns' job
+    const fwd = _td.dot(_tf), up = _td.dot(_tu);
+    if (fwd > .15) continue; // never forward: anything ahead of the wings is the main guns' job
+    if (!(fwd < -.25 || up < -.35)) continue; // only behind you, or below you
     best = s; bd = d;
   }
   T.tgt = best;
@@ -120,6 +122,6 @@ function updTail(dt) {
   const lp = T.mg.worldToLocal(_v1.copy(_td)); T.obj.rotation.y = M.atan2(lp.x, lp.z);
   const dir = _td.sub(_tw).normalize(); dir.x += rnd(-.02, .02); dir.y += rnd(-.02, .02); dir.z += rnd(-.02, .02); dir.normalize();
   const from = _v2.copy(_tw).addScaledVector(dir, P.w * .2);
-  fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.5, 1.5, 2.2], .8);
-  flash(from, [.5, 1.5, 2.2], .8); sfx('laser', .16, 1.7, null, .06); T.fireT = .35;
+  fireBolt(from, dir, BOLT_V, P.team, 5 * (1 + SAVE.upg.gun * .1) * (1 + perk('gun') * .06), P, [.6, 1.7, 2.6], 1.5); // bigger, brighter tracers so you can see it working
+  flash(from, [.6, 1.7, 2.6], 2.2); sfx('laser', .26, 1.6, null, .06); T.fireT = .35;
 }

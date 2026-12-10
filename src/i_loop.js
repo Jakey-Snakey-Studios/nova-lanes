@@ -208,6 +208,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Tail gun fixed: it had come loose from the ship. It now fires only at fighters behind or below you (never forward or to the sides), up to 550 m, with brighter tracers',
   'Tail gun turret is smaller, darker and tucked up into the belly so it blends into the ship',
   'Station lights (runway beacons, nav lights, the mast beacon) are soft round glows now, not bright squares',
   'Station beam cannons: two giant FreeSpace-style beam turrets on every station hub (top and bottom) charge up and slash a white-blue beam through attacking pirates. They never target you or traders',
