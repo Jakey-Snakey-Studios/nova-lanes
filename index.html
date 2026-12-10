@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796920116">
+<meta name="build" content="1796920215">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -1757,7 +1757,7 @@ function updFx(dt) {
   updParticles(dt);
   for (let i = DEB.length - 1; i >= 0; i--) { const d = DEB[i]; d.life -= dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.fire && M.random() < .5) puff(d.m.position, [1, .45, .12], 2.4, .5, 1); if (d.life <= 0) { scene.remove(d.m); DEB.splice(i, 1) } }
   for (const L of BLIGHTS) { if (L.t > 0) { L.t -= dt; L.l.intensity *= M.exp(-dt * 4.5) * (.85 + M.random() * .3); if (L.t <= 0) L.l.intensity = 0 } }
-  updLights(dt); updShields(dt); updShock(dt);
+  updLights(dt); updShields(dt); updShock(dt); updVol(dt);
 }
 // engine trails: called per ship per frame
 function engineFx(s, dt) {
@@ -1859,6 +1859,41 @@ function shockwave(p, size, c) {
   m.position.copy(p); m.lookAt(cam.position); m.rotateX(rnd(-.6, .6)); scene.add(m); SW.push({ m, t: 0, size });
 }
 function updShock(dt) { for (let i = SW.length - 1; i >= 0; i--) { const w = SW[i]; w.t += dt / .55; const k = 1 - (1 - w.t) ** 3; w.m.scale.setScalar(w.size * (2 + k * 18)); w.m.material.opacity = .55 * M.max(0, 1 - w.t) ** 2; if (w.t >= 1) { scene.remove(w.m); w.m.material.dispose(); SW.splice(i, 1) } } }
+// volatile asteroid blast: a white-hot core that blooms, then a shock shell racing out to the blast edge.
+// volTime() is shared with the hit logic, so ships and rocks get hit a beat after the ring reaches them.
+const VOL_T = .5, VOL_K = 2.2;                                  // seconds for the ring to reach the edge; ease-out power
+const volR = u => 1 - (1 - clamp(u, 0, 1)) ** VOL_K;             // share of the full radius at time share u
+const volTime = f => VOL_T * (1 - (1 - clamp(f, 0, 1)) ** (1 / VOL_K)); // when the ring reaches share f of the radius
+const VSW = [], vShellGeo = new THREE.SphereGeometry(1, 48, 28);
+const vGlowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.85)'); g.addColorStop(.45, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })();
+function vShellMat(c, edge) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { a: { value: 1 }, c: { value: new THREE.Color(c[0], c[1], c[2]) } },
+    vertexShader: `varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=1.-abs(dot(vN,vV));float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
+}
+function volShock(p, R) {
+  const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.position.copy(p); shell.scale.setScalar(1); shell.frustumCulled = false; scene.add(shell);
+  const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.position.copy(p); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+  core.position.copy(p); core.scale.setScalar(1); scene.add(core);
+  VSW.push({ shell, heat, core, t: 0, R });
+}
+function updVol(dt) {
+  for (let i = VSW.length - 1; i >= 0; i--) {
+    const w = VSW[i]; w.t += dt; const u = w.t / VOL_T;
+    w.shell.scale.setScalar(w.R * M.max(.02, volR(u)));
+    w.shell.material.uniforms.a.value = u < 1 ? (1 - u * .55) : M.max(0, .45 - (u - 1) * 4);       // bright as it travels, snaps out at the edge
+    const hu = w.t / (VOL_T * 1.6); w.heat.scale.setScalar(w.R * .62 * M.max(.02, volR(hu)));
+    w.heat.material.uniforms.a.value = M.max(0, 1 - hu) ** 1.5 * .8;
+    const ct = w.t, grow = M.min(1, ct / .05);                                                     // core: pops in 50 ms, then cools
+    w.core.scale.setScalar(w.R * .5 * (.35 + .65 * grow) * (1 + ct * .8));
+    w.core.material.opacity = ct < .05 ? 1 : M.exp(-(ct - .05) * 7);
+    w.core.material.color.setRGB(6, 3.6 - M.min(2.4, ct * 6), 2 - M.min(1.8, ct * 5));
+    if (u > 1.15 && hu > 1 && ct > .9) { scene.remove(w.shell, w.heat, w.core); w.shell.material.dispose(); w.heat.material.dispose(); w.core.material.dispose(); VSW.splice(i, 1) }
+  }
+}
 // damaged ships trail smoke and fire
 function damageFx(s, dt) {
   if (s.hp > s.hpMax * .45 || cam.position.distanceToSquared(s.pos) > 2500 * 2500) return;
@@ -2664,7 +2699,7 @@ function markRich(F) { // ~15% of rocks carry glowing ore veins
 // ================= asteroid demolition =================
 // Rocks take a beating before they go: each hit chips them and makes them flinch. Big rocks crack into
 // tumbling chunks you can keep shooting. Red-hot volatile rocks blow up and set off everything nearby.
-const CHUNK_MAX = 160, CHUNKS = [], ROCK_PEND = [], ROCK_FLINCH = new Set();
+const CHUNK_MAX = 160, CHUNKS = [], ROCK_PEND = [], VOL_PEND = [], ROCK_FLINCH = new Set();
 let CHUNK_IM = null, chunkFree = [], rockCombo = 0, rockComboT = 0, rockComboCash = 0, chainN = 0, chainT = 0;
 const VOLC = [2.6, .75, .3];
 const volGlowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,200,120,1)'); g.addColorStop(.35, 'rgba(255,110,40,.55)'); g.addColorStop(1, 'rgba(255,60,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })();
@@ -2681,7 +2716,7 @@ function chunkIM() {
 }
 function clearChunks() {
   for (const rk of CHUNKS) { if (rk.glow) scene.remove(rk.glow); freeChunkSlot(rk) }
-  CHUNKS.length = 0; ROCK_PEND.length = 0; ROCK_FLINCH.clear(); rockCombo = 0; chainN = 0;
+  CHUNKS.length = 0; ROCK_PEND.length = 0; VOL_PEND.length = 0; ROCK_FLINCH.clear(); rockCombo = 0; chainN = 0;
 }
 function freeChunkSlot(rk) { if (rk.slotFree) return; rk.slotFree = true; _m1.compose(rk.p, rk.q, _v1.set(0, 0, 0)); rk.im.setMatrixAt(rk.i, _m1); rk.im.instanceMatrix.needsUpdate = true; chunkFree.push(rk.i) }
 function spawnChunk(p, vel, s, src) {
@@ -2753,20 +2788,29 @@ function shatterRock(rk, o, by, at) {
 }
 
 function volatileBlast(rk, by) {
-  const R = 340 + rk.s * 3.5, p = rk.p;
-  boom(p, 2.2 + rk.s / 30, true); shockwave(p, 1.2 + rk.s / 40, [1.2, .55, .2]); shockwave(p, .7 + rk.s / 60, [1.4, .9, .4]);
-  const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.color.set(0xff7a30); L.l.intensity = 14000; L.l.distance = R * 3; L.t = 1;
+  // flash first, then a shock ring races out to the edge; everything it touches is hit just after the ring arrives
+  const R = 340 + rk.s * 3.5, REACH = R * 1.3, p = rk.p.clone();
+  volShock(p, REACH); boom(p, 1.5 + rk.s / 40, true);
+  const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(p); L.l.color.set(0xffa060); L.l.intensity = 26000; L.l.distance = REACH * 2.4; L.t = .55;
   sfx('bigboom', .8, rnd(.85, 1), p);
-  addTrauma(clamp(1 - p.distanceTo(cam.position) / (R * 3), 0, .7));
+  const dc = p.distanceTo(cam.position);
+  addTrauma(clamp(1 - dc / (R * 3), 0, .35));                                                       // the flash
+  if (dc < REACH * 1.1) VOL_PEND.push({ cam: 1, t: volTime(dc / REACH) + .03, k: clamp(1 - dc / (REACH * 1.1), .15, .6) }); // the shock passing you
   for (const s of [...SHIPS_LIVE]) {
     if (!s.alive) continue; const d = s.pos.distanceTo(p); if (d > R) continue;
-    const f = 1 - d / R; let dmg = 40 + 260 * f; if (s.player) dmg *= .35; if (s.team === 2 && !s.player) dmg *= .3;
-    damageShip(s, dmg, by && by.player && !s.player ? by : null, s.pos);
-    s.vel.addScaledVector(_v1.copy(s.pos).sub(p).normalize(), 90 * f);
+    VOL_PEND.push({ s, t: volTime(d / REACH) + .03, f: 1 - d / R, p, by });
   }
   if (GAME.mode !== 'battle') { chainN++; chainT = 2.5; if (chainN >= 2) { banner(`Chain Reaction x${chainN}`, ''); if (chainN === 2) say('chain') } else say('volatile') }
-  // set off rocks nearby, nearest first, a beat apart so it ripples outward
-  for (const o of OBST) { const r2 = o.rock; if (!r2 || r2.gone || r2 === rk) continue; const d = o.pos.distanceTo(p) - r2.s; if (d < R * (r2.vol ? 1.3 : .9)) ROCK_PEND.push({ o, t: .08 + M.max(0, d) / 700 + rnd(0, .08), by }) }
+  // rocks in reach go off as the ring hits them, so the chain ripples outward with the shock
+  for (const o of OBST) { const r2 = o.rock; if (!r2 || r2.gone || r2 === rk) continue; const d = o.pos.distanceTo(p) - r2.s; if (d < R * (r2.vol ? 1.3 : .9)) ROCK_PEND.push({ o, t: volTime(M.max(0, d) / REACH) + .04 + rnd(0, .03), by }) }
+}
+function volHit(e) {
+  if (e.cam) { addTrauma(e.k); return }
+  const s = e.s; if (!s.alive) return;
+  let dmg = 40 + 260 * e.f; if (s.player) dmg *= .35; if (s.team === 2 && !s.player) dmg *= .3;
+  damageShip(s, dmg, e.by && e.by.player && !s.player ? e.by : null, s.pos);
+  s.vel.addScaledVector(_v1.copy(s.pos).sub(e.p).normalize(), 110 * e.f);
+  microBoom(_v2.copy(s.pos).addScaledVector(_v1, -s.l * .3), [1, .6, .25]); flash(s.pos, [1, .7, .35], 6 + 10 * e.f);
 }
 
 // missiles and blasts break rocks too
@@ -2783,6 +2827,7 @@ function updRocks(dt) {
   volGlowMat.opacity = .75 + .25 * M.sin(performance.now() / 260);
   if (rockComboT > 0 && (rockComboT -= dt) <= 0) { if (rockCombo >= 5) feed(`<b>Rock run over</b> ${rockCombo} broken, +${rockComboCash} cr bonus`); rockCombo = 0; rockComboCash = 0 }
   if (chainT > 0 && (chainT -= dt) <= 0) chainN = 0;
+  for (let i = VOL_PEND.length - 1; i >= 0; i--) { const e = VOL_PEND[i]; e.t -= dt; if (e.t <= 0) { VOL_PEND.splice(i, 1); volHit(e) } }
   for (let i = ROCK_PEND.length - 1; i >= 0; i--) { const e = ROCK_PEND[i]; e.t -= dt; if (e.t <= 0) { ROCK_PEND.splice(i, 1); if (!e.o.rock.gone) rockHit(e.o, 9999, e.by, e.o.pos, true) } }
   // flinch: a hit rock jolts a touch bigger and settles back
   for (const rk of ROCK_FLINCH) {

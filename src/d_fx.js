@@ -88,7 +88,7 @@ function updFx(dt) {
   updParticles(dt);
   for (let i = DEB.length - 1; i >= 0; i--) { const d = DEB[i]; d.life -= dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; if (d.fire && M.random() < .5) puff(d.m.position, [1, .45, .12], 2.4, .5, 1); if (d.life <= 0) { scene.remove(d.m); DEB.splice(i, 1) } }
   for (const L of BLIGHTS) { if (L.t > 0) { L.t -= dt; L.l.intensity *= M.exp(-dt * 4.5) * (.85 + M.random() * .3); if (L.t <= 0) L.l.intensity = 0 } }
-  updLights(dt); updShields(dt); updShock(dt);
+  updLights(dt); updShields(dt); updShock(dt); updVol(dt);
 }
 // engine trails: called per ship per frame
 function engineFx(s, dt) {
@@ -190,6 +190,41 @@ function shockwave(p, size, c) {
   m.position.copy(p); m.lookAt(cam.position); m.rotateX(rnd(-.6, .6)); scene.add(m); SW.push({ m, t: 0, size });
 }
 function updShock(dt) { for (let i = SW.length - 1; i >= 0; i--) { const w = SW[i]; w.t += dt / .55; const k = 1 - (1 - w.t) ** 3; w.m.scale.setScalar(w.size * (2 + k * 18)); w.m.material.opacity = .55 * M.max(0, 1 - w.t) ** 2; if (w.t >= 1) { scene.remove(w.m); w.m.material.dispose(); SW.splice(i, 1) } } }
+// volatile asteroid blast: a white-hot core that blooms, then a shock shell racing out to the blast edge.
+// volTime() is shared with the hit logic, so ships and rocks get hit a beat after the ring reaches them.
+const VOL_T = .5, VOL_K = 2.2;                                  // seconds for the ring to reach the edge; ease-out power
+const volR = u => 1 - (1 - clamp(u, 0, 1)) ** VOL_K;             // share of the full radius at time share u
+const volTime = f => VOL_T * (1 - (1 - clamp(f, 0, 1)) ** (1 / VOL_K)); // when the ring reaches share f of the radius
+const VSW = [], vShellGeo = new THREE.SphereGeometry(1, 48, 28);
+const vGlowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.85)'); g.addColorStop(.45, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) })();
+function vShellMat(c, edge) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { a: { value: 1 }, c: { value: new THREE.Color(c[0], c[1], c[2]) } },
+    vertexShader: `varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=1.-abs(dot(vN,vV));float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
+}
+function volShock(p, R) {
+  const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.position.copy(p); shell.scale.setScalar(1); shell.frustumCulled = false; scene.add(shell);
+  const heat = new THREE.Mesh(vShellGeo, vShellMat([1.4, .35, .1], 2.5)); heat.position.copy(p); heat.frustumCulled = false; scene.add(heat); // slower hot wave behind the shock
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: vGlowTex, color: new THREE.Color(6, 3.6, 2), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+  core.position.copy(p); core.scale.setScalar(1); scene.add(core);
+  VSW.push({ shell, heat, core, t: 0, R });
+}
+function updVol(dt) {
+  for (let i = VSW.length - 1; i >= 0; i--) {
+    const w = VSW[i]; w.t += dt; const u = w.t / VOL_T;
+    w.shell.scale.setScalar(w.R * M.max(.02, volR(u)));
+    w.shell.material.uniforms.a.value = u < 1 ? (1 - u * .55) : M.max(0, .45 - (u - 1) * 4);       // bright as it travels, snaps out at the edge
+    const hu = w.t / (VOL_T * 1.6); w.heat.scale.setScalar(w.R * .62 * M.max(.02, volR(hu)));
+    w.heat.material.uniforms.a.value = M.max(0, 1 - hu) ** 1.5 * .8;
+    const ct = w.t, grow = M.min(1, ct / .05);                                                     // core: pops in 50 ms, then cools
+    w.core.scale.setScalar(w.R * .5 * (.35 + .65 * grow) * (1 + ct * .8));
+    w.core.material.opacity = ct < .05 ? 1 : M.exp(-(ct - .05) * 7);
+    w.core.material.color.setRGB(6, 3.6 - M.min(2.4, ct * 6), 2 - M.min(1.8, ct * 5));
+    if (u > 1.15 && hu > 1 && ct > .9) { scene.remove(w.shell, w.heat, w.core); w.shell.material.dispose(); w.heat.material.dispose(); w.core.material.dispose(); VSW.splice(i, 1) }
+  }
+}
 // damaged ships trail smoke and fire
 function damageFx(s, dt) {
   if (s.hp > s.hpMax * .45 || cam.position.distanceToSquared(s.pos) > 2500 * 2500) return;
