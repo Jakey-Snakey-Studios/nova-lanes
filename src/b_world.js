@@ -188,6 +188,12 @@ function sfPdcMats() {
   return MAT.sfPdc = { metal_body: body, darkmetal: dark, metal: chrome };
 }
 function sfPdc(size) { const P = sfPdcMats(); const w = sfModel('sf_pdc', size, -M.PI / 2); if (!w) return null; w.traverse(o => { if (o.isMesh) o.material = P[o.material.name] || P.metal_body }); return w }
+// the muzzle: the vertex furthest along +Z (the barrel tip), in the model's own space
+function sfTip(w) {
+  w.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(w.matrixWorld).invert(), v = V3(), tip = V3(0, 0, 0); let best = -1e9;
+  w.traverse(o => { if (!o.isMesh) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 2) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.z > best) { best = v.z; tip.copy(v) } } });
+  return tip;
+}
 // play a clip on a model made by sfModel: loop for idles, once for one-shots (a recoil)
 function sfPlay(w, name, once) {
   const u = w.userData; if (!u.anims || !u.anims.length) return; u.mixer = u.mixer || new THREE.AnimationMixer(u.root);
@@ -229,12 +235,17 @@ function buildStation(st) {
     hull = []; gw.traverse(o => { if (o.isMesh && !/array|radiator|arm/i.test(o.name + ' ' + (o.parent && o.parent.name) + ' ' + o.material.name)) hull.push(o) }); // guns sit on the modules, never the solar wings, radiators or arms
   }
   // mount points found by raycasting onto the real hull, so every gun sits on the plating
-  function onHull(x, z, dir) { // try a few spots across the module until a ray lands on plating facing the right way
+  function onHull(x, z, dir, foot = 0) { // try a few spots across the module until a ray lands on plating facing the right way
     if (!hull) return null;
-    for (const dz of [0, 12, -12, 24, -24, 40, -40]) for (const dx of [x, x * .5, 0, -x * .5, x + 20, x - 20]) {
+    for (const dz of [0, 12, -12, 24, -24, 40, -40, 60, -60, 80, -80]) for (const dx of [x, x * .5, 0, -x * .5, x + 20, x - 20]) {
       _rv.set(dx, ST_PY + dir * 400, z + dz).add(st.pos); _rd.set(0, -dir, 0); _hrc.set(_rv, _rd); _hrc.far = 800;
       const h = _hrc.intersectObjects(hull, false)[0];
-      if (h && h.face && M.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > .5) return h.point.clone().sub(st.pos);
+      if (!(h && h.face && M.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > .5)) continue;
+      if (foot) { // the gun's whole base must rest on plating: rays round its footprint land within a few metres of the same height
+        let ok = true; for (const [fx, fz] of [[foot, 0], [-foot, 0], [0, foot], [0, -foot]]) { _rv.set(dx + fx, ST_PY + dir * 400, z + dz + fz).add(st.pos); _hrc.set(_rv, _rd); const f = _hrc.intersectObjects(hull, false)[0]; if (!f || M.abs(f.point.y - h.point.y) > 7) { ok = false; break } }
+        if (!ok) continue;
+      }
+      return h.point.clone().sub(st.pos);
     }
     return null;
   }
@@ -266,21 +277,22 @@ function buildStation(st) {
   for (let z = L0 + 25; z <= L1 - 10; z += 40) OBST.push({ pos: st.pos.clone().add(V3(0, ST_PY, z)), r: 48, obj: g });
   // turrets: Quaternius Turret Pack guns in station paint, seated on the hull
   const tur = [], beams = [], hasT = !!MODELS.turret_Gun_9, at = f => L0 + (L1 - L0) * f;
-  const seat = (name, sc, x, z, dir, mk) => { const p = onHull(x, z, dir); if (!p) return null; const t = (mk && mk()) || stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
+  const seat = (name, sc, x, z, dir, mk, foot) => { const p = onHull(x, z, dir, foot); if (!p) return null; const t = (mk && mk()) || stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
   if (hasT) for (const [f, dir] of [[.18, 1], [.42, 1], [.66, -1], [.3, -1]]) { // giant twin-barrel cannons
-    const t = seat('turret_Gun_8', 24, 0, at(f), dir, () => sfModel('sf_railgun', 62)); if (!t) continue; // a big animated railgun (recoils when it fires)
+    const t = seat('turret_Gun_8', 24, 0, at(f), dir, () => sfModel('sf_railgun', 62), 9); if (!t) continue; // a big animated railgun (recoils when it fires)
     const ring2 = new THREE.Object3D(); // (status marker hook; the gun itself shows when it's knocked out)
-    tur.push({ obj: t, muzY: t.userData.anims ? 14 : 40, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
+    tur.push({ obj: t, muz: t.userData.anims ? sfTip(t) : null, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
   if (hasT) for (const [f, x, dir] of [[.1, 14, 1], [.55, -14, 1], [.8, 14, -1], [.48, -14, -1]]) { // rotary point defence
-    const t = seat('turret_Gun_9', 12, x, at(f), dir, () => sfPdc(16)); if (t) tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
+    const t = seat('turret_Gun_9', 12, x, at(f), dir, () => sfPdc(26), 6); if (t) tur.push({ obj: t, muz: t.userData.anims ? sfTip(t) : null, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
   }
   if (hasT) for (const [f, dir] of [[.55, 1], [.12, -1]]) { // FreeSpace-style beam emitters
-    const p = onHull(0, at(f), dir); if (!p) continue;
+    const p = onHull(0, at(f), dir, 8); if (!p) continue;
     const mg = new THREE.Group(); mg.position.copy(p); if (dir < 0) mg.rotation.x = M.PI; g.add(mg);
     let obj = sfModel('sf_emplacement', 40), tip;
     if (obj) { // the railgun emplacement: its barrel tip is the highest point of the gun head
-      sfPlay(obj, 'Take 001'); obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
+      // (its built-in 'Take 001' idle snaps the base round 180 degrees mid-loop, so it stays still)
+      obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
       obj.traverse(o => { if (!o.isMesh || !/Head/.test(o.name + (o.parent && o.parent.name))) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y > best) { best = v.y; tip.copy(v) } } });
       if (best < -1e8) tip.set(0, 30, 0);
     } else { obj = stTurret('turret_Long_1', S, 26); tip = V3(0, 1.25, 1.7) }

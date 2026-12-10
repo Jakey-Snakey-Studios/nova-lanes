@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796912183">
+<meta name="build" content="1796913997">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -926,6 +926,12 @@ function sfPdcMats() {
   return MAT.sfPdc = { metal_body: body, darkmetal: dark, metal: chrome };
 }
 function sfPdc(size) { const P = sfPdcMats(); const w = sfModel('sf_pdc', size, -M.PI / 2); if (!w) return null; w.traverse(o => { if (o.isMesh) o.material = P[o.material.name] || P.metal_body }); return w }
+// the muzzle: the vertex furthest along +Z (the barrel tip), in the model's own space
+function sfTip(w) {
+  w.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(w.matrixWorld).invert(), v = V3(), tip = V3(0, 0, 0); let best = -1e9;
+  w.traverse(o => { if (!o.isMesh) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 2) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.z > best) { best = v.z; tip.copy(v) } } });
+  return tip;
+}
 // play a clip on a model made by sfModel: loop for idles, once for one-shots (a recoil)
 function sfPlay(w, name, once) {
   const u = w.userData; if (!u.anims || !u.anims.length) return; u.mixer = u.mixer || new THREE.AnimationMixer(u.root);
@@ -967,12 +973,17 @@ function buildStation(st) {
     hull = []; gw.traverse(o => { if (o.isMesh && !/array|radiator|arm/i.test(o.name + ' ' + (o.parent && o.parent.name) + ' ' + o.material.name)) hull.push(o) }); // guns sit on the modules, never the solar wings, radiators or arms
   }
   // mount points found by raycasting onto the real hull, so every gun sits on the plating
-  function onHull(x, z, dir) { // try a few spots across the module until a ray lands on plating facing the right way
+  function onHull(x, z, dir, foot = 0) { // try a few spots across the module until a ray lands on plating facing the right way
     if (!hull) return null;
-    for (const dz of [0, 12, -12, 24, -24, 40, -40]) for (const dx of [x, x * .5, 0, -x * .5, x + 20, x - 20]) {
+    for (const dz of [0, 12, -12, 24, -24, 40, -40, 60, -60, 80, -80]) for (const dx of [x, x * .5, 0, -x * .5, x + 20, x - 20]) {
       _rv.set(dx, ST_PY + dir * 400, z + dz).add(st.pos); _rd.set(0, -dir, 0); _hrc.set(_rv, _rd); _hrc.far = 800;
       const h = _hrc.intersectObjects(hull, false)[0];
-      if (h && h.face && M.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > .5) return h.point.clone().sub(st.pos);
+      if (!(h && h.face && M.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > .5)) continue;
+      if (foot) { // the gun's whole base must rest on plating: rays round its footprint land within a few metres of the same height
+        let ok = true; for (const [fx, fz] of [[foot, 0], [-foot, 0], [0, foot], [0, -foot]]) { _rv.set(dx + fx, ST_PY + dir * 400, z + dz + fz).add(st.pos); _hrc.set(_rv, _rd); const f = _hrc.intersectObjects(hull, false)[0]; if (!f || M.abs(f.point.y - h.point.y) > 7) { ok = false; break } }
+        if (!ok) continue;
+      }
+      return h.point.clone().sub(st.pos);
     }
     return null;
   }
@@ -1004,21 +1015,22 @@ function buildStation(st) {
   for (let z = L0 + 25; z <= L1 - 10; z += 40) OBST.push({ pos: st.pos.clone().add(V3(0, ST_PY, z)), r: 48, obj: g });
   // turrets: Quaternius Turret Pack guns in station paint, seated on the hull
   const tur = [], beams = [], hasT = !!MODELS.turret_Gun_9, at = f => L0 + (L1 - L0) * f;
-  const seat = (name, sc, x, z, dir, mk) => { const p = onHull(x, z, dir); if (!p) return null; const t = (mk && mk()) || stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
+  const seat = (name, sc, x, z, dir, mk, foot) => { const p = onHull(x, z, dir, foot); if (!p) return null; const t = (mk && mk()) || stTurret(name, S, sc); t.position.copy(p); if (dir < 0) t.rotation.x = M.PI; g.add(t); return t };
   if (hasT) for (const [f, dir] of [[.18, 1], [.42, 1], [.66, -1], [.3, -1]]) { // giant twin-barrel cannons
-    const t = seat('turret_Gun_8', 24, 0, at(f), dir, () => sfModel('sf_railgun', 62)); if (!t) continue; // a big animated railgun (recoils when it fires)
+    const t = seat('turret_Gun_8', 24, 0, at(f), dir, () => sfModel('sf_railgun', 62), 9); if (!t) continue; // a big animated railgun (recoils when it fires)
     const ring2 = new THREE.Object3D(); // (status marker hook; the gun itself shows when it's knocked out)
-    tur.push({ obj: t, muzY: t.userData.anims ? 14 : 40, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
+    tur.push({ obj: t, muz: t.userData.anims ? sfTip(t) : null, wpos: V3(), cd: rnd(0, 1), hp: 2400, hpMax: 2400, team: 0, range: 3400, dmg: 120, rof: [1.1, 1.6], col: 0, big: 1, heavy: 1, r: 34, alive: true, stnGun: true, name: 'Defence Cannon', ring2 });
   }
   if (hasT) for (const [f, x, dir] of [[.1, 14, 1], [.55, -14, 1], [.8, 14, -1], [.48, -14, -1]]) { // rotary point defence
-    const t = seat('turret_Gun_9', 12, x, at(f), dir, () => sfPdc(16)); if (t) tur.push({ obj: t, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
+    const t = seat('turret_Gun_9', 12, x, at(f), dir, () => sfPdc(26), 6); if (t) tur.push({ obj: t, muz: t.userData.anims ? sfTip(t) : null, wpos: V3(), cd: rnd(0, 1), hp: 1e9, team: 0, range: 2600, dmg: 55, rof: [.3, .45], col: 0, heavy: 1 });
   }
   if (hasT) for (const [f, dir] of [[.55, 1], [.12, -1]]) { // FreeSpace-style beam emitters
-    const p = onHull(0, at(f), dir); if (!p) continue;
+    const p = onHull(0, at(f), dir, 8); if (!p) continue;
     const mg = new THREE.Group(); mg.position.copy(p); if (dir < 0) mg.rotation.x = M.PI; g.add(mg);
     let obj = sfModel('sf_emplacement', 40), tip;
     if (obj) { // the railgun emplacement: its barrel tip is the highest point of the gun head
-      sfPlay(obj, 'Take 001'); obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
+      // (its built-in 'Take 001' idle snaps the base round 180 degrees mid-loop, so it stays still)
+      obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), v = V3(); let best = -1e9; tip = V3();
       obj.traverse(o => { if (!o.isMesh || !/Head/.test(o.name + (o.parent && o.parent.name))) return; const ps = o.geometry.attributes.position; for (let i = 0; i < ps.count; i += 3) { v.fromBufferAttribute(ps, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y > best) { best = v.y; tip.copy(v) } } });
       if (best < -1e8) tip.set(0, 30, 0);
     } else { obj = stTurret('turret_Long_1', S, 26); tip = V3(0, 1.25, 1.7) }
@@ -4968,7 +4980,7 @@ function updTurrets(dt) {
     if (t.tgt && (!t.tgt.alive || t.tgt.pos.distanceToSquared(t.wpos) > t.range * t.range)) t.tgt = null;
     if (t.tgt) { // swing the gun round to face its target (model faces +Z)
       const lp = t.obj.parent.worldToLocal(_v4.copy(t.tgt.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z), cur = t.obj.rotation.y, d = M.atan2(M.sin(want - cur), M.cos(want - cur));
-      t.obj.rotation.y = cur + d * M.min(1, dt * (t.big ? 2.2 : 5));
+      t.obj.rotation.y = cur + (t.big ? M.sign(d) * M.min(M.abs(d) * 3 * dt + .02 * dt, .9 * dt, M.abs(d)) : d * M.min(1, dt * 5)); // heavy guns traverse at ~50 deg/s and ease into the last few degrees
     }
     t.cd -= dt; if (t.cd > 0) continue;
     let best = null, bd = t.range * t.range;
@@ -4978,8 +4990,10 @@ function updTurrets(dt) {
     if (t.big) { const lp = t.obj.parent.worldToLocal(_v4.copy(best.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z); if (M.abs(M.atan2(M.sin(want - t.obj.rotation.y), M.cos(want - t.obj.rotation.y))) > .25) { t.cd = .1; continue } } // still slewing
     t.cd = rnd(...(t.rof || [.45, .8])); const V = t.big ? 1500 : t.heavy ? 1300 : 1100, tof = M.sqrt(bd) / V;
     _v1.copy(best.pos).addScaledVector(best.vel, tof).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(t.big ? 10 : 4)); // full lead, tight spread: station guns rarely miss
-    const from = _v3.copy(t.wpos); if (t.big) { from.y += t.muzY || 40; sfPlay(t.obj, 'Shooting', true) }
-    _v2.copy(_v1).sub(from).normalize(); from.addScaledVector(_v2, t.big ? 50 : t.heavy ? 22 : 14);
+    const from = _v3.copy(t.wpos);
+    if (t.muz) { t.obj.localToWorld(from.copy(t.muz)); _v2.copy(_v1).sub(from).normalize() } // straight out of the real barrel tip
+    else { if (t.big) from.y += 40; _v2.copy(_v1).sub(from).normalize(); from.addScaledVector(_v2, t.big ? 50 : t.heavy ? 22 : 14) }
+    if (t.big) sfPlay(t.obj, 'Recoil', true);
     fireBolt(from, _v2, V, 0, t.dmg, null, t.big ? [1.4, .9, .35] : t.heavy ? [1, .85, .3] : [.35, 1, .55], t.big ? 4.2 : t.heavy ? 2.6 : 1.8); { const b = BOLTS[BOLTS.length - 1]; b.stn = 1; b.life = 2.6 }
     if (t.big) { flash(from, [1.4, .9, .35], 14); puff(from, [1, .6, .25], 20, .5, 10); sfx('cannon', .7, .55, t.wpos, .1) } else sfx('cannon', t.heavy ? .4 : .3, t.heavy ? .8 : 1.2, t.wpos, .12);
   }
@@ -5093,6 +5107,7 @@ async function boot() {
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
     await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
     T.textContent = 'Loading sound…';
     RAW = await loadSfx(p => setP(.65 + p * .2)); denLoad();
@@ -5123,6 +5138,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Gun motion pass: the railguns kick back hard on each shot and settle (no more swinging off target), heavy guns now traverse at a believable ~50 degrees a second, shots leave from the real barrel tips, and every gun sits on solid plating',
   'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',
   'Pirate outposts are now the Gangut space hub, a gritty ringed station, with point-defence guns and shield generators around it',
   'Hangar freight is gunmetal: the red-and-white crates and coloured blocks are gone',

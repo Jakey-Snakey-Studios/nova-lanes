@@ -56,7 +56,7 @@ function updTurrets(dt) {
     if (t.tgt && (!t.tgt.alive || t.tgt.pos.distanceToSquared(t.wpos) > t.range * t.range)) t.tgt = null;
     if (t.tgt) { // swing the gun round to face its target (model faces +Z)
       const lp = t.obj.parent.worldToLocal(_v4.copy(t.tgt.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z), cur = t.obj.rotation.y, d = M.atan2(M.sin(want - cur), M.cos(want - cur));
-      t.obj.rotation.y = cur + d * M.min(1, dt * (t.big ? 2.2 : 5));
+      t.obj.rotation.y = cur + (t.big ? M.sign(d) * M.min(M.abs(d) * 3 * dt + .02 * dt, .9 * dt, M.abs(d)) : d * M.min(1, dt * 5)); // heavy guns traverse at ~50 deg/s and ease into the last few degrees
     }
     t.cd -= dt; if (t.cd > 0) continue;
     let best = null, bd = t.range * t.range;
@@ -66,8 +66,10 @@ function updTurrets(dt) {
     if (t.big) { const lp = t.obj.parent.worldToLocal(_v4.copy(best.pos)).sub(t.obj.position), want = M.atan2(lp.x, lp.z); if (M.abs(M.atan2(M.sin(want - t.obj.rotation.y), M.cos(want - t.obj.rotation.y))) > .25) { t.cd = .1; continue } } // still slewing
     t.cd = rnd(...(t.rof || [.45, .8])); const V = t.big ? 1500 : t.heavy ? 1300 : 1100, tof = M.sqrt(bd) / V;
     _v1.copy(best.pos).addScaledVector(best.vel, tof).add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(t.big ? 10 : 4)); // full lead, tight spread: station guns rarely miss
-    const from = _v3.copy(t.wpos); if (t.big) { from.y += t.muzY || 40; sfPlay(t.obj, 'Shooting', true) }
-    _v2.copy(_v1).sub(from).normalize(); from.addScaledVector(_v2, t.big ? 50 : t.heavy ? 22 : 14);
+    const from = _v3.copy(t.wpos);
+    if (t.muz) { t.obj.localToWorld(from.copy(t.muz)); _v2.copy(_v1).sub(from).normalize() } // straight out of the real barrel tip
+    else { if (t.big) from.y += 40; _v2.copy(_v1).sub(from).normalize(); from.addScaledVector(_v2, t.big ? 50 : t.heavy ? 22 : 14) }
+    if (t.big) sfPlay(t.obj, 'Recoil', true);
     fireBolt(from, _v2, V, 0, t.dmg, null, t.big ? [1.4, .9, .35] : t.heavy ? [1, .85, .3] : [.35, 1, .55], t.big ? 4.2 : t.heavy ? 2.6 : 1.8); { const b = BOLTS[BOLTS.length - 1]; b.stn = 1; b.life = 2.6 }
     if (t.big) { flash(from, [1.4, .9, .35], 14); puff(from, [1, .6, .25], 20, .5, 10); sfx('cannon', .7, .55, t.wpos, .1) } else sfx('cannon', t.heavy ? .4 : .3, t.heavy ? .8 : 1.2, t.wpos, .12);
   }
@@ -181,6 +183,7 @@ async function boot() {
     n = 0; await Promise.all(mods.map(k => loadModel(k).then(g => { MODELS[k] = g.scene; setP(.35 + ++n / mods.length * .3) })));
     try { await loadGlb('gateway') } catch (e) { console.warn('gateway', e) } // NASA Lunar Gateway: the station model
     await Promise.all(['sf_railgun', 'sf_emplacement', 'sf_pdc', 'sf_pirhub'].map(k => loadGlb(k).catch(e => console.warn(k, e)))); // Sketchfab station guns and the pirate hub (CC-BY, see CREDITS)
+    { const rg = MODELS.sf_railgun, sh = rg && rg.userData.anims.find(a => a.name === 'Shooting'); if (sh) { const r = THREE.AnimationUtils.subclip(sh, 'Recoil', 15, 25, 24); r.tracks = r.tracks.filter(t => !/UGN_17|UVN_1/.test(t.name)); rg.userData.anims.push(r) } } // the model's 'Shooting' is a 6 s showreel (the head swings 100 degrees and fires 3 times); cut out one barrel kick
     for (const k of ['turret_Laser_Quad', 'turret_Laser_Doble']) MODELS[k].traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = .7; o.material.roughness = .4; o.material.opacity = 1; o.material.transparent = false } });
     T.textContent = 'Loading sound…';
     RAW = await loadSfx(p => setP(.65 + p * .2)); denLoad();
@@ -211,6 +214,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Gun motion pass: the railguns kick back hard on each shot and settle (no more swinging off target), heavy guns now traverse at a believable ~50 degrees a second, shots leave from the real barrel tips, and every gun sits on solid plating',
   'Real modelled guns from Sketchfab: stations now carry big animated railguns that recoil when they fire, twin-gatling point-defence guns in metal plating, and railgun emplacements that fire the beams',
   'Pirate outposts are now the Gangut space hub, a gritty ringed station, with point-defence guns and shield generators around it',
   'Hangar freight is gunmetal: the red-and-white crates and coloured blocks are gone',
