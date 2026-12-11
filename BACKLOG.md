@@ -6,6 +6,8 @@ Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
 
+Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
+
 - [ ] Real-screen check of the 16 systems (sky, planet, gates, stations in each), at phone landscape, phone portrait and iPad sizes
 - [ ] Jacob listens to the 8 new D.E.N.I.S.E. first-visit lines (loudness and tone were matched by measurement only)
 - [ ] Full QA checklist pass: menu crawl, touch controls, text size, tap targets, Title Case, turn card, Showcase demo mode, no outside requests, phone texture memory
