@@ -8,7 +8,7 @@ Live: https://jakey-snakey-studios.github.io/void-ace/
 
 Jacob's rule (Dec 11): get the graphics right. The studio does not go for realism over performance, and it all needs to look right.
 
-- [ ] Real-screen check of the 16 systems (sky, planet, gates, stations in each), at phone landscape, phone portrait and iPad sizes
+- [ ] Real-screen check of 0.9.0 at phone landscape, phone portrait and iPad sizes: hangar, launch, menus, touch controls (Jacob looked at the 16-system tour on Dec 11 and said it looks right; the three sizes have not been checked one by one)
 - [ ] Jacob listens to the 8 new D.E.N.I.S.E. first-visit lines (loudness and tone were matched by measurement only)
 - [ ] Full QA checklist pass: menu crawl, touch controls, text size, tap targets, Title Case, turn card, Showcase demo mode, no outside requests, phone texture memory
 - [ ] Performance, Phase 1: automatic quality steps when the frame rate drops, and simpler far-away models (LOD)
@@ -31,3 +31,4 @@ Jacob's rule (Dec 11): get the graphics right. The studio does not go for realis
 ## Done
 
 - [x] 0.9.0: galaxy expansion to 16 systems, markets, ore, first-visit lines, two placement fixes
+- [x] 0.9.0: live on Dec 11 after Jacob's look at the 16-system tour
