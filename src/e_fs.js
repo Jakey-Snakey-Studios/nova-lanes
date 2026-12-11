@@ -335,7 +335,7 @@ function capBreak(c) {
   for (const s of [1, -1]) {
     const g = c.g.clone(true); g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
     const plane = new THREE.Plane();
-    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
+    g.traverse(o => { if (o.userData.capFx) { o.visible = false; return } if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
     halves.push({ g, s, plane, v: fw.clone().multiplyScalar(s * rnd(14, 24)).addScaledVector(up, rnd(-6, 6)), w: V3(rnd(-.08, .08), rnd(-.05, .05), rnd(-.12, .12)), cut });
   }
   // debris: hundreds of tonnes of hull plating thrown out in every direction

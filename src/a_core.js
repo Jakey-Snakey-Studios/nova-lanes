@@ -48,6 +48,13 @@ const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);gl_FragColor=vec4(min(c.rgb,vec3(40.)),c.a);}' }));
+// shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
+// linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
+function warmCompile(S, C, both) {
+  S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
+  const glow = typeof SAVE !== 'undefined' && SAVE.set && SAVE.set.glow && !(typeof GAME !== 'undefined' && GAME.autoGlowOff);
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if (both || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+}
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;

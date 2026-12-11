@@ -13,7 +13,7 @@ function dialog(title, html, btns) {
   for (const [t, cls, fn] of btns) { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = t; b.onclick = () => { sfx('click', .5); show('dlg', false); fn && fn() }; f.appendChild(b) }
   show('dlg', true);
 }
-function veilDo(fn) { $('veil').classList.add('on'); setTimeout(() => { fn(); renderer.compile(scene, cam); setTimeout(() => $('veil').classList.remove('on'), 80) }, 380) }
+function veilDo(fn) { $('veil').classList.add('on'); setTimeout(() => { fn(); warmCompile(); setTimeout(() => $('veil').classList.remove('on'), 80) }, 380) }
 
 // ================= station =================
 let STN = null, stTab = 'mis', MIS_LIST = [];

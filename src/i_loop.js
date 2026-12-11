@@ -196,13 +196,13 @@ async function boot() {
     for (let i = 0; i < 30; i++) step(1 / 60);
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
-    renderer.compile(scene, cam); for (const e of SHB) e.m.visible = false;
+    { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
     try { const fa = await texL.loadAsync('tex/fx_atlas.webp'); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
-    try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; renderer.compile(HG.S, HG.C) } catch (e) { console.warn(e) }
+    try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
   requestAnimationFrame(t => { last = t; frame(t) });
@@ -215,6 +215,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Smoother big moments: every effect is now prepared at load for the exact way the game draws it, so shield hits, warship deaths and break-ups no longer stutter the first time they happen',
+  'Fixed: dying in a fleet battle after your carrier was lost could leave you stuck with no respawn. You now warp back in nearby',
   'Warships come alive: burning engine cores with long flickering exhaust trails, rows of lit deck windows along the hulls, and red, green and white nav lights and strobes. Engines sputter out as a warship breaks apart',
   'Comms hologram: each caller shows as a glowing holo badge with a ring that pulses with their actual voice',
   'New explosions: textured fireballs that swell and cool from white-hot to deep red, then leave dark smoke hanging in space. Damaged ships trail real smoke and fire',

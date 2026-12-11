@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796984580">
+<meta name="build" content="1796984898">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -581,6 +581,13 @@ const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);gl_FragColor=vec4(min(c.rgb,vec3(40.)),c.a);}' }));
+// shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
+// linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
+function warmCompile(S, C, both) {
+  S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
+  const glow = typeof SAVE !== 'undefined' && SAVE.set && SAVE.set.glow && !(typeof GAME !== 'undefined' && GAME.autoGlowOff);
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if (both || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+}
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;
@@ -2132,8 +2139,8 @@ function capEngines(c, model) {
   c.engFx = [];
   for (const [x, y, z, r] of list) {
     const R = r * c.w, at = V3(x * c.w, y * c.h, z * c.L);
-    const core = new THREE.Mesh(CAP_CORE_GEO, capCoreMat(col)); core.scale.setScalar(R); core.position.copy(at); core.rotation.y = M.PI; c.g.add(core);
-    const pl = new THREE.Mesh(CAP_PLUME_GEO, capPlumeMat(col)); pl.position.copy(at); pl.scale.set(R * .82, R * .82, c.L * .32 * (R / (.1 * c.w))); c.g.add(pl);
+    const core = new THREE.Mesh(CAP_CORE_GEO, capCoreMat(col)); core.scale.setScalar(R); core.position.copy(at); core.rotation.y = M.PI; core.userData.capFx = 1; c.g.add(core);
+    const pl = new THREE.Mesh(CAP_PLUME_GEO, capPlumeMat(col)); pl.position.copy(at); pl.scale.set(R * .82, R * .82, c.L * .32 * (R / (.1 * c.w))); pl.userData.capFx = 1; c.g.add(pl);
     c.engFx.push({ core, pl, at, R, len: pl.scale.z });
   }
 }
@@ -2164,7 +2171,7 @@ function capNavLights(c) {
   put(0xff3a30, 30, V3(0, 0, L * 2), V3(0, 0, -1), 2, .7); // bow beacon
   if (c.engFx) for (const e of c.engFx) add(e.at.clone().add(V3(0, 0, -e.R * .4)), c.team === 1 ? 0x8a3a12 : 0x1e5a8a, e.R * 5, 0, 0); // soft halo around each nozzle
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('col', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('kp', new THREE.Float32BufferAttribute(K, 3));
-  c.lights = new THREE.Points(g, CAP_LIGHT_MAT); c.lights.frustumCulled = false; c.g.add(c.lights);
+  c.lights = new THREE.Points(g, CAP_LIGHT_MAT); c.lights.frustumCulled = false; c.lights.userData.capFx = 1; c.g.add(c.lights);
 }
 function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
@@ -2614,7 +2621,7 @@ function capBreak(c) {
   for (const s of [1, -1]) {
     const g = c.g.clone(true); g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
     const plane = new THREE.Plane();
-    g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
+    g.traverse(o => { if (o.userData.capFx) { o.visible = false; return } if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
     halves.push({ g, s, plane, v: fw.clone().multiplyScalar(s * rnd(14, 24)).addScaledVector(up, rnd(-6, 6)), w: V3(rnd(-.08, .08), rnd(-.05, .05), rnd(-.12, .12)), cut });
   }
   // debris: hundreds of tonnes of hull plating thrown out in every direction
@@ -3588,8 +3595,9 @@ function playerDied(by) {
 function afterDeath() {
   if (GAME.mode === 'battle') {
     if (GAME.battle && GAME.battle.won) return;
-    const c = GAME.battle.ally; capWorld(c, V3(0, -c.h * .5 - 220, c.L * .2), _v1); // well clear of the hull
-    spawnPlayer(_v1.clone(), _v1.clone().add(V3(0, 0, 3000)), 60); banner('Back In The Fight', 'Launching from the Resolute'); setTimeout(() => say('respawn', true), 800); return;
+    const c = GAME.battle && GAME.battle.ally;
+    if (c && c.alive && !(c.dying > 0)) { capWorld(c, V3(0, -c.h * .5 - 220, c.L * .2), _v1); spawnPlayer(_v1.clone(), _v1.clone().add(V3(0, 0, 3000)), 60); banner('Back In The Fight', 'Launching from the Resolute') } // well clear of the hull
+    else { _v1.copy(PLAYER.pos).add(V3(rnd(-400, 400), 600, -2200)); spawnPlayer(_v1.clone(), PLAYER.pos.clone(), 60); banner('Back In The Fight', 'A fresh ship, warped in') } // no carrier left to launch from setTimeout(() => say('respawn', true), 800); return;
   }
   const lost = SAVE.set.diff === 0 ? 0 : M.round(SAVE.cash * .05);
   dialog('Ship Destroyed', `<p>Your escape pod made it back to <b>${stationName(SAVE.st)}</b>.</p>${lost ? `<p class="mut">Ship recovery fee: <span class="am">${fmt(lost)} cr</span></p>` : '<p class="mut">Easy mode: no recovery fee.</p>'}`,
@@ -3704,7 +3712,7 @@ function updJump(dt) {
     if (J.t > 1.8) {
       const from = CUR.id; enterSystem(J.to); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0];
       spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 420);
-      renderer.compile(scene, cam);
+      warmCompile();
       J.built = true; J.t = 2.2; $('veil').classList.remove('on');
       if (SYS[J.to].battle && !GAME.battle.quiet) { setTimeout(() => say('hostile', true), 1800) }
       setObj();
@@ -4513,7 +4521,7 @@ function dialog(title, html, btns) {
   for (const [t, cls, fn] of btns) { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = t; b.onclick = () => { sfx('click', .5); show('dlg', false); fn && fn() }; f.appendChild(b) }
   show('dlg', true);
 }
-function veilDo(fn) { $('veil').classList.add('on'); setTimeout(() => { fn(); renderer.compile(scene, cam); setTimeout(() => $('veil').classList.remove('on'), 80) }, 380) }
+function veilDo(fn) { $('veil').classList.add('on'); setTimeout(() => { fn(); warmCompile(); setTimeout(() => $('veil').classList.remove('on'), 80) }, 380) }
 
 // ================= station =================
 let STN = null, stTab = 'mis', MIS_LIST = [];
@@ -5713,13 +5721,13 @@ async function boot() {
     for (let i = 0; i < 30; i++) step(1 / 60);
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
-    renderer.compile(scene, cam); for (const e of SHB) e.m.visible = false;
+    { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
     try { const fa = await texL.loadAsync('tex/fx_atlas.webp'); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
-    try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; renderer.compile(HG.S, HG.C) } catch (e) { console.warn(e) }
+    try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
   requestAnimationFrame(t => { last = t; frame(t) });
@@ -5732,6 +5740,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Smoother big moments: every effect is now prepared at load for the exact way the game draws it, so shield hits, warship deaths and break-ups no longer stutter the first time they happen',
+  'Fixed: dying in a fleet battle after your carrier was lost could leave you stuck with no respawn. You now warp back in nearby',
   'Warships come alive: burning engine cores with long flickering exhaust trails, rows of lit deck windows along the hulls, and red, green and white nav lights and strobes. Engines sputter out as a warship breaks apart',
   'Comms hologram: each caller shows as a glowing holo badge with a ring that pulses with their actual voice',
   'New explosions: textured fireballs that swell and cool from white-hot to deep red, then leave dark smoke hanging in space. Damaged ships trail real smoke and fire',

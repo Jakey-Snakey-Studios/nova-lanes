@@ -67,8 +67,8 @@ function capEngines(c, model) {
   c.engFx = [];
   for (const [x, y, z, r] of list) {
     const R = r * c.w, at = V3(x * c.w, y * c.h, z * c.L);
-    const core = new THREE.Mesh(CAP_CORE_GEO, capCoreMat(col)); core.scale.setScalar(R); core.position.copy(at); core.rotation.y = M.PI; c.g.add(core);
-    const pl = new THREE.Mesh(CAP_PLUME_GEO, capPlumeMat(col)); pl.position.copy(at); pl.scale.set(R * .82, R * .82, c.L * .32 * (R / (.1 * c.w))); c.g.add(pl);
+    const core = new THREE.Mesh(CAP_CORE_GEO, capCoreMat(col)); core.scale.setScalar(R); core.position.copy(at); core.rotation.y = M.PI; core.userData.capFx = 1; c.g.add(core);
+    const pl = new THREE.Mesh(CAP_PLUME_GEO, capPlumeMat(col)); pl.position.copy(at); pl.scale.set(R * .82, R * .82, c.L * .32 * (R / (.1 * c.w))); pl.userData.capFx = 1; c.g.add(pl);
     c.engFx.push({ core, pl, at, R, len: pl.scale.z });
   }
 }
@@ -99,7 +99,7 @@ function capNavLights(c) {
   put(0xff3a30, 30, V3(0, 0, L * 2), V3(0, 0, -1), 2, .7); // bow beacon
   if (c.engFx) for (const e of c.engFx) add(e.at.clone().add(V3(0, 0, -e.R * .4)), c.team === 1 ? 0x8a3a12 : 0x1e5a8a, e.R * 5, 0, 0); // soft halo around each nozzle
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('col', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('kp', new THREE.Float32BufferAttribute(K, 3));
-  c.lights = new THREE.Points(g, CAP_LIGHT_MAT); c.lights.frustumCulled = false; c.g.add(c.lights);
+  c.lights = new THREE.Points(g, CAP_LIGHT_MAT); c.lights.frustumCulled = false; c.lights.userData.capFx = 1; c.g.add(c.lights);
 }
 function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
