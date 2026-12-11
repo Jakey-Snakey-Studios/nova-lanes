@@ -216,6 +216,8 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'The galaxy doubles: eight new systems to chart, sixteen in all. Meridian, the Coalition capital and its shipyards; the ice farms of Lumen; the fleet anchorage at Bastion; the fuel skimmers of Tarn; lawless Scorch and its Rustmarket; the Dominion pickets at Ashgate; neutral Solace; and one system that is on no chart. Six new stations to trade at, nine new asteroid fields to mine, and D.E.N.I.S.E. has something to say the first time you arrive in each',
+  'Fixed: the Black Hollow jump gate in Cinder and Slagpit Outpost in Tarsis were hidden inside their planets. Both now sit in open space',
   'New Log at every station: the story so far with every comms line written out (tap ▶ to hear it again), plus a codex of the characters you\'ve met, the four factions and every system you\'ve charted',
   'Play it all on a controller: every menu, the hangar, stations, the map and settings now work with an Xbox, PlayStation or MFi controller. A glowing highlight shows where you are, with button hints that match your controller',
   'Smoother big moments: every effect is now prepared at load for the exact way the game draws it, so shield hits, warship deaths and break-ups no longer stutter the first time they happen',
