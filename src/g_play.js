@@ -334,7 +334,7 @@ const arrowAngs = [], LABS = [];
 // HUD panels in app coordinates, measured a couple of times a second: world labels are not drawn where they would sit on a panel, and markers pass behind it
 const HUDZ = [], LABZ = []; let hudzT = -1e9;
 function hudZones() { const now = performance.now(); if (now - hudzT < 500) return; hudzT = now; HUDZ.length = 0; LABZ.length = 0;
-  { const o = $('obj'), h = $('hud'); if (o && h) h.style.setProperty('--ob', (o.offsetParent !== null ? o.offsetTop + o.offsetHeight : 0) + 'px') } // phones hang the co-pilot's line and story comms under the objective, however tall it is
+  { const o = $('obj'), h = $('hud'); if (o && h) h.style.setProperty('--ob', (o.offsetParent !== null ? M.round(appRect(o)[3] / UIZ) : 0) + 'px') } // phones hang the co-pilot's line and story comms under the objective, however tall it is
   if (IS_TOUCH) for (const e of document.querySelectorAll('#ctl .cbtn')) { if (e.offsetParent === null) continue; const r = appRect(e); if (r[2] - r[0] > 4) LABZ.push(r) } // labels also stay out from under the thumb buttons
   for (const id of ['stat', 'obj', 'topR', 'radar', 'spd', 'comms', 'feed', 'sub', 'hint', 'ctxB', 'heroBtn', 'msg']) { const e = $(id); if (!e || e.offsetParent === null || ((id === 'comms' || id === 'sub' || id === 'msg') && !e.classList.contains('on'))) continue; const r = appRect(e); if (r[2] - r[0] > 4 && r[3] - r[1] > 4) HUDZ.push([r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]) } }
 function hudClip() { oc.beginPath(); oc.rect(0, 0, W, H); for (const [l, t, r, b] of HUDZ) oc.rect(l, t, r - l, b - t); oc.clip('evenodd') }

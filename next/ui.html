@@ -378,12 +378,18 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 #spd{background:#060b16a8;border-radius:4px;padding:3px 0 2px;text-shadow:0 1px 2px #000}.short #spd{padding:3px 8px 2px}
 /* Hero Ship meter (Fleet Battle): while it charges it is a slim meter at the bottom edge, clear of your ship, and only becomes a button once it is ready */
 #heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 44px);min-width:128px;padding:2px 10px 6px;background:#070d1980;border-color:transparent;border-radius:3px;cursor:default;pointer-events:none;font-size:13px}
-/* phones: the co-pilot's line and story comms sit centred under the objective, clear of the ship, the stick and the Cruise button; the zone banner drops below them */
-.short #sub{bottom:auto;top:max(calc(var(--ob,74px) + 6px),max(8px,var(--st)));max-width:calc(50vw / var(--z,1))}
-.short #comms{left:50%;top:max(calc(var(--ob,74px) + 6px),max(8px,var(--st)));width:min(440px,calc(52vw / var(--z,1)));transform:translate(-50%,-8px)}
-.short #comms.on{transform:translateX(-50%)}
+/* touch screens: the co-pilot's line and story comms sit centred under the objective, clear of the ship, the stick, the Cruise button and the bottom prompts;
+   the zone banner drops below them while one is showing (--ob is the objective's bottom edge, measured in g_play.js) */
+.touch #sub{bottom:auto;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));max-width:calc(50vw / var(--z,1))}
+.touch #comms{left:50%;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));transform:translate(-50%,-8px)}
+.touch #comms.on{transform:translateX(-50%)}
+.touch #hud:has(#sub.on) #msg{top:calc(var(--ob,78px) + 54px)}.touch #hud:has(#comms.on) #msg{top:calc(var(--ob,78px) + 124px)}
+.short #comms{width:min(440px,calc(52vw / var(--z,1)))}
 .short #comms b,.short #comms i{display:inline}.short #comms i{margin-left:8px}.short #comms p{margin-top:2px}
-.short #hud:has(#sub.on) #msg{top:calc(var(--ob,74px) + 54px)}.short #hud:has(#comms.on) #msg{top:calc(var(--ob,74px) + 88px)}
+.short #hud:has(#comms.on) #msg{top:calc(var(--ob,74px) + 88px)}
+/* the charging meter also clears a Dock or Exit Lane button sitting at the bottom edge, and with a keyboard the co-pilot's line clears the raised meter */
+#ctxB.low:not(.hide)~#heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 60px)}
+#app:not(.touch) #hud:has(#ctxB:not(.hide):not(.low)):has(#heroBtn:not(.hide):not(.ready)) #sub{bottom:calc(max(8px,var(--sb)) + 134px)}
 /* on a tablet the objective keeps clear of the status panel and the top right buttons, which are drawn larger there */
 .uiz #obj{max-width:max(200px,calc(calc(100vw / var(--z,1)) - 600px))}
 </style>
@@ -517,7 +523,7 @@ function resize() {
 const LABS = [];
 const HUDZ = [], LABZ = []; let hudzT = -1e9;
 function hudZones() { const now = performance.now(); if (now - hudzT < 500) return; hudzT = now; HUDZ.length = 0; LABZ.length = 0;
-  { const o = $('obj'), h = $('hud'); if (o && h) h.style.setProperty('--ob', (o.offsetParent !== null ? o.offsetTop + o.offsetHeight : 0) + 'px') } // phones hang the co-pilot's line and story comms under the objective, however tall it is
+  { const o = $('obj'), h = $('hud'); if (o && h) h.style.setProperty('--ob', (o.offsetParent !== null ? M.round(appRect(o)[3] / UIZ) : 0) + 'px') } // phones hang the co-pilot's line and story comms under the objective, however tall it is
   if (IS_TOUCH) for (const e of document.querySelectorAll('#ctl .cbtn')) { if (e.offsetParent === null) continue; const r = appRect(e); if (r[2] - r[0] > 4) LABZ.push(r) } // labels also stay out from under the thumb buttons
   for (const id of ['stat', 'obj', 'topR', 'radar', 'spd', 'comms', 'feed', 'sub', 'hint', 'ctxB', 'heroBtn', 'msg']) { const e = $(id); if (!e || e.offsetParent === null || ((id === 'comms' || id === 'sub' || id === 'msg') && !e.classList.contains('on'))) continue; const r = appRect(e); if (r[2] - r[0] > 4 && r[3] - r[1] > 4) HUDZ.push([r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]) } }
 function hudClip() { oc.beginPath(); oc.rect(0, 0, W, H); for (const [l, t, r, b] of HUDZ) oc.rect(l, t, r - l, b - t); oc.clip('evenodd') }
