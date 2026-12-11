@@ -112,6 +112,7 @@ function resize() {
   { const z = ZOOM_OK && W >= 900 ? M.round(clamp(M.min(W / 880, H / 520), 1, 1.3) * 100) / 100 : 1; if (z !== UIZ) { UIZ = z; a.style.setProperty('--tz', z); a.classList.toggle('uiz', z > 1) } }
   a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : '';
   a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520); a.classList.toggle('touch', IS_TOUCH);
+  { const rs = document.documentElement.style; if (ROT) { rs.setProperty('--vw', W / 100 + 'px'); rs.setProperty('--vh', H / 100 + 'px'); rs.setProperty('--k', W >= 900 && H >= 600 ? '1.2' : '1') } else { rs.removeProperty('--vw'); rs.removeProperty('--vh'); rs.removeProperty('--k') } } // held upright the app is turned a quarter, so the style sheet's screen units must follow the app, not the screen
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);

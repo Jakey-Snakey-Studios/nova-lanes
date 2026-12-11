@@ -85,6 +85,7 @@ Fixes from a walk through every station screen at iPad mini and phone size (Dec 
 - Hangar: the Menu button works while a station screen is open. The screen's invisible backing sat over it, so a tap did nothing.
 - Phones: the ship's stats in the hangar sit on one line each. The Cargo figure wrapped, leaving its t on a line of its own.
 - Trade: an empty hold no longer shows a lone All filter, and its hint is the same size as the rest of the text.
+- Held upright: the game turns itself a quarter when a phone or iPad is held upright, but sizes in the style sheet still followed the upright screen, so the title's name wrapped and its buttons were half width and cut off. Those sizes now follow the turned game. Nothing changes when the device is held sideways.
 
 Not seen on a real screen or heard by a person when this was written: everything in this build. See BACKLOG.md.
 
