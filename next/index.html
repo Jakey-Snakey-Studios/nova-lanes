@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797017637">
+<meta name="build" content="1797017794">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -4053,7 +4053,8 @@ function afterDeath() {
     if (GAME.battle && GAME.battle.won) return;
     const c = GAME.battle && GAME.battle.ally;
     if (c && c.alive && !(c.dying > 0)) { capWorld(c, V3(0, -c.h * .5 - 220, c.L * .2), _v1); spawnPlayer(_v1.clone(), _v1.clone().add(V3(0, 0, 3000)), 60); banner('Back In The Fight', 'Launching from the Resolute') } // well clear of the hull
-    else { _v1.copy(PLAYER.pos).add(V3(rnd(-400, 400), 600, -2200)); spawnPlayer(_v1.clone(), PLAYER.pos.clone(), 60); banner('Back In The Fight', 'A fresh ship, warped in') } // no carrier left to launch from setTimeout(() => say('respawn', true), 800); return;
+    else { _v1.copy(PLAYER.pos).add(V3(rnd(-400, 400), 600, -2200)); spawnPlayer(_v1.clone(), PLAYER.pos.clone(), 60); banner('Back In The Fight', 'A fresh ship, warped in') } // no carrier left to launch from
+    setTimeout(() => say('respawn', true), 800); return;
   }
   const lost = SAVE.set.diff === 0 ? 0 : M.round(SAVE.cash * .05);
   dialog('Ship Destroyed', `<p>Your escape pod made it back to <b>${stationName(SAVE.st)}</b>.</p>${lost ? `<p class="mut">Ship recovery fee: <span class="am">${fmt(lost)} cr</span></p>` : '<p class="mut">Easy mode: no recovery fee.</p>'}`,
@@ -6545,6 +6546,7 @@ const CHANGES = [
   'Mk II and Mk III for the Pulse Laser and Homing Missiles are priced like every other weapon. Cargo Hold says what it adds: 80 t a level',
   'The hangar\'s Menu button works while a station screen is open. On phones the ship\'s stats no longer wrap',
   'Maps: names stay readable where a gate line or trade lane runs behind them. Fleet Battle no longer shows a cargo figure',
+  'Fleet Battle: being shot down relaunches you into the fight. It no longer shows the Campaign\'s Ship Destroyed box, charges a fee or sends you to a station',
   'Trading pays: goods bought cheap at one station now sell for more at another. Before, every trade run lost money',
   'iPad and iPhone: Trade, mission and filter buttons are larger tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',

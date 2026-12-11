@@ -140,7 +140,8 @@ function afterDeath() {
     if (GAME.battle && GAME.battle.won) return;
     const c = GAME.battle && GAME.battle.ally;
     if (c && c.alive && !(c.dying > 0)) { capWorld(c, V3(0, -c.h * .5 - 220, c.L * .2), _v1); spawnPlayer(_v1.clone(), _v1.clone().add(V3(0, 0, 3000)), 60); banner('Back In The Fight', 'Launching from the Resolute') } // well clear of the hull
-    else { _v1.copy(PLAYER.pos).add(V3(rnd(-400, 400), 600, -2200)); spawnPlayer(_v1.clone(), PLAYER.pos.clone(), 60); banner('Back In The Fight', 'A fresh ship, warped in') } // no carrier left to launch from setTimeout(() => say('respawn', true), 800); return;
+    else { _v1.copy(PLAYER.pos).add(V3(rnd(-400, 400), 600, -2200)); spawnPlayer(_v1.clone(), PLAYER.pos.clone(), 60); banner('Back In The Fight', 'A fresh ship, warped in') } // no carrier left to launch from
+    setTimeout(() => say('respawn', true), 800); return;
   }
   const lost = SAVE.set.diff === 0 ? 0 : M.round(SAVE.cash * .05);
   dialog('Ship Destroyed', `<p>Your escape pod made it back to <b>${stationName(SAVE.st)}</b>.</p>${lost ? `<p class="mut">Ship recovery fee: <span class="am">${fmt(lost)} cr</span></p>` : '<p class="mut">Easy mode: no recovery fee.</p>'}`,

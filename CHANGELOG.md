@@ -88,6 +88,7 @@ Fixes from a walk through every station screen at iPad mini and phone size (Dec 
 - Held upright: the game turns itself a quarter when a phone or iPad is held upright, but sizes in the style sheet still followed the upright screen, so the title's name wrapped and its buttons were half width and cut off. Those sizes now follow the turned game. Nothing changes when the device is held sideways.
 - Maps: system, station and gate names have a dark edge, so a gate line or trade lane behind a name no longer cuts through its letters.
 - Fleet Battle: the cargo figure is hidden, since there is nothing to carry there.
+- Fleet Battle: being shot down put you back in the fight and then also showed the Campaign's Ship Destroyed box, charged a recovery fee and sent you to Haven Station. Now you just relaunch. This fault is in the public 0.9.0 too.
 
 Not seen on a real screen or heard by a person when this was written: everything in this build. See BACKLOG.md.
 
