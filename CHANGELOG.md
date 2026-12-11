@@ -2,6 +2,34 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.11.0 (Dec 11, 2026; on the test page, not public until it passes on the iPad mini)
+
+The story is complete: three acts, 22 chapters. This build also fixes what the second look on a real graphics card found in 0.10.0.
+
+- Act 2, The Long Way Round (7 chapters): the Dominion turns on the pirates it hired, Vex changes sides, and the trail of your ship's computer leads to Solace Sanctuary and Dr. Lys Arden, who helped build D.E.N.I.S.E.
+- Act 3, The Mind (7 chapters): V.E.R.A., the Dominion fleet's guiding mind, is D.E.N.I.S.E.'s sister. The way to her runs past Farpoint into the system that is on no chart.
+- 120 new spoken lines, 184 in all. Two new voices: Dr. Lys Arden and V.E.R.A. Each chapter can open with a scene, have one mid-flight and close with one, and every line is written out in the Log.
+- The Log groups the story by act, and the codex has entries for Arden and V.E.R.A.
+- Story chapters no longer need faction standing, so the story can never lock itself behind a faction you have angered.
+
+Fixes from the second look on a laptop graphics card (Dec 11):
+
+- Engine trails: at high frame rates the trail behind your ship was drawn as wide, white, stippled columns. A trail is now the same length at every frame rate, splits its brightness between a ship's engines, and fades out well before it reaches the camera.
+- iPad and iPhone graphics memory, about 580 MB down to about 250 MB by estimate: textures follow the device profile (512 px on iPads and iPhones), reflections come from a small copy of the sky, the sky keeps no smaller copies, and planets are painted at half size on tablets.
+- Station screens on iPad: the ten tabs sit in two rows of five, so none is cut off or can scroll out of sight. Rows that scroll sideways fade at the right edge to show there is more.
+- The tag for an upgrade you cannot afford yet is always two tidy lines.
+- The loot list no longer draws over the radar on tablets and computers.
+- The speed readout has a dark backing, so it reads on bright skies. Thumb button labels are larger.
+- iPad status panel is wider, so the cargo icon no longer runs into the word Ready.
+- Fleet Battle: while the Hero Ship meter charges it is a slim meter at the bottom edge. It becomes a button only when it is ready. Before, a box sat across your ship's tail.
+- Phones: the ship sits higher on screen, clear of the hint bar.
+- The waypoint label and far-off warship labels claim their spots first and place names step aside. Before, those two were drawn straight over other labels.
+- Planet night lights are small separate towns and a few cities, and dimmer. Before, they read as broad bright patches.
+- Skies: Lantern, Gloam, Halcyon, Lumen, Scorch and Ashgate changed so that these pairs no longer look alike: Gloam and Lantern, Halcyon and Lumen, Scorch and Tarsis, Ashgate and The Pale.
+- Crash Notes count draw calls for the whole frame. Before, they always read 1.
+
+Not seen on a real screen or heard by a person when this was written: everything in this build. See BACKLOG.md.
+
 ## 0.10.0 (Dec 11, 2026; on the test page, not public until it passes on the iPad mini)
 
 Built to Jacob's iPad mini rule: every game has to run flawlessly on the iPad mini.

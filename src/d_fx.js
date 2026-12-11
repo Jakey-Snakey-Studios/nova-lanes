@@ -118,8 +118,8 @@ function engineFx(s, dt) {
     const e = s.eng[i], r = s.engR[i] * (s.player ? .85 : 1), len = r * (2.6 + thr * 3.6 + (boost ? 5 : 0)) * jit;
     _pv.copy(e).applyQuaternion(s.q).add(s.pos);
     flameAdd(_pv, s.q, r, len, c);
-    emit(_pv, null, .03, r * .9 * (boost ? 1.3 : 1), r * .7, [c[0] * .5, c[1] * .5, c[2] * .5], .4);
-    if (d < 2600 * 2600) trailPush(s, i, _pv, s.player ? 1 : .6);
+    emit(_pv, null, M.min(.03, dt * 1.5), r * .9 * (boost ? 1.3 : 1), r * .7, [c[0] * .5, c[1] * .5, c[2] * .5], .4); // one or two alive at any frame rate (a fixed 30 ms stacked five deep on a 165 Hz screen)
+    if (d < 2600 * 2600) trailPush(s, i, _pv, s.player ? TRAIL_LIFE_P : TRAIL_LIFE);
   }
 }
 
@@ -281,10 +281,13 @@ const trMat = new THREE.ShaderMaterial({
 });
 const trMesh = new THREE.Mesh(trGeo, trMat); trMesh.frustumCulled = false; scene.add(trMesh);
 const _tt = V3(), _tc = V3(), _ts = V3();
+const TRAIL_LIFE_P = .7, TRAIL_LIFE = .45; // seconds of exhaust behind the player and behind everyone else
 function trailPush(s, i, p, life) {
   const T = s.trails || (s.trails = [[], []]), a = T[i] || (T[i] = []), now = performance.now() / 1000;
   const last = a[a.length - 1];
-  if (!last || (last.x - p.x) ** 2 + (last.y - p.y) ** 2 + (last.z - p.z) ** 2 > .25) a.push({ x: p.x, y: p.y, z: p.z, t: now });
+  // one point every 1/40 of the trail's life, not one a frame: the trail is the same length on a 60 Hz iPad and a 165 Hz monitor
+  // (before, a fast screen kept only the newest 48 frames, so trails were a third as long there as on an iPad)
+  if (!last || (now - last.t >= life / 40 && (last.x - p.x) ** 2 + (last.y - p.y) ** 2 + (last.z - p.z) ** 2 > .25)) a.push({ x: p.x, y: p.y, z: p.z, t: now });
   while (a.length && now - a[0].t > life) a.shift();
   if (a.length > 48) a.shift();
 }
@@ -293,7 +296,12 @@ function trailsDraw() {
   for (const s of SHIPS_LIVE) {
     if (!s.trails || (s.player && cockpitOn())) continue;
     const c = s.player ? [.35, .7, 1.25] : s.team === 1 ? [1.25, .38, .22] : s.team === 2 ? [1.1, .75, .4] : [.4, .75, 1.25];
-    const bw = s.boosting || s.cruise === 2 ? 1.35 : 1, life = s.player ? 1 : .6;
+    const bw = s.boosting || s.cruise === 2 ? 1.35 : 1, life = s.player ? TRAIL_LIFE_P : TRAIL_LIFE;
+    // several nozzles side by side add up: share the light between them so a four-engine ship keeps its colour and does not burn to white
+    const share = 1 / M.sqrt(M.max(1, s.eng.length));
+    // the player's own trail runs straight back at the chase camera: it is gone well before it gets there (from 85% of the camera's distance down to 35%),
+    // so it reads as thin streaks behind the ship and never as wide columns across the bottom of the screen. Other ships fade inside 22 m of the lens.
+    const cdS = s.player ? M.sqrt(cp.distanceToSquared(s.pos)) : 0, nA = s.player ? M.max(6, cdS * .35) : 6, nB = s.player ? M.max(22, cdS * .85) : 22;
     for (let e = 0; e < s.trails.length; e++) {
       const a = s.trails[e]; if (!a || a.length < 2) continue; const w0 = M.max(.4, s.engR[e] * 1.15) * bw;
       // head point sits at the engine right now
@@ -307,7 +315,7 @@ function trailsDraw() {
         _tc.set(P.x - cp.x, P.y - cp.y, P.z - cp.z); _ts.crossVectors(_tt, _tc).normalize();
         const age = clamp((now - P.t) / life, 0, 1), f = 1 - age, w = w0 * (.25 + .75 * f);
         trPos.set([P.x + _ts.x * w, P.y + _ts.y * w, P.z + _ts.z * w, P.x - _ts.x * w, P.y - _ts.y * w, P.z - _ts.z * w], v * 3);
-        const cd = M.sqrt(_tc.lengthSq()), near = clamp((cd - 4) / 16, 0, 1), al = M.pow(f, 1.6) * 1.15 * near * near; /* ribbons fade out as they pass close to the camera, so a hard turn never paints the screen */ trCol.set([c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al, c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al], v * 4);
+        const cd = M.sqrt(_tc.lengthSq()), near = clamp((cd - nA) / (nB - nA), 0, 1), far = 1 - clamp((cd - 900) / 1500, 0, 1), al = M.pow(f, 2) * 1.05 * near * near * far * share; /* ribbons fade out as they pass close to the camera, so a hard turn never paints the screen; far away they thin out to nothing instead of a hard bar */ trCol.set([c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al, c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, al], v * 4);
         if (k > 0) { const q = v - 2; trIdx.set([q, q + 1, v, q + 1, v + 1, v], ix); ix += 6 }
         v += 2;
       }

@@ -1,10 +1,10 @@
-// ================= story comms: voiced scenes with portraits (Act 1 "Salvage") =================
-// Script source: /home/claude/vox/story_act1.py -> build_story.py -> one Kokoro sprite per speaker (sfx/story_<who>.mp3)
+// ================= story comms: voiced scenes with portraits (Act 1 "Salvage", Act 2 "The Recall", Act 3 "Requiem") =================
+// Script source: tools/voice/story_acts23.json -> tools/voice/story_build.py -> one Kokoro sprite per speaker (sfx/story_<who>.mp3; new lines are added at the end of each sprite)
 // and an index (src/story_vox.json, injected below by build.sh). A scene plays when a story chapter starts,
 // when you first make contact, and when it ends. D.E.N.I.S.E.'s chatter waits while a scene plays.
 const SV = /*STORYVOX*/{};
 const CM = { q: [], cur: 0, src: null, log: [] };
-const CAST_COL = { hale: '#7fd3e6', vex: '#ff6b5a', quill: '#ffc24a', kade: '#b9a4ff', denise: '#9ff0c8' };
+const CAST_COL = { hale: '#7fd3e6', vex: '#ff6b5a', quill: '#ffc24a', kade: '#b9a4ff', denise: '#9ff0c8', arden: '#f2a8d8', vera: '#e8ecf4' };
 let cmReq = 0;
 function storyVoxLoad() {
   if (cmReq || !SV.cast) return; cmReq = 1;
@@ -56,6 +56,6 @@ function commsSkip() { CM.q.length = 0; CM.tok = (CM.tok || 0) + 1; try { if (CM
 // contact trigger: the first time a story mission's enemies appear, or you get close to its marker
 function commsTick() {
   const m = SAVE.mission; if (!m || m.story === undefined || m.midDone || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp') return;
-  let near = false; try { if (m.sys === CUR.id) near = missionPos(m).distanceTo(PLAYER.pos) < 2600 } catch (e) { }
+  let near = false; try { if (mineSys(m) === CUR.id) near = missionPos(m).distanceTo(PLAYER.pos) < 2600 } catch (e) { } // mineSys: a courier chapter has no system of its own, only a station to reach
   if (m.spawned || (near && m.kind !== 'patrol')) { m.midDone = 1; storyScene(m.story, 'mid') }
 }

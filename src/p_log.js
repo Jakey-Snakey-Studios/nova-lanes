@@ -5,6 +5,8 @@ const CODEX_CAST = {
   vex: 'Ace of the Red Fang pirate wing out of Cinder. Flies a tuned interceptor, never alone and never without a smirk. Someone is paying her very well.',
   quill: 'Information broker at Freeport Cinder. Sells anything to anyone, keeps every promise exactly as written, and knows more about the Dominion than any trader should.',
   kade: 'Dominion fleet admiral, master of the warship Tyrant. Patient, polite and certain the sector already belongs to him.',
+  arden: 'The engineer who built your co-pilot for the Dominion, then hid her in a dead warship and ran. Nine years at Solace Sanctuary have not made her any less sharp.',
+  vera: 'Vessel Executive for Retribution and Annihilation. The second fleet mind, and the obedient one. Calm, exact and quite sure her sister is defective.',
 };
 const CODEX_FAC = [
   ['coal', 'Coalition', 'The sector government. Patrols the lanes, runs the stations and pays well for every pirate you bring down.'],
@@ -30,10 +32,11 @@ function logTab(B) {
   let story = '';
   for (let i = done - 1; i >= 0; i--) {
     const c = STORY[i];
+    if (i === done - 1 || i === ACTS[actOf(i)][2]) { const A = ACTS[actOf(i)]; story += `<p class="lgAct"><b>${A[0]}</b> ${A[1]}</p>` } // act heading above its newest chapter
     story += `<details class="lgC"${i === done - 1 ? ' open' : ''}><summary><span class="lgN">${chName(i)}</span> ${c.t}<em>Complete</em></summary><p class="mut">${c.brief}</p>${lines(i, 'start')}${lines(i, 'mid')}${lines(i, 'end')}</details>`;
   }
   const nx = done < STORY.length ? STORY[done] : null;
-  const head = nx ? `<div class="mis story lgNow"><h3>Now: ${chName(done)}: ${nx.t}</h3><p>${nx.brief}</p><p class="mut">Find it on the Missions board${nx.rank > rankOf() ? ` once you reach Rank ${nx.rank}` : ''}.</p></div>` : `<div class="mis story lgNow"><h3>Act 1 Complete</h3><p>The Ash Accord is broken and the Tyrant is gone. The sector is yours to roam.</p></div>`;
+  const head = nx ? `<div class="mis story lgNow"><h3>Now: ${chName(done)}: ${nx.t}</h3><p>${nx.brief}</p><p class="mut">Find it on the Missions board${nx.rank > rankOf() ? ` once you reach Rank ${nx.rank}` : ''}.</p></div>` : `<div class="mis story lgNow"><h3>The Ash Accord: Complete</h3><p>${ACTS[ACTS.length - 1][4]}</p></div>`;
   const cast = Object.keys(CODEX_CAST).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
     return met ? `<div class="lgK" style="--cc:${CAST_COL[w]}"><i>${c.ini || '?'}</i><div><b>${c.name}</b><small>${c.role}</small><p>${CODEX_CAST[w]}</p></div></div>` : `<div class="lgK off"><i>?</i><div><b>Unknown Contact</b><small>Not met yet</small><p>Keep flying the story.</p></div></div>` }).join('');
   const fac = CODEX_FAC.map(([k, n, d]) => `<div class="lgK" style="--cc:#${FAC[k].col.toString(16).padStart(6, '0')}"><i>${n[0]}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');

@@ -167,6 +167,7 @@ function frame(now) {
 // what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
 window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
 function draw() {
+  renderer.info.reset(); // counted by hand (see a_core.js) so the numbers cover the whole frame, not only the last full-screen pass
   if (GAME.hangar && HG) { hangarDraw(); return }
   if (SAVE.set.glow && !GAME.autoGlowOff) composer.render(); else renderer.render(scene, cam);
 }
@@ -200,7 +201,7 @@ async function boot() {
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
-    try { const fa = await texL.loadAsync('tex/fx_atlas.webp'); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
+    try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp')); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
       const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
@@ -218,6 +219,12 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'The story is complete. Act 2, The Long Way Round: the Dominion turns on its hired pirates, Vex changes sides and the trail leads to Dr. Lys Arden at Solace. Act 3, The Mind: V.E.R.A., the Dominion fleet\'s guiding mind, and the system that is on no chart. Fourteen new chapters, 120 new spoken lines and two new voices',
+  'The Log groups the story by act. Story chapters no longer need faction standing',
+  'Engine trails are the same length at every frame rate and fade out before they reach the camera, instead of flaring into wide white columns on fast screens',
+  'iPad and iPhone: the game uses far less graphics memory. Station tabs sit in two rows on iPad so none is cut off, and the status panel is wider',
+  'The loot list no longer covers the radar, the speed readout reads on bright skies, and the Hero Ship meter is a slim meter until it is ready',
+  'The waypoint and warship labels no longer sit on top of place names. Planet night lights are small towns. Six systems have retuned skies so no two look alike',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
   'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
   'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',

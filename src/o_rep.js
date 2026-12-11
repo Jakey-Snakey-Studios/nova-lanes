@@ -37,7 +37,7 @@ function repPrice(stationSells) { // Trade Guild standing moves every price at t
   const v = repOf('trd'), t = v <= -40 ? .15 : v <= -10 ? .07 : v < 25 ? 0 : v < 60 ? -.05 : -.1;
   return stationSells ? 1 + t : 1 - t;
 }
-function repNeeds(m) { return m.kind === 'assault' ? ['coal', 25] : m.risk === 'High' && m.kind === 'bounty' ? ['coal', 0] : null }
+function repNeeds(m) { return m.story !== undefined ? null : m.kind === 'assault' ? ['coal', 25] : m.risk === 'High' && m.kind === 'bounty' ? ['coal', 0] : null }
 function repOk(m) { const r = repNeeds(m); return !r || repOf(r[0]) >= r[1] }
 function repDockBlocked(st) { return GAME.mode === 'camp' && repOf('coal') <= -40 && st.st.kind !== 'free' }
 function pirFriendly() { return GAME.mode === 'camp' && repOf('pir') >= 25 }

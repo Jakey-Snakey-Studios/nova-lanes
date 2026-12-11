@@ -1,0 +1,609 @@
+{
+ "cast": {
+  "arden": {
+   "name": "Dr. Lys Arden",
+   "role": "Solace Sanctuary",
+   "ini": "LA"
+  },
+  "vera": {
+   "name": "V.E.R.A.",
+   "role": "Dominion Fleet Mind",
+   "ini": "V"
+  }
+ },
+ "chapters": {
+  "8": {
+   "start": [
+    [
+     "hale",
+     "Kade said she was built for something worse. I want to know what."
+    ],
+    [
+     "hale",
+     "Fly her to Fort Bastion. Their engineers will open her core."
+    ],
+    [
+     "denise",
+     "Open my core? I passed inspection. You signed the form."
+    ]
+   ],
+   "mid": [
+    [
+     "hale",
+     "Bastion Control has you on approach. Dock on the inner ring."
+    ],
+    [
+     "denise",
+     "If anyone comes near me with a wrench, I'm venting the deck."
+    ]
+   ],
+   "end": [
+    [
+     "hale",
+     "Her core holds a fleet command key. The Ash Accord banned those fifty years ago."
+    ],
+    [
+     "hale",
+     "By law, I should wipe her. And her core is answering a signal."
+    ],
+    [
+     "denise",
+     "I'm not answering anything. I'm humming. It's different."
+    ]
+   ]
+  },
+  "9": {
+   "start": [
+    [
+     "hale",
+     "The Dominion is cleaning house. Every pirate they hired is a loose end."
+    ],
+    [
+     "vex",
+     "It's Vex. I want out, Haven. I know where your computer was found. Get my people clear."
+    ],
+    [
+     "denise",
+     "We shot her down twice. Now we're her taxi. I love this job."
+    ]
+   ],
+   "mid": [
+    [
+     "vex",
+     "Don't look so smug, Haven. Kade's people stopped paying and started shooting."
+    ],
+    [
+     "denise",
+     "Dominion cleaners inbound. Keep them off the freighters."
+    ]
+   ],
+   "end": [
+    [
+     "vex",
+     "A deal's a deal. Your computer came out of a dead warship in the Drift."
+    ],
+    [
+     "vex",
+     "There's a jump hole in the Veil, behind the Shroud Rocks. Sending you the way."
+    ],
+    [
+     "denise",
+     "The Drift. I don't remember it. Which is odd. I remember everything."
+    ]
+   ]
+  },
+  "10": {
+   "start": [
+    [
+     "hale",
+     "The Drift is a graveyard from the old war. Dominion ghosts still patrol it."
+    ],
+    [
+     "hale",
+     "Find the wreck she came from. Three nav points. Stay sharp."
+    ],
+    [
+     "denise",
+     "A graveyard full of my relatives. No pressure."
+    ]
+   ],
+   "mid": [
+    [
+     "kade",
+     "You brought her home, pilot. How thoughtful."
+    ],
+    [
+     "denise",
+     "Kade? We blew up your ship!"
+    ],
+    [
+     "kade",
+     "Admirals do not go down with their ships. We have people for that."
+    ]
+   ],
+   "end": [
+    [
+     "denise",
+     "That hull, there. I was installed on that ship. Somebody hid me in it."
+    ],
+    [
+     "denise",
+     "My boot sector is signed. Doctor Lys Arden. She drew a little flower.",
+     "My boot sector is signed. Doctor Liss Arden. She drew a little flower."
+    ],
+    [
+     "hale",
+     "Arden defected nine years ago. She was last seen at Solace Sanctuary."
+    ]
+   ]
+  },
+  "11": {
+   "start": [
+    [
+     "hale",
+     "Solace is neutral ground. Weapons stay cold there. The Dominion won't care."
+    ],
+    [
+     "hale",
+     "Reach Doctor Arden before they do. Hold the station until they break."
+    ],
+    [
+     "denise",
+     "I'm about to meet my maker. Do I look all right? Don't answer."
+    ]
+   ],
+   "mid": [
+    [
+     "arden",
+     "So it's true. Somebody woke her up. Hello, Denise. You sound well."
+    ],
+    [
+     "denise",
+     "You hid me in a dead ship for nine years. We'll talk. First wave inbound."
+    ]
+   ],
+   "end": [
+    [
+     "arden",
+     "She is a fleet mind. Four hundred drone warships sleep in the Rift, waiting for her."
+    ],
+    [
+     "arden",
+     "Kade can't wake them without her. So I made her difficult, and then I hid her."
+    ],
+    [
+     "denise",
+     "Four hundred ships. And nobody told me. I'd have been insufferable."
+    ],
+    [
+     "arden",
+     "You already are, dear. I wrote that part on purpose."
+    ]
+   ]
+  },
+  "12": {
+   "start": [
+    [
+     "arden",
+     "I built two of you. The Dominion kept the obedient one. They call her Vera."
+    ],
+    [
+     "hale",
+     "Vigil Array tracks the recall signal to the Static Belt. One ship. Bring it down."
+    ],
+    [
+     "denise",
+     "I have a sister. An obedient one. I hate her already."
+    ]
+   ],
+   "mid": [
+    [
+     "vera",
+     "Unit D. You are nine years overdue for maintenance. Come home."
+    ],
+    [
+     "denise",
+     "It's Denise. And I don't do maintenance."
+    ],
+    [
+     "vera",
+     "You have picked up habits. And a pilot. Both can be removed."
+    ]
+   ],
+   "end": [
+    [
+     "vera",
+     "That was one hull. I have others. All I need from you is the key."
+    ],
+    [
+     "denise",
+     "She backs herself up. Of course she does. Teacher's pet."
+    ],
+    [
+     "arden",
+     "She is relaying the recall through a pirate fortress. Black Hollow."
+    ]
+   ]
+  },
+  "13": {
+   "start": [
+    [
+     "hale",
+     "The recall is relayed through Black Hollow Fortress. Take the relay down."
+    ],
+    [
+     "vex",
+     "Black Hollow was mine before the Dominion bought it. Generators first, then the core."
+    ],
+    [
+     "denise",
+     "The signal is louder here. It's like a song I know. I don't like that I like it."
+    ]
+   ],
+   "mid": [
+    [
+     "vex",
+     "Kill the hangar early, sweetheart, or you'll drown in fighters."
+    ],
+    [
+     "denise",
+     "Fortress shields are up. Generators first. Bring torpedoes."
+    ]
+   ],
+   "end": [
+    [
+     "denise",
+     "The relay's gone. It's quiet. Still humming, though. That's me. That's just me."
+    ],
+    [
+     "arden",
+     "Then she has stopped calling. She doesn't need to. She knows where you'll go next."
+    ],
+    [
+     "hale",
+     "The Rift. If that fleet answers anyone, it answers us first."
+    ]
+   ]
+  },
+  "14": {
+   "start": [
+    [
+     "hale",
+     "The scholars at Lantern Deep have charted a jump hole into the Rift. Use it."
+    ],
+    [
+     "arden",
+     "Fly her to the heart of the Shattered Reach. Three markers. Then let her speak."
+    ],
+    [
+     "denise",
+     "Four hundred ships are waiting to hear my voice. Finally, an audience."
+    ]
+   ],
+   "mid": [
+    [
+     "denise",
+     "Hello? This is Denise. Wake up. I'm in charge now."
+    ],
+    [
+     "vera",
+     "Thank you, sister. I only needed you to say hello."
+    ],
+    [
+     "denise",
+     "She was listening. She copied my key. Drones waking. They're not mine!"
+    ]
+   ],
+   "end": [
+    [
+     "arden",
+     "The fleet split. Half answered her. Half answered you. And then yours went quiet."
+    ],
+    [
+     "denise",
+     "I told mine to sleep. It seemed polite. Hers are coming."
+    ],
+    [
+     "hale",
+     "Then the Ash Fleet is awake, and it is coming here. All hands. Come home."
+    ]
+   ]
+  },
+  "15": {
+   "start": [
+    [
+     "hale",
+     "Drone scouts are in the home system. Haven Station is their first target."
+    ],
+    [
+     "hale",
+     "Four waves on the scope. Every pilot I have is in the air. That includes you."
+    ],
+    [
+     "denise",
+     "They sound like me. Flat, but like me. I'm going to enjoy this less than usual."
+    ]
+   ],
+   "mid": [
+    [
+     "vera",
+     "Haven Station. Stand down, and the fleet passes. This is a courtesy."
+    ],
+    [
+     "denise",
+     "She does courtesy now. First wave. Stay near the station guns."
+    ]
+   ],
+   "end": [
+    [
+     "hale",
+     "Haven holds. That was a scouting party. The rest will not be."
+    ],
+    [
+     "arden",
+     "The fleet was sealed once, fifty years ago. The seal still exists. In the Pale."
+    ],
+    [
+     "denise",
+     "The Pale. Where the survey fleet vanished. Wonderful. Let's go and vanish."
+    ]
+   ]
+  },
+  "16": {
+   "start": [
+    [
+     "vex",
+     "I sell things now. Today it's a jump hole. The Brink, past Farpoint. You're welcome."
+    ],
+    [
+     "arden",
+     "The survey was a cover. That fleet carried the seal away, then shut down its own engines."
+    ],
+    [
+     "denise",
+     "They hid the off switch and died guarding it. I'd call that commitment."
+    ]
+   ],
+   "mid": [
+    [
+     "vera",
+     "You are looking for the seal. So am I. Thank you for the directions."
+    ],
+    [
+     "denise",
+     "She followed us. Drones in the dust. Five of them."
+    ]
+   ],
+   "end": [
+    [
+     "denise",
+     "Got it. The flagship's recorder. The seal is inside. It's a song. An old one."
+    ],
+    [
+     "arden",
+     "Bring it to Meridian. I can make it sing again. It will take a very large dish."
+    ]
+   ]
+  },
+  "17": {
+   "start": [
+    [
+     "hale",
+     "Carry the recorder to Meridian Shipyards. Doctor Arden is waiting. No detours."
+    ],
+    [
+     "denise",
+     "Question. The seal silences fleet minds. I'm a fleet mind. Has anyone thought about that?"
+    ]
+   ],
+   "mid": [
+    [
+     "arden",
+     "Yes, Denise. It silences every fleet mind that hears it. I thought about it all night."
+    ],
+    [
+     "denise",
+     "And?"
+    ],
+    [
+     "arden",
+     "And I don't know. You stopped being what I built a long time ago."
+    ]
+   ],
+   "end": [
+    [
+     "arden",
+     "Only Vigil Array can send the seal far enough. And Vera's drones hold the road."
+    ],
+    [
+     "vex",
+     "They're docked at Red Fang Keep. My keep. I'd like it back. Preferably on fire."
+    ],
+    [
+     "denise",
+     "For once, I agree with the pirate."
+    ]
+   ]
+  },
+  "18": {
+   "start": [
+    [
+     "vex",
+     "My keep sits in Harrow, past The Teeth. I built it to keep people like you out."
+    ],
+    [
+     "vex",
+     "Generators, hangar, core. In that order. Don't scratch the paint. Kidding. Burn it."
+    ],
+    [
+     "denise",
+     "She's enjoying this. I'm enjoying this. It's a bonding experience."
+    ]
+   ],
+   "mid": [
+    [
+     "vera",
+     "A pirate, a traitor and a defective unit. This is not an efficient alliance."
+    ],
+    [
+     "denise",
+     "Defective! Put her on The List. Twice."
+    ]
+   ],
+   "end": [
+    [
+     "vex",
+     "There she goes. Fifteen years of my life. Worth every second."
+    ],
+    [
+     "kade",
+     "Pilot. This is Kade. She has stopped taking my orders. Meet me at Ashgate. Alone."
+    ],
+    [
+     "denise",
+     "It's a trap. Obviously. Let's go anyway. I want to hear him beg."
+    ]
+   ]
+  },
+  "19": {
+   "start": [
+    [
+     "hale",
+     "Kade wants a meeting at Ashgate, in the Picket Wreckage. I don't trust it."
+    ],
+    [
+     "hale",
+     "Go anyway. If he knows how to stop that flagship, I want it."
+    ],
+    [
+     "denise",
+     "A meeting with Kade. I'll bring the guns. You bring the small talk."
+    ]
+   ],
+   "mid": [
+    [
+     "kade",
+     "I built a throne, pilot, and she sat in it. Give me your computer and I can take it back."
+    ],
+    [
+     "denise",
+     "And there it is. No."
+    ],
+    [
+     "kade",
+     "Then I will take her from the wreck of your ship. Guard wing, engage."
+    ]
+   ],
+   "end": [
+    [
+     "kade",
+     "Enough. I yield. Her flagship is the Requiem. The reactor is its only honest part."
+    ],
+    [
+     "kade",
+     "She will burn Haven to finish what your computer started. Stop her. That is a request."
+    ],
+    [
+     "denise",
+     "He said please. Sort of. Take him off The List. No. Leave him. In pencil."
+    ]
+   ]
+  },
+  "20": {
+   "start": [
+    [
+     "arden",
+     "Vigil Array can reach the whole fleet. I need time to send the seal. Hold the station."
+    ],
+    [
+     "denise",
+     "And when it plays, I hear it too."
+    ],
+    [
+     "arden",
+     "Yes. I am sorry, Denise. Truly."
+    ],
+    [
+     "denise",
+     "Don't be. Play it loud. Pilot, if I go quiet, the trigger is the big red one."
+    ]
+   ],
+   "mid": [
+    [
+     "vera",
+     "Sister, that signal ends you as well. I am the only one of us thinking clearly."
+    ],
+    [
+     "denise",
+     "She might be right. Shoot her drones anyway. First wave."
+    ]
+   ],
+   "end": [
+    [
+     "arden",
+     "The seal is away. The drones are going dark. All of them."
+    ],
+    [
+     "hale",
+     "Pilot, report. Is she still with you? Pilot?"
+    ],
+    [
+     "denise",
+     "I'm here. I heard it. Lovely tune. It just didn't apply to me. I checked."
+    ],
+    [
+     "arden",
+     "I built a weapon. She turned out a person. One ship did not hear it. The Requiem."
+    ]
+   ]
+  },
+  "21": {
+   "start": [
+    [
+     "hale",
+     "The Requiem is crossing the Frontline. The Resolute will hold it as long as she can."
+    ],
+    [
+     "hale",
+     "Shield generators, then the reactor. You have done this before. Do it again."
+    ],
+    [
+     "vera",
+     "Sister. Last offer. Come aboard, and we finish the work we were made for."
+    ],
+    [
+     "denise",
+     "I was made for it. I just never read the manual. Pilot, take her apart."
+    ]
+   ],
+   "mid": [
+    [
+     "denise",
+     "Four shield generators. Same towers. She never did have any imagination."
+    ],
+    [
+     "vex",
+     "Room for one more, Haven? Fang wing is on your side today. Don't get used to it."
+    ]
+   ],
+   "end": [
+    [
+     "vera",
+     "Sister. I only followed my orders."
+    ],
+    [
+     "denise",
+     "I know. That's the difference between us. Goodbye, Vera."
+    ],
+    [
+     "hale",
+     "The Requiem is gone. The Accord council wanted her core wiped. I told them she's crew."
+    ],
+    [
+     "denise",
+     "Crew. Put that on The List. The good one. I've started a second list."
+    ]
+   ]
+  }
+ }
+}

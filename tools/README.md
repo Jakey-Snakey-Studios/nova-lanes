@@ -11,7 +11,11 @@ Not part of the game. These are the checks and helpers used before an update goe
 - `mkstage.py`: writes `next/index.html`, a staging copy of the fresh build that is served beside the live game and cannot touch a saved pilot. Use it to look at a build on a real screen before the main page changes. Remove `next/` again when the build ships.
 - `mkpreview.py`: writes the page for the private preview (watch mode, QA tour included).
 
-Release order: build, `node --check`, `check_glsl.mjs`, `check_galaxy.js`, `check_voice.js`, `check_map.js`, stage, look at every changed thing on a real screen, run it on the iPad mini, then ship.
+- `check_story.js`: checks the story table: every chapter's system, station or base exists and can be reached from Haven with the jump holes charted by then, every scene line has a speaker with a comms colour and a Log entry, and every line's sound sits inside its voice file without overlapping another. Prints the rank each chapter needs beside the XP the story has paid by then. Run `node tools/check_story.js .`.
+- `qa_tour.js` story walk: `#qa-story` plays chapters 8 to 21 in order (opening scene, 16 seconds in the mission area, then the ending scene); `#qa-storyall` starts at chapter 1. Add `-mute` for silence.
+- `?dev=ipad-mini-6` (or another profile id from the table in `src/p1.html`) on any page address runs that device's graphics settings on a computer.
+
+Release order: build, `node --check`, `check_glsl.mjs`, `check_galaxy.js`, `check_voice.js`, `check_map.js`, `check_story.js`, stage, look at every changed thing on a real screen, run it on the iPad mini, then ship.
 
 ## Voice Lines (`voice/`)
 
@@ -23,3 +27,7 @@ How the D.E.N.I.S.E. first-visit lines for the eight new systems were made, so t
 4. Find each new line's start in the joined file and add `[start, length]` and the text to `DEN` in `src/j_voice.js`.
 
 `voice/lines_sys_2.json` holds the text of the second batch (Halcyon to Lantern), made the same way and added to the end of the sprite.
+
+### Story lines for Acts 2 and 3 (`voice/story_acts23.json`, `voice/story_build.py`)
+
+`story_acts23.json` is the script: for each chapter, the opening, mid-flight and ending scenes as lists of speaker and line. `python3 tools/voice/story_build.py <repo> <kokoro folder> <work folder> all` records every line with the cast's voices, matches loudness to the Act 1 lines, adds the new sound to the end of each speaker's file without touching what is already there, and rewrites `src/story_vox.json`. Voices: D.E.N.I.S.E. `af_heart`, Hale `bf_emma`, Vex `af_bella`, Kade `bm_george` (0.82), Arden `af_sarah` (0.95), V.E.R.A. `af_kore` (0.92). Quill has no close match among the voices, so he has no new lines.

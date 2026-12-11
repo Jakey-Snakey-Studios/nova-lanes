@@ -56,18 +56,25 @@ function spawnPack(center, n, fac, tag, skill) {
 }
 
 // ================= fleet battle (Battlefront style) =================
+// the Tyrant holds the Frontline until the story sinks it; after that another Dominion warship takes its place each time
+const capShort = () => (SAVE.story || 0) <= 7 || GAME.mode !== 'camp' ? 'Tyrant' : ['Despot', 'Overseer', 'Zealot', 'Warden'][(SAVE.done || 0) % 4];
 function startBattle(solo) {
-  const B = GAME.battle = { solo, phase: 0, ally: null, foe: null, kills: 0, deaths: 0, score: 0, won: false, t: 0, waveT: 0 };
-  if (!solo && GAME.frontWon && performance.now() - GAME.frontWon < 600000) { B.won = true; B.quiet = true; B.ally = buildCap({ team: 0, pos: V3(0, 0, -2600), look: V3(0, 0, 0), name: 'Resolute' }); return }
+  const B = GAME.battle = { solo, phase: 0, ally: null, foe: null, kills: 0, deaths: 0, score: 0, won: false, t: 0, waveT: 0, foeShort: 'Tyrant' };
+  const sm = !solo && SAVE.mission && SAVE.mission.kind === 'assault' ? SAVE.mission : null; // a contract or story chapter always gets its battle, even right after a win
+  const foeName = sm && sm.foe ? sm.foe : 'Dominion Warship ' + capShort(), foeShort = sm && sm.short ? sm.short : capShort();
+  B.foeShort = foeShort;
+  if (!solo && !sm && GAME.frontWon && performance.now() - GAME.frontWon < 600000) { B.won = true; B.quiet = true; B.ally = buildCap({ team: 0, pos: V3(0, 0, -2600), look: V3(0, 0, 0), name: 'Resolute' }); return }
   B.ally = buildCap({ team: 0, pos: V3(-300, -150, -2700), look: V3(0, -150, 2700), name: 'CNS Resolute' });
-  B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: 'Dominion Warship Tyrant' });
+  B.foe = buildCap({ team: 1, pos: V3(300, 150, 2700), look: V3(-300, 150, -2700), name: foeName });
+  if (sm && sm.tough) for (const pt of B.foe.parts) { pt.hp *= sm.tough; pt.hpMax *= sm.tough } // a flagship takes more killing
+  if (sm && sm.wing) for (let i = 0; i < 3; i++) { const s = spawnShip({ mul: aiMul('coal'), type: 'corsair', fac: 'coal', pos: V3(-700 + i * 90, -60, -2300 - i * 60), look: V3(0, 0, 2000), skill: .7, bounty: 0, name: sm.wing }); s.state = 'attack'; s.spd = 80 } // old enemies on your side for one fight
   GAME.leash = { c: V3(0, 0, 0), r: 4800 };
   for (let i = 0; i < 6; i++) spawnFighter(0); for (let i = 0; i < 8; i++) spawnFighter(1);
   GAME.onShieldsDown = c => { if (c.team === 1) { B.phase = 1; banner('Shields Down', 'Its hull is exposed. Knock out the beams, or hit the reactor at the stern'); say('shields_down', true); setObj() } };
   GAME.onCapDie = (c, by) => {
     if (c.team === 1) {
       B.won = true; GAME.frontWon = performance.now(); setObj();
-      banner('Tyrant Destroyed', 'The Dominion fleet is falling back'); sfx('bigboom', 1); say('cruiser_kill', true);
+      banner(`${foeShort} Destroyed`, 'The Dominion fleet is falling back'); sfx('bigboom', 1); say('cruiser_kill', true);
       for (const s of SHIPS_LIVE) if (s.fac === 'dom') { s.tgt = null; s.wp = c.pos.clone().add(V3(0, 0, 8000)); s.cap = 160 }
       setTimeout(() => { for (const s of [...SHIPS_LIVE]) if (s.fac === 'dom') killShip(s, null) }, 7000);
       const pay = B.solo ? 0 : 15000 * CR; if (pay) { SAVE.cash += pay; feed(`<b>+${fmt(pay)} cr</b> Fleet victory`) }
@@ -161,12 +168,15 @@ function genMissions(stId) {
   const story = storyMission(); const extra = extraMissions(stId, r);
   list.length = 1; // keep one bounty
   list.push({ id: 'pat' + SAVE.done, kind: 'patrol', sys, pts: [0, 1, 2].map(i => { const a = r(i + 20) * TAU, d = 4000 + r(i + 30) * 6000; return { x: M.cos(a) * d, y: (r(i + 40) - .5) * 600, z: M.sin(a) * d } }), n: 3, reward: CR * (2600), risk: 'Medium', title: 'Patrol Run', desc: `Fly three nav points in the ${SYS[sys].name} system and deal with anything waiting there.` });
-  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: 'Fleet Assault: Tyrant', desc: 'Join the battle in the Frontline system. Destroy the Tyrant\'s two shield generators, then its reactor.' });
+  list.push({ id: 'as' + SAVE.done, kind: 'assault', sys: 'front', reward: CR * (15000), risk: 'Extreme', title: `Fleet Assault: ${capShort()}`, desc: `Join the battle in the Frontline system. Destroy the ${capShort()}'s four shield generators, then its reactor.` });
   const pool = [...list.slice(1), ...extra].sort((a, b) => r(a.id.length + b.reward) - .5); const out = [list[0], ...pool.slice(0, 4)];
   return story ? [story, ...out] : out;
 }
 function missionPos(m) { const q = mpos(m); if (q) return q; if (m.kind === 'patrol') { const p = m.pts[M.min(m.step || 0, 2)]; return V3(p.x, p.y, p.z) } if (m.kind === 'assault') return V3(0, 150, 2400); return V3(m.pos.x, m.pos.y, m.pos.z) }
-function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false }); if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
+function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false });
+  // the story charts its own jump holes, and its fortress is always standing
+  if (m.story !== undefined) { storyFind(m.story); if (m.kind === 'raid' && SAVE.bases) delete SAVE.bases[m.base] }
+  if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
 function checkMission() {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
@@ -174,7 +184,8 @@ function checkMission() {
 function completeMission() {
   const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
   if (m.story !== undefined) setTimeout(() => storyScene(m.story, 'end'), 1400);
-  if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Act 1 Complete' : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
+  if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; storyFind(SAVE.story); const A = ACTS[actOf(m.story)], actEnd = m.story === A[2], last = SAVE.story >= STORY.length;
+    setTimeout(() => banner(actEnd ? `${A[0]} Complete` : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, actEnd || last ? A[3] : `Next: ${STORY[SAVE.story].t}`), 3200) }
   save();
   banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); if (m.story === undefined) say('mission_done', true);
   GAME.ap = null; if (GAME.wp && GAME.wp.kind === 'mis') GAME.wp = null;
@@ -407,7 +418,7 @@ function feed(html) { const f = $('feed'), d = document.createElement('div'); d.
 function setObj() {
   const t = $('objT'), s = $('objS'), B = GAME.battle;
   if (GAME.mode === 'battle' || (B && !B.quiet && CUR && CUR.id === 'front')) {
-    if (B.won) { t.textContent = 'Victory'; s.textContent = 'The Tyrant is destroyed' }
+    if (B.won) { t.textContent = 'Victory'; s.textContent = B.quiet ? 'The Dominion line is broken' : `The ${B.foeShort} is destroyed` }
     else if (B.phase === 0) { const n = B.foe.parts.filter(p => p.kind === 'shield' && p.alive).length; t.textContent = 'Fleet Assault'; s.textContent = `Destroy the shield generators (${n} left)` }
     else { t.textContent = 'Fleet Assault'; s.textContent = 'Destroy the reactor at the stern' }
     return;
@@ -416,7 +427,7 @@ function setObj() {
   if (GAME.raid) { t.textContent = 'Station Under Attack'; s.textContent = `Defend ${GAME.raid.st.st.name}: ${GAME.raid.ships.filter(x => x.alive).length} raiders`; return }
   if (GAME.tut === 1) { t.textContent = 'Station Under Attack'; s.textContent = 'Shoot down the pirate raiders'; return }
   if (GAME.tut === 2) { t.textContent = 'Head Inside'; s.textContent = 'Fly to Haven Station and dock'; return }
-  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? 'Destroy the Tyrant' : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
+  if (m) { const ms = mineSys(m); t.textContent = m.title; s.textContent = ms !== CUR.id ? `Travel to the ${SYS[ms].name} system` : m.kind === 'patrol' ? `Nav point ${M.min(3, (m.step || 0) + 1)} of 3` : m.kind === 'assault' ? `Destroy the ${m.short || capShort()}` : m.kind === 'escort' ? (m.spawned ? 'Protect the convoy' : 'Meet the convoy') : m.kind === 'defend' ? (m.spawned ? `Hold out: wave ${m.wave || 1} of ${m.waves}` : 'Get to the station') : m.kind === 'ace' ? `Hunt down ${m.name}` : m.kind === 'deliver' ? 'Dock to deliver the package' : m.kind === 'mine' ? ((SAVE.cargo[m.k] || 0) >= m.q ? 'Dock to deliver the ore' : `Mine ${COM[m.k].n}: ${SAVE.cargo[m.k] || 0} of ${m.q}`) : 'Destroy the targets'; return }
   t.textContent = SYS[CUR.id].name + ' System'; s.textContent = 'Free flight. Open the map to set a course.';
 }
 // nav beacon: a glowing ring and light pillar at the current waypoint

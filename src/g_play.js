@@ -243,7 +243,8 @@ function updCam(dt) {
   // never let the camera lag too far behind at lane speeds
   if (lane || GAME.jump || camPos.distanceTo(_v1) > back * 1.6) { camPos.copy(_v1); camVel.set(0, 0, 0) }
   cam.position.copy(camPos);
-  _v3.set(0, upO * .55, 30).applyQuaternion(camQ).add(P.pos);
+  // On screens wider than 16:9 (phones) the lens is narrower top to bottom, which pushed the ship down into the hint bar. Aiming the camera a little lower there puts the ship back where it sits on a 16:9 screen.
+  _v3.set(0, upO * (.55 - .33 * clamp((W / H - 16 / 9) / .4, 0, 1)), 30).applyQuaternion(camQ).add(P.pos);
   cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
   const fovT = fovFit(58 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
@@ -422,6 +423,10 @@ function drawOverlay() {
   oc.lineWidth = 1.6; oc.font = ofn(12); oc.textAlign = 'center';
   arrowAngs.length = 0; LABS.length = 0;
   hudZones(); oc.save(); hudClip(); // markers and labels stay off the HUD panels until the restore just before the crosshair
+  // Labels that must always show claim their spots first: the waypoint, then far-off warships (below their spot if the waypoint has it).
+  // Place names are drawn after and step aside. Before this, these two kinds skipped the overlap check and were drawn over other labels.
+  if (GAME.wp) { const n = apNext() || { pos: GAME.wp.pos, label: GAME.wp.label }, [x, y, on] = proj(n.pos); if (on) labFree(`${n.label} · ${fmtD(n.pos.distanceTo(P.pos))}`, x, y - 14) }
+  for (const c of CAPS) { c.labY = null; if (!c.alive || c.dying || c.team !== 1) continue; const [x, y, on] = proj(c.pos); if (!on) continue; const tx = `${c.name} · Hull 100% · 9.9 km`; c.labY = labFree(tx, x, y - 20) ? -20 : labFree(tx, x, y + 34 * UIZ) ? 34 * UIZ : null }
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled
   let offN = 0, nearOff = null, no = 1e9;
@@ -445,7 +450,7 @@ function drawOverlay() {
     if (cd - c.L * .5 > HP_RANGE) {
       const [x, y, on, bh] = proj(c.pos);
       if (!on) { edgeArrow(x, y, bh, '#ff7a6a', c.name.replace('Dominion Warship ', '')); continue }
-      oc.fillStyle = '#ff7a6a'; oc.fillText(`${c.name} · Hull ${M.ceil(c.hull / c.hullMax * 100)}% · ${fmtD(cd)}`, x, y - 20);
+      oc.fillStyle = '#ff7a6a'; if (c.labY != null) oc.fillText(`${c.name} · Hull ${M.ceil(c.hull / c.hullMax * 100)}% · ${fmtD(cd)}`, x, y + c.labY); // its spot was reserved before the place names were drawn
       continue;
     }
     for (const p of c.parts) {
@@ -469,7 +474,7 @@ function drawOverlay() {
     const n = apNext() || { pos: W8.pos, label: W8.label };
     const [x, y, on, bh] = proj(n.pos); const d = n.pos.distanceTo(P.pos);
     const col = '#ffbf3c';
-    if (on) { oc.strokeStyle = col; oc.beginPath(); oc.moveTo(x, y - 9); oc.lineTo(x + 9, y); oc.lineTo(x, y + 9); oc.lineTo(x - 9, y); oc.closePath(); oc.stroke(); oc.fillStyle = col; oc.fillText(`${n.label} · ${fmtD(d)}`, x, y - 14) }
+    if (on) { oc.strokeStyle = col; oc.beginPath(); oc.moveTo(x, y - 9); oc.lineTo(x + 9, y); oc.lineTo(x, y + 9); oc.lineTo(x - 9, y); oc.closePath(); oc.stroke(); oc.fillStyle = col; oc.fillText(`${n.label} · ${fmtD(d)}`, x, y - 14) } // its spot was reserved before the place names were drawn
     else edgeArrow(x, y, bh, col, fmtD(d));
   }
   // target

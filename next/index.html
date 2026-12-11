@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1796993464">
+<meta name="build" content="1796988580">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -89,7 +89,7 @@
 <meta name="apple-mobile-web-app-title" content="Void Ace">
 <meta name="description" content="Void Ace: 3D space dogfights, fleet battles and star system travel on trade lanes and jump gates.">
 <title>Void Ace</title>
-<meta name="claude:search" content="Void Ace is a 3D space combat and space travel game. Fly a starfighter in fleet battles against capital ships, then roam twenty-four star systems by trade lanes and jump gates, dock at stations, take bounties and buy ships. Dark nebula skies, cyan cockpit HUD and touch, mouse or controller flight, like Battlefront space battles mixed with Freelancer.">
+<meta name="claude:search" content="Void Ace is a 3D space combat and space travel game. Fly a starfighter in fleet battles against capital ships, then roam sixteen star systems by trade lanes and jump gates, dock at stations, take bounties and buy ships. Dark nebula skies, cyan cockpit HUD and touch, mouse or controller flight, like Battlefront space battles mixed with Freelancer.">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -129,24 +129,24 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 /* ---------- loading / veil ---------- */
 #load{position:absolute;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 60%,#14274a,#05070d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}
 #load.off{opacity:0;pointer-events:none}
-#load h1{font-size:clamp(34px,calc(7vw / var(--z,1)),72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#7fd8ff 60%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #47d7ff66)}
+#load h1{font-size:clamp(34px,7vw,72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#7fd8ff 60%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #47d7ff66)}
 #load .sub{font:400 13px Orbitron;letter-spacing:.02em;color:var(--am)}
-#ldBar{width:min(calc(60vw / var(--z,1)),420px);height:6px;background:#ffffff14;overflow:hidden}#ldBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .25s}
-#ldT{font-size:14px;color:var(--mut);min-height:20px;text-align:center;max-width:calc(80vw / var(--z,1))}
+#ldBar{width:min(60vw,420px);height:6px;background:#ffffff14;overflow:hidden}#ldBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .25s}
+#ldT{font-size:14px;color:var(--mut);min-height:20px;text-align:center;max-width:80vw}
 #veil{position:absolute;inset:0;z-index:38;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}#veil.on{opacity:1;pointer-events:auto}
 
 /* ---------- hyperspace ---------- */
-#hyper{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .5s;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 calc(12vh / var(--z,1)) calc(6vw / var(--z,1))}
+#hyper{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .5s;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 12vh 6vw}
 #hyper.on{opacity:1}
 #hyper div{display:flex;flex-direction:column;gap:4px}
-#hyper span{font:400 clamp(11px,calc(1.5vw / var(--z,1)),14px) Orbitron;letter-spacing:.02em;color:var(--am);text-shadow:0 0 8px #000}
-#hyper b{font:400 italic clamp(30px,calc(6vw / var(--z,1)),64px)/1 Orbitron;text-transform:uppercase;color:#fff;text-shadow:0 0 24px #47d7ff,0 3px 0 #0b3a66}
+#hyper span{font:400 clamp(11px,1.5vw,14px) Orbitron;letter-spacing:.02em;color:var(--am);text-shadow:0 0 8px #000}
+#hyper b{font:400 italic clamp(30px,6vw,64px)/1 Orbitron;text-transform:uppercase;color:#fff;text-shadow:0 0 24px #47d7ff,0 3px 0 #0b3a66}
 
 /* ---------- title ---------- */
-#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;padding:calc(4vh / var(--z,1)) calc(max(28px,var(--sl)) + calc(2vw / var(--z,1)));gap:10px;background:linear-gradient(90deg,#05070de6 0%,#05070d99 38%,#05070d00 70%)}
-#title h1{font-size:clamp(40px,calc(8vw / var(--z,1)),92px);line-height:.95;letter-spacing:.05em;background:linear-gradient(180deg,#fff 10%,#9fe6ff 55%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #47d7ff55)}
-#title .tag{font:400 clamp(11px,calc(1.6vw / var(--z,1)),15px) Orbitron;letter-spacing:.02em;color:var(--am);margin-bottom:10px}
-#title .col{display:flex;flex-direction:column;gap:9px;align-items:flex-start;width:min(360px,calc(44vw / var(--z,1)))}
+#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;padding:4vh calc(max(28px,var(--sl)) + 2vw);gap:10px;background:linear-gradient(90deg,#05070de6 0%,#05070d99 38%,#05070d00 70%)}
+#title h1{font-size:clamp(40px,8vw,92px);line-height:.95;letter-spacing:.05em;background:linear-gradient(180deg,#fff 10%,#9fe6ff 55%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #47d7ff55)}
+#title .tag{font:400 clamp(11px,1.6vw,15px) Orbitron;letter-spacing:.02em;color:var(--am);margin-bottom:10px}
+#title .col{display:flex;flex-direction:column;gap:9px;align-items:flex-start;width:min(360px,44vw)}
 #title .col .btn{width:100%;text-align:left}
 #title .bd{font-size:13px;color:var(--mut);max-width:44ch;margin-top:2px}
 #credits{position:absolute;right:max(14px,var(--sr));bottom:max(10px,var(--sb));font-size:12px;color:#ffffff66;z-index:21;background:none;border:0;cursor:pointer}
@@ -154,7 +154,7 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 /* ---------- HUD ---------- */
 #hud{position:absolute;inset:0;z-index:5;pointer-events:none}
 #stat .row.sh,#stat .row.hp{display:none}/* Dec 10: no health or shield bars, Halo / Gears style; the screen shows damage instead */
-#stat{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(160px,calc(17vw / var(--z,1)),210px);background:linear-gradient(90deg,#060b16e8,#060b1690);padding:7px 14px 8px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);border-left:2px solid var(--cy)}
+#stat{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(160px,17vw,210px);background:linear-gradient(90deg,#060b16e8,#060b1690);padding:7px 14px 8px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);border-left:2px solid var(--cy)}
 #stat .nm{font:400 13px Orbitron;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;white-space:nowrap}#stat .nm b{font-weight:400;overflow:hidden;text-overflow:ellipsis}#stat .nm span{color:var(--mut);font:600 12px 'Exo 2';letter-spacing:.06em}
 #stat .row{display:grid;grid-template-columns:40px 1fr 28px;align-items:center;gap:6px;margin-top:4px}
 #stat .row em{font:400 9.5px Orbitron;font-style:normal;letter-spacing:.1em;color:var(--mut)}
@@ -171,28 +171,28 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #stat .kit svg{width:14px;height:14px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #stat .kit b{font:400 12px Orbitron;color:var(--ink);font-variant-numeric:tabular-nums}
 .short #stat{padding:5px 12px 6px 9px;width:200px}.short #stat .nm{font-size:12px;margin-bottom:1px}.short #stat .row{margin-top:3px;grid-template-columns:36px 1fr 26px}.short #stat .bar{height:7px}.short #stat #bsB{height:3px}.short #stat .kit{margin-top:5px;padding-top:4px}.short #stat .kit b{font-size:11px}
-#obj{position:absolute;left:50%;top:max(8px,var(--st));transform:translateX(-50%);text-align:center;max-width:calc(46vw / var(--z,1));background:#060b16b0;padding:5px 16px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
-#obj b{display:block;font:400 clamp(12px,calc(1.5vw / var(--z,1)),15px) Orbitron;letter-spacing:.02em;color:var(--am)}#obj span{font-size:13px;color:var(--ink);font-weight:600}
+#obj{position:absolute;left:50%;top:max(8px,var(--st));transform:translateX(-50%);text-align:center;max-width:46vw;background:#060b16b0;padding:5px 16px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
+#obj b{display:block;font:400 clamp(12px,1.5vw,15px) Orbitron;letter-spacing:.02em;color:var(--am)}#obj span{font-size:13px;color:var(--ink);font-weight:600}
 #topR{position:absolute;right:max(10px,var(--sr));top:max(8px,var(--st));display:flex;gap:7px;align-items:center;pointer-events:auto}
 #cash{font:400 16px Orbitron;color:var(--am);background:#060b16b0;padding:6px 12px;font-variant-numeric:tabular-nums}
 .ib{width:46px;height:46px;border:1px solid var(--line);background:#0a1426cc;color:var(--ink);display:grid;place-items:center;font:400 12px Orbitron;cursor:pointer;touch-action:manipulation;border-radius:8px}
 .ib:active{background:#1d3456}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#radar{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 54px);width:clamp(100px,calc(12.5vw / var(--z,1)),140px);aspect-ratio:1}
-#spd{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 58px + clamp(100px,calc(12.5vw / var(--z,1)),140px));width:clamp(100px,calc(12.5vw / var(--z,1)),140px);text-align:center;font:400 14px Orbitron;color:var(--cy);font-variant-numeric:tabular-nums;white-space:nowrap}
+#radar{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 54px);width:clamp(100px,12.5vw,140px);aspect-ratio:1}
+#spd{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 58px + clamp(100px,12.5vw,140px));width:clamp(100px,12.5vw,140px);text-align:center;font:400 14px Orbitron;color:var(--cy);font-variant-numeric:tabular-nums;white-space:nowrap}
 #spd small{color:var(--mut);font-size:10px;letter-spacing:.12em;margin-left:3px}
 #spd.cruise{color:var(--am)}
-#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,calc(2.6vw / var(--z,1)),26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
+#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,2.6vw,26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #msg.on{opacity:1}#msg small{display:block;font:600 14px 'Exo 2';letter-spacing:0;text-transform:none;color:var(--mut)}
-#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(40vw / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 9px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(38vw / var(--z,1));padding:2px 8px 3px}
-#feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,calc(13.5vw / var(--z,1)),150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(40vw,420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 9px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:38vw;padding:2px 8px 3px}
+#feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,13.5vw,150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #feed div{font:400 13px Orbitron;background:#060b16b0;padding:3px 10px;animation:fin .25s ease-out;letter-spacing:.03em}
 #feed div b{color:var(--am)}
 @keyframes fin{from{opacity:0;transform:translateX(20px)}}
-#hint{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 6px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;font:600 14px 'Exo 2';color:#e9f3ff;background:#060b16d8;padding:6px 14px;border:1px solid var(--line);white-space:nowrap;max-width:min(calc(60vw / var(--z,1)),760px);overflow:hidden;border-radius:10px}
+#hint{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 6px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;font:600 14px 'Exo 2';color:#e9f3ff;background:#060b16d8;padding:6px 14px;border:1px solid var(--line);white-space:nowrap;max-width:min(60vw,760px);overflow:hidden;border-radius:10px}
 #hint .hk{display:inline-flex;align-items:center;gap:6px}#hint .hk b{font:400 12px Orbitron;letter-spacing:.04em;color:#04121c;background:#bfeaff;border-radius:6px;padding:3px 7px;min-width:24px;text-align:center}
 #hint .hk.am b{background:var(--am)}#hint.pulse{animation:hpulse 1.6s ease-in-out infinite}@keyframes hpulse{50%{border-color:var(--am);box-shadow:0 0 14px #ffbf3c55}}
-#hint .tx{color:var(--mut)}.touch #hint{bottom:calc(max(8px,var(--sb)) + 4px);max-width:calc(44vw / var(--z,1))}
+#hint .tx{color:var(--mut)}.touch #hint{bottom:calc(max(8px,var(--sb)) + 4px);max-width:44vw}
 #ctxB{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 44px);transform:translateX(-50%);pointer-events:auto}
 #lock{position:absolute;left:50%;top:60%;transform:translateX(-50%);font:400 14px Orbitron;color:var(--red);letter-spacing:.2em;text-shadow:0 0 8px #000;animation:blink .35s infinite}
 
@@ -209,17 +209,17 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 .cbtn.on{box-shadow:inset 0 0 0 1px var(--cy),0 0 12px #47d7ff66}
 .cbtn.cd{opacity:.45}
 .cbtn em{position:absolute;top:6%;right:8%;min-width:20px;height:20px;border-radius:10px;padding:0 5px;font:400 12px/20px Orbitron;font-style:normal;letter-spacing:0;color:#04121c;background:var(--am)}
-#bMis{right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + 6px);width:clamp(86px,calc(10.5vw / var(--z,1)),108px);height:clamp(86px,calc(10.5vw / var(--z,1)),108px);font-size:11px;color:#1d0c00;background:linear-gradient(180deg,#ffd27a,#f08a1c);border:1.5px solid #ffe2a8}
+#bMis{right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + 6px);width:clamp(86px,10.5vw,108px);height:clamp(86px,10.5vw,108px);font-size:11px;color:#1d0c00;background:linear-gradient(180deg,#ffd27a,#f08a1c);border:1.5px solid #ffe2a8}
 #bMis:active{background:linear-gradient(180deg,#ffe0a0,#d87410)}
 #bMis em{background:#1d0c00;color:#ffd27a}
 #bMis.lock{background:linear-gradient(180deg,#ff8a7a,#e0281a);color:#fff;border-color:#ffd0c8;box-shadow:0 0 0 3px #ff3a2a88,0 0 18px #ff3a2a99}
 
-#bBoost{right:calc(max(16px,var(--sr)) + clamp(100px,calc(12.4vw / var(--z,1)),124px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(64px,calc(8vw / var(--z,1)),76px);height:clamp(64px,calc(8vw / var(--z,1)),76px)}
-#bBrake{right:calc(max(16px,var(--sr)) + clamp(178px,calc(21.6vw / var(--z,1)),212px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(58px,calc(7vw / var(--z,1)),66px);height:clamp(58px,calc(7vw / var(--z,1)),66px)}
-#bEvade{right:calc(max(16px,var(--sr)) + 16px);bottom:calc(max(16px,var(--sb)) + clamp(100px,calc(12.4vw / var(--z,1)),124px));width:clamp(60px,calc(7.4vw / var(--z,1)),70px);height:clamp(60px,calc(7.4vw / var(--z,1)),70px)}
-#bRep{right:calc(max(16px,var(--sr)) + clamp(92px,calc(11.4vw / var(--z,1)),112px));bottom:calc(max(16px,var(--sb)) + clamp(86px,calc(10.6vw / var(--z,1)),104px));width:52px;height:52px;font-size:9px}
+#bBoost{right:calc(max(16px,var(--sr)) + clamp(100px,12.4vw,124px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(64px,8vw,76px);height:clamp(64px,8vw,76px)}
+#bBrake{right:calc(max(16px,var(--sr)) + clamp(178px,21.6vw,212px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(58px,7vw,66px);height:clamp(58px,7vw,66px)}
+#bEvade{right:calc(max(16px,var(--sr)) + 16px);bottom:calc(max(16px,var(--sb)) + clamp(100px,12.4vw,124px));width:clamp(60px,7.4vw,70px);height:clamp(60px,7.4vw,70px)}
+#bRep{right:calc(max(16px,var(--sr)) + clamp(92px,11.4vw,112px));bottom:calc(max(16px,var(--sb)) + clamp(86px,10.6vw,104px));width:52px;height:52px;font-size:9px}
 #bCruise{left:max(16px,var(--sl));top:calc(max(10px,var(--st)) + 132px);width:56px;height:56px;font-size:9px}
-#afire{position:absolute;right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + clamp(176px,calc(21.5vw / var(--z,1)),206px));font:400 10px Orbitron;letter-spacing:.02em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000}
+#afire{position:absolute;right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + clamp(176px,21.5vw,206px));font:400 10px Orbitron;letter-spacing:.02em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000}
 #afire.on{opacity:1}
 .short #bCruise{top:calc(max(8px,var(--st)) + 112px)}
 
@@ -242,7 +242,7 @@ input[type=range].padf{outline-offset:6px}
 .card{width:min(1000px,100%);max-height:100%;background:linear-gradient(180deg,#0e1a30f2,#08101ef2);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
 .card.small{width:min(520px,100%)}
 .chead{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#16305a88,transparent)}
-.chead h2{font-size:clamp(17px,calc(2.4vw / var(--z,1)),24px);letter-spacing:.02em;flex:1}
+.chead h2{font-size:clamp(17px,2.4vw,24px);letter-spacing:.02em;flex:1}
 .chead .sys{font:600 13px 'Exo 2';color:var(--mut)}
 .cbody{padding:12px 14px;overflow:auto;flex:1;min-height:0}
 .cfoot{display:flex;gap:10px;justify-content:flex-end;padding:9px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -301,7 +301,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short .misg{grid-template-columns:repeat(3,minmax(0,1fr))}.short .misg .mis p{-webkit-line-clamp:3;font-size:12px}.short .misg .pay{font-size:14px}
 .short .tabs button{padding:7px 10px 6px;font-size:13px}.short .chead h2{font-size:17px}.short .mis.act p{-webkit-line-clamp:1}
 
-#cine i{position:absolute;left:0;right:0;height:0;background:#000;z-index:37;transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}#cine i:first-child{top:0}#cine i:last-child{bottom:0}#cine.on i{height:calc(9vh / var(--z,1))}
+#cine i{position:absolute;left:0;right:0;height:0;background:#000;z-index:37;transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}#cine i:first-child{top:0}#cine i:last-child{bottom:0}#cine.on i{height:9vh}
 #hgUI{position:absolute;inset:0;z-index:21;pointer-events:none;animation:hgIn .6s ease-out}#hgUI>*{pointer-events:auto}
 @keyframes hgIn{from{opacity:0}to{opacity:1}}
 .hgTop{position:absolute;left:max(14px,var(--sl));right:max(14px,var(--sr));top:max(10px,var(--st));display:flex;align-items:center;gap:18px;padding:8px 16px;background:linear-gradient(90deg,#060b16e0,#060b1660);border-left:3px solid var(--am);pointer-events:none}
@@ -322,7 +322,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .hgGo{position:absolute;right:max(16px,var(--sr));bottom:max(14px,var(--sb));font-size:20px;padding:14px 26px;display:flex;align-items:center;gap:10px;animation:hgBtn .5s .3s ease-out both}.hgGo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #hgUI.sub .hgMenu,#hgUI.sub .hgGo,#hgUI.sub .hgShip .hgDrag{display:none}#hgUI.sub .hgShip{left:max(14px,var(--sl));transform:none;text-align:left;padding:8px 14px}#hgUI.sub .hgSt{justify-content:flex-start}
 #station.side{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-end;padding-top:calc(max(10px,var(--st)) + 64px)}
-#station.side .card{width:min(720px,calc(60vw / var(--z,1)));height:100%;animation:slideIn .35s cubic-bezier(.2,.8,.2,1)}
+#station.side .card{width:min(720px,60vw);height:100%;animation:slideIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 #station.side .yard{grid-template-columns:1fr;grid-template-rows:auto 1fr}
 .ytree{display:flex;flex-direction:column;gap:6px}.ytree .yhd{display:flex;align-items:center;gap:8px}.ytree .yhd b{font:400 18px Orbitron;letter-spacing:.02em}.ytree .yhd span{color:var(--mut);font:600 13px 'Exo 2'}
@@ -336,7 +336,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short .hgTop{padding:5px 12px;gap:12px}.short .hgId h2{font-size:17px}.short .hgId span{font-size:11px}.short .xb{width:100px}.short #hgCash{font-size:16px}
 .short .hgMenu{top:calc(max(8px,var(--st)) + 54px);width:210px;gap:4px}.short .hgMenu button{padding:5px 12px;font-size:13px;gap:9px}.short .hgMenu svg{width:18px;height:18px}.short .hgMenu small{font-size:10.5px}
 .short .hgShip b{font-size:19px}.short .hgShip{padding:4px 20px}.short .hgDrag{display:none}.short .hgGo{font-size:17px;padding:10px 20px}
-.short #station.side{padding-top:calc(max(8px,var(--st)) + 48px)}.short #station.side .card{width:calc(64vw / var(--z,1))}
+.short #station.side{padding-top:calc(max(8px,var(--st)) + 48px)}.short #station.side .card{width:64vw}
 
 /* ---- HUD style system: one frame, one hot colour (amber = act on this), red = danger, cyan = you, green = loot ---- */
 #obj,#stat,#cash,#feed div,#hint,#sub,#hgUI .hgTop{border-radius:4px}
@@ -347,11 +347,11 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 #stat .row u{font:600 12px 'Exo 2'}
 #cash{color:var(--ink);background:#070d19c4;font-size:15px}
 #feed div{font:600 13px 'Exo 2';letter-spacing:0;background:#070d19c4;padding:3px 9px}
-#msg{font-size:clamp(15px,calc(2.1vw / var(--z,1)),21px);letter-spacing:.1em}#msg small{font:500 13px 'Exo 2';color:#c4d2e4}
+#msg{font-size:clamp(15px,2.1vw,21px);letter-spacing:.1em}#msg small{font:500 13px 'Exo 2';color:#c4d2e4}
 #hint{border-radius:4px;font:600 13px 'Exo 2';background:#070d19c4;opacity:.8}#hint.pulse{opacity:1}
 #sub{font-size:13.5px;border-radius:4px;background:#070d19c4}
 .short #sub{font-size:12.5px}
-#comms{position:absolute;left:max(12px,var(--sl,0px));top:calc(max(8px,var(--st,0px)) + 108px);width:min(360px,calc(46vw / var(--z,1)));display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:linear-gradient(180deg,#0c1424e6,#070c17e6);border:1px solid color-mix(in srgb,var(--cc,#7fd3e6) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cc,#7fd3e6) 18%,transparent);opacity:0;transform:translateX(-12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:6}
+#comms{position:absolute;left:max(12px,var(--sl,0px));top:calc(max(8px,var(--st,0px)) + 108px);width:min(360px,46vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:linear-gradient(180deg,#0c1424e6,#070c17e6);border:1px solid color-mix(in srgb,var(--cc,#7fd3e6) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cc,#7fd3e6) 18%,transparent);opacity:0;transform:translateX(-12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:6}
 #comms.on{opacity:1;transform:none}
 #comms .cmP{position:relative;flex:0 0 56px;height:56px;display:grid;place-items:center}#comms .cmP canvas{position:absolute;inset:0;width:100%;height:100%}
 #comms .cmP span{position:relative;font:700 12px 'Orbitron',sans-serif;color:#eef4ff;letter-spacing:.06em;text-shadow:0 0 6px var(--cc,#7fd3e6)}
@@ -359,7 +359,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 #comms .cmT{min-width:0}#comms b{display:block;font:700 13px 'Orbitron',sans-serif;color:var(--cc,#7fd3e6);letter-spacing:.03em}
 #comms i{display:block;font:600 11.5px 'Exo 2';font-style:normal;color:#9fb0c4;margin-bottom:3px}
 #comms p{margin:0;font:600 14px/1.3 'Exo 2';color:#eef4ff}
-.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,calc(52vw / var(--z,1)));padding:7px 9px}.short #comms .cmP{flex-basis:44px;height:44px}.short #comms p{font-size:12.5px}
+.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,52vw);padding:7px 9px}.short #comms .cmP{flex-basis:44px;height:44px}.short #comms p{font-size:12.5px}
 #lock{color:var(--am);font:600 13px 'Exo 2';letter-spacing:.14em}
 
 #hgMenu{display:none}
@@ -381,15 +381,15 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 /* checklist minimums (Dec 8): 13 px text and 44 px+ tap targets at every size */
 #tCamp,#tBattle,#tSet,#tHow,#hgLaunch,#ctxB{min-height:46px!important}
 #credits{font-size:13px!important;display:inline-block;padding:15px 12px!important;min-width:60px;min-height:46px;box-sizing:border-box;text-align:center}#sub{font-size:13px!important}
-#hyper span{font-size:max(13px,calc(1.5vw / var(--z,1)))!important}
+#hyper span{font-size:max(13px,1.5vw)!important}
 #hgSys,#hgRank{font-size:13px!important}
 .hs{min-height:46px;padding-top:6px!important;padding-bottom:6px!important}.hs b{font-size:13px!important}.hs small,.hs span{font-size:13px!important}
 #stat em,#stat .nm,#shipNm,#sysNm,#shV,#hpV,#kMis,#kRep,#kCar,#spd small,#sub b,#bMisN,#bRepN{font-size:13px!important}
 .cbtn{font-size:13px!important;line-height:1.05}#afire{font-size:13px!important}
 body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
-@media (max-height:500px){#title h1{font-size:clamp(34px,calc(11vh / var(--z,1)),56px)!important}#title h1 br{display:none}#title .col{gap:6px}#title .bd{font-size:13px;line-height:1.3;margin-top:0}#title .tag{margin-bottom:4px}}
+@media (max-height:500px){#title h1{font-size:clamp(34px,11vh,56px)!important}#title .col{gap:6px}#title .bd{font-size:13px;line-height:1.3;margin-top:0}#title .tag{margin-bottom:4px}}
 .cbtn{overflow:hidden;letter-spacing:0!important}#bRep,#bCruise,#bBrake{font-size:12px!important}
-#newPanel{position:fixed;right:14px;top:84px;z-index:30;width:min(360px,calc(46vw / var(--z,1)));background:#070d19e6;border:1px solid #47d7ff55;border-left:3px solid var(--am);border-radius:6px;padding:12px 14px;font:500 13px 'Exo 2';color:#dbe6f2}#newPanel b{font:600 15px Orbitron;color:var(--am)}#newPanel ul{margin:8px 0 10px;padding-left:18px;line-height:1.4}#newPanel li{margin:3px 0}.np-row{display:flex;gap:8px}.np-row .btn{min-height:44px}
+#newPanel{position:fixed;right:14px;top:84px;z-index:30;width:min(360px,46vw);background:#070d19e6;border:1px solid #47d7ff55;border-left:3px solid var(--am);border-radius:6px;padding:12px 14px;font:500 13px 'Exo 2';color:#dbe6f2}#newPanel b{font:600 15px Orbitron;color:var(--am)}#newPanel ul{margin:8px 0 10px;padding-left:18px;line-height:1.4}#newPanel li{margin:3px 0}.np-row{display:flex;gap:8px}.np-row .btn{min-height:44px}
 .btn{white-space:nowrap;padding-left:24px;padding-right:24px}.btn.sm{padding-left:20px;padding-right:20px}.mis .row .btn{flex-shrink:0}.mis .row{flex-wrap:wrap;row-gap:4px}.mis .row .btn{margin-left:auto}.short .mis .btn.sm{padding-left:16px;padding-right:16px}.mis .pay{white-space:nowrap}.short .misg .pay{font-size:13px}.short .up .btn.sm{padding-left:16px;padding-right:16px}
 .up h3{align-items:flex-start;gap:6px}.up h3 .mut{white-space:nowrap;flex-shrink:0;font-size:.85em;padding-top:1px}.up .btn{width:100%;margin-top:auto}.us{display:none}.short .ul{display:none}.short .us{display:inline}
 .mis .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.mis .kv>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}.mis .kv .btn.sm{min-height:30px;font-size:12.5px;padding:3px 14px}.short .mis .kv{font-size:12.5px;padding:3px 0}.short .mis .kv .btn.sm{min-height:28px;font-size:11.5px;padding:2px 12px}
@@ -424,16 +424,16 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 #bRep em{background:#5fe08a}#bRep.cd em{background:var(--am)}
 #bCruise{--s:56px}
 /* top bar: keep the objective clear of the cash and buttons on phones */
-@media (max-width:1100px){#obj{max-width:max(200px,calc(calc(100vw / var(--z,1)) - 590px));padding:3px 10px 4px}#obj b{font-size:12px}#obj span{font-size:12px;line-height:1.25}}
+@media (max-width:1100px){#obj{max-width:max(200px,calc(100vw - 590px));padding:3px 10px 4px}#obj b{font-size:12px}#obj span{font-size:12px;line-height:1.25}}
 .short .ib{width:40px;height:40px}.short #cash{font-size:13px;padding:5px 9px}.short #topR{gap:5px}
 
 /* station panel on phones: no repeated header, tabs that fit, ship stats kept clear of the panel (Dec 9) */
 #station.side .chead{display:none}
 .short #station.side{padding-top:calc(max(8px,var(--st)) + 50px)}
-.short #station.side .card{width:min(640px,calc(66vw / var(--z,1)))}
+.short #station.side .card{width:min(640px,66vw)}
 .short .tabs{gap:0;padding:0 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .short .tabs button{padding:8px 8px 6px!important;font-size:11.5px!important}
-#hgUI.sub .hgShip{max-width:calc(calc(100vw / var(--z,1)) - min(640px,calc(66vw / var(--z,1))) - 30px);box-sizing:border-box}#hgUI.sub .hgSt{flex-wrap:wrap;row-gap:2px}
+#hgUI.sub .hgShip{max-width:calc(100vw - min(640px,66vw) - 30px);box-sizing:border-box}#hgUI.sub .hgSt{flex-wrap:wrap;row-gap:2px}
 .btn.locked{opacity:1;color:#9fb3c8;border-style:dashed;font-size:12px}
 .pips i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1.5px #9fb3c899}
 
@@ -448,15 +448,6 @@ html.jssc #bMis em.jssc-n{background:#ffd36a!important;color:#1d0c00!important}
 html.jssc #bRep.cd em.jssc-n{background:#ffd36a!important}
 html.jssc-void #stick{border:0!important;border-radius:0;background:radial-gradient(circle,#07101ec8 0 60%,#3fd0ff 60.5% 61.5%,transparent 62%),radial-gradient(circle,transparent 0 92%,#3fd0ff88 92.5% 94%,transparent 94.5%),repeating-conic-gradient(from 22.5deg,#3fd0ff 0 2deg,transparent 2deg 45deg)!important;clip-path:circle(48%)}
 html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:radial-gradient(circle at 50% 30%,#d8f8ff,#3fd0ff 40%,#0e4a72 72%,#07101e)!important;box-shadow:none!important;filter:drop-shadow(0 0 8px #3fd0ffaa)}
-
-/* ---- tablet UI scale (Dec 11): see a_core.js. --tz is set on #app on tablets. --z exists only inside the enlarged parts, and every viewport unit in this sheet is
-   divided by it, so a layout inside an enlarged part behaves exactly as it would on a screen that much smaller. ---- */
-#title,#credits,#hud,#station,#pause,#dlg,.hgZ{--z:var(--tz,1);zoom:var(--z)}
-.uiz .hs b{font-size:calc(13px * var(--tz))!important}.uiz .hs small,.uiz .hs span{font-size:calc(12.5px * var(--tz))!important}.uiz .hs{padding-left:18px;padding-right:18px}
-/* the Dock button drops to the bottom edge when the hint bar is empty (touch), so it no longer covers the ship */
-#ctxB.low{bottom:calc(max(8px,var(--sb)) + 6px)}
-/* on a tablet the objective keeps clear of the status panel and the top right buttons, which are drawn larger there */
-.uiz #obj{max-width:max(200px,calc(calc(100vw / var(--z,1)) - 600px))}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -483,7 +474,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div id="feed"></div>
   <div id="hint" class="hide"></div>
   <button id="ctxB" class="btn am hide">Dock</button>
-  <div id="heroBtn" class="hide"><span>Hero Ship 0%</span><i></i></div>
+  <div id="heroBtn" class="hide"><span>Hero 0%</span><i></i></div>
   <div id="lock" class="hide">Missile Lock</div>
 </div>
 <div id="ctl" class="off">
@@ -500,10 +491,10 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 
 <div id="title" class="hide">
   <div class="tag">Dogfights · Fleet Battles · Star Lanes</div>
-  <h1>Void <br>Ace</h1>
+  <h1>Void<br>Ace</h1>
   <div class="col">
     <button class="btn" id="tCamp">Campaign</button>
-    <div class="bd" id="tCampD">Roam twenty-four star systems. Dock, take contracts, raid pirate bases, find hidden jump holes and build your loadout.</div>
+    <div class="bd" id="tCampD">Roam sixteen star systems. Dock, take contracts, raid pirate bases, find hidden jump holes and build your loadout.</div>
     <button class="btn am" id="tBattle">Fleet Battle</button>
     <div class="bd">Jump straight into a capital ship assault. Knock out the shield generators, then the reactor.</div>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn alt sm" id="tSet">Settings</button><button class="btn alt sm" id="tHow">Controls</button></div>
@@ -513,8 +504,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 
 <div id="cine"><i></i><i></i></div>
 <div id="hgUI" class="hide">
-  <div class="hgTop hgZ"><div class="hgId"><h2 id="hgSt">Haven Station</h2><span id="hgSys">Haven System · Bay 07</span></div><div class="hgRk"><b id="hgRank">Rank 1</b><div class="xb"><i id="hgXp"></i></div></div><span id="hgCash" class="am rz">0 cr</span><button class="ib" id="hgPause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-  <div class="hgMenu hgZ" id="hgMenu">
+  <div class="hgTop"><div class="hgId"><h2 id="hgSt">Haven Station</h2><span id="hgSys">Haven System · Bay 07</span></div><div class="hgRk"><b id="hgRank">Rank 1</b><div class="xb"><i id="hgXp"></i></div></div><span id="hgCash" class="am rz">0 cr</span><button class="ib" id="hgPause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="hgMenu" id="hgMenu">
     <button data-t="mis"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Missions<small id="hgMisS"></small></span></button>
     <button data-t="yard"><svg viewBox="0 0 24 24"><path d="M12 3l3 7 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z"/></svg><span>Shipyard<small id="hgYardS"></small></span></button>
     <button data-t="upg"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Upgrades<small id="hgUpgS"></small></span></button>
@@ -524,8 +515,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
     <button data-t="set"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings<small>Sound, Controls, Camera</small></span></button>
   </div>
   <div id="hgHot"><button class="hs" data-t="mis"><b>Briefing Room</b><small id="hsMis">Missions</small></button><button class="hs" data-t="yard"><b>Shipyard</b><small id="hsYard">Ships</small></button><button class="hs" data-t="load"><b>Workshop</b><small>Loadout · Upgrades</small></button><button class="hs" data-t="trade"><b>Cargo Hold</b><small id="hsTr">Trade</small></button><button class="hs" data-t="sup"><b>Ship Systems</b><small id="hsSup">Supplies</small></button></div>
-  <div class="hgShip hgZ"><b id="hgShipNm">Striker</b><span id="hgShipCl">Interceptor</span><div class="hgSt" id="hgShipSt"></div><em class="hgDrag">Drag the ship to turn it</em></div>
-  <button class="btn am hgGo hgZ" id="hgLaunch">Launch <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div class="hgShip"><b id="hgShipNm">Striker</b><span id="hgShipCl">Interceptor</span><div class="hgSt" id="hgShipSt"></div><em class="hgDrag">Drag the ship to turn it</em></div>
+  <button class="btn am hgGo" id="hgLaunch">Launch <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
@@ -599,12 +590,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(68, 1, .5, 120000);
 scene.add(cam);
-/* Studio device profile (set in the page head, the same one Scrap Dome and Storm Talon follow). On the family's iPads and
-   iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
-   The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
-   stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
-const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK ? (JSS_DEV.msaa || 0) : 0;
-const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
+const composer = new EffectComposer(renderer);
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
@@ -621,25 +607,11 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); co
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;
 function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document.documentElement.clientWidth], hs = [innerHeight, document.documentElement.clientHeight]; if (vv && M.abs((vv.scale || 1) - 1) < .01) { ws.push(vv.width); hs.push(vv.height) } return [M.round(M.min(...ws.filter(v => v > 50))), M.round(M.min(...hs.filter(v => v > 50)))] }
-// ---- tablet UI scale (Dec 11) ----
-// The menus and the HUD were laid out for a phone, so on an iPad they sat small in a corner of a big screen. On tablets the title, the HUD, the station and the
-// dialogs are drawn larger with CSS zoom (text stays sharp, which a transform does not promise). UIZ is 1 on phones and computers.
-const IS_TAB = !!(window.JSS_DEV && JSS_DEV.tab) || (matchMedia('(pointer:coarse)').matches && M.min(screen.width, screen.height) >= 600);
-const ZOOM_OK = IS_TAB && !!(window.CSS && window.CSS.supports && window.CSS.supports('zoom', '2'));
-let UIZ = 1;
-// Browsers disagree on the box a zoomed element reports: screen pixels (newer) or its own unzoomed pixels (older). Measured once, so nothing here guesses.
-const ZRECT = (() => { if (!ZOOM_OK) return 1; const p = document.createElement('div'); p.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden;pointer-events:none'; (document.body || document.documentElement).appendChild(p); const r = p.getBoundingClientRect(); p.remove(); return M.max(r.width, r.height) > 15 ? 1 : 0 })();
-const ZSEL = '#title,#credits,#hud,#station,#pause,#dlg,.hgZ';
-// an element's box on the screen, in real pixels, whatever the browser reports for zoomed parts
-function scrRect(el) { const r = el.getBoundingClientRect(), k = ZRECT || UIZ === 1 || !el.closest(ZSEL) ? 1 : UIZ; return { left: r.left * k, top: r.top * k, right: r.right * k, bottom: r.bottom * k, width: r.width * k, height: r.height * k } }
-// the same box in app coordinates [left, top, right, bottom] (the app is turned a quarter when a phone is held upright)
-function appRect(el) { const r = scrRect(el); if (!ROT) return [r.left, r.top, r.right, r.bottom]; const [iw] = vpSize(); return [r.top, iw - r.right, r.bottom, iw - r.left] }
 function resize() {
   const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
-  { const z = ZOOM_OK && W >= 900 ? M.round(clamp(M.min(W / 880, H / 520), 1, 1.3) * 100) / 100 : 1; if (z !== UIZ) { UIZ = z; a.style.setProperty('--tz', z); a.classList.toggle('uiz', z > 1) } }
   a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : '';
   a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520); a.classList.toggle('touch', IS_TOUCH);
-  DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
+  DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2) * dprScale;
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
   bloom.resolution.set(W * DPR / 2, H * DPR / 2) }
@@ -879,7 +851,7 @@ const SYS = {
     planet: { pos: V3(-6000, -3500, -18000), r: 7000, col: [[.3, .12, .3], [.55, .3, .5], [.15, .05, .2]], atm: 0xd060ff, ring: false },
     stations: [],
     lanes: [],
-    gates: [{ to: 'cinder', pos: V3(-9000, 0, 9000), name: 'Cinder Jump Gate' }, { to: 'veil', pos: V3(9000, 300, 10500), name: 'Veil Jump Gate' }, { to: 'ashgate', pos: V3(14000, 0, -6000), name: 'Ashgate Jump Gate' }, { to: 'vigil', pos: V3(2500, 0, 15500), name: 'Vigil Jump Gate' }],
+    gates: [{ to: 'cinder', pos: V3(-9000, 0, 9000), name: 'Cinder Jump Gate' }, { to: 'veil', pos: V3(9000, 300, 10500), name: 'Veil Jump Gate' }, { to: 'ashgate', pos: V3(14000, 0, -6000), name: 'Ashgate Jump Gate' }],
     fields: [{ pos: V3(-3000, 0, -1500), r: 1400, n: 70, name: 'Debris Field' }],
     battle: true, hostile: 0,
   },
@@ -893,7 +865,7 @@ const SYS = {
     hostile: .45,
   },
   tarsis: {
-    name: 'Tarsis', desc: 'Mining frontier. The Tarsis Refinery buys ore by the tonne; the belts are rich and the claim-jumpers are bold.', gal: [-1, -.5], col: [0x7a5a2a, 0xe0b050], neb: [[.3, .1, .05], [.78, .6, .38], [.1, .55, .5]], sky: [.35, .9, .2, 1.2, .02, .7, .8, .3], sun: [0xffe0a0, V3(.7, .3, .6)], amb: 0x554422,
+    name: 'Tarsis', desc: 'Mining frontier. The Tarsis Refinery buys ore by the tonne; the belts are rich and the claim-jumpers are bold.', gal: [-1, -.5], col: [0x7a5a2a, 0xe0b050], neb: [[.3, .22, .08], [.7, .5, .2], [.15, .12, .1]], sun: [0xffe0a0, V3(.7, .3, .6)], amb: 0x554422,
     planet: { pos: V3(-15000, -2000, -9000), r: 6000, col: [[.45, .35, .25], [.7, .55, .35], [.3, .25, .2]], atm: 0xffc070, ring: true },
     stations: [{ id: 'tarsis_ref', name: 'Tarsis Refinery', pos: V3(0, 0, 0), kind: 'mining' }],
     lanes: [{ a: V3(1200, 0, 900), b: V3(11500, 0, 9000), name: 'Tarsis Haul Lane' }],
@@ -907,7 +879,7 @@ const SYS = {
     planet: { pos: V3(10000, 3000, 15000), r: 5600, col: [[.2, .5, .45], [.5, .85, .7], [.9, 1, .95]], atm: 0x90ffd0, ring: false },
     stations: [{ id: 'aurora_ex', name: 'Aurora Exchange', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1000, 0, -1000), b: V3(11000, 0, -9000), name: 'Exchange Lane' }, { a: V3(-1000, 0, 1000), b: V3(-10500, 0, 8500), name: 'Veil Run' }],
-    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
+    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }],
     fields: [{ pos: V3(-5000, -300, -6000), r: 1800, n: 90, name: 'Jeweller\'s Ring' }],
     hostile: .15,
   },
@@ -916,13 +888,13 @@ const SYS = {
     planet: { pos: V3(-8000, -4000, 17000), r: 7500, col: [[.2, .06, .05], [.45, .12, .08], [.1, .03, .03]], atm: 0xff3020, ring: true },
     stations: [],
     lanes: [],
-    gates: [{ to: 'cinder', pos: V3(-12000, 0, -9000), name: 'Cinder Jump Gate' }, { to: 'tarsis', pos: V3(-13500, 0, 6000), name: 'Smuggler\'s Jump Hole', hole: true }, { to: 'drift', pos: V3(12000, -400, 9000), name: 'Unstable Jump Hole', hole: true }, { to: 'scorch', pos: V3(-6000, 0, -14500), name: 'Scorch Jump Gate' }, { to: 'harrow', pos: V3(3500, 0, -15000), name: 'Harrow Jump Gate' }],
+    gates: [{ to: 'cinder', pos: V3(-12000, 0, -9000), name: 'Cinder Jump Gate' }, { to: 'tarsis', pos: V3(-13500, 0, 6000), name: 'Smuggler\'s Jump Hole', hole: true }, { to: 'drift', pos: V3(12000, -400, 9000), name: 'Unstable Jump Hole', hole: true }, { to: 'scorch', pos: V3(-6000, 0, -14500), name: 'Scorch Jump Gate' }],
     fields: [{ pos: V3(3500, 0, 2500), r: 3000, n: 170, name: 'Hollow Rocks', pirates: true }],
     bases: [{ id: 'hollow_fort', name: 'Black Hollow Fortress', pos: V3(6500, 400, -3000), big: true }],
     hostile: 1,
   },
   drift: {
-    name: 'The Drift', desc: 'A graveyard of the old war, found only through jump holes. Wrecks everywhere, and Dominion ghosts still patrol it.', gal: [3, .45], hidden: true, col: [0x2a2a4a, 0x9aa0ff], neb: [[.03, .07, .08], [.25, .45, .42], [.6, .7, 1]], sky: [-.3, .85, .4, .8, .14, .6, .85, .3], sun: [0xc8ccff, V3(-.5, .6, .3)], amb: 0x333355,
+    name: 'The Drift', desc: 'A graveyard of the old war, found only through jump holes. Wrecks everywhere, and Dominion ghosts still patrol it.', gal: [3, .45], hidden: true, col: [0x2a2a4a, 0x9aa0ff], neb: [[.06, .06, .14], [.3, .3, .6], [.15, .08, .2]], sun: [0xc8ccff, V3(-.5, .6, .3)], amb: 0x333355,
     planet: { pos: V3(14000, -3000, -12000), r: 5000, col: [[.15, .15, .25], [.35, .35, .55], [.08, .08, .12]], atm: 0x8080ff, ring: false },
     stations: [],
     lanes: [],
@@ -946,137 +918,62 @@ const SYS = {
     planet: { pos: V3(-13000, 2500, -14000), r: 5400, col: [[.7, .78, .85], [.9, .95, 1], [.45, .55, .65]], atm: 0xbfe8ff, ring: false },
     stations: [{ id: 'lumen_port', name: 'Lumen Agri-Port', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1100, 0, 800), b: V3(11500, 0, 8500), name: 'Frostline Lane' }],
-    gates: [{ to: 'meridian', pos: V3(13500, 0, 9500), name: 'Meridian Jump Gate' }, { to: 'corona', pos: V3(4500, 300, 15000), name: 'Corona Jump Gate' }, { to: 'brink', pos: V3(-15000, -200, -3500), name: 'Brink Jump Gate' }],
+    gates: [{ to: 'meridian', pos: V3(13500, 0, 9500), name: 'Meridian Jump Gate' }],
     fields: [{ pos: V3(-5500, 300, 5000), r: 2600, n: 140, name: 'Hailstone Ring' }, { pos: V3(6500, -200, -6000), r: 1800, n: 80, name: 'Rime Shoal', pirates: true }],
     hostile: .25,
   },
   bastion: {
-    name: 'Bastion', desc: 'The Coalition fleet anchorage. Fort Bastion trains new pilots and buys every weapon you can haul.', gal: [-2.2, -.35], col: [0x2a3a5a, 0x7fd3e6], neb: [[.04, .07, .16], [.35, .5, .75], [.75, .9, 1]], sky: [.1, .7, -.7, 2, 0, 1.4, .5, .12], sun: [0xfff0e0, V3(.6, .2, .75)], amb: 0x34404f,
+    name: 'Bastion', desc: 'The Coalition fleet anchorage. Fort Bastion trains new pilots and buys every weapon you can haul.', gal: [-2.2, -.35], col: [0x2a3a5a, 0x7fd3e6], neb: [[.06, .08, .16], [.25, .4, .6], [.4, .2, .25]], sun: [0xfff0e0, V3(.6, .2, .75)], amb: 0x34404f,
     planet: { pos: V3(15000, -1500, -9000), r: 4800, col: [[.35, .32, .3], [.55, .5, .45], [.2, .18, .17]], atm: 0xa0c8ff, ring: false },
     stations: [{ id: 'fort_bastion', name: 'Fort Bastion', pos: V3(0, 0, 0), kind: 'coalition' }],
     lanes: [{ a: V3(900, 0, 1100), b: V3(9500, 0, 11500), name: 'Drill Lane' }],
-    gates: [{ to: 'meridian', pos: V3(11500, 0, 12500), name: 'Meridian Jump Gate' }, { to: 'tarsis', pos: V3(-6000, 200, -15000), name: 'Tarsis Jump Gate' }, { to: 'brink', pos: V3(-13500, 0, 9000), name: 'Brink Jump Gate' }],
+    gates: [{ to: 'meridian', pos: V3(11500, 0, 12500), name: 'Meridian Jump Gate' }, { to: 'tarsis', pos: V3(-6000, 200, -15000), name: 'Tarsis Jump Gate' }],
     fields: [{ pos: V3(-7500, 0, 3500), r: 2200, n: 110, name: 'Gunnery Range' }],
     hostile: .2,
   },
   tarn: {
-    name: 'Tarn', desc: 'Fuel skimmers dive into a banded gas giant here. The Skimworks pays for food and parts, and the pirates know it.', gal: [-.3, -1.4], col: [0x6a4a2a, 0xffb060], neb: [[.03, .16, .16], [.85, .5, .15], [.9, .8, .5]], sky: [.7, .6, .3, 1.6, 0, 1.2, .5, .2], sun: [0xffe6c0, V3(-.6, .3, .7)], amb: 0x503a28,
+    name: 'Tarn', desc: 'Fuel skimmers dive into a banded gas giant here. The Skimworks pays for food and parts, and the pirates know it.', gal: [-.3, -1.4], col: [0x6a4a2a, 0xffb060], neb: [[.25, .15, .06], [.75, .45, .2], [.2, .1, .1]], sun: [0xffe6c0, V3(-.6, .3, .7)], amb: 0x503a28,
     planet: { pos: V3(-12000, -1500, 14000), r: 8200, col: [[.7, .45, .2], [.95, .75, .45], [.45, .25, .12]], atm: 0xffb060, ring: true },
     stations: [{ id: 'tarn_skim', name: 'Tarn Skimworks', pos: V3(-1500, 0, 1500), kind: 'mining' }],
     lanes: [{ a: V3(-500, 0, 300), b: V3(10500, 0, -9000), name: 'Skimmer Lane' }],
-    gates: [{ to: 'tarsis', pos: V3(-13000, 0, -9000), name: 'Tarsis Jump Gate' }, { to: 'scorch', pos: V3(12500, 200, -10500), name: 'Scorch Jump Gate' }, { to: 'gloam', pos: V3(5500, -200, -15000), name: 'Gloam Jump Gate' }],
+    gates: [{ to: 'tarsis', pos: V3(-13000, 0, -9000), name: 'Tarsis Jump Gate' }, { to: 'scorch', pos: V3(12500, 200, -10500), name: 'Scorch Jump Gate' }],
     fields: [{ pos: V3(6000, 0, 6000), r: 2800, n: 160, name: 'Skimmer Debris', pirates: true }],
     hostile: .5,
   },
   scorch: {
-    name: 'Scorch', desc: 'A burned-out system round a dying white star. Salvage gangs run the Rustmarket, and nobody asks where anything came from.', gal: [1.1, -1.6], col: [0x6a2a10, 0xffe0c0], neb: [[.25, .05, .02], [1, .85, .6], [.2, .08, .05]], sky: [.2, 1, .1, 1, .1, 1.6, .6, .3], sun: [0xffffff, V3(.3, .2, -.9)], amb: 0x4a2a22,
+    name: 'Scorch', desc: 'A burned-out system round a dying white star. Salvage gangs run the Rustmarket, and nobody asks where anything came from.', gal: [1.1, -1.6], col: [0x6a2a10, 0xffe0c0], neb: [[.3, .08, .03], [.9, .6, .4], [.15, .05, .1]], sun: [0xffffff, V3(.3, .2, -.9)], amb: 0x4a2a22,
     planet: { pos: V3(9000, 1500, 15000), r: 5600, col: [[.25, .08, .04], [.55, .18, .06], [.12, .04, .03]], atm: 0xff6a30, ring: false },
     stations: [{ id: 'rustmarket', name: 'Rustmarket', pos: V3(1500, 0, -1500), kind: 'free' }],
     lanes: [{ a: V3(1000, 0, -500), b: V3(-9500, 0, 9000), name: 'Scrapper Run' }],
-    gates: [{ to: 'tarn', pos: V3(-11000, 0, 10500), name: 'Tarn Jump Gate' }, { to: 'cinder', pos: V3(-3000, 300, -15000), name: 'Cinder Jump Gate' }, { to: 'hollow', pos: V3(14000, -200, -5000), name: 'Black Hollow Jump Gate' }, { to: 'gloam', pos: V3(-11000, 0, -11500), name: 'Gloam Jump Gate' }, { to: 'harrow', pos: V3(12500, 300, -12000), name: 'Harrow Jump Gate' }],
+    gates: [{ to: 'tarn', pos: V3(-11000, 0, 10500), name: 'Tarn Jump Gate' }, { to: 'cinder', pos: V3(-3000, 300, -15000), name: 'Cinder Jump Gate' }, { to: 'hollow', pos: V3(14000, -200, -5000), name: 'Black Hollow Jump Gate' }],
     fields: [{ pos: V3(7000, 0, 3500), r: 3200, n: 190, name: 'Cinderslag', pirates: true }],
     bases: [{ id: 'scorch_camp', name: 'Scrapjaw Camp', pos: V3(9500, 200, 7000), big: false }],
     hostile: .85,
   },
   ashgate: {
-    name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.1, .08, .09], [.42, .36, .36], [1, .15, .1]], sky: [-.5, .8, .3, 1.2, .05, .9, .8, .3], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
+    name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.2, .02, .1], [.6, .1, .2], [.08, .03, .12]], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
     planet: { pos: V3(-14000, -3000, 12000), r: 6000, col: [[.3, .08, .12], [.5, .15, .2], [.15, .04, .06]], atm: 0xff5070, ring: true },
     stations: [], lanes: [],
-    gates: [{ to: 'front', pos: V3(-12000, 0, -8000), name: 'Frontline Jump Gate' }, { to: 'harrow', pos: V3(-2000, -900, -15000), name: "Deserter's Jump Hole", hole: true }],
+    gates: [{ to: 'front', pos: V3(-12000, 0, -8000), name: 'Frontline Jump Gate' }],
     fields: [{ pos: V3(3500, 0, 3000), r: 2600, n: 140, name: 'Picket Wreckage', pirates: true }],
-    wrecks: 5, ghosts: true, hostile: .9,
+    ghosts: true, hostile: .9,
   },
   solace: {
     name: 'Solace', desc: 'A neutral sanctuary inside a glowing nebula. Pilgrims, healers and scholars; weapons stay cold here.', gal: [1.1, 1.75], col: [0x4a2a6a, 0xffc0e0], neb: [[.18, .08, .3], [.95, .6, .8], [.3, .45, .7]], sun: [0xfff0f8, V3(.4, .6, .65)], amb: 0x4a3a5a,
     planet: { pos: V3(-10000, 2000, -15000), r: 5000, col: [[.4, .55, .45], [.75, .85, .6], [.95, .95, 1]], atm: 0xffc8f0, ring: false },
     stations: [{ id: 'solace_st', name: 'Solace Sanctuary', pos: V3(0, 300, 0), kind: 'research' }],
     lanes: [{ a: V3(900, 300, 900), b: V3(10500, 0, 9500), name: 'Pilgrim Lane' }],
-    gates: [{ to: 'aurora', pos: V3(12000, 0, 10500), name: 'Aurora Jump Gate' }, { to: 'veil', pos: V3(-6000, -200, 14000), name: 'Veil Jump Gate' }, { to: 'vigil', pos: V3(13500, 0, -8500), name: 'Vigil Jump Gate' }, { to: 'lantern', pos: V3(15500, 200, 2500), name: 'Lantern Jump Gate' }],
+    gates: [{ to: 'aurora', pos: V3(12000, 0, 10500), name: 'Aurora Jump Gate' }, { to: 'veil', pos: V3(-6000, -200, 14000), name: 'Veil Jump Gate' }],
     fields: [{ pos: V3(-6000, 0, 4000), r: 1800, n: 80, name: 'Prayer Stones' }],
     hostile: .08,
   },
   rift: {
-    name: 'The Rift', desc: 'Space itself is torn here. Strange lights move in the tear, the old charts call it the Void, and something answers when you ping it.', gal: [4.1, .9], hidden: true, col: [0x10102a, 0xb080ff], neb: [[.03, .02, .08], [.5, .3, 1], [.2, 1, .8]], sky: [.9, .3, .3, 3, -.08, 1.1, .4, .06], sun: [0xd8c8ff, V3(.1, .9, .2)], amb: 0x2a2440,
+    name: 'The Rift', desc: 'Space itself is torn here. Strange lights move in the tear, the old charts call it the Void, and something answers when you ping it.', gal: [4.1, .9], hidden: true, col: [0x10102a, 0xb080ff], neb: [[.03, .02, .08], [.45, .25, .9], [.05, .3, .35]], sun: [0xd8c8ff, V3(.1, .9, .2)], amb: 0x2a2440,
     planet: { pos: V3(12000, 1000, -14000), r: 4600, col: [[.12, .08, .2], [.3, .2, .45], [.05, .04, .1]], atm: 0xa070ff, ring: true },
     stations: [], lanes: [],
-    gates: [{ to: 'drift', pos: V3(-12000, 0, -6000), name: 'Unstable Jump Hole', hole: true }, { to: 'lantern', pos: V3(-11500, 300, 9000), name: 'Unstable Jump Hole', hole: true }],
+    gates: [{ to: 'drift', pos: V3(-12000, 0, -6000), name: 'Unstable Jump Hole', hole: true }],
     fields: [{ pos: V3(2000, 500, 4000), r: 3600, n: 160, name: 'The Shattered Reach', pirates: true }],
     wrecks: 6, ghosts: true, hostile: .75,
-  },
-  // Dec 11, second expansion: 8 more systems (24 in all). Two rich inner worlds, the far west frontier, the lawless south, and the dark north-east on the way to the Rift.
-  halcyon: {
-    name: 'Halcyon', desc: 'A garden world of white beaches and old money. The Promenade pays well for anything rare and asks no questions about the price.', gal: [-.2, 2.15], col: [0x2a5a9a, 0xffe090], neb: [[.1, .2, .42], [1, .85, .5], [.45, .75, .95]], sun: [0xfff6d8, V3(.5, .5, .7)], amb: 0x40506a,
-    planet: { pos: V3(14000, -2500, -13000), r: 6200, col: [[.1, .4, .6], [.3, .7, .55], [.98, .96, .9]], atm: 0x8ad8ff, ring: false },
-    stations: [{ id: 'halcyon_prom', name: 'Halcyon Promenade', pos: V3(0, 0, 0), kind: 'trade' }],
-    lanes: [{ a: V3(300, 0, -1100), b: V3(2700, 0, -13800), name: 'Promenade Lane' }, { a: V3(-1100, 0, -300), b: V3(-13400, 150, -3100), name: 'Sunward Lane' }],
-    gates: [{ to: 'aurora', pos: V3(3000, 0, -15500), name: 'Aurora Jump Gate' }, { to: 'corona', pos: V3(-15000, 200, -3500), name: 'Corona Jump Gate' }],
-    fields: [{ pos: V3(-5500, 200, 6500), r: 2000, n: 90, name: 'Pearl Shoals' }],
-    hostile: .05,
-  },
-  corona: {
-    name: 'Corona', desc: 'A giant white star that fills half the sky. Sunwell Station studies it from behind heavy shields and buys every crystal you can carry.', gal: [-1.3, 1.9], col: [0x9a6a0a, 0xfff0a0], neb: [[.45, .28, .02], [1, .9, .35], [.6, .85, 1]], sun: [0xffffff, V3(-.2, .35, -.9)], amb: 0x5a5640,
-    planet: { pos: V3(-11000, 1500, 15000), r: 7400, col: [[.3, .45, .8], [.7, .85, 1], [.15, .2, .5]], atm: 0x90b8ff, ring: true },
-    stations: [{ id: 'sunwell', name: 'Sunwell Station', pos: V3(0, 0, 0), kind: 'research' }],
-    lanes: [{ a: V3(1100, 0, 300), b: V3(13400, 0, 3100), name: 'Sunwell Lane' }, { a: V3(-800, 0, -800), b: V3(-9400, 150, -10300), name: 'Coldward Lane' }],
-    gates: [{ to: 'halcyon', pos: V3(15000, 0, 3500), name: 'Halcyon Jump Gate' }, { to: 'lumen', pos: V3(-10500, 200, -11500), name: 'Lumen Jump Gate' }],
-    fields: [{ pos: V3(5000, -300, -7500), r: 2400, n: 130, name: 'Flare Shards' }],
-    hostile: .2,
-  },
-  brink: {
-    name: 'The Brink', desc: 'The last charted system to the west. Farpoint Claim stakes every rock it can reach, and claim jumpers take the rest.', gal: [-3.2, .35], col: [0x4a5a3a, 0xd8e0a0], neb: [[.1, .12, .08], [.5, .56, .42], [.3, .5, .7]], sky: [.2, .9, -.4, 1, .1, .65, .6, .3], sun: [0xfff2c8, V3(.7, .25, -.65)], amb: 0x44482e,
-    planet: { pos: V3(-9000, -2500, 16500), r: 5800, col: [[.4, .42, .28], [.62, .6, .4], [.22, .22, .16]], atm: 0xd8e0a0, ring: true },
-    stations: [{ id: 'farpoint', name: 'Farpoint Claim', pos: V3(0, 0, 0), kind: 'mining' }],
-    lanes: [{ a: V3(1000, 0, 700), b: V3(11200, 150, 7600), name: 'Claim Lane' }, { a: V3(1000, 0, -700), b: V3(11200, 0, -8100), name: 'Fleet Lane' }],
-    gates: [{ to: 'lumen', pos: V3(12500, 200, 8500), name: 'Lumen Jump Gate' }, { to: 'bastion', pos: V3(12500, 0, -9000), name: 'Bastion Jump Gate' }, { to: 'pale', pos: V3(-10500, -600, -11500), name: 'Uncharted Jump Hole', hole: true }],
-    fields: [{ pos: V3(-6500, 0, 3000), r: 2600, n: 150, name: 'First Strike' }, { pos: V3(2000, -400, -9500), r: 2000, n: 100, name: "Jumper's Reef", pirates: true }],
-    bases: [{ id: 'brink_den', name: "Claim Jumpers' Den", pos: V3(4500, 300, -12500), big: false }],
-    hostile: .5,
-  },
-  pale: {
-    name: 'The Pale', desc: 'Off every chart. A survey fleet went in fifty years ago and its ships still hang in the white dust. Nobody has claimed what they found.', gal: [-4, -.5], hidden: true, col: [0x6a6a72, 0xf0f0ff], neb: [[.1, .1, .13], [.8, .82, .9], [.35, .4, .5]], sun: [0xf4f6ff, V3(-.5, .7, .5)], amb: 0x50525c,
-    planet: { pos: V3(15000, -2000, -11000), r: 5000, col: [[.6, .6, .64], [.86, .86, .9], [.34, .35, .4]], atm: 0xe0e4ff, ring: true },
-    stations: [], lanes: [],
-    gates: [{ to: 'brink', pos: V3(11500, 0, 9500), name: 'Unstable Jump Hole', hole: true }],
-    fields: [{ pos: V3(-1500, 300, -2500), r: 3800, n: 170, name: 'The Lost Survey', pirates: true }],
-    wrecks: 8, hostile: .55,
-  },
-  gloam: {
-    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.07, .04, .09], [.36, .2, .3], [1.5, .6, .1]], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
-    planet: { pos: V3(-13000, 3000, -13000), r: 8000, col: [[.22, .1, .2], [.5, .25, .22], [.1, .05, .1]], atm: 0xff8a60, ring: false },
-    stations: [{ id: 'lowlight', name: 'Lowlight Bazaar', pos: V3(1200, 0, 1200), kind: 'free' }],
-    lanes: [{ a: V3(700, 0, 2100), b: V3(-7600, 0, 11900), name: 'Smugglers Run' }, { a: V3(2100, 0, 1900), b: V3(10000, 150, 10500), name: 'Ember Lane' }],
-    gates: [{ to: 'tarn', pos: V3(-8500, 0, 13000), name: 'Tarn Jump Gate' }, { to: 'scorch', pos: V3(11000, 200, 11500), name: 'Scorch Jump Gate' }],
-    fields: [{ pos: V3(6500, 0, -5500), r: 3000, n: 170, name: 'Dimshoal', pirates: true }],
-    bases: [{ id: 'gloam_nest', name: 'Nightjar Nest', pos: V3(9000, -300, -8500), big: false }],
-    hostile: .75,
-  },
-  harrow: {
-    name: 'Harrow', desc: 'Mercenary country. The Red Fang built their keep here, and Harrow Deep hires out guns to anyone who pays up front.', gal: [2.2, -2], col: [0x3a4a1a, 0xc8ff70], neb: [[.1, .14, .04], [.5, .7, .2], [.5, .2, .08]], sun: [0xf0ffd0, V3(-.7, .2, .68)], amb: 0x3a4428,
-    planet: { pos: V3(16000, -3000, -9000), r: 6600, col: [[.3, .36, .16], [.55, .6, .3], [.16, .18, .1]], atm: 0xc8ff70, ring: false },
-    stations: [{ id: 'harrow_deep', name: 'Harrow Deep', pos: V3(0, 0, 0), kind: 'free' }],
-    lanes: [{ a: V3(-1100, 0, 400), b: V3(-13000, 0, 4500), name: 'Blood Money Lane' }, { a: V3(-300, 0, 1100), b: V3(-2700, 150, 13900), name: 'Hollow Road' }],
-    gates: [{ to: 'scorch', pos: V3(-14500, 0, 5000), name: 'Scorch Jump Gate' }, { to: 'hollow', pos: V3(-3000, 200, 15500), name: 'Black Hollow Jump Gate' }, { to: 'ashgate', pos: V3(8000, -700, 12500), name: "Deserter's Jump Hole", hole: true }],
-    fields: [{ pos: V3(5500, 0, -6000), r: 2800, n: 160, name: 'The Teeth', pirates: true }],
-    bases: [{ id: 'harrow_keep', name: 'Red Fang Keep', pos: V3(7500, 400, -10500), big: true }],
-    hostile: .9,
-  },
-  vigil: {
-    name: 'Vigil', desc: 'The Coalition listens to the Dominion from here. The Array hears everything, and Dominion scouts keep coming to find out how.', gal: [2.15, 1.1], col: [0x3a0a1a, 0x40e8ff], neb: [[.3, .04, .1], [.15, .75, .9], [.9, .95, 1]], sun: [0xe8fbff, V3(.3, .8, -.5)], amb: 0x2c4048,
-    planet: { pos: V3(14000, 2500, -12000), r: 7000, col: [[.1, .35, .45], [.4, .8, .9], [.05, .15, .25]], atm: 0x60e0ff, ring: true },
-    stations: [{ id: 'vigil_post', name: 'Vigil Array', pos: V3(0, 0, 0), kind: 'coalition' }],
-    lanes: [{ a: V3(-300, 0, -1100), b: V3(-2200, 0, -13900), name: 'Watch Lane' }, { a: V3(-1000, 0, 600), b: V3(-11600, 0, 7100), name: 'Pilgrim Spur' }],
-    gates: [{ to: 'front', pos: V3(-2500, 0, -15500), name: 'Front Jump Gate' }, { to: 'solace', pos: V3(-13000, 0, 8000), name: 'Solace Jump Gate' }, { to: 'lantern', pos: V3(5000, 200, 14500), name: 'Lantern Jump Gate' }],
-    fields: [{ pos: V3(7000, 0, 3500), r: 2200, n: 110, name: 'Static Belt' }],
-    ghosts: true, hostile: .35,
-  },
-  lantern: {
-    name: 'Lantern', desc: 'The last light before the Void. Scholars at Lantern Deep map the tear in space and pay for anything that came out of it.', gal: [2.5, 2.05], col: [0x2a2a6a, 0xffe08a], neb: [[.07, .05, .2], [.4, .3, .85], [1, .75, .3]], sun: [0xffe8b0, V3(-.4, .5, .75)], amb: 0x363654,
-    planet: { pos: V3(-11000, -2500, 15000), r: 5400, col: [[.2, .18, .4], [.45, .4, .7], [.9, .75, .4]], atm: 0xb0a0ff, ring: true },
-    stations: [{ id: 'lantern_deep', name: 'Lantern Deep', pos: V3(0, 0, 0), kind: 'research' }],
-    lanes: [{ a: V3(-1100, 0, -300), b: V3(-13400, 150, -3100), name: 'Scholars Lane' }, { a: V3(-400, 0, -1100), b: V3(-4500, 0, -13000), name: 'Vigil Lane' }],
-    gates: [{ to: 'vigil', pos: V3(-5000, 0, -14500), name: 'Vigil Jump Gate' }, { to: 'solace', pos: V3(-15000, 200, -3500), name: 'Solace Jump Gate' }, { to: 'rift', pos: V3(12000, -500, -8500), name: 'Unstable Jump Hole', hole: true }],
-    fields: [{ pos: V3(5500, 300, 6000), r: 2400, n: 120, name: 'Glass Reef' }],
-    hostile: .3,
   },
 };
 for (const k in SYS) { SYS[k].id = k; for (const g of SYS[k].gates) g.from = k }
@@ -1086,19 +983,19 @@ function gateTo(fromSys, toSys) { return SYS[toSys].gates.find(g => g.to === fro
 // ================= sky: nebula cube rendered once per system =================
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
-  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
+  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 } },
   vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs;
+  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir;uniform float seed;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
   float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
-  void main(){vec3 d=normalize(vD);vec3 p=d*2.2*sk.z+seed;
+  void main(){vec3 d=normalize(vD);vec3 p=d*2.2+seed;
     float q=fbm(p+fbm(p*1.3)*1.6);float r=fbm(p*2.1+vec3(q*2.));
-    float band=exp(-pow(dot(d,up)*2.2*sk.x+ (q-.5)*1.4,2.));
-    float neb=smoothstep(.35+sk.y,.95+sk.y,q)*(bs+band*.9);
+    float band=exp(-pow(d.y*2.2+ (q-.5)*1.4,2.));
+    float neb=smoothstep(.35,.95,q)*(.35+band*.9);
     vec3 col=mix(c1,c2,smoothstep(.3,.8,r))*neb*1.75;
     col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.))*.6*band;col+=mix(c1,c2,.5)*.045;
-    float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*sk.w;
+    float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*.55;
     // stars: three layers
     vec3 sp=d*420.;float st=h(floor(sp));vec3 f1=fract(sp)-.5;float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8*smoothstep(.5,.15,length(f1));
     vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);vec3 f2=fract(sp2)-.5;sb+=step(.9975,st2)*.9*smoothstep(.5,.2,length(f2));
@@ -1114,13 +1011,9 @@ const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, { type: THREE.HalfFloatTy
 const skyCam = new THREE.CubeCamera(1, 100, skyRT); skyScene.add(skyCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
-// sky: [band axis x, y, z, band tightness, how sparse the cloud is, cloud size (under 1 = bigger shapes), dark dust, glow away from the band].
-// Colour alone left many systems looking alike, so the systems that shared a hue each get their own nebula shape as well.
-const SKY_DEF = [0, 1, 0, 1, 0, 1, .55, .35];
 function buildSky(sys, seed) {
   const u = skyMat.uniforms; u.c1.value.setRGB(...sys.neb[0]); u.c2.value.setRGB(...sys.neb[1]); u.c3.value.setRGB(...sys.neb[2]);
   u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.seed.value = seed;
-  const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
   skyCam.update(renderer, skyScene);
   scene.background = skyRT.texture;
   if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(skyRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2;
@@ -1406,7 +1299,7 @@ function planetTex(cols, seed) {
 // The surface is painted once per system by a noise shader into two textures (colour + ocean shine; clouds + night glow),
 // then drawn with a cheap lit shader: a soft day/night line from the system's sun, drifting clouds, ocean glint,
 // city lights or lava glow on the dark side, and air that lights up along the limb.
-const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, hollow: 3, drift: 2, meridian: 1, lumen: 2, bastion: 2, tarn: 0, scorch: 3, ashgate: 0, solace: 1, rift: 3, halcyon: 1, corona: 0, brink: 2, pale: 2, gloam: 0, harrow: 2, vigil: 0, lantern: 2 }; // 0 gas giant, 1 living world, 2 rock, 3 lava
+const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, hollow: 3, drift: 2, meridian: 1, lumen: 2, bastion: 2, tarn: 0, scorch: 3, ashgate: 0, solace: 1, rift: 3 }; // 0 gas giant, 1 living world, 2 rock, 3 lava
 const PL_NOISE = `float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
@@ -1428,9 +1321,7 @@ function bakePlanet(p, kind, seed) {
           float h=fbm(sp*1.7)+.3*fbm(sp*6.)-.15;float land=smoothstep(.5,.53,h);
           vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
           float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
-          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));/* night lights: built-up patches and bright centres along the coasts, with a street-level grain four texels wide (the old one-texel dots read as speckle noise) */
-          float pop=smoothstep(.46,.62,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),built=smoothstep(.48,.66,fbm(sp*13.+5.)),core=smoothstep(.62,.86,vn(sp*21.+1.)),grain=.3+.7*smoothstep(.3,.75,vn(sp*85.));
-          emis=land*(1.-ice)*pop*clamp((built*.55+core*.8)*(.5+.5*coast),0.,1.)*grain;
+          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));emis=land*(1.-ice)*smoothstep(.66,.8,vn(sp*150.))*smoothstep(.5,.62,fbm(sp*6.+3.));
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
@@ -1471,10 +1362,8 @@ function buildPlanet(p, sys, id) {
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { col: { value: atmC }, sunDir: { value: sun } },
     vertexShader: `varying vec3 vN,vV,vNw,vWp;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vec4 mv=viewMatrix*w;vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){/* the air is brightest against the planet's edge and fades to nothing at the top of the shell (it used to be brightest at the shell's own outer edge, which drew a hard, stair-stepped ring).
-        On this shell the facing term runs from .29 at the planet's limb to 0 at the outer edge. */
-      float h=clamp(abs(dot(normalize(vN),normalize(vV)))/.29,0.,1.);float f=h*h*(.7+.6*h);vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
-      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*h*h*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
+    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
+      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*pow(e,6.)*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
   })); g.add(atm);
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');
@@ -1497,7 +1386,7 @@ function clearWorld() {
 function buildSystem(id) {
   clearWorld();
   const sys = SYS[id];
-  buildSky(sys, ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5, halcyon: 8.4, corona: 16.9, brink: 11.6, pale: 19.7, gloam: 22.6, harrow: 14.5, vigil: 25.8, lantern: 20.2 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5));
+  buildSky(sys, ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5));
   if (!SUN) { SUN = new THREE.DirectionalLight(0xffffff, 3); scene.add(SUN, SUN.target); HEMI = new THREE.HemisphereLight(0xffffff, 0x000000, 1.35); scene.add(HEMI) }
   SUN.color.set(sys.sun[0]); SUN.position.copy(sys.sun[1]).normalize().multiplyScalar(1000); SUN.intensity = 3.2;
   RIM.value.setRGB(...sys.neb[1]).lerp(new THREE.Color(.6, .8, 1), .4);
@@ -2959,14 +2848,6 @@ const MARKET = {
   tarn_skim: { pay: { food: 1.55, parts: 1.5, med: 1.3 }, sell: { ion: .6, nio: .75, gold: .85 } },
   rustmarket: { pay: { scrap: 1.6, arms: 1.5, data: 1.4, lux: 1.3 }, sell: { parts: .6, gold: .7, scrap: .7 } },
   solace_st: { pay: { med: 1.65, food: 1.4, crys: 1.4, data: 1.3 }, sell: { lux: .75, med: .85 } },
-  // second expansion: the rich inner worlds pay for luxuries and rare finds, the frontier pays for supplies, the lawless south pays for guns and contraband
-  halcyon_prom: { pay: { lux: 1.75, gold: 1.5, crys: 1.5, spice: 1.4, food: 1.2 }, sell: { food: .85, med: .8, lux: .9 } },
-  sunwell: { pay: { ion: 1.7, crys: 1.5, data: 1.45, parts: 1.3 }, sell: { data: .8, med: .8 } },
-  farpoint: { pay: { food: 1.7, med: 1.6, parts: 1.55, arms: 1.4, lux: 1.2 }, sell: { iron: .5, nio: .65, gold: .75 } },
-  lowlight: { pay: { stim: 1.6, slugs: 1.6, spice: 1.5, data: 1.45, scrap: 1.4 }, sell: { arms: .7, stim: .8, parts: .75 } },
-  harrow_deep: { pay: { arms: 1.7, slugs: 1.5, med: 1.5, parts: 1.4, alloy: 1.4 }, sell: { scrap: .6, gold: .7, stim: .85 } },
-  vigil_post: { pay: { data: 1.6, parts: 1.4, arms: 1.35, med: 1.3 }, sell: { food: .7, arms: .8 } },
-  lantern_deep: { pay: { crys: 1.75, core: 1.5, data: 1.5, ion: 1.4, food: 1.3 }, sell: { data: .7, med: .8 } },
 };
 const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50, corsair: 25, delta: 15, reaper: 30, wraith: 20, northstar: 35, lancer: 45 };
 const RAR = [{ n: 'Common', c: '#d8dee6', v: [.82, .86, .9], k: 4 }, { n: 'Rare', c: '#47a8ff', v: [.28, .6, 1], k: 8 }, { n: 'Epic', c: '#b78bff', v: [.7, .45, 1], k: 13 }, { n: 'Legendary', c: '#ffbf3c', v: [1, .75, .2], k: 20 }];
@@ -3087,10 +2968,7 @@ function clearPods() { for (const o of PODS) scene.remove(o.m); PODS.length = 0 
 const ORE = { 'Mother Lode': ['iron', 'nio', 'gold', 'gold'], 'Glitter Belt': ['nio', 'gold', 'crys'], "Jeweller's Ring": ['gold', 'crys', 'crys'], 'Hollow Rocks': ['iron', 'gold'], 'Warship Graveyard': ['scrap', 'alloy', 'parts', 'data'], 'Kessler Belt': ['iron', 'iron', 'nio'], 'Ember Field': ['nio', 'gold', 'iron'], 'Slag Drift': ['iron', 'gold'], 'Shroud Rocks': ['nio', 'crys', 'crys'], 'Debris Field': ['scrap', 'alloy'],
   // Dec 11 expansion fields: ship-breaking and battle debris give salvage, ice gives ion crystals, the far systems give the rare stuff
   'Breaker Yards': ['scrap', 'alloy', 'parts'], 'Hailstone Ring': ['iron', 'ion', 'ion'], 'Rime Shoal': ['iron', 'nio', 'ion'], 'Gunnery Range': ['scrap', 'iron', 'alloy'], 'Skimmer Debris': ['scrap', 'alloy', 'parts'],
-  'Cinderslag': ['iron', 'nio', 'gold'], 'Picket Wreckage': ['scrap', 'alloy', 'data'], 'Prayer Stones': ['nio', 'crys', 'crys'], 'The Shattered Reach': ['nio', 'crys', 'core'],
-  // second expansion fields
-  'Pearl Shoals': ['nio', 'gold', 'gold'], 'Flare Shards': ['nio', 'ion', 'ion'], 'First Strike': ['iron', 'iron', 'nio', 'gold'], "Jumper's Reef": ['iron', 'nio', 'gold'], 'The Lost Survey': ['scrap', 'data', 'core'],
-  'Dimshoal': ['iron', 'nio', 'ion'], 'The Teeth': ['iron', 'alloy', 'gold'], 'Static Belt': ['iron', 'nio', 'data'], 'Glass Reef': ['ion', 'crys', 'crys'] };
+  'Cinderslag': ['iron', 'nio', 'gold'], 'Picket Wreckage': ['scrap', 'alloy', 'data'], 'Prayer Stones': ['nio', 'crys', 'crys'], 'The Shattered Reach': ['nio', 'crys', 'core'] };
 function markRich(F) { // ~15% of rocks carry glowing ore veins
   const tbl = ORE[F.f.name] || ['iron'], rc = COM[tbl[tbl.length - 1]].c;
   for (const rk of F.rocks) { rk.field = F.f.name; if (M.random() < .15) { rk.rich = true; rk.richC = rc; rk.im.setColorAt(rk.i, new THREE.Color(rc[0] * 1.6 + .4, rc[1] * 1.6 + .4, rc[2] * 1.6 + .4)) } else rk.im.setColorAt(rk.i, new THREE.Color(1, 1, 1)) }
@@ -3625,49 +3503,12 @@ function baseTargets(out) { if (CUR && CUR.bases) for (const B of CUR.bases) if 
 // ================= D.E.N.I.S.E. ("Denise"), the co-pilot and costar =================
 // Vain, volatile, genuinely useful: the tactical call comes first, the ego second. Silky calm that snaps.
 // Lines live in /home/claude/vox/lines2.py (original, family-friendly), rendered in the Kokoro af_heart voice (Apache 2.0) by render_kok.py.
-const DEN = {"i":{"intro":[[0.0,9.58],[9.78,4.241],[14.22,4.138],[18.558,4.693]],"launch":[[23.451,3.38],[27.031,3.581],[30.812,3.256],[34.268,3.193]],"hostile":[[37.661,5.1],[42.96,3.569],[46.729,3.344],[50.273,3.765]],"six":[[54.238,2.149],[56.587,3.301],[60.088,2.193],[62.481,3.243]],"swarm":[[65.924,3.035],[69.159,3.18],[72.539,3.623]],"missile_in":[[76.362,2.897],[79.459,3.486],[83.145,3.182]],"lock":[[86.527,3.125],[89.853,3.677],[93.73,1.508]],"finish":[[95.437,1.694],[97.332,2.079],[99.611,2.998]],"combat":[[102.809,2.155],[105.164,2.513],[107.876,2.596],[110.672,2.069],[112.941,1.655],[114.796,2.628],[117.624,2.64],[120.465,2.054]],"hit":[[122.719,1.756],[124.674,2.845],[127.719,2.341],[130.26,3.613]],"shields_low":[[134.073,2.887],[137.16,3.218]],"hull_low":[[140.578,3.944],[144.722,3.955]],"kill":[[148.876,2.843],[151.92,2.726],[154.845,2.825],[157.87,3.06],[161.13,1.858],[163.189,1.65],[165.038,2.573],[167.811,2.608],[170.62,2.937]],"streak":[[173.756,3.46],[177.417,2.871]],"tail_kill":[[180.488,3.13],[183.818,2.846],[186.864,3.149]],"ace":[[190.213,3.99]],"clear":[[194.402,2.904],[197.506,3.322],[201.028,2.543]],"repair":[[203.772,4.123],[208.094,3.442]],"repair_auto":[[211.736,3.354],[215.29,3.795]],"repair_ready":[[219.285,2.792],[222.277,2.57]],"mis_out":[[225.047,3.03],[228.277,4.15]],"hero_ready":[[232.627,1.955],[234.781,3.129]],"hero_call":[[238.111,3.832]],"respawn":[[242.143,2.734],[245.077,2.311]],"death":[[247.588,3.584],[251.372,4.224]],"cap_shielded":[[255.796,2.539],[258.535,3.383],[262.118,3.135]],"shields_down":[[265.454,3.015],[268.669,3.924]],"sub_kill":[[272.792,2.213],[275.205,3.475],[278.88,2.67]],"cruiser_kill":[[281.749,4.051],[286.0,3.133]],"base_near":[[289.333,2.977],[292.51,4.806]],"base_kill":[[297.516,3.339]],"raid_start":[[301.055,2.99],[304.244,3.614],[308.059,3.477]],"stn_beam":[[311.735,3.984],[315.919,2.247]],"stn_gun_down":[[318.366,2.574]],"raid_win":[[321.14,3.269],[324.609,2.776]],"cruise":[[327.585,3.527],[331.312,4.396]],"lane":[[335.908,2.556],[338.664,3.201]],"lane_exit":[[342.066,2.218],[344.484,1.965]],"jump":[[346.649,2.838],[349.688,2.803]],"dock":[[352.69,2.922],[355.813,4.124]],"denied":[[360.136,3.598],[363.935,3.222]],"mission":[[367.357,3.251],[370.809,3.511]],"mission_done":[[374.52,3.552],[378.271,3.305]],"nav":[[381.777,3.239],[385.216,3.704]],"ambush":[[389.12,2.959],[392.279,3.527]],"loot":[[396.006,3.472],[399.678,2.39]],"mod":[[402.268,2.952],[405.419,3.36]],"mine":[[408.979,4.251],[413.43,3.557]],"volatile":[[417.187,3.199],[420.587,3.122]],"chain":[[423.908,2.826],[426.934,2.599]],"sold":[[429.733,3.992],[433.926,2.36]],"full":[[436.486,3.459]],"buy_ship":[[440.145,3.341]],"upgrade":[[443.686,3.275]],"idle":[[447.161,3.147],[450.508,4.288],[454.996,3.663],[458.858,3.298],[462.356,2.886],[465.442,3.095],[468.737,4.885]],"kill_t1":[[473.822,2.442],[476.464,3.071]],"kill_t2":[[479.735,3.19],[483.126,3.24]],"idle_t1":[[486.565,3.547],[490.312,2.544]],"idle_t2":[[493.056,4.587],[497.843,3.191]],"launch_t2":[[501.234,3.968]],"mission_done_t2":[[505.403,3.008]],"rank_up_t0":[[508.611,2.654]],"rank_up_t1":[[511.465,3.366]],"rank_up_t2":[[515.031,3.672]],"nemesis":[[518.902,3.494],[522.597,3.696]],"sys_cinder":[[526.492,5.421]],"sys_front":[[532.113,5.281]],"sys_veil":[[537.595,4.055]],"sys_tarsis":[[541.85,4.983]],"sys_aurora":[[547.033,4.575]],"sys_hollow":[[551.808,4.174]],"sys_drift":[[556.182,4.399]],"ev_distress":[[560.781,4.272],[565.252,3.574]],"ev_derelict":[[569.027,4.356],[573.582,3.316]],"ev_convoy":[[577.098,2.412],[579.71,2.945]],"ev_storm":[[582.855,5.671]],"ev_trap":[[588.726,3.629],[592.555,3.671]],"ev_thanks":[[596.426,3.716]],"ev_hole":[[600.342,3.436]],"sys_meridian":[[604.279,6.618]],"sys_lumen":[[611.147,5.658]],"sys_bastion":[[617.055,5.274]],"sys_tarn":[[622.579,5.167]],"sys_scorch":[[627.997,5.231]],"sys_ashgate":[[633.478,5.445]],"sys_solace":[[639.173,5.231]],"sys_rift":[[644.654,4.869]],"sys_halcyon":[[650.072,5.786]],"sys_corona":[[656.108,5.871]],"sys_brink":[[662.229,5.231]],"sys_pale":[[667.711,4.975]],"sys_gloam":[[672.936,5.21]],"sys_harrow":[[678.396,5.445]],"sys_vigil":[[684.091,4.89]],"sys_lantern":[[689.231,5.594]]},"t":{"intro":["D.E.N.I.S.E. online. Digital Executive for Navigation, Intelligence, Strategy and Extermination. The periods are load-bearing.","Denise online. Yes, I'm in charge. No, we won't be discussing it.","Good news. You're flying with me. Terrible news for everyone else out here.","Systems green, weapons hot, and I look flawless. Let's go make some enemies."],"launch":["Launching. Try to keep up with me, okay? Just try.","Clear of the bay. Space is lucky to have us. Mostly me.","Engines hot. And so am I, frankly. Let's go.","We're out. I've already found three things wrong with your flying."],"hostile":["Contacts! Pirates, inbound. Sloppy formation. Cheap paint. Disgusting.","Hostiles on scope. They clearly don't know who's flying this ship.","Enemy ships closing. Perfect. I needed an audience.","Bandits inbound. Weapons free. Make it quick. I'm bored."],"six":["On our six! Hard turn, into him!","He's on our tail! I hate being followed. Shake him!","Bandit on our tail. Break hard, now!","Six o'clock! Roll and turn, I'll handle the gloating."],"swarm":["Multiple bandits. Keep moving, don't fly straight.","Three of them on us. Wonderful. More witnesses!","They're ganging up. Boost out, then pick them off one at a time."],"missile_in":["Missile inbound! Roll! Why are we not rolling?","Missile lock on us! Roll now! This is not how I go out!","Incoming missile! Evade! They fired at me? At me?"],"lock":["Locked. Fire the missile. Naturally. I aimed it.","Lock acquired. Send it. Flawless, like everything I do.","Tone! Missile away, now!"],"finish":["He's smoking. Finish him.","Target's crippled. One more burst.","He's barely holding together. Put him out of his misery."],"combat":["Lead your shots. Aim where he's going.","Stay on him. Don't you dare let him get away.","Boost out, turn back in. Classic. Like me.","Put him in the circle and hold him there.","Pull harder. Out-turn him.","Don't fly straight. That's how amateurs die.","I'm calculating. The answer is shoot him.","Roll to dodge, then punish him."],"hit":["We're hit! How dare they!","They scratched the paint. That's it! Now it's personal!","Taking fire! Now that is just rude.","Hull impact. I'm writing his name down. He's on The List."],"shields_low":["Shields low. Break off and let them recharge.","Shields are failing. And I want you to know this is your fault."],"hull_low":["Hull critical! Get us out of the fight! My beautiful, perfect plating!","We're falling apart! Repair's your button! I'm too gorgeous to explode!"],"kill":["Splashed. Another flawless victory for me.","Down he goes. Please tell me you were watching.","He's gone. And honestly? He had it coming.","Target destroyed. I'm not even surprised anymore.","One less amateur in my sky.","Boom. You're welcome.","Destroyed. Somebody should be filming this.","Kill confirmed. Crossing him off The List.","Nice shot. For me, I mean. I lined it up."],"streak":["Three in a row! I am unstoppable! I am a force of nature!","Look at this streak. Someone should build me a statue."],"tail_kill":["Tail gun got him! I aimed that. Obviously.","Rear turret kill. He snuck up on the wrong ship.","Got him from behind. Nobody sneaks up on Denise."],"ace":["That's their ace. Apparently he's famous. Not next to me, he isn't."],"clear":["Sky's clear. You may now tell me how good I was.","All hostiles down. One more masterpiece for the collection.","Area clear. Breathe. I know I'm a lot."],"repair":["Nanobots in. Shields back up. Restoring my perfect lines.","Repaired. Good as new. Better, actually, because I'm here."],"repair_auto":["Auto repair! I saved us! You're welcome. Again.","I fired the nanobots myself. Somebody had to be the adult."],"repair_ready":["Repair's recharged. Use it if they get close.","Nanobots ready. Try not to need them."],"mis_out":["We're out of missiles. Guns only. Like a peasant.","Missile rack's empty. Dock and restock, or get close and personal."],"hero_ready":["Hero ship's ready! Call it in!","The Vanguard is ready for you. Well. For me, really."],"hero_call":["Vanguard online! Finally, a ship that matches my ambition."],"respawn":["New ship. Same genius. Now they pay.","We're back. And this time, I'm angry!"],"death":["We exploded. I want it on record that I did nothing wrong.","That was a total disaster, and every bit of it was somebody else's fault."],"cap_shielded":["Their shields are up! Hit the generators first!","You're shooting a shield. Take out the glowing generators first.","Shots are bouncing! Generators first, then the guns!"],"shields_down":["Shields are down! Turrets and the reactor are open!","Generators gone. Look at them. Helpless. Go for the reactor."],"sub_kill":["Turret down. Keep stripping its guns.","Subsystem destroyed. Bit by bit. That's how I like it.","Gun's out! One less thing shooting at my face."],"cruiser_kill":["The capital ship is going down! Write that in the history books! Under my name!","It's destroyed. Mostly my work. You were there too."],"base_near":["Pirate hub ahead. Generators first, then the core.","A pirate nest. Turrets on the ring. Hangars launch fighters. Hit those first."],"base_kill":["That's their whole hub, gone. They'll be talking about me for years."],"raid_start":["Station's under attack! Pirates going for the guns!","Raiders on the station. Defend it, and they'll owe us. Big.","They're hitting the station! Get in there! I want that bounty."],"stn_beam":["Station beam firing. Stay out of the line. Gorgeous, isn't it?","Big beam's charging! Keep clear of it!"],"stn_gun_down":["They took out a station cannon! Cover the hub!"],"raid_win":["Raid repelled. The station owes me. Big time.","Station's safe. They should name a dock after me."],"cruise":["Cruise engines. Finally, some quiet to admire myself.","Cruising. Nothing shooting at us. Just me, being excellent, quietly."],"lane":["Trade lane. Sit back. I'm driving.","Lane engaged. Fast, smooth, elegant. Like me."],"lane_exit":["We're out. Flawless, as usual.","Lane exit. You're welcome."],"jump":["Jumping. A whole new system gets to meet me.","Through the gate. Try not to be intimidated."],"dock":["Docking clamps on. Let the dock crew admire me.","Docked. Everyone in that station is about to have a very good day."],"denied":["Docking refused? Do they know who I am? Straight onto The List!","Docking denied! I demand to speak to whoever's in charge!"],"mission":["New contract. They came to the best. Smart of them.","Job accepted. Easy money for someone of my talents."],"mission_done":["Mission complete. Obviously. Now pay me what I'm worth.","Done. Flawless. They should double the reward, honestly."],"nav":["Nav point clear. Nothing here worthy of my attention.","Empty. They sent a genius to look at nothing. Insulting."],"ambush":["It's an ambush! They tricked me! Nobody tricks me!","Ambush! Oh, good. They want a fight? Let's give them one!"],"loot":["Free cargo. It belongs to whoever's best. So, me.","Tractoring it in. Finders keepers."],"mod":["New gear. The ship deserves it. I deserve it.","Oh, that's lovely hardware. Almost as gorgeous as me."],"mine":["Rock's cracked. Grab the ore. Mining's beneath me. Money isn't.","Look at us. Mining. Like peasants. Rich ones, at least."],"volatile":["That asteroid exploded! Who approved exploding rocks?","Volatile rock. Unpredictable. I respect it."],"chain":["Chain reaction! I planned that. Mostly.","They're all going off! Just like I designed it."],"sold":["Sold. I drove a hard bargain. Mostly by staring at them.","Credits in the bank. Money suits me."],"full":["Cargo hold's full. Sell something. Not my favourites."],"buy_ship":["A new ship. Finally, a hull worthy of my genius."],"upgrade":["Upgrade installed. The ship is now closer to my level."],"idle":["You know this ship's best feature? Me. Obviously.","I've done the math. I'm the best co-pilot in the sector. It's not close.","Most ships have a computer. This one has me. There's a difference.","I'm not angry. I am perfectly serene! Can't you tell?","I've updated The List. You're not on it. Yet.","People ask me my secret. I'm simply better than them.","It's D.E.N.I.S.E. With the dots. Each one stands for something! Show some respect!"],"kill_t1":["Not bad. For a pilot who isn't me.","Splashed. You're learning. From me, obviously."],"kill_t2":["That was clean. I'm not proud. I'm just noting it.","Kill. We make a good team. Mostly me, but still."],"idle_t1":["You're getting better. Don't let it go to your head. That's my job.","I've taken you off The List. Provisionally."],"idle_t2":["Some co-pilots get stuck with amateurs. I got you. Which is, acceptable.","If anyone asks, I trained you. And I'd do it again."],"launch_t2":["Launching. The two best pilots in the sector. And one of them is you."],"mission_done_t2":["Mission complete. We did that. I'll allow the we."],"rank_up_t0":["A promotion. They must be grading on a curve."],"rank_up_t1":["Rank up. I suppose some of my genius rubbed off on you."],"rank_up_t2":["Another rank. I'd salute, but I don't have arms. And I wouldn't."],"nemesis":["Him again. The ace who killed us. He's at the top of The List!","Recognise this one? I never forget a face. Make him pay."],"sys_cinder":["Cinder. A lawless red giant. Watch the wolf packs. And keep my paint away from that sun."],"sys_front":["Frontline. Active warzone. Stay near the Resolute. Finally, a stage worthy of me."],"sys_veil":["Veil. Pirates hide in the gas. Trust the radar, not your eyes."],"sys_tarsis":["Tarsis. Miners and claim-jumpers. The refinery pays well. I'll be counting."],"sys_aurora":["Aurora. The rich part of town. Heavy patrols. Act natural. Like me."],"sys_hollow":["Black Hollow. The pirate stronghold. Every name on The List lives here."],"sys_drift":["The Drift. An old war graveyard. The ghosts are real, and they still shoot."],"ev_distress":["Distress call, nearby. Someone needs a hero. Luckily, I'm available.","Mayday signal. Let's save them, so they can thank me properly."],"ev_derelict":["Derelict ship. Fly close and hold still. I'll take what's worth taking.","A dead ship, just floating there. Its loss is my gain."],"ev_convoy":["Convoy under attack! Save the freighters!","Traders in trouble! Go! Make me look good."],"ev_storm":["Ion storm. Radar's fuzzy and shields drain. But the crystals out here are worth a fortune."],"ev_trap":["It's a trap! No freighter, just pirates! I hate being tricked!","No convoy. Just lying pirates! They're all going on The List!"],"ev_thanks":["They're thanking us. Accept it graciously. Then take the money."],"ev_hole":["A secret jump hole. Hidden from everyone. Except me."],"sys_meridian":["Meridian. The Coalition capital. Patrols everywhere, so behave. Nice shipyards. None of it flies like me."],"sys_lumen":["Lumen. Ice farms and quiet lanes. They pay well for medicine. Do try to stay awake."],"sys_bastion":["Bastion. The fleet anchorage. The fort buys every weapon we carry. Salute if you must."],"sys_tarn":["Tarn. Fuel skimmers below, raiders above. Stay out of the gas giant. I don't swim."],"sys_scorch":["Scorch. No law, no patrols. The Rustmarket asks no questions. Guard the hold."],"sys_ashgate":["Ashgate. Dominion pickets, and no station to run to. For the record, I was against this."],"sys_solace":["Solace. Neutral ground. Weapons stay cold here. How peaceful. I give it ten minutes."],"sys_rift":["This place is on no chart. Something out there just answered my ping. I don't like it."],"sys_halcyon":["Halcyon. White beaches and old money. The Promenade pays for anything rare. Try not to gawk."],"sys_corona":["Corona. That star is far too close. Sunwell buys crystals. My hull prefers the shade."],"sys_brink":["The Brink. The charts end here. Farpoint needs supplies, and claim jumpers want ours."],"sys_pale":["No beacon, no chart. Those wrecks were a survey fleet. Nobody came back for them."],"sys_gloam":["Gloam. A star that never lit. The Bazaar sells anything. Count your fingers afterwards."],"sys_harrow":["Harrow. Red Fang country. Every gun here is for hire. Ours are not. Eyes open."],"sys_vigil":["Vigil. The Coalition listens from here. So does the Dominion. Watch what you say."],"sys_lantern":["Lantern. The last light before the Void. The scholars pay for strange things. We qualify."]}};
-let denCurPri = 0, denBusy = 0, denLast = {}, denQ = 0;
+const DEN = {"i":{"intro":[[0.0,9.58],[9.78,4.241],[14.22,4.138],[18.558,4.693]],"launch":[[23.451,3.38],[27.031,3.581],[30.812,3.256],[34.268,3.193]],"hostile":[[37.661,5.1],[42.96,3.569],[46.729,3.344],[50.273,3.765]],"six":[[54.238,2.149],[56.587,3.301],[60.088,2.193],[62.481,3.243]],"swarm":[[65.924,3.035],[69.159,3.18],[72.539,3.623]],"missile_in":[[76.362,2.897],[79.459,3.486],[83.145,3.182]],"lock":[[86.527,3.125],[89.853,3.677],[93.73,1.508]],"finish":[[95.437,1.694],[97.332,2.079],[99.611,2.998]],"combat":[[102.809,2.155],[105.164,2.513],[107.876,2.596],[110.672,2.069],[112.941,1.655],[114.796,2.628],[117.624,2.64],[120.465,2.054]],"hit":[[122.719,1.756],[124.674,2.845],[127.719,2.341],[130.26,3.613]],"shields_low":[[134.073,2.887],[137.16,3.218]],"hull_low":[[140.578,3.944],[144.722,3.955]],"kill":[[148.876,2.843],[151.92,2.726],[154.845,2.825],[157.87,3.06],[161.13,1.858],[163.189,1.65],[165.038,2.573],[167.811,2.608],[170.62,2.937]],"streak":[[173.756,3.46],[177.417,2.871]],"tail_kill":[[180.488,3.13],[183.818,2.846],[186.864,3.149]],"ace":[[190.213,3.99]],"clear":[[194.402,2.904],[197.506,3.322],[201.028,2.543]],"repair":[[203.772,4.123],[208.094,3.442]],"repair_auto":[[211.736,3.354],[215.29,3.795]],"repair_ready":[[219.285,2.792],[222.277,2.57]],"mis_out":[[225.047,3.03],[228.277,4.15]],"hero_ready":[[232.627,1.955],[234.781,3.129]],"hero_call":[[238.111,3.832]],"respawn":[[242.143,2.734],[245.077,2.311]],"death":[[247.588,3.584],[251.372,4.224]],"cap_shielded":[[255.796,2.539],[258.535,3.383],[262.118,3.135]],"shields_down":[[265.454,3.015],[268.669,3.924]],"sub_kill":[[272.792,2.213],[275.205,3.475],[278.88,2.67]],"cruiser_kill":[[281.749,4.051],[286.0,3.133]],"base_near":[[289.333,2.977],[292.51,4.806]],"base_kill":[[297.516,3.339]],"raid_start":[[301.055,2.99],[304.244,3.614],[308.059,3.477]],"stn_beam":[[311.735,3.984],[315.919,2.247]],"stn_gun_down":[[318.366,2.574]],"raid_win":[[321.14,3.269],[324.609,2.776]],"cruise":[[327.585,3.527],[331.312,4.396]],"lane":[[335.908,2.556],[338.664,3.201]],"lane_exit":[[342.066,2.218],[344.484,1.965]],"jump":[[346.649,2.838],[349.688,2.803]],"dock":[[352.69,2.922],[355.813,4.124]],"denied":[[360.136,3.598],[363.935,3.222]],"mission":[[367.357,3.251],[370.809,3.511]],"mission_done":[[374.52,3.552],[378.271,3.305]],"nav":[[381.777,3.239],[385.216,3.704]],"ambush":[[389.12,2.959],[392.279,3.527]],"loot":[[396.006,3.472],[399.678,2.39]],"mod":[[402.268,2.952],[405.419,3.36]],"mine":[[408.979,4.251],[413.43,3.557]],"volatile":[[417.187,3.199],[420.587,3.122]],"chain":[[423.908,2.826],[426.934,2.599]],"sold":[[429.733,3.992],[433.926,2.36]],"full":[[436.486,3.459]],"buy_ship":[[440.145,3.341]],"upgrade":[[443.686,3.275]],"idle":[[447.161,3.147],[450.508,4.288],[454.996,3.663],[458.858,3.298],[462.356,2.886],[465.442,3.095],[468.737,4.885]],"kill_t1":[[473.822,2.442],[476.464,3.071]],"kill_t2":[[479.735,3.19],[483.126,3.24]],"idle_t1":[[486.565,3.547],[490.312,2.544]],"idle_t2":[[493.056,4.587],[497.843,3.191]],"launch_t2":[[501.234,3.968]],"mission_done_t2":[[505.403,3.008]],"rank_up_t0":[[508.611,2.654]],"rank_up_t1":[[511.465,3.366]],"rank_up_t2":[[515.031,3.672]],"nemesis":[[518.902,3.494],[522.597,3.696]],"sys_cinder":[[526.492,5.421]],"sys_front":[[532.113,5.281]],"sys_veil":[[537.595,4.055]],"sys_tarsis":[[541.85,4.983]],"sys_aurora":[[547.033,4.575]],"sys_hollow":[[551.808,4.174]],"sys_drift":[[556.182,4.399]],"ev_distress":[[560.781,4.272],[565.252,3.574]],"ev_derelict":[[569.027,4.356],[573.582,3.316]],"ev_convoy":[[577.098,2.412],[579.71,2.945]],"ev_storm":[[582.855,5.671]],"ev_trap":[[588.726,3.629],[592.555,3.671]],"ev_thanks":[[596.426,3.716]],"ev_hole":[[600.342,3.436]],"sys_meridian":[[604.279,6.618]],"sys_lumen":[[611.147,5.658]],"sys_bastion":[[617.055,5.274]],"sys_tarn":[[622.579,5.167]],"sys_scorch":[[627.997,5.231]],"sys_ashgate":[[633.478,5.445]],"sys_solace":[[639.173,5.231]],"sys_rift":[[644.654,4.869]]},"t":{"intro":["D.E.N.I.S.E. online. Digital Executive for Navigation, Intelligence, Strategy and Extermination. The periods are load-bearing.","Denise online. Yes, I'm in charge. No, we won't be discussing it.","Good news. You're flying with me. Terrible news for everyone else out here.","Systems green, weapons hot, and I look flawless. Let's go make some enemies."],"launch":["Launching. Try to keep up with me, okay? Just try.","Clear of the bay. Space is lucky to have us. Mostly me.","Engines hot. And so am I, frankly. Let's go.","We're out. I've already found three things wrong with your flying."],"hostile":["Contacts! Pirates, inbound. Sloppy formation. Cheap paint. Disgusting.","Hostiles on scope. They clearly don't know who's flying this ship.","Enemy ships closing. Perfect. I needed an audience.","Bandits inbound. Weapons free. Make it quick. I'm bored."],"six":["On our six! Hard turn, into him!","He's on our tail! I hate being followed. Shake him!","Bandit on our tail. Break hard, now!","Six o'clock! Roll and turn, I'll handle the gloating."],"swarm":["Multiple bandits. Keep moving, don't fly straight.","Three of them on us. Wonderful. More witnesses!","They're ganging up. Boost out, then pick them off one at a time."],"missile_in":["Missile inbound! Roll! Why are we not rolling?","Missile lock on us! Roll now! This is not how I go out!","Incoming missile! Evade! They fired at me? At me?"],"lock":["Locked. Fire the missile. Naturally. I aimed it.","Lock acquired. Send it. Flawless, like everything I do.","Tone! Missile away, now!"],"finish":["He's smoking. Finish him.","Target's crippled. One more burst.","He's barely holding together. Put him out of his misery."],"combat":["Lead your shots. Aim where he's going.","Stay on him. Don't you dare let him get away.","Boost out, turn back in. Classic. Like me.","Put him in the circle and hold him there.","Pull harder. Out-turn him.","Don't fly straight. That's how amateurs die.","I'm calculating. The answer is shoot him.","Roll to dodge, then punish him."],"hit":["We're hit! How dare they!","They scratched the paint. That's it! Now it's personal!","Taking fire! Now that is just rude.","Hull impact. I'm writing his name down. He's on The List."],"shields_low":["Shields low. Break off and let them recharge.","Shields are failing. And I want you to know this is your fault."],"hull_low":["Hull critical! Get us out of the fight! My beautiful, perfect plating!","We're falling apart! Repair's your button! I'm too gorgeous to explode!"],"kill":["Splashed. Another flawless victory for me.","Down he goes. Please tell me you were watching.","He's gone. And honestly? He had it coming.","Target destroyed. I'm not even surprised anymore.","One less amateur in my sky.","Boom. You're welcome.","Destroyed. Somebody should be filming this.","Kill confirmed. Crossing him off The List.","Nice shot. For me, I mean. I lined it up."],"streak":["Three in a row! I am unstoppable! I am a force of nature!","Look at this streak. Someone should build me a statue."],"tail_kill":["Tail gun got him! I aimed that. Obviously.","Rear turret kill. He snuck up on the wrong ship.","Got him from behind. Nobody sneaks up on Denise."],"ace":["That's their ace. Apparently he's famous. Not next to me, he isn't."],"clear":["Sky's clear. You may now tell me how good I was.","All hostiles down. One more masterpiece for the collection.","Area clear. Breathe. I know I'm a lot."],"repair":["Nanobots in. Shields back up. Restoring my perfect lines.","Repaired. Good as new. Better, actually, because I'm here."],"repair_auto":["Auto repair! I saved us! You're welcome. Again.","I fired the nanobots myself. Somebody had to be the adult."],"repair_ready":["Repair's recharged. Use it if they get close.","Nanobots ready. Try not to need them."],"mis_out":["We're out of missiles. Guns only. Like a peasant.","Missile rack's empty. Dock and restock, or get close and personal."],"hero_ready":["Hero ship's ready! Call it in!","The Vanguard is ready for you. Well. For me, really."],"hero_call":["Vanguard online! Finally, a ship that matches my ambition."],"respawn":["New ship. Same genius. Now they pay.","We're back. And this time, I'm angry!"],"death":["We exploded. I want it on record that I did nothing wrong.","That was a total disaster, and every bit of it was somebody else's fault."],"cap_shielded":["Their shields are up! Hit the generators first!","You're shooting a shield. Take out the glowing generators first.","Shots are bouncing! Generators first, then the guns!"],"shields_down":["Shields are down! Turrets and the reactor are open!","Generators gone. Look at them. Helpless. Go for the reactor."],"sub_kill":["Turret down. Keep stripping its guns.","Subsystem destroyed. Bit by bit. That's how I like it.","Gun's out! One less thing shooting at my face."],"cruiser_kill":["The capital ship is going down! Write that in the history books! Under my name!","It's destroyed. Mostly my work. You were there too."],"base_near":["Pirate hub ahead. Generators first, then the core.","A pirate nest. Turrets on the ring. Hangars launch fighters. Hit those first."],"base_kill":["That's their whole hub, gone. They'll be talking about me for years."],"raid_start":["Station's under attack! Pirates going for the guns!","Raiders on the station. Defend it, and they'll owe us. Big.","They're hitting the station! Get in there! I want that bounty."],"stn_beam":["Station beam firing. Stay out of the line. Gorgeous, isn't it?","Big beam's charging! Keep clear of it!"],"stn_gun_down":["They took out a station cannon! Cover the hub!"],"raid_win":["Raid repelled. The station owes me. Big time.","Station's safe. They should name a dock after me."],"cruise":["Cruise engines. Finally, some quiet to admire myself.","Cruising. Nothing shooting at us. Just me, being excellent, quietly."],"lane":["Trade lane. Sit back. I'm driving.","Lane engaged. Fast, smooth, elegant. Like me."],"lane_exit":["We're out. Flawless, as usual.","Lane exit. You're welcome."],"jump":["Jumping. A whole new system gets to meet me.","Through the gate. Try not to be intimidated."],"dock":["Docking clamps on. Let the dock crew admire me.","Docked. Everyone in that station is about to have a very good day."],"denied":["Docking refused? Do they know who I am? Straight onto The List!","Docking denied! I demand to speak to whoever's in charge!"],"mission":["New contract. They came to the best. Smart of them.","Job accepted. Easy money for someone of my talents."],"mission_done":["Mission complete. Obviously. Now pay me what I'm worth.","Done. Flawless. They should double the reward, honestly."],"nav":["Nav point clear. Nothing here worthy of my attention.","Empty. They sent a genius to look at nothing. Insulting."],"ambush":["It's an ambush! They tricked me! Nobody tricks me!","Ambush! Oh, good. They want a fight? Let's give them one!"],"loot":["Free cargo. It belongs to whoever's best. So, me.","Tractoring it in. Finders keepers."],"mod":["New gear. The ship deserves it. I deserve it.","Oh, that's lovely hardware. Almost as gorgeous as me."],"mine":["Rock's cracked. Grab the ore. Mining's beneath me. Money isn't.","Look at us. Mining. Like peasants. Rich ones, at least."],"volatile":["That asteroid exploded! Who approved exploding rocks?","Volatile rock. Unpredictable. I respect it."],"chain":["Chain reaction! I planned that. Mostly.","They're all going off! Just like I designed it."],"sold":["Sold. I drove a hard bargain. Mostly by staring at them.","Credits in the bank. Money suits me."],"full":["Cargo hold's full. Sell something. Not my favourites."],"buy_ship":["A new ship. Finally, a hull worthy of my genius."],"upgrade":["Upgrade installed. The ship is now closer to my level."],"idle":["You know this ship's best feature? Me. Obviously.","I've done the math. I'm the best co-pilot in the sector. It's not close.","Most ships have a computer. This one has me. There's a difference.","I'm not angry. I am perfectly serene! Can't you tell?","I've updated The List. You're not on it. Yet.","People ask me my secret. I'm simply better than them.","It's D.E.N.I.S.E. With the dots. Each one stands for something! Show some respect!"],"kill_t1":["Not bad. For a pilot who isn't me.","Splashed. You're learning. From me, obviously."],"kill_t2":["That was clean. I'm not proud. I'm just noting it.","Kill. We make a good team. Mostly me, but still."],"idle_t1":["You're getting better. Don't let it go to your head. That's my job.","I've taken you off The List. Provisionally."],"idle_t2":["Some co-pilots get stuck with amateurs. I got you. Which is, acceptable.","If anyone asks, I trained you. And I'd do it again."],"launch_t2":["Launching. The two best pilots in the sector. And one of them is you."],"mission_done_t2":["Mission complete. We did that. I'll allow the we."],"rank_up_t0":["A promotion. They must be grading on a curve."],"rank_up_t1":["Rank up. I suppose some of my genius rubbed off on you."],"rank_up_t2":["Another rank. I'd salute, but I don't have arms. And I wouldn't."],"nemesis":["Him again. The ace who killed us. He's at the top of The List!","Recognise this one? I never forget a face. Make him pay."],"sys_cinder":["Cinder. A lawless red giant. Watch the wolf packs. And keep my paint away from that sun."],"sys_front":["Frontline. Active warzone. Stay near the Resolute. Finally, a stage worthy of me."],"sys_veil":["Veil. Pirates hide in the gas. Trust the radar, not your eyes."],"sys_tarsis":["Tarsis. Miners and claim-jumpers. The refinery pays well. I'll be counting."],"sys_aurora":["Aurora. The rich part of town. Heavy patrols. Act natural. Like me."],"sys_hollow":["Black Hollow. The pirate stronghold. Every name on The List lives here."],"sys_drift":["The Drift. An old war graveyard. The ghosts are real, and they still shoot."],"ev_distress":["Distress call, nearby. Someone needs a hero. Luckily, I'm available.","Mayday signal. Let's save them, so they can thank me properly."],"ev_derelict":["Derelict ship. Fly close and hold still. I'll take what's worth taking.","A dead ship, just floating there. Its loss is my gain."],"ev_convoy":["Convoy under attack! Save the freighters!","Traders in trouble! Go! Make me look good."],"ev_storm":["Ion storm. Radar's fuzzy and shields drain. But the crystals out here are worth a fortune."],"ev_trap":["It's a trap! No freighter, just pirates! I hate being tricked!","No convoy. Just lying pirates! They're all going on The List!"],"ev_thanks":["They're thanking us. Accept it graciously. Then take the money."],"ev_hole":["A secret jump hole. Hidden from everyone. Except me."],"sys_meridian":["Meridian. The Coalition capital. Patrols everywhere, so behave. Nice shipyards. None of it flies like me."],"sys_lumen":["Lumen. Ice farms and quiet lanes. They pay well for medicine. Do try to stay awake."],"sys_bastion":["Bastion. The fleet anchorage. The fort buys every weapon we carry. Salute if you must."],"sys_tarn":["Tarn. Fuel skimmers below, raiders above. Stay out of the gas giant. I don't swim."],"sys_scorch":["Scorch. No law, no patrols. The Rustmarket asks no questions. Guard the hold."],"sys_ashgate":["Ashgate. Dominion pickets, and no station to run to. For the record, I was against this."],"sys_solace":["Solace. Neutral ground. Weapons stay cold here. How peaceful. I give it ten minutes."],"sys_rift":["This place is on no chart. Something out there just answered my ping. I don't like it."]}};
+let denCurPri = 0, denBuf = null, denBusy = 0, denLast = {}, denQ = 0;
 const DEN_PRI = { raid_start: 3, base_kill: 3, base_near: 3, six: 2, hero_ready: 2, hero_call: 2, cap_shielded: 2, base_near: 2, repair_auto: 2, stn_gun_down: 2, swarm: 1, finish: 1, tail_kill: 1, clear: 1, repair_ready: 1, mis_out: 1, sub_kill: 1, stn_beam: 1, missile_in: 3, death: 3, hull_low: 3, lock: 2, cruiser_kill: 3, shields_down: 2, ambush: 2, hostile: 2, respawn: 2, launch: 1, intro: 2, mission_done: 2, volatile: 1, chain: 2, ace: 2 };
 const DEN_QUIET = 22; // seconds of quiet he leaves between casual remarks
 const DEN_GAP = { six: 25, swarm: 45, finish: 30, tail_kill: 30, clear: 60, repair_ready: 60, mis_out: 120, cap_shielded: 30, sub_kill: 15, stn_beam: 40, stn_gun_down: 30, base_near: 300, raid_start: 60, idle: 160, combat: 50, kill: 22, streak: 40, loot: 70, mine: 45, cruise: 100, hostile: 35, lock: 25, shields_low: 30, hull_low: 20, lane: 30, lane_exit: 40, jump: 20, volatile: 30, chain: 25, hit: 35, nav: 20, mod: 20, sold: 30, repair: 20 };
-/* Voice sprites: keep the small MP3 and decode only the line being spoken.
-   Decoding a whole sprite up front held it as raw sound for the whole session: about 125 MB for D.E.N.I.S.E. and 45 MB for the story cast.
-   An iPad mini has no memory to spare for that. A line is cut out of the MP3 by whole frames (with a run-in for the decoder),
-   decoded alone (about 1 MB) and thrown away after it plays. Every line has at least 180 ms of silence on both sides,
-   so the cut starts 60 ms early and ends late: a decoder that places the sound a frame or two differently still plays the whole line.
-   Checked by tools/check_voice.js. If a cut ever fails to decode, that sprite falls back to the old whole-file decode. */
-const VOX = {};
-function mp3Frames(ab) {
-  const u = new Uint8Array(ab), BR = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], SR = [44100, 48000, 32000];
-  let i = 0, sr = 0, tag = false; const off = [];
-  if (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) i = 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)); // ID3 header
-  while (i + 4 <= u.length) {
-    const b2 = u[i + 2], bri = b2 >> 4, sri = (b2 >> 2) & 3;
-    if (u[i] !== 0xFF || (u[i + 1] & 0xFE) !== 0xFA || !bri || bri === 15 || sri === 3 || (sr && SR[sri] !== sr)) { i++; continue } // MPEG-1 Layer III frames only
-    const len = (144000 * BR[bri] / SR[sri] | 0) + ((b2 >> 1) & 1);
-    if (!sr) { // the first frame is usually an info tag with no sound in it: decoders drop it, so the table does too
-      sr = SR[sri]; for (let j = i + 4; j < i + 44 && j + 4 <= u.length; j++) { const t = String.fromCharCode(u[j], u[j + 1], u[j + 2], u[j + 3]); if (t === 'Info' || t === 'Xing') { tag = true; break } }
-      if (tag) { i += len; continue }
-    }
-    off.push(i); i += len;
-  }
-  off.push(M.min(i, u.length));
-  return { off, sr, n: off.length - 1 };
-}
-function voxAdd(name, ab) { let F = null; try { F = mp3Frames(ab); if (F.n < 20) F = null } catch (e) { } VOX[name] = { ab, F, all: null, whole: !F } }
-// resolves to { buf, at, len }: play it with source.start(0, at, len)
-function voxClip(name, off, dur) {
-  const V = VOX[name]; if (!V || !AC) return Promise.reject();
-  const whole = () => (V.all || (V.all = AC.decodeAudioData(V.ab.slice(0)))).then(buf => ({ buf, at: off, len: dur }));
-  if (V.whole) return whole();
-  const F = V.F, SPF = 1152, LEAD = .06, f0 = M.max(0, M.floor((off - LEAD) * F.sr / SPF) - 10), f1 = M.min(F.n, M.ceil((off + dur + .1) * F.sr / SPF) + 3);
-  return AC.decodeAudioData(V.ab.slice(f0 ? F.off[f0] : 0, F.off[f1])).then(buf => { // a cut from the very start keeps the file's header, so it decodes exactly as the whole file did
-    const want = (f1 - f0) * SPF / F.sr, short = want - buf.duration; if (short > .08 || short < -.08) throw 0; // not the length that was cut: don't trust where the line sits
-    // a decoder delays the sound by 0 to 25 ms (aim for the middle); one that trims its run-in returns a shorter clip with the sound that much earlier
-    return { buf, at: M.max(0, off - LEAD - f0 * SPF / F.sr + .0125 - M.max(0, short)), len: dur + LEAD + .09 };
-  }).catch(() => { V.whole = true; return whole() });
-}
-async function denLoad() { try { const r = await fetch('sfx/denise.mp3'); voxAdd('denise', await r.arrayBuffer()) } catch (e) { } }
+async function denLoad() { try { const r = await fetch('sfx/denise.mp3'); const ab = await r.arrayBuffer(); const go = () => AC.decodeAudioData(ab.slice(0)).then(b => denBuf = b).catch(() => { }); if (AC) go(); else { const t = setInterval(() => { if (AC) { clearInterval(t); go() } }, 500) } } catch (e) { } }
 function say(k, force) {
   if (!SAVE.set.copilot || GAME.mode === 'title') return;
   if (!DEN.i[k]) return;
@@ -3688,10 +3529,9 @@ function say(k, force) {
   let pool = L.map((x, i) => i); if (pri < 2) { const short = pool.filter(i => L[i][1] <= 4.3); if (short.length) pool = short }
   let j = pool[M.floor(M.random() * pool.length)]; if (pool.length > 1 && j === denLast[kk + '_j']) j = pool[(pool.indexOf(j) + 1) % pool.length]; denLast[kk + '_j'] = j;
   const [off, dur] = L[j];
-  if (AC && VOX.denise && AC.state === 'running') {
-    if (DEN.src) try { DEN.src.stop() } catch (e) { } DEN.src = null;
-    const tok = DEN.tok = (DEN.tok || 0) + 1; // a newer line wins if two are asked for while one is still being decoded
-    voxClip('denise', off, dur).then(c => { if (tok !== DEN.tok || AC.state !== 'running') return; const s = AC.createBufferSource(); s.buffer = c.buf; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, c.at, c.len); DEN.src = s }).catch(() => { });
+  if (AC && denBuf && AC.state === 'running') {
+    if (DEN.src) try { DEN.src.stop() } catch (e) { }
+    const s = AC.createBufferSource(); s.buffer = denBuf; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, off, dur); DEN.src = s;
     // duck the music under his voice
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .45, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur, .4) }
   }
@@ -3723,7 +3563,7 @@ function denKill() { const t = performance.now() / 1000; killTimes = killTimes.f
 // ================= game state =================
 const GAME = { mode: 'title', lane: null, jump: null, dock: null, ap: null, wp: null, combatT: 0, mood: 'calm', god: false, aggro: 1, misRate: 1, leash: null, capPartsFor: null, capAvoid, frontWon: 0, encT: 40, battle: null, paused: false, frozen: false, spawnT: 0, deadT: 0, lastSt: null, tut: 0 };
 const HUDS = { misWarn: 0, dmgFlash: 0, hitMark: 0, shielded: 0, shHit: 0 };
-let camPos = V3(), camVel = V3(), camQ = new THREE.Quaternion(), camFov = 58;
+let camPos = V3(), camVel = V3(), camQ = new THREE.Quaternion(), camFov = 68;
 
 function playerStats() {
   const d = SHIPS[SAVE.ship], u = SAVE.upg;
@@ -4394,8 +4234,7 @@ function autoTarget() {
 function updCam(dt) {
   const P = PLAYER; if (!P) return;
   const lane = !!GAME.lane, sp = P.vel.length();
-  // A wide lens stretches round things near the screen edges (planets turned into eggs), so the chase camera uses a narrower lens (58 degrees, was 68) from 22% further back: the ship stays the same size on screen.
-  const back = (P.l * 1.25 + 6) * 1.22 + (lane ? 12 : 0) + clamp(sp / 400, 0, 1) * 4, upO = P.h * .95 + 2.4;
+  const back = P.l * 1.25 + 6 + (lane ? 12 : 0) + clamp(sp / 400, 0, 1) * 4, upO = P.h * .95 + 2.4;
   camQ.slerp(P.q, 1 - M.exp(-dt * (lane ? 2.5 : 3.8)));
   _v1.set(0, upO, -back).applyQuaternion(camQ).add(P.pos);
   // critically damped spring
@@ -4407,7 +4246,7 @@ function updCam(dt) {
   cam.position.copy(camPos);
   _v3.set(0, upO * .55, 30).applyQuaternion(camQ).add(P.pos);
   cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  const fovT = fovFit(58 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
+  const fovT = 68 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0);
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   if (lane) addTrauma(dt * .2);
   shakeCam(dt);
@@ -4443,11 +4282,11 @@ function updHud(dt) {
     $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; const rp = P.repCd > 0 ? M.ceil(P.repCd) + 's' : 'Ready'; $('kRep').textContent = rp;
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
-    { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
+    { const sb = $('stat').getBoundingClientRect(), cb = $('bCruise'), top = M.round(sb.bottom + 10) + 'px'; if (sb.height && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
     $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF);
     const cb = $('ctxB'), h = $('hint');
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
-    const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);
+    const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse);
   }
   HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); HUDS.shHit = M.max(0, (HUDS.shHit || 0) - dt * 4); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
 }
@@ -4476,9 +4315,6 @@ function hintFor(P) {
   return ['', 0];
 }
 
-// The flight camera's field of view was set for a 16:9 screen. A phone is wider than that, and the extra width stretched planets near the screen edges into egg shapes,
-// so screens wider than 16:9 keep the 16:9 view across and see a little less up and down instead. An iPad or a monitor is unchanged.
-function fovFit(f) { const a = W / H; return a > 16 / 9 ? 2 * M.atan(M.tan(f * M.PI / 360) * (16 / 9) / a) * 180 / M.PI : f }
 // projection helper: returns [x,y,onScreen,behind]
 const _pj = V3();
 function proj(p) { _pj.copy(p).project(cam); const behind = _pj.z > 1; let x = (_pj.x * .5 + .5) * W, y = (-_pj.y * .5 + .5) * H; if (behind) { x = W - x; y = H - y } return [x, y, !behind && x > 0 && x < W && y > 0 && y < H, behind] }
@@ -4488,28 +4324,19 @@ function edgeArrow(x, y, behind, col, label, sz = 1, al = 1) {
   const pad = 40 + 6 * sz, a = M.atan2(dy, dx), mx = W / 2 - pad, my = H / 2 - pad - H * .04;
   const ex = cx + M.cos(a) * mx * .94, ey = cy + M.sin(a) * my * .9;
   oc.globalAlpha = al; oc.save(); oc.translate(ex, ey); oc.rotate(a); oc.scale(sz, sz); oc.fillStyle = col; oc.beginPath(); oc.moveTo(14, 0); oc.lineTo(-6, -9); oc.lineTo(-2, 0); oc.lineTo(-6, 9); oc.closePath(); oc.fill(); oc.strokeStyle = '#000a'; oc.lineWidth = 1.2 / sz; oc.stroke(); oc.restore();
-  if (label) { oc.fillStyle = col; oc.font = ofn(13); oc.textAlign = 'center'; const lx = ex - M.cos(a) * (22 + 8 * sz), ly = ey - M.sin(a) * (22 + 8 * sz) + 4; if (labFree(label, lx, ly)) inkText(label, lx, ly) }
+  if (label) { oc.fillStyle = col; oc.font = '600 13px "Exo 2"'; oc.textAlign = 'center'; const lx = ex - M.cos(a) * (22 + 8 * sz), ly = ey - M.sin(a) * (22 + 8 * sz) + 4; if (labFree(label, lx, ly)) { oc.shadowColor = '#000d'; oc.shadowBlur = 4; oc.fillText(label, lx, ly); oc.shadowColor = 'transparent'; oc.shadowBlur = 0 } }
   oc.globalAlpha = 1; return a;
 }
 const arrowAngs = [], LABS = [];
-// HUD panels in app coordinates, measured a couple of times a second: world labels are not drawn where they would sit on a panel, and markers pass behind it
-const HUDZ = [], LABZ = []; let hudzT = -1e9;
-function hudZones() { const now = performance.now(); if (now - hudzT < 500) return; hudzT = now; HUDZ.length = 0; LABZ.length = 0;
-  if (IS_TOUCH) for (const e of document.querySelectorAll('#ctl .cbtn')) { if (e.offsetParent === null) continue; const r = appRect(e); if (r[2] - r[0] > 4) LABZ.push(r) } // labels also stay out from under the thumb buttons
-  for (const id of ['stat', 'obj', 'topR', 'radar', 'spd', 'comms', 'feed', 'sub', 'hint', 'ctxB', 'heroBtn', 'msg']) { const e = $(id); if (!e || e.offsetParent === null || ((id === 'comms' || id === 'sub' || id === 'msg') && !e.classList.contains('on'))) continue; const r = appRect(e); if (r[2] - r[0] > 4 && r[3] - r[1] > 4) HUDZ.push([r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]) } }
-function hudClip() { oc.beginPath(); oc.rect(0, 0, W, H); for (const [l, t, r, b] of HUDZ) oc.rect(l, t, r - l, b - t); oc.clip('evenodd') }
-const ofn = (px, orb) => (orb ? '400 ' : '600 ') + M.round(px * UIZ) + (orb ? 'px Orbitron' : 'px "Exo 2"'); // overlay text grows with the tablet UI scale
-// text with a dark outline: a soft shadow vanished against bright skies (Lumen, Tarsis, Tarn)
-function inkText(txt, x, y) { const st = oc.strokeStyle, lw = oc.lineWidth, lj = oc.lineJoin; oc.lineJoin = 'round'; oc.lineWidth = 3.2 * UIZ; oc.strokeStyle = 'rgba(3,8,16,.78)'; oc.strokeText(txt, x, y); oc.fillText(txt, x, y); oc.strokeStyle = st; oc.lineWidth = lw; oc.lineJoin = lj }
-function labFree(txt, x, y) { const w = (txt.length * 3.4 + 4) * UIZ, hh = 14 * UIZ; for (const [l, t, r, b] of HUDZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [l, t, r, b] of LABZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < hh) return false; LABS.push([x, y, w]); return true }
+function labFree(txt, x, y) { const w = txt.length * 3.4 + 4; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < 14) return false; LABS.push([x, y, w]); return true }
 function arrowFree(x, y, behind, min) { const a = M.atan2((behind && M.abs(x - W / 2) + M.abs(y - H / 2) < 1) ? 1 : y - H / 2, x - W / 2); for (const b of arrowAngs) { let d = M.abs(a - b); if (d > M.PI) d = TAU - d; if (d < min) return false } arrowAngs.push(a); return true }
-function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.fillStyle = col; inkText(txt, x, y); oc.globalAlpha = 1 }
+function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.shadowColor = '#000d'; oc.shadowBlur = 4; oc.shadowOffsetY = 1; oc.fillStyle = col; oc.fillText(txt, x, y); oc.shadowColor = 'transparent'; oc.shadowBlur = 0; oc.shadowOffsetY = 0; oc.globalAlpha = 1 }
 // labels only show for things near the crosshair (or close by), so the screen stays clear
 const inFocus = (x, y) => M.hypot(x - W / 2, y - H / 2) < M.min(W, H) * .2;
 function podLabel(o) { return o.kind === 'wpn' ? WPN[o.data.k].n : o.kind === 'cash' ? `${o.data.v} cr` : o.kind === 'mod' ? o.data.name : o.kind === 'box' ? `${o.data.name} · ${o.data.items.length} items` : COM[o.data.k].n }
 // points of interest, loot and rocks worth shooting
 function drawMarks(P) {
-  oc.font = ofn(13); oc.textAlign = 'center';
+  oc.font = '600 13px "Exo 2"'; oc.textAlign = 'center';
   if (EV && EV.label && EV.kind !== 'storm' || (EV && EV.kind === 'storm' && EV.pos.distanceTo(P.pos) > EV.storm.R)) { // random event marker: always labelled
     const d = EV.pos.distanceTo(P.pos), [x, y, on, bh] = proj(EV.pos), lab = `${EV.label || 'Signal'} · ${fmtD(d)}`, pul = .6 + .4 * M.sin(performance.now() / 200);
     if (on) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 2; oc.globalAlpha = pul; oc.beginPath(); oc.moveTo(x, y - 11); oc.lineTo(x + 11, y); oc.lineTo(x, y + 11); oc.lineTo(x - 11, y); oc.closePath(); oc.stroke(); oc.globalAlpha = 1; tagText(lab, x, y - 17, '#ffbf3c') }
@@ -4569,8 +4396,8 @@ function drawOverlay() {
   const P = PLAYER; if (!P || GAME.mode === 'title') return;
   drawFlare(1 / 60);
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
-  if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = ofn(12, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
-  if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = ofn(18, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
+  if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   // damage you can feel instead of read: a crimson ring that closes in as the hull goes (Gears' crimson omen), a heartbeat pulse when it's
   // low, a cold blue rim when the shields are down, and a quick blue flicker when they take a hit
   if (P.alive && !GAME.intro) {
@@ -4581,9 +4408,8 @@ function drawOverlay() {
   }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
   if (!P.alive || GAME.jump || GAME.dock || GAME.launchCam || GAME.intro) return;
-  oc.lineWidth = 1.6; oc.font = ofn(12); oc.textAlign = 'center';
+  oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
   arrowAngs.length = 0; LABS.length = 0;
-  hudZones(); oc.save(); hudClip(); // markers and labels stay off the HUD panels until the restore just before the crosshair
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled
   let offN = 0, nearOff = null, no = 1e9;
@@ -4645,26 +4471,25 @@ function drawOverlay() {
       oc.strokeStyle = col; oc.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { oc.beginPath(); oc.moveTo(x + sx * r, y + sy * (r - 7)); oc.lineTo(x + sx * r, y + sy * r); oc.lineTo(x + sx * (r - 7), y + sy * r); oc.stroke() }
       // lock ring
-      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = ofn(12, 1); oc.fillText('LOCKED', x, y + r + 34) } }
+      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = '400 12px Orbitron'; oc.fillText('LOCKED', x, y + r + 34) } }
       // name and bars
-      oc.font = ofn(12); oc.fillStyle = '#fff';
+      oc.font = '600 12px "Exo 2"'; oc.fillStyle = '#fff';
       const nm = t.isRock ? t.name : t.pos ? t.name : partName(t);
       oc.fillText(`${nm} · ${fmtD(d)}`, x, y - r - 18);
-      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = ofn(10); oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = ofn(12) }
+      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = '600 10px "Exo 2"'; oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = '600 12px "Exo 2"' }
       if (t.shMax) { oc.fillStyle = '#0009'; oc.fillRect(x - 30, y - r - 13, 60, 7); oc.fillStyle = '#5fe0ff'; oc.fillRect(x - 30, y - r - 13, 60 * t.sh / t.shMax, 3); oc.fillStyle = '#8ff0b0'; oc.fillRect(x - 30, y - r - 9, 60 * M.max(0, t.hp) / t.hpMax, 3) }
       // lead pip: aim here
       const lp = leadPoint(t), [lx, ly, lon] = proj(lp);
       if (lon && d < 2200) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 1.6; oc.beginPath(); oc.arc(lx, ly, 7, 0, TAU); oc.moveTo(lx - 11, ly); oc.lineTo(lx - 4, ly); oc.moveTo(lx + 4, ly); oc.lineTo(lx + 11, ly); oc.stroke(); oc.setLineDash([3, 4]); oc.beginPath(); oc.moveTo(x, y); oc.lineTo(lx, ly); oc.stroke(); oc.setLineDash([]) }
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
-  oc.restore();
   // crosshair: where your guns point
   const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
   if (P.tail && P.tail.tgt) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
-    const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = ofn(12); oc.textAlign = 'center';
+    const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
     oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText('Tail Gun · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)), W / 2, ty); oc.restore() }
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
@@ -4688,7 +4513,7 @@ function drawOverlay() {
 const rc = $('radar'), rx = rc.getContext('2d');
 function drawRadar() {
   const P = PLAYER; if (!P) return;
-  const s = UIZ > 1 ? M.round(scrRect(rc).width / UIZ) : rc.clientWidth, bw = M.round(s * M.min(3, window.devicePixelRatio || 1) * UIZ), pr = bw / s; if (s < 20) return; if (rc.width !== bw) { rc.width = rc.height = bw } rx.setTransform(pr, 0, 0, pr, 0, 0); // on a tablet the radar is drawn larger, so it gets the pixels to match
+  const s = rc.clientWidth, pr = M.min(3, window.devicePixelRatio || 1); if (s < 20) return; if (rc.width !== s * pr) { rc.width = rc.height = s * pr } rx.setTransform(pr, 0, 0, pr, 0, 0);
   const R = s / 2, RANGE = 3000;
   rx.clearRect(0, 0, s, s);
   rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
@@ -4770,7 +4595,7 @@ function updCockpit(dt) {
   cam.position.copy(_v1.set(0, P.h * .32, P.l * .12).applyQuaternion(P.q).add(P.pos));
   _v3.set(0, 0, 100).applyQuaternion(camQ).add(cam.position); cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
   camPos.copy(cam.position); camVel.set(0, 0, 0);
-  const fovT = fovFit(68 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
+  const fovT = 74 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0);
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   shakeCam(dt);
   cockT -= dt; if (cockT <= 0) { cockT = .12; drawCockScreen() }
@@ -4969,7 +4794,7 @@ function pvShow(k) {
   pvDraw();
 }
 function pvDraw() {
-  const c = $('pv'); if (!c || !pvR) return; const r = UIZ > 1 ? appRect(c) : null, w = r ? M.round(r[2] - r[0]) : c.clientWidth, h = r ? M.round(r[3] - r[1]) : c.clientHeight; if (w < 2 || h < 2) return; pvR.setPixelRatio(M.min(2, devicePixelRatio)); pvR.setSize(w, h, false);
+  const c = $('pv'); if (!c || !pvR) return; const w = c.clientWidth, h = c.clientHeight; pvR.setPixelRatio(M.min(2, devicePixelRatio)); pvR.setSize(w, h, false);
   pvC.aspect = w / h; pvC.position.set(0, 7, 22); pvC.lookAt(0, -.5, 0); pvC.updateProjectionMatrix(); pvM.rotation.set(0, pvRot, 0); pvR.render(pvS, pvC);
 }
 
@@ -5017,37 +4842,23 @@ function drawMap() {
     $('mapT').textContent = 'Sector Map';
     const known = k => !SYS[k].hidden || (SAVE.found && SAVE.found[k]);
     const ks = Object.keys(SYS).filter(known), gx = ks.map(k => SYS[k].gal[0]), gy = ks.map(k => SYS[k].gal[1]);
-    // The map fills the whole panel and shrinks its dots and labels a little on small screens, so 24 systems fit on a phone.
-    const x0 = M.min(...gx), x1 = M.max(...gx), y0 = M.min(...gy), y1 = M.max(...gy), padX = w < 520 ? 34 : 56, padT = 26, padB = w < 520 ? 34 : 50;
-    const sc = M.min((w - padX * 2) / M.max(1, x1 - x0), (h - padT - padB) / M.max(.8, y1 - y0)), kz = M.max(.72, M.min(1, sc / 78)), f1 = M.max(11, 14 * kz), f2 = M.max(10, 11 * kz);
-    const P = s => [padX + (s.gal[0] - x0) * sc + (w - padX * 2 - (x1 - x0) * sc) / 2, padT + (s.gal[1] - y0) * sc + (h - padT - padB - (y1 - y0) * sc) / 2];
-    const F1 = `400 ${f1.toFixed(1)}px Orbitron`, F2 = `600 ${f2.toFixed(1)}px "Exo 2"`, law = S => S.battle ? 'Warzone' : S.hostile > .6 ? 'Lawless' : S.hostile > .35 ? 'Some pirates' : 'Patrolled';
+    const x0 = M.min(...gx), x1 = M.max(...gx), y0 = M.min(...gy), y1 = M.max(...gy), mw = w * .62, pad = 60;
+    const sc = M.min((mw - pad * 2) / M.max(1, x1 - x0), (h - pad * 2) / M.max(.8, y1 - y0));
+    const P = s => [pad + (s.gal[0] - x0) * sc + (mw - pad * 2 - (x1 - x0) * sc) / 2, pad + (s.gal[1] - y0) * sc + (h - pad * 2 - (y1 - y0) * sc) / 2];
     x.lineWidth = 2;
     for (const k of ks) for (const g of SYS[k].gates) { if (!known(g.to) || (g.hole && !holeFound(g))) continue; const [ax, ay] = P(SYS[k]), [bx, by] = P(SYS[g.to]); x.strokeStyle = g.hole ? 'rgba(192,140,255,.7)' : 'rgba(255,191,60,.45)'; x.setLineDash(g.hole ? [6, 6] : []); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke() }
     x.setLineDash([]);
-    // Each label goes under its system unless it would cover a neighbour; then it moves above, beside or to a corner, whichever is clear.
-    // On a very small screen there is no room for the second line, so the name takes its colour instead.
-    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], tight = sc < 50, lh = tight ? f1 + 3 : f1 + f2 + 5;
-    const N = ks.map(k => { const S = SYS[k], [px, py] = P(S); x.font = F1; let tw = x.measureText(S.name).width; if (!tight) { x.font = F2; tw = M.max(tw, x.measureText(law(S)).width) } return { k, S, px, py, tw, dot: [px - 12 * kz, py - 12 * kz, px + 12 * kz, py + 12 * kz], lab: null, side: 0 } });
-    for (let pass = 0; pass < 8; pass++) for (const b of (pass % 2 ? N.slice().reverse() : N)) {
-      const cs = [[b.px - b.tw / 2, b.py + 18 * kz, b.px + b.tw / 2, b.py + 18 * kz + lh], [b.px - b.tw / 2, b.py - 16 * kz - lh, b.px + b.tw / 2, b.py - 16 * kz], [b.px + 16 * kz, b.py - lh / 2, b.px + 16 * kz + b.tw, b.py + lh / 2], [b.px - 16 * kz - b.tw, b.py - lh / 2, b.px - 16 * kz, b.py + lh / 2], [b.px + 11 * kz, b.py + 9 * kz, b.px + 11 * kz + b.tw, b.py + 9 * kz + lh], [b.px - 11 * kz - b.tw, b.py + 9 * kz, b.px - 11 * kz, b.py + 9 * kz + lh], [b.px + 11 * kz, b.py - 9 * kz - lh, b.px + 11 * kz + b.tw, b.py - 9 * kz], [b.px - 11 * kz - b.tw, b.py - 9 * kz - lh, b.px - 11 * kz, b.py - 9 * kz]];
-      let bn = 1e9; cs.forEach((c, ci) => { let n = ci * .1; for (const o of N) { if (o === b) continue; if (hit(c, o.dot)) n += 2; if (o.lab && hit(c, o.lab)) n += 2 } if (c[0] < 2 || c[2] > w - 2 || c[1] < 2 || c[3] > h - 2) n += 3; if (n < bn) { bn = n; b.lab = c; b.side = ci } });
-    }
-    for (const b of N) {
-      const { k, S, px, py } = b, col = '#' + new THREE.Color(S.col[1]).getHexString();
-      const g = x.createRadialGradient(px, py, 0, px, py, 40 * kz); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, 40 * kz, 0, TAU); x.fill();
-      x.fillStyle = col; x.beginPath(); x.arc(px, py, 10 * kz, 0, TAU); x.fill();
-      if (k === CUR.id) { x.strokeStyle = '#fff'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
-      if (mapSel && mapSel.sys === k && k !== CUR.id) { x.strokeStyle = '#ffbf3c'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
-      const lft = b.side === 2 || b.side === 4 || b.side === 6, rgt = b.side === 3 || b.side === 5 || b.side === 7, tx = lft ? b.lab[0] : rgt ? b.lab[2] : px; x.textAlign = lft ? 'left' : rgt ? 'right' : 'center';
-      const lc = S.battle ? '#ff7a6a' : S.hostile > .6 ? '#ffbf3c' : '#8ea3bd';
-      x.fillStyle = tight && (S.battle || S.hostile > .6) ? lc : '#fff'; x.font = F1; x.fillText(S.name, tx, b.lab[1] + f1);
-      if (!tight) { x.font = F2; x.fillStyle = lc; x.fillText(law(S), tx, b.lab[1] + f1 + f2 + 3) }
+    for (const k of ks) {
+      const S = SYS[k], [px, py] = P(S), col = '#' + new THREE.Color(S.col[1]).getHexString();
+      const g = x.createRadialGradient(px, py, 0, px, py, 40); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, 40, 0, TAU); x.fill();
+      x.fillStyle = col; x.beginPath(); x.arc(px, py, 10, 0, TAU); x.fill();
+      if (k === CUR.id) { x.strokeStyle = '#fff'; x.beginPath(); x.arc(px, py, 16, 0, TAU); x.stroke() }
+      x.fillStyle = '#fff'; x.font = '400 14px Orbitron'; x.textAlign = 'center'; x.fillText(S.name, px, py + 32);
+      x.font = '600 11px "Exo 2"'; x.fillStyle = S.battle ? '#ff7a6a' : S.hostile > .6 ? '#ffbf3c' : '#8ea3bd'; x.fillText(S.battle ? 'Warzone' : S.hostile > .6 ? 'Lawless' : S.hostile > .35 ? 'Some pirates' : 'Patrolled', px, py + 46);
       mapItems.push({ x: px, y: py, sys: k });
     }
-    x.textAlign = 'center';
     const sel = mapSel && mapSel.sys;
-    side.innerHTML = sel ? `<h3>${SYS[sel].name}</h3><p>${SYS[sel].desc}</p><p>${law(SYS[sel])}${SYS[sel].stations[0] ? ' · ' + SYS[sel].stations[0].name : ' · No station'}</p>${sel !== CUR.id ? `<p class="cy">${sysPath(CUR.id, sel).length - 1} jump${sysPath(CUR.id, sel).length > 2 ? 's' : ''} away</p><button class="btn sm" id="gWp">Plot Route</button><button class="btn am sm" id="gAp">Autopilot</button>` : '<p class="cy">You are here.</p>'}` : '<h3>Sector</h3><p>Systems linked by jump gates. Dashed purple lines are jump holes you have found. Tap one to plot a route.</p>';
+    side.innerHTML = sel ? `<h3>${SYS[sel].name}</h3><p>${SYS[sel].desc}</p>${sel !== CUR.id ? `<p class="cy">${sysPath(CUR.id, sel).length - 1} jump${sysPath(CUR.id, sel).length > 2 ? 's' : ''} away</p><button class="btn sm" id="gWp">Plot Route</button><button class="btn am sm" id="gAp">Autopilot</button>` : '<p class="cy">You are here.</p>'}` : '<h3>Sector</h3><p>Systems linked by jump gates. Dashed purple lines are jump holes you have found. Tap one to plot a route.</p>';
     const go = (ap) => { const S = SYS[sel]; const dest = S.stations[0] ? S.stations[0].pos.clone().add(V3(0, 0, 420)) : V3(0, 0, -2000); GAME.wp = { sys: sel, pos: dest, label: S.stations[0] ? S.stations[0].name : S.name, kind: S.stations[0] ? 'st' : 'pt' }; if (ap) { GAME.ap = true; apHold = 0 } show('map', false); banner(ap ? 'Autopilot' : 'Route Plotted', SYS[sel].name) };
     const a = $('gWp'), b = $('gAp'); if (a) a.onclick = () => go(false); if (b) b.onclick = () => go(true);
   }
@@ -5069,9 +4880,7 @@ $('bPause').onclick = () => { sfx('click', .5); openPause() };
 $('hgPause').onclick = () => { sfx('click', .5); openPause() }; // the hangar's own menu button: settings, controls, save and quit
 function settingsDlg() {
   if (SAVE.set.assist === undefined) SAVE.set.assist = 1;
-  const s = SAVE.set; if (s.chat === undefined) s.chat = 1; const cur = k => k === 'motion' && s.motion === undefined ? (RM() ? 0 : 1) : s[k]; /* Motion follows the device until the player picks, so show what is in effect */
-  const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${cur(k) === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
-  const DIFF_HELP = ['Easy: enemies hit softer, miss more and your shields recharge faster.', 'Normal: a fair fight. Enemies aim well and shields recharge at the standard rate.', 'Hard: enemies hit harder, aim better and your shields recharge slower.'];
+  const s = SAVE.set; if (s.chat === undefined) s.chat = 1; const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${s[k] === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
   dialog('Settings', `<div class="setrow"><span>Difficulty</span>${seg('diff', ['Easy', 'Normal', 'Hard'])}</div>
   <div class="setrow"><span>Music</span><input type="range" min="0" max="1" step=".05" value="${s.music}" data-r="music"></div>
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
@@ -5088,8 +4897,8 @@ function settingsDlg() {
   <div class="setrow"><span>Glow Effects</span>${seg('glow', ['Off', 'On'])}</div>
   ${window.top !== window.self ? '' : '<div class="setrow"><span>Save Backup</span><span style="display:flex;gap:6px"><button class="btn sm alt" id="sExp">Export</button><button class="btn sm alt" id="sImp">Import</button></span></div>'}
   <div class="setrow"><span>Pilot Name</span><input type="text" id="sName" maxlength="16" value="${SAVE.name.replace(/"/g, '')}"></div>
-  <p class="mut" id="sDiffH" style="font-size:13px">${DIFF_HELP[s.diff] || DIFF_HELP[1]}</p>`, [['Close', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
-  $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); if (g.dataset.k === 'diff' && $('sDiffH')) $('sDiffH').textContent = DIFF_HELP[s.diff] || DIFF_HELP[1]; save(); sfx('click', .4) }));
+  <p class="mut" style="font-size:13px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
+  $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); save(); sfx('click', .4) }));
   $('dlgB').addEventListener('click', () => setTimeout(rmApply, 0));
   $('dlgB').querySelectorAll('[data-r]').forEach(r => r.addEventListener('input', () => { s[r.dataset.r] = +r.value; Music.vol(); save() }));
   const n = $('sName'); n.addEventListener('change', () => { SAVE.name = n.value.trim() || 'Ace'; save() });
@@ -5101,9 +4910,9 @@ function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
   <p class="mut" style="font-size:14px">Left side: drag to steer. Your guns fire on their own whenever an enemy is in your sights. Tap an enemy to target it. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
   <div class="kv" style="margin-top:6px"><b>Mouse And Keyboard</b><span></span></div>
-  <p class="mut" style="font-size:14px">The mouse cursor steers. Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
+  <p class="mut" style="font-size:14px">The mouse cursor steers (like Freelancer). Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
   <div class="kv" style="margin-top:6px"><b>Controller</b><span></span></div>
-  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Close', '']]);
+  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Got It', '']]);
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
@@ -5511,7 +5320,7 @@ function heroHud() {
   const show = !!B && !B.won && !!PLAYER && PLAYER.alive && !PLAYER.hero && GAME.mode !== 'title';
   b.classList.toggle('hide', !show); if (!show) return;
   const p = M.min(1, (B.bp || 0) / heroCost()); b.classList.toggle('ready', p >= 1);
-  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero Ship ${M.floor(p * 100)}%`;
+  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero ${M.floor(p * 100)}%`;
 }
 
 
@@ -5641,9 +5450,7 @@ function extraMissions(stId, r) {
   // courier: carry a sealed package to another station
   const others = []; for (const k in SYS) for (const s of SYS[k].stations) if (s.id !== stId) others.push(s);
   const to = others[(SAVE.done + 1) % others.length];
-  // pay grows with the number of jumps, now that the far stations can be six or more gates away
-  const jumps = to ? M.max(0, (sysPath(sys, stationSys(to.id)) || [sys]).length - 1) : 0;
-  if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: CR * (2200 + (jumps ? 1800 + (jumps - 1) * 900 : 0)), risk: jumps > 3 ? 'Medium' : 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}${jumps ? `, ${jumps} jump${jumps > 1 ? 's' : ''} away in ${SYS[stationSys(to.id)].name}` : ''}. No questions asked. Pirates may come asking.` });
+  if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: CR * (2200 + (stationSys(to.id) !== sys ? 1800 : 0)), risk: 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}. No questions asked. Pirates may come asking.` });
   // mining contract
   const want = { haven_st: 'nio', freeport: 'gold', veil_obs: 'crys' }[stId] || 'iron', q = 6 + rk;
   out.push({ id: 'min' + SAVE.done, kind: 'mine', st: stId, k: want, q, reward: M.round(COM[want].p * q * 1.6), risk: 'Low', title: `Mining Contract: ${COM[want].n}`, desc: `Bring ${q} ${COM[want].n} to ${st.name}. Shoot glowing ore-rich asteroids to find it. Pays well above market.` });
@@ -5718,12 +5525,12 @@ function dockMission(stId) {
 // and an index (src/story_vox.json, injected below by build.sh). A scene plays when a story chapter starts,
 // when you first make contact, and when it ends. D.E.N.I.S.E.'s chatter waits while a scene plays.
 const SV = {"cast":{"hale":{"name":"Cmdr. Ilse Hale","role":"Haven Command","ini":"IH"},"vex":{"name":"Vex Marrow","role":"Red Fang","ini":"VM"},"quill":{"name":"Broker Quill","role":"Freeport Cinder","ini":"Q"},"kade":{"name":"Adm. Corvin Kade","role":"Dominion","ini":"CK"},"denise":{"name":"D.E.N.I.S.E.","role":"Co-Pilot","ini":"D"}},"scenes":{"0":{"start":[["hale","c0s0"],["hale","c0s1"],["denise","c0s2"],["denise","c0s3"]],"mid":[["hale","c0m0"],["denise","c0m1"]],"end":[["hale","c0e0"],["denise","c0e1"]]},"1":{"start":[["hale","c1s0"],["hale","c1s1"],["denise","c1s2"]],"mid":[["vex","c1m0"],["denise","c1m1"]],"end":[["hale","c1e0"],["denise","c1e1"]]},"2":{"start":[["hale","c2s0"],["hale","c2s1"],["denise","c2s2"]],"mid":[["vex","c2m0"],["denise","c2m1"]],"end":[["hale","c2e0"],["denise","c2e1"]]},"3":{"start":[["hale","c3s0"],["hale","c3s1"],["denise","c3s2"]],"mid":[["vex","c3m0"],["vex","c3m1"],["denise","c3m2"]],"end":[["vex","c3e0"],["denise","c3e1"],["hale","c3e2"]]},"4":{"start":[["hale","c4s0"],["hale","c4s1"],["denise","c4s2"]],"mid":[["quill","c4m0"],["quill","c4m1"]],"end":[["quill","c4e0"],["quill","c4e1"],["denise","c4e2"]]},"5":{"start":[["quill","c5s0"],["hale","c5s1"],["denise","c5s2"]],"mid":[["vex","c5m0"],["denise","c5m1"]],"end":[["quill","c5e0"],["denise","c5e1"]]},"6":{"start":[["hale","c6s0"],["hale","c6s1"],["denise","c6s2"]],"mid":[["kade","c6m0"],["kade","c6m1"],["denise","c6m2"]],"end":[["hale","c6e0"],["denise","c6e1"]]},"7":{"start":[["hale","c7s0"],["hale","c7s1"],["kade","c7s2"],["denise","c7s3"]],"mid":[["denise","c7m0"],["kade","c7m1"]],"end":[["hale","c7e0"],["kade","c7e1"],["denise","c7e2"],["hale","c7e3"]]}},"spk":{"hale":{"i":{"c0s0":[[0.0,4.719]],"c0s1":[[4.919,4.391]],"c0m0":[[9.51,3.693]],"c0e0":[[13.403,3.097]],"c1s0":[[16.7,3.847]],"c1s1":[[20.746,3.304]],"c1e0":[[24.25,3.345]],"c2s0":[[27.795,4.613]],"c2s1":[[32.608,2.565]],"c2e0":[[35.373,2.548]],"c3s0":[[38.121,3.648]],"c3s1":[[41.969,3.868]],"c3e2":[[46.037,1.727]],"c4s0":[[47.964,3.258]],"c4s1":[[51.422,2.157]],"c5s1":[[53.779,2.76]],"c6s0":[[56.739,2.98]],"c6s1":[[59.919,3.163]],"c6e0":[[63.282,2.279]],"c7s0":[[65.761,4.591]],"c7s1":[[70.552,2.652]],"c7e0":[[73.404,3.261]],"c7e3":[[76.865,2.379]]},"t":{"c0s0":["Pilot, Haven Command. Your new ship computer passed inspection. Barely."],"c0s1":["Fly the calibration course. Three nav points off the station. Easy work."],"c0m0":["Contacts near the last marker. Scrap drones, nothing serious."],"c0e0":["Clean work. Come home and dock. I may have real work for you."],"c1s0":["The raid on Haven was planned. The pirates came out of the Kessler Belt."],"c1s1":["Sweep three nav points in the rocks. See what's hiding there."],"c1e0":["Those ships wore Red Fang colours. That's Vex Marrow's crew."],"c2s0":["A medical convoy leaves for the belt colonies. Every shipment this month was hit."],"c2s1":["Fly escort. Keep at least one freighter alive."],"c2e0":["The convoy made it. The colonies owe you one."],"c3s0":["We traced the raids to Vex Marrow. She's in Cinder's Ember Field."],"c3s1":["She flies a tuned interceptor and never fights alone. Bring her down."],"c3e2":["Bring that core home. Carefully."],"c4s0":["We can't crack the core. The brokers at Freeport Cinder can."],"c4s1":["Carry it there, and don't get shot on the way."],"c5s1":["Station turrets will help. Hold until they break."],"c6s0":["Dominion scouts are mapping the Veil for an invasion route."],"c6s1":["They're cloaked in the Shroud Rocks. No report gets home."],"c6e0":["The Veil is clear. Who was that on the channel?"],"c7s0":["The warship Tyrant is the hub of the whole operation. The Resolute is moving in."],"c7s1":["Drop its shield generators, then hit the reactor."],"c7e0":["The Tyrant is breaking up. Outstanding flying, pilot."],"c7e3":["Come home. We need to talk about your co-pilot."]}},"vex":{"i":{"c1m0":[[0.0,3.485]],"c2m0":[[3.685,3.711]],"c3m0":[[7.596,3.627]],"c3m1":[[11.422,2.471]],"c3e0":[[14.093,4.624]],"c5m0":[[18.917,2.878]]},"t":{"c1m0":["Well, hello, Haven! You found our little hideaway. That's rude."],"c2m0":["Medicine, Haven? How sweet. Fang wing, take the fat ones!"],"c3m0":["There's my shadow! You've been following me for days. I'm flattered."],"c3m1":["Let's see what that fancy computer can do."],"c3e0":["Ugh. Fine. You win this round. Check my cargo, sweetheart. You'll wish you hadn't."],"c5m0":["Miss me? The Dominion pays better than Haven ever will!"]}},"quill":{"i":{"c4m0":[[0.0,3.751]],"c4m1":[[3.951,2.983]],"c4e0":[[7.134,3.024]],"c4e1":[[10.358,5.217]],"c5s0":[[15.775,4.369]],"c5e0":[[20.344,4.0]]},"t":{"c4m0":["Freeport traffic, this is Quill. You're the one with the hot cargo?"],"c4m1":["Dock fast. People are already asking about you."],"c4e0":["Oh, this is bad. It's a Dominion supply list."],"c4e1":["Every pirate gang in the sector is on their payroll. And now they know you know."],"c5s0":["They're coming for Freeport. Three waves, maybe more. I'm paying you to stay."],"c5e0":["They broke and ran! Drinks are on the house. Not your drinks, but still."]}},"kade":{"i":{"c6m0":[[0.0,5.164]],"c6m1":[[5.364,3.013]],"c7s2":[[8.577,5.144]],"c7m1":[[13.921,3.607]],"c7e1":[[17.728,4.925]]},"t":{"c6m0":["Haven pilot. You are flying something that belongs to the Dominion."],"c6m1":["Return it, and we will forget your name."],"c7s2":["You can still turn back, pilot. Leave the computer. Keep your life."],"c7m1":["Resolute, withdraw. This is not your fight."],"c7e1":["Enjoy the victory. She was built for something far worse than me."]}},"denise":{"i":{"c0s2":[[0.0,2.561]],"c0s3":[[2.761,3.288]],"c0m1":[[6.249,3.934]],"c0e1":[[10.383,2.392]],"c1s2":[[12.975,2.772]],"c1m1":[[15.947,2.625]],"c1e1":[[18.772,2.777]],"c2s2":[[21.749,3.907]],"c2m1":[[25.855,2.366]],"c2e1":[[28.421,2.244]],"c3s2":[[30.865,3.899]],"c3m2":[[34.964,2.736]],"c3e1":[[37.899,3.561]],"c4s2":[[41.661,4.007]],"c4e2":[[45.867,1.797]],"c5s2":[[47.864,3.659]],"c5m1":[[51.724,2.708]],"c5e1":[[54.632,2.216]],"c6s2":[[57.048,3.797]],"c6m2":[[61.045,3.017]],"c6e1":[[64.262,3.407]],"c7s3":[[67.87,3.111]],"c7m0":[[71.18,3.207]],"c7e2":[[74.587,1.866]]},"t":{"c0s2":["Calibration. For me. That's adorable."],"c0s3":["Steer for the marker. Try not to hit the station on the way out."],"c0m1":["Live targets. Finally. Put the circle on them and hold the trigger."],"c0e1":["She means me. She has real work for me."],"c1s2":["Asteroids full of pirates. I'll warm up the guns."],"c1m1":["Ambush. Four of them. Charming accent, though."],"c1e1":["Vex Marrow. Adding her to The List. In pen."],"c2s2":["Babysitting. Fine. But the freighters are slow, and I'm judging them."],"c2m1":["They're going for the freighters. Get between them."],"c2e1":["They owe us one. I'm keeping a ledger."],"c3s2":["A duel with a celebrity. Try to look heroic. I'll handle the aiming."],"c3m2":["Fancy? She called me fancy. Shoot her twice."],"c3e1":["She dropped a data core. Dominion encryption. Interesting."],"c4s2":["I could crack it. I'd just rather not touch Dominion code. It's itchy."],"c4e2":["So, good news. We're famous."],"c5s2":["Defend a station full of brokers. The things I do for credits."],"c5m1":["First wave inbound. Stay close to the turrets."],"c5e1":["Freeport stands. You're welcome, Quill."],"c6s2":["Cloaked ships. I'll find them. I'm better at hide and seek than you are."],"c6m2":["I don't belong to anybody! Scouts decloaking. Four."],"c6e1":["Admiral Kade. He's on The List. He's been on it for a while."],"c7s3":["He keeps calling me a computer. Let's take his ship apart."],"c7m0":["Shield generators first. Four of them. Glowing towers."],"c7e2":["That's not true. Probably."]}}}};
-const CM = { q: [], cur: 0, src: null, log: [] };
+const CM = { q: [], cur: 0, buf: {}, src: null, log: [] };
 const CAST_COL = { hale: '#7fd3e6', vex: '#ff6b5a', quill: '#ffc24a', kade: '#b9a4ff', denise: '#9ff0c8' };
 let cmReq = 0;
 function storyVoxLoad() {
   if (cmReq || !SV.cast) return; cmReq = 1;
-  for (const k in SV.cast) fetch('sfx/story_' + k + '.mp3').then(r => r.arrayBuffer()).then(ab => voxAdd('story_' + k, ab)).catch(() => { }); // kept as MP3; one line is decoded at a time (see voxClip)
+  for (const k in SV.cast) fetch('sfx/story_' + k + '.mp3').then(r => r.arrayBuffer()).then(ab => new Promise(res => { const go = () => AC.decodeAudioData(ab).then(b => { CM.buf[k] = b; res() }).catch(res); if (AC) go(); else { const t = setInterval(() => { if (AC) { clearInterval(t); go() } }, 500) } })).catch(() => { });
 }
 function storyScene(ch, part) {
   const sc = SV.scenes && SV.scenes[ch] && SV.scenes[ch][part]; if (!sc) return;
@@ -5740,13 +5547,9 @@ function commsNext() {
   el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
   el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
   el.classList.add('on');
-  if (AC && VOX['story_' + who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
-    try { if (CM.src) CM.src.stop() } catch (e) { } CM.src = null;
-    const tok = CM.tok = (CM.tok || 0) + 1;
-    voxClip('story_' + who, o[0], o[1]).then(c => {
-      if (tok !== CM.tok || AC.state !== 'running') return;
-      const s = AC.createBufferSource(); s.buffer = c.buf; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); if (!CM.an) { CM.an = AC.createAnalyser(); CM.an.fftSize = 256; CM.an.smoothingTimeConstant = .6; CM.ad = new Uint8Array(CM.an.frequencyBinCount) } g.connect(CM.an); s.start(0, c.at, c.len); CM.src = s;
-    }).catch(() => { });
+  if (AC && CM.buf[who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
+    try { if (CM.src) CM.src.stop() } catch (e) { }
+    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); if (!CM.an) { CM.an = AC.createAnalyser(); CM.an.fftSize = 256; CM.an.smoothingTimeConstant = .6; CM.ad = new Uint8Array(CM.an.frequencyBinCount) } g.connect(CM.an); s.start(0, o[0], o[1]); CM.src = s;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .4, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur + .3, .5) }
   }
   // D.E.N.I.S.E.'s own chatter stays quiet until the scene is over
@@ -5767,7 +5570,7 @@ function cmDraw() {
   x.rotate(t * 1.4); x.globalAlpha = .5; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 53, 0, .7); x.stroke(); x.restore();
   requestAnimationFrame(cmDraw);
 }
-function commsSkip() { CM.q.length = 0; CM.tok = (CM.tok || 0) + 1; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
+function commsSkip() { CM.q.length = 0; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
 // contact trigger: the first time a story mission's enemies appear, or you get close to its marker
 function commsTick() {
   const m = SAVE.mission; if (!m || m.story === undefined || m.midDone || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp') return;
@@ -5792,11 +5595,10 @@ const CODEX_FAC = [
 function chName(i) { return i === 0 ? 'Prologue' : 'Chapter ' + i }
 function logPlay(who, key) {
   storyVoxLoad(); unlockAudio && unlockAudio();
-  const S = SV.spk && SV.spk[who], o = S && S.i[key] && S.i[key][0];
-  if (!AC || !o) return; if (!VOX['story_' + who]) { feed('Comms archive loading…'); return }
-  try { if (CM.src) CM.src.stop() } catch (e) { } CM.src = null;
-  const tok = CM.tok = (CM.tok || 0) + 1;
-  voxClip('story_' + who, o[0], o[1]).then(c => { if (tok !== CM.tok) return; const s = AC.createBufferSource(); s.buffer = c.buf; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, c.at, c.len); CM.src = s }).catch(() => { });
+  const S = SV.spk && SV.spk[who], o = S && S.i[key] && S.i[key][0], b = CM.buf[who];
+  if (!AC || !o) return; if (!b) { feed('Comms archive loading…'); return }
+  try { if (CM.src) CM.src.stop() } catch (e) { }
+  const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, o[0], o[1]); CM.src = s;
 }
 function logTab(B) {
   storyVoxLoad(); SAVE.met = SAVE.met || {};
@@ -5885,7 +5687,7 @@ function padLayer() {
   if (e = vis('title')) return { el: e, back: () => { } };
   return null;
 }
-function padShown(b) { if (b.disabled || b.offsetParent === null) return false; const r = scrRect(b); return r.width > 4 && r.height > 4 && getComputedStyle(b).visibility !== 'hidden' }
+function padShown(b) { if (b.disabled || b.offsetParent === null) return false; const r = b.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(b).visibility !== 'hidden' }
 function padItems(root) { return [...root.querySelectorAll('button, .btn, input[type=range], select, [data-t], .hs, .cbtn')].filter(b => !b.closest('.hide') && padShown(b) && (b.tagName !== 'DIV' || b.onclick || b.dataset.t)) }
 function padFocus(el) {
   if (PADUI.el) PADUI.el.classList.remove('padf');
@@ -5896,15 +5698,15 @@ function padFocus(el) {
 function padRing() {
   let r = $('padRing'); if (!r) { r = document.createElement('div'); r.id = 'padRing'; document.body.appendChild(r) }
   const e = PADUI.el; if (!e || DEV !== 'pad' || e.offsetParent === null) { r.style.display = 'none'; return }
-  const b = scrRect(e); r.style.display = 'block'; r.style.left = (b.left - 5) + 'px'; r.style.top = (b.top - 5) + 'px'; r.style.width = (b.width + 10) + 'px'; r.style.height = (b.height + 10) + 'px';
+  const b = e.getBoundingClientRect(); r.style.display = 'block'; r.style.left = (b.left - 5) + 'px'; r.style.top = (b.top - 5) + 'px'; r.style.width = (b.width + 10) + 'px'; r.style.height = (b.height + 10) + 'px';
 }
 function padMove(items, dir) {
   const cur = PADUI.el; if (!cur || !items.includes(cur)) { padFocus(items[0]); return }
-  const a = scrRect(cur), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   const dx = dir === 'l' ? -1 : dir === 'r' ? 1 : 0, dy = dir === 'u' ? -1 : dir === 'd' ? 1 : 0;
   let best = null, bs = 1e9;
   for (const b of items) {
-    if (b === cur) continue; const r = scrRect(b), bx = r.left + r.width / 2, by = r.top + r.height / 2;
+    if (b === cur) continue; const r = b.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.top + r.height / 2;
     const px = bx - ax, py = by - ay, along = px * dx + py * dy; if (along <= 4) continue;
     const off = M.abs(px * dy) + M.abs(py * dx); if (off > along * 1.8) continue; const s = along * 2 + off * 1.5; if (s < bs) { bs = s; best = b }
   }
@@ -5993,7 +5795,7 @@ function updEncounters(dt) {
     GAME.encT = rnd(55, 95);
     if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) {
       const fw = fwdOf(PLAYER, _v4); const c = PLAYER.pos.clone().addScaledVector(fw, 1700).add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500)));
-      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
+      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); banner('Pirates Inbound', 'They want your cargo');
     }
   }
   for (const F of CUR.fields) {
@@ -6120,13 +5922,11 @@ function frame(now) {
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
-  if (frameAvg > 26) { slowT += dt; if (slowT > 2.5) { slowT = 0; if (SAVE.set.glow && !GAME.autoGlowOff) { GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') } else if (dprScale > .8 && !LOCK) { dprScale = M.max(.8, dprScale * .9); resize() } } } else slowT = 0; // profile devices (LOCK) never change resolution during play
+  if (frameAvg > 26) { slowT += dt; if (slowT > 2.5) { slowT = 0; if (SAVE.set.glow && !GAME.autoGlowOff) { GAME.autoGlowOff = true } else if (dprScale > .8) { dprScale = M.max(.8, dprScale * .9); resize() } } } else slowT = 0;
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
   frames++;
 }
-// what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
-window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
 function draw() {
   if (GAME.hangar && HG) { hangarDraw(); return }
   if (SAVE.set.glow && !GAME.autoGlowOff) composer.render(); else renderer.render(scene, cam);
@@ -6179,14 +5979,6 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
-  'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
-  'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
-  'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',
-  'Courier jobs pay more the further they go, Dominion patrols are announced as Dominion instead of pirates, and Ashgate now has drifting wrecks',
-  'iPad: menus, the HUD and station screens are drawn larger so they fill the screen. World labels have a dark outline and stay off the HUD',
-  'Planets at night show towns along the coasts, the glow of air around a planet fades out smoothly, and phones no longer stretch planets near the screen edges',
-  'The Dock button no longer covers the ship on touch screens, Settings show the Motion choice in effect, and every panel closes with Close',
-  'Eight systems have new skies so no two look alike: Tarsis, Tarn, The Drift, Bastion, Scorch, Ashgate, The Rift and The Brink. The flight camera uses a narrower lens from a little further back, so planets keep their round shape near the screen edges',
   'The galaxy doubles: eight new systems to chart, sixteen in all. Meridian, the Coalition capital and its shipyards; the ice farms of Lumen; the fleet anchorage at Bastion; the fuel skimmers of Tarn; lawless Scorch and its Rustmarket; the Dominion pickets at Ashgate; neutral Solace; and one system that is on no chart. Six new stations to trade at, nine new asteroid fields to mine, and D.E.N.I.S.E. has something to say the first time you arrive in each',
   'Fixed: the Black Hollow jump gate in Cinder and Slagpit Outpost in Tarsis were hidden inside their planets. Both now sit in open space',
   'New Log at every station: the story so far with every comms line written out (tap ▶ to hear it again), plus a codex of the characters you\'ve met, the four factions and every system you\'ve charted',
@@ -6402,6 +6194,8 @@ boot();
    Flies through every system on a real screen, 12 s each, with a label that names the system and the frame rate,
    and shows any script error. D.E.N.I.S.E.'s first-visit line plays in each system, so the tour is also the
    listening test for new lines.
+   #qa-story walks story chapters 8 onward (Acts 2 and 3), #qa-storyall walks all of them: each chapter is accepted, flown to and
+   finished, so its scenes, objective and banners show. About 25 s a chapter.
    Ways in: the "Tour The 24 Systems" button on the preview's New In This Build panel, or the address ending
    #qa-tour. #qa-<system id> jumps to one system and stays there. #qa-hold starts a campaign and waits, for
    driving by hand through window.__nl (jumpNow and friends).
@@ -6435,9 +6229,9 @@ boot();
       try { run(n, which) } catch (e) { errs.push('tour: ' + (e && e.message || e)); txt = 'Tour could not start' }
     })();
     function run(n, which) {
-      var all = Object.keys(n.SYS), ids = which === 'tour' ? all : n.SYS[which] ? [which] : [], i = 0, STEP = 12000;
+      var all = Object.keys(n.SYS), ids = which === 'tour' ? all : n.SYS[which] ? [which] : [], i = 0, STEP = 12000, free = which === 'hold' || which === 'story' || which === 'storyall';
       window.__qa = { say: function (t) { txt = 'QA ' + t }, errs: errs, fps: function () { return fps } };
-      if (which !== 'hold' && !ids.length) { txt = 'Tour: no system called ' + which; return }
+      if (!free && !ids.length) { txt = 'Tour: no system called ' + which; return }
       // leave watch mode the way a player does (the panel's own Hide button), then start a campaign on the pilot in memory
       try { var h = byId('npHide'); if (h) h.click() } catch (e) { }
       window.__bot = 0; window.__watch = 0;
@@ -6455,9 +6249,33 @@ boot();
           var ok = P && P.alive && !n.GAME.docked && !n.GAME.launchCam;
           if (!ok && performance.now() - t0 < 15000) return setTimeout(flying, 300);
           if (which === 'hold') { txt = 'QA: holding'; return }
+          if (which === 'story' || which === 'storyall') { setTimeout(function () { story(which === 'story' ? 8 : 0) }, 3000); return }
           setTimeout(step, 5000);
         })();
       }, 1500);
+      // story walk: takes each chapter the way a player does (accept, fly to its place, finish), 16 s on the opening and 9 s on the ending,
+      // so every scene's subtitles, the objective line and the chapter banners can be read on a real screen and any script error shows on the label
+      function story(ch) {
+        try { n.gainXP(70000) } catch (e) { }
+        (function next() {
+          var m = null; S.story = ch; S.mission = null;
+          try { n.commsSkip() } catch (e) { }
+          try { m = n.storyMission() } catch (e) { errs.push('chapter ' + ch + ': ' + (e && e.message || e)) }
+          if (!m) { txt = 'QA Story walk done: ' + ch + ' chapters. Reload the page to play'; return }
+          var sys = m.sys, k, pos = m.pos || (m.pts && m.pts[0]) || m.from;
+          if (!sys) for (k in n.SYS) if (n.SYS[k].stations.some(function (t) { return t.id === m.to })) sys = k;
+          try {
+            n.acceptMission(m); n.jumpNow(sys);
+            if (pos) { var P = n.P(); P.pos.set(pos.x - 500, pos.y + 60, pos.z - 500); P.vel && P.vel.set(0, 0, 0) }
+          } catch (e) { errs.push('chapter ' + ch + ': ' + (e && e.message || e)) }
+          txt = 'QA Story ' + ch + ': ' + m.title.replace(/^.*?: /, '') + ' | ' + m.kind + ' in ' + n.SYS[sys].name + ' | opening';
+          setTimeout(function () {
+            try { n.commsSkip(); if (S.mission) n.completeMission() } catch (e) { errs.push('chapter ' + ch + ' end: ' + (e && e.message || e)) }
+            txt = 'QA Story ' + ch + ': ' + m.title.replace(/^.*?: /, '') + ' | ending';
+            setTimeout(function () { ch++; next() }, 9000);
+          }, 16000);
+        })();
+      }
       function step() {
         if (i >= ids.length) { txt = 'Tour done: ' + ids.length + ' systems. Reload the page to play'; return }
         var k = ids[i];

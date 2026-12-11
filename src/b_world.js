@@ -22,7 +22,7 @@ const SYS = {
     hostile: .8,
   },
   front: {
-    name: 'Frontline', desc: 'Warzone. The Coalition cruiser Resolute holds the line against the Dominion warship Tyrant.', gal: [2, .1], col: [0x6a1a5a, 0xff3a5a], neb: [[.3, .05, .2], [.7, .15, .3], [.12, .1, .35]], sun: [0xffd0e0, V3(-.3, .4, .85)], amb: 0x553355,
+    name: 'Frontline', desc: 'Warzone. The Coalition cruiser Resolute holds the line against the Dominion battle fleet.', gal: [2, .1], col: [0x6a1a5a, 0xff3a5a], neb: [[.3, .05, .2], [.7, .15, .3], [.12, .1, .35]], sun: [0xffd0e0, V3(-.3, .4, .85)], amb: 0x553355,
     planet: { pos: V3(-6000, -3500, -18000), r: 7000, col: [[.3, .12, .3], [.55, .3, .5], [.15, .05, .2]], atm: 0xd060ff, ring: false },
     stations: [],
     lanes: [],
@@ -89,7 +89,7 @@ const SYS = {
     hostile: .1,
   },
   lumen: {
-    name: 'Lumen', desc: 'Ice-moon farm colonies around a pale star. Quiet, cold and hungry for spare parts and medicine.', gal: [-2.1, 1.05], col: [0x3a6a8a, 0xd0f0ff], neb: [[.12, .2, .3], [.6, .8, .95], [.2, .3, .45]], sun: [0xe8f4ff, V3(-.3, .6, .7)], amb: 0x3a5060,
+    name: 'Lumen', desc: 'Ice-moon farm colonies around a pale star. Quiet, cold and hungry for spare parts and medicine.', gal: [-2.1, 1.05], col: [0x3a6a8a, 0xd0f0ff], neb: [[.06, .22, .26], [.6, .92, .95], [.25, .45, .5]], sky: [-.3, .6, .7, 1.6, .02, 1.8, .25, .3], sun: [0xe8f4ff, V3(-.3, .6, .7)], amb: 0x3a5060,
     planet: { pos: V3(-13000, 2500, -14000), r: 5400, col: [[.7, .78, .85], [.9, .95, 1], [.45, .55, .65]], atm: 0xbfe8ff, ring: false },
     stations: [{ id: 'lumen_port', name: 'Lumen Agri-Port', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1100, 0, 800), b: V3(11500, 0, 8500), name: 'Frostline Lane' }],
@@ -116,7 +116,7 @@ const SYS = {
     hostile: .5,
   },
   scorch: {
-    name: 'Scorch', desc: 'A burned-out system round a dying white star. Salvage gangs run the Rustmarket, and nobody asks where anything came from.', gal: [1.1, -1.6], col: [0x6a2a10, 0xffe0c0], neb: [[.25, .05, .02], [1, .85, .6], [.2, .08, .05]], sky: [.2, 1, .1, 1, .1, 1.6, .6, .3], sun: [0xffffff, V3(.3, .2, -.9)], amb: 0x4a2a22,
+    name: 'Scorch', desc: 'A burned-out system round a dying white star. Salvage gangs run the Rustmarket, and nobody asks where anything came from.', gal: [1.1, -1.6], col: [0x6a2a10, 0xffe0c0], neb: [[.25, .05, .02], [1, .85, .6], [.35, .1, .5]], sky: [.2, 1, .1, 1.8, .06, 2.4, 1, .2], sun: [0xffffff, V3(.3, .2, -.9)], amb: 0x4a2a22,
     planet: { pos: V3(9000, 1500, 15000), r: 5600, col: [[.25, .08, .04], [.55, .18, .06], [.12, .04, .03]], atm: 0xff6a30, ring: false },
     stations: [{ id: 'rustmarket', name: 'Rustmarket', pos: V3(1500, 0, -1500), kind: 'free' }],
     lanes: [{ a: V3(1000, 0, -500), b: V3(-9500, 0, 9000), name: 'Scrapper Run' }],
@@ -126,7 +126,7 @@ const SYS = {
     hostile: .85,
   },
   ashgate: {
-    name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.1, .08, .09], [.42, .36, .36], [1, .15, .1]], sky: [-.5, .8, .3, 1.2, .05, .9, .8, .3], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
+    name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.13, .06, .06], [.52, .3, .26], [1, .15, .1]], sky: [-.5, .8, .3, 1.2, .05, .9, .8, .3], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
     planet: { pos: V3(-14000, -3000, 12000), r: 6000, col: [[.3, .08, .12], [.5, .15, .2], [.15, .04, .06]], atm: 0xff5070, ring: true },
     stations: [], lanes: [],
     gates: [{ to: 'front', pos: V3(-12000, 0, -8000), name: 'Frontline Jump Gate' }, { to: 'harrow', pos: V3(-2000, -900, -15000), name: "Deserter's Jump Hole", hole: true }],
@@ -152,7 +152,7 @@ const SYS = {
   },
   // Dec 11, second expansion: 8 more systems (24 in all). Two rich inner worlds, the far west frontier, the lawless south, and the dark north-east on the way to the Rift.
   halcyon: {
-    name: 'Halcyon', desc: 'A garden world of white beaches and old money. The Promenade pays well for anything rare and asks no questions about the price.', gal: [-.2, 2.15], col: [0x2a5a9a, 0xffe090], neb: [[.1, .2, .42], [1, .85, .5], [.45, .75, .95]], sun: [0xfff6d8, V3(.5, .5, .7)], amb: 0x40506a,
+    name: 'Halcyon', desc: 'A garden world of white beaches and old money. The Promenade pays well for anything rare and asks no questions about the price.', gal: [-.2, 2.15], col: [0x2a5a9a, 0xffb090], neb: [[.1, .2, .42], [1, .58, .48], [1, .9, .55]], sky: [.15, 1, -.3, .85, -.05, .85, .3, .45], sun: [0xfff6d8, V3(.5, .5, .7)], amb: 0x40506a,
     planet: { pos: V3(14000, -2500, -13000), r: 6200, col: [[.1, .4, .6], [.3, .7, .55], [.98, .96, .9]], atm: 0x8ad8ff, ring: false },
     stations: [{ id: 'halcyon_prom', name: 'Halcyon Promenade', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(300, 0, -1100), b: V3(2700, 0, -13800), name: 'Promenade Lane' }, { a: V3(-1100, 0, -300), b: V3(-13400, 150, -3100), name: 'Sunward Lane' }],
@@ -188,7 +188,7 @@ const SYS = {
     wrecks: 8, hostile: .55,
   },
   gloam: {
-    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.07, .04, .09], [.36, .2, .3], [1.5, .6, .1]], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
+    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.07, .04, .09], [.5, .24, .4], [1.5, .6, .1]], sky: [0, 1, .2, .55, -.08, .55, .75, .5], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
     planet: { pos: V3(-13000, 3000, -13000), r: 8000, col: [[.22, .1, .2], [.5, .25, .22], [.1, .05, .1]], atm: 0xff8a60, ring: false },
     stations: [{ id: 'lowlight', name: 'Lowlight Bazaar', pos: V3(1200, 0, 1200), kind: 'free' }],
     lanes: [{ a: V3(700, 0, 2100), b: V3(-7600, 0, 11900), name: 'Smugglers Run' }, { a: V3(2100, 0, 1900), b: V3(10000, 150, 10500), name: 'Ember Lane' }],
@@ -217,7 +217,7 @@ const SYS = {
     ghosts: true, hostile: .35,
   },
   lantern: {
-    name: 'Lantern', desc: 'The last light before the Void. Scholars at Lantern Deep map the tear in space and pay for anything that came out of it.', gal: [2.5, 2.05], col: [0x2a2a6a, 0xffe08a], neb: [[.07, .05, .2], [.4, .3, .85], [1, .75, .3]], sun: [0xffe8b0, V3(-.4, .5, .75)], amb: 0x363654,
+    name: 'Lantern', desc: 'The last light before the Void. Scholars at Lantern Deep map the tear in space and pay for anything that came out of it.', gal: [2.5, 2.05], col: [0x0a2a30, 0xffd070], neb: [[.01, .05, .06], [.08, .5, .55], [1.6, 1.05, .35]], sky: [.5, .2, .8, 3, .14, 2.4, .25, .05], sun: [0xffe8b0, V3(-.4, .5, .75)], amb: 0x363654,
     planet: { pos: V3(-11000, -2500, 15000), r: 5400, col: [[.2, .18, .4], [.45, .4, .7], [.9, .75, .4]], atm: 0xb0a0ff, ring: true },
     stations: [{ id: 'lantern_deep', name: 'Lantern Deep', pos: V3(0, 0, 0), kind: 'research' }],
     lanes: [{ a: V3(-1100, 0, -300), b: V3(-13400, 150, -3100), name: 'Scholars Lane' }, { a: V3(-400, 0, -1100), b: V3(-4500, 0, -13000), name: 'Vigil Lane' }],
@@ -257,8 +257,13 @@ const skyMat = new THREE.ShaderMaterial({
 const skyBox = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), skyMat);
 const skyScene = new THREE.Scene(); skyScene.add(skyBox);
 const SKY_RES = WEAK ? 512 : 1024;
-const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+// The sky is only ever drawn larger than it is stored, so it keeps no smaller copies (mip levels): 50 MB at 1024 instead of 67.
+const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
 const skyCam = new THREE.CubeCamera(1, 100, skyRT); skyScene.add(skyCam);
+// Reflections on hulls come from a small second copy of the sky (256). Built from the full-size sky, the reflection maps alone took
+// about 200 MB of graphics memory; from this copy they take about 13 MB, and a hull cannot show the difference.
+const envSrcRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+const envCam = new THREE.CubeCamera(1, 100, envSrcRT); skyScene.add(envCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 // sky: [band axis x, y, z, band tightness, how sparse the cloud is, cloud size (under 1 = bigger shapes), dark dust, glow away from the band].
@@ -270,7 +275,8 @@ function buildSky(sys, seed) {
   const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
   skyCam.update(renderer, skyScene);
   scene.background = skyRT.texture;
-  if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(skyRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2;
+  envCam.update(renderer, skyScene);
+  if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2;
 }
 
 // ================= reusable materials =================
@@ -559,7 +565,7 @@ float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
 let PL_RT = null, PL_BAKE = null;
 function bakePlanet(p, kind, seed) {
-  const sz = WEAK ? 1024 : 2048;
+  const sz = WEAK || TEXCAP <= 512 ? 1024 : 2048; // phones and tablets bake planets at 1024 x 512
   if (!PL_RT) PL_RT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(sz, sz / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); t.texture.anisotropy = 4; return t });
   if (!PL_BAKE) {
     const m = new THREE.ShaderMaterial({
@@ -576,8 +582,9 @@ function bakePlanet(p, kind, seed) {
           vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
           float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
           cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));/* night lights: built-up patches and bright centres along the coasts, with a street-level grain four texels wide (the old one-texel dots read as speckle noise) */
-          float pop=smoothstep(.46,.62,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),built=smoothstep(.48,.66,fbm(sp*13.+5.)),core=smoothstep(.62,.86,vn(sp*21.+1.)),grain=.3+.7*smoothstep(.3,.75,vn(sp*85.));
-          emis=land*(1.-ice)*pop*clamp((built*.55+core*.8)*(.5+.5*coast),0.,1.)*grain;
+          /* (Dec 11) the first version drew broad bright patches that read as wildfires. Now: settled regions, and inside them small separate towns and a few larger cities, dimmer overall */
+          float pop=smoothstep(.5,.66,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),town=smoothstep(.68,.82,vn(sp*38.+1.)),metro=smoothstep(.76,.9,vn(sp*17.+7.)),grain=.35+.65*smoothstep(.35,.75,vn(sp*120.));
+          emis=land*(1.-ice)*pop*clamp((town*.7+metro*.55)*(.45+.55*coast),0.,1.)*grain;
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
@@ -606,7 +613,7 @@ function buildPlanet(p, sys, id) {
       vec3 H=normalize(L+V);lit+=sunCol*pow(max(dot(N,H),0.),80.)*a.a*(1.-cloud)*1.5*day;
       float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(.1+1.2*day);
       float term=smoothstep(-.14,.04,ndl)*(1.-smoothstep(.04,.3,ndl));lit+=mix(atm,vec3(1.,.42,.18),.6)*term*.1;
-      lit+=glow*b.g*(kind>2.5?1.25:(1.-day)*(1.-cloud*.85)*1.2);lit+=col*.015;
+      lit+=glow*b.g*(kind>2.5?1.25:(1.-day)*(1.-cloud*.85)*.8);lit+=col*.015;
       gl_FragColor=vec4(lit,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

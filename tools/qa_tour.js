@@ -2,6 +2,8 @@
    Flies through every system on a real screen, 12 s each, with a label that names the system and the frame rate,
    and shows any script error. D.E.N.I.S.E.'s first-visit line plays in each system, so the tour is also the
    listening test for new lines.
+   #qa-story walks story chapters 8 onward (Acts 2 and 3), #qa-storyall walks all of them: each chapter is accepted, flown to and
+   finished, so its scenes, objective and banners show. About 25 s a chapter.
    Ways in: the "Tour The 24 Systems" button on the preview's New In This Build panel, or the address ending
    #qa-tour. #qa-<system id> jumps to one system and stays there. #qa-hold starts a campaign and waits, for
    driving by hand through window.__nl (jumpNow and friends).
@@ -35,9 +37,9 @@
       try { run(n, which) } catch (e) { errs.push('tour: ' + (e && e.message || e)); txt = 'Tour could not start' }
     })();
     function run(n, which) {
-      var all = Object.keys(n.SYS), ids = which === 'tour' ? all : n.SYS[which] ? [which] : [], i = 0, STEP = 12000;
+      var all = Object.keys(n.SYS), ids = which === 'tour' ? all : n.SYS[which] ? [which] : [], i = 0, STEP = 12000, free = which === 'hold' || which === 'story' || which === 'storyall';
       window.__qa = { say: function (t) { txt = 'QA ' + t }, errs: errs, fps: function () { return fps } };
-      if (which !== 'hold' && !ids.length) { txt = 'Tour: no system called ' + which; return }
+      if (!free && !ids.length) { txt = 'Tour: no system called ' + which; return }
       // leave watch mode the way a player does (the panel's own Hide button), then start a campaign on the pilot in memory
       try { var h = byId('npHide'); if (h) h.click() } catch (e) { }
       window.__bot = 0; window.__watch = 0;
@@ -55,9 +57,33 @@
           var ok = P && P.alive && !n.GAME.docked && !n.GAME.launchCam;
           if (!ok && performance.now() - t0 < 15000) return setTimeout(flying, 300);
           if (which === 'hold') { txt = 'QA: holding'; return }
+          if (which === 'story' || which === 'storyall') { setTimeout(function () { story(which === 'story' ? 8 : 0) }, 3000); return }
           setTimeout(step, 5000);
         })();
       }, 1500);
+      // story walk: takes each chapter the way a player does (accept, fly to its place, finish), 16 s on the opening and 9 s on the ending,
+      // so every scene's subtitles, the objective line and the chapter banners can be read on a real screen and any script error shows on the label
+      function story(ch) {
+        try { n.gainXP(70000) } catch (e) { }
+        (function next() {
+          var m = null; S.story = ch; S.mission = null;
+          try { n.commsSkip() } catch (e) { }
+          try { m = n.storyMission() } catch (e) { errs.push('chapter ' + ch + ': ' + (e && e.message || e)) }
+          if (!m) { txt = 'QA Story walk done: ' + ch + ' chapters. Reload the page to play'; return }
+          var sys = m.sys, k, pos = m.pos || (m.pts && m.pts[0]) || m.from;
+          if (!sys) for (k in n.SYS) if (n.SYS[k].stations.some(function (t) { return t.id === m.to })) sys = k;
+          try {
+            n.acceptMission(m); n.jumpNow(sys);
+            if (pos) { var P = n.P(); P.pos.set(pos.x - 500, pos.y + 60, pos.z - 500); P.vel && P.vel.set(0, 0, 0) }
+          } catch (e) { errs.push('chapter ' + ch + ': ' + (e && e.message || e)) }
+          txt = 'QA Story ' + ch + ': ' + m.title.replace(/^.*?: /, '') + ' | ' + m.kind + ' in ' + n.SYS[sys].name + ' | opening';
+          setTimeout(function () {
+            try { n.commsSkip(); if (S.mission) n.completeMission() } catch (e) { errs.push('chapter ' + ch + ' end: ' + (e && e.message || e)) }
+            txt = 'QA Story ' + ch + ': ' + m.title.replace(/^.*?: /, '') + ' | ending';
+            setTimeout(function () { ch++; next() }, 9000);
+          }, 16000);
+        })();
+      }
       function step() {
         if (i >= ids.length) { txt = 'Tour done: ' + ids.length + ' systems. Reload the page to play'; return }
         var k = ids[i];

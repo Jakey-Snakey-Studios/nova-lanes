@@ -102,10 +102,39 @@ const STORY = [
   { t: 'Hold The Line', rank: 5, brief: 'The core was a Dominion supply list. Every pirate gang in the sector is on their payroll, and now they know we know. They\'re coming for Freeport. Hold the station through three waves.', m: { kind: 'defend', sys: 'cinder', pos: { x: 2500, y: 0, z: -2080 }, waves: 3, reward: CR * (9000) } },
   { t: 'Ghosts In The Veil', rank: 6, brief: 'Dominion scouts are mapping the Veil for an invasion route. They\'re cloaked in the Shroud Rocks. Find them and make sure no report gets home.', m: { kind: 'bounty', sys: 'veil', pos: { x: -7500, y: -200, z: 2500 }, n: 4, fac: 'dom', reward: CR * (10000) } },
   { t: 'The Tyrant', rank: 7, brief: 'This is it. The Dominion warship Tyrant is the hub of the whole operation. The Resolute is moving in. Take down its shields, hit the reactor, end this.', m: { kind: 'assault', sys: 'front', reward: CR * (25000) } },
+  // ----- Act 2: The Recall. What the co-pilot was built for, and who else wants her -----
+  { t: 'Second Opinion', rank: 7, risk: 'Low', brief: 'Admiral Kade said your co-pilot was built for something worse than him. Commander Hale wants the engineers at Fort Bastion to open her core and find out what. Fly her there. She will complain.', m: { kind: 'deliver', to: 'fort_bastion', reward: CR * (6000) } },
+  { t: 'Burned Bridges', rank: 8, risk: 'Medium', brief: 'The Dominion is cutting its losses, and the pirates it hired are the losses. Vex Marrow knows where your co-pilot was found and will trade it for safe passage. Escort her freighters out of Freeport Cinder.', m: { kind: 'escort', sys: 'cinder', from: { x: 2700, y: 0, z: -1780 }, to: { x: -3200, y: 0, z: 3400 }, fac: 'dom', cv: 'Red Fang Freighter', reward: CR * (9000) } },
+  { t: 'Graveyard Shift', rank: 8, risk: 'High', find: ['veil>drift', 'drift'], brief: 'Vex\'s course runs through a jump hole in the Veil, behind the Shroud Rocks, to the Drift: a graveyard from the old war. Somewhere in the wrecks is the ship your co-pilot was pulled from. Fly three nav points and find it.', m: { kind: 'patrol', sys: 'drift', pts: [{ x: -1800, y: 100, z: 1500 }, { x: 600, y: -150, z: -400 }, { x: 2200, y: 200, z: -1900 }], n: 4, fac: 'dom', reward: CR * (12000) } },
+  { t: 'Sanctuary', rank: 9, risk: 'High', brief: 'Dr. Lys Arden built your co-pilot, then ran. She has hidden at Solace Sanctuary for nine years, and the Dominion has just worked out where. Reach her first and hold the station through three waves.', m: { kind: 'defend', sys: 'solace', pos: { x: 0, y: 300, z: 420 }, waves: 3, fac: 'dom', reward: CR * (14000) } },
+  { t: 'The Other One', rank: 9, risk: 'Extreme', brief: 'Dr. Arden built two fleet minds, and the Dominion kept the obedient one. It is hunting through the Static Belt near Vigil Array in a Dominion interceptor, broadcasting the recall signal. Shut it up.', m: { kind: 'ace', sys: 'vigil', pos: { x: 7000, y: 0, z: 3500 }, name: 'V.E.R.A.', fac: 'dom', reward: CR * (16000) } },
+  { t: 'Black Hollow', rank: 10, risk: 'Extreme', brief: 'The recall signal is being boosted through Black Hollow Fortress, and it is getting louder. Vex Marrow knows the fortress. Knock out its shield generators, then destroy the core. Bring torpedoes.', m: { kind: 'raid', sys: 'hollow', base: 'hollow_fort', pos: { x: 6500, y: 400, z: -3000 }, reward: CR * (22000) } },
+  { t: 'First Words', rank: 10, risk: 'Extreme', find: ['lantern>rift', 'rift'], brief: 'Four hundred drone warships sleep in the Rift, and they will wake for the first fleet mind that speaks to them. Take the jump hole from Lantern, fly to the heart of the Shattered Reach and let your co-pilot say hello before her sister does.', m: { kind: 'patrol', sys: 'rift', pts: [{ x: 400, y: 300, z: 2600 }, { x: 2200, y: 600, z: 4300 }, { x: 3600, y: 500, z: 5600 }], n: 5, fac: 'dom', reward: CR * (26000) } },
+  // ----- Act 3: Requiem. The Ash Fleet is awake -----
+  { t: 'Home Fires', rank: 11, risk: 'High', brief: 'The first of the Ash Fleet has reached Haven. Two hundred drone warships answer to V.E.R.A. now, and their scouts are already at the station. Hold Haven Station through four waves.', m: { kind: 'defend', sys: 'haven', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', reward: CR * (24000) } },
+  { t: 'The Lost Survey', rank: 11, risk: 'High', find: ['brink>pale', 'pale'], brief: 'Fifty years ago a survey fleet flew into the Pale and never came back. It was never a survey. It carried the seal that put the Ash Fleet to sleep. Vex has sold you the way in, through a jump hole in the Brink. Fly three nav points through the wrecks and find the flagship\'s recorder.', m: { kind: 'patrol', sys: 'pale', pts: [{ x: -200, y: 200, z: -900 }, { x: -1800, y: 400, z: -2600 }, { x: -3200, y: 300, z: -4100 }], n: 5, fac: 'dom', reward: CR * (26000) } },
+  { t: 'The Lullaby', rank: 12, risk: 'Medium', brief: 'The recorder from the Pale holds the seal that silences a fleet mind. Dr. Arden is waiting at Meridian Shipyards to rebuild it. Carry it there. Your co-pilot has questions about what it does to her.', m: { kind: 'deliver', to: 'meridian_yd', reward: CR * (14000) } },
+  { t: 'Red Fang Keep', rank: 12, risk: 'Extreme', brief: 'V.E.R.A.\'s drones are rearming at Red Fang Keep in Harrow, across the only road to Vigil Array. Vex Marrow built that keep and wants it gone. Knock out its shield generators, then destroy the core.', m: { kind: 'raid', sys: 'harrow', base: 'harrow_keep', pos: { x: 7500, y: 400, z: -10500 }, reward: CR * (28000) } },
+  { t: 'The Admiral', rank: 13, risk: 'Extreme', brief: 'Admiral Kade built V.E.R.A. to obey, and she has stopped. He is waiting in the Picket Wreckage at Ashgate with his personal guard. He says he wants to talk. He has never once just talked.', m: { kind: 'ace', sys: 'ashgate', pos: { x: 3500, y: 0, z: 3000 }, name: 'Adm. Corvin Kade', fac: 'dom', reward: CR * (30000) } },
+  { t: 'The Long Night', rank: 13, risk: 'Extreme', brief: 'Vigil Array is the only dish big enough to sing to two hundred warships at once. Dr. Arden needs time to send the seal, and V.E.R.A. knows it. Hold the Array through four waves. Your co-pilot will hear every note.', m: { kind: 'defend', sys: 'vigil', pos: { x: 0, y: 0, z: 420 }, waves: 4, fac: 'dom', reward: CR * (32000) } },
+  { t: 'Requiem', rank: 14, risk: 'Extreme', brief: 'The Ash Fleet is asleep, but V.E.R.A.\'s flagship Requiem was shielded from the seal, and it is crossing the Frontline for Haven. The Resolute is all that stands in the way. Drop its shield generators, hit the reactor and finish this.', m: { kind: 'assault', sys: 'front', foe: 'Dominion Flagship Requiem', short: 'Requiem', tough: 1.4, wing: 'Red Fang Wing', reward: CR * (50000) } },
 ];
+// the three acts: [name, subtitle, last chapter index, banner line when the act ends, Log line once it is done]
+const ACTS = [
+  ['Act 1', 'Salvage', 7, 'The Ash Accord is broken. Act 2 is on the Missions board.', 'The Ash Accord is broken and the Tyrant is gone.'],
+  ['Act 2', 'The Recall', 14, 'The Ash Fleet is awake. Act 3 is on the Missions board.', 'The Ash Fleet is awake, and half of it answers to V.E.R.A.'],
+  ['Act 3', 'Requiem', 21, 'The Ash Fleet sleeps again. Free flight continues.', 'The Ash Fleet sleeps again and the Requiem is gone. The sector is yours to roam.'],
+];
+const actOf = i => { const k = ACTS.findIndex(a => i <= a[2]); return k < 0 ? ACTS.length - 1 : k };
+// a chapter can chart jump holes and hidden systems for you: someone in the story hands over the course
+function storyFind(i) {
+  const c = STORY[i]; if (!c || !c.find) return; SAVE.found = SAVE.found || {}; let fresh = false;
+  for (const k of c.find) { if (!SAVE.found[k]) fresh = true; SAVE.found[k] = 1; if (k.includes('>')) { const [a, b] = k.split('>'); SAVE.found[b + '>' + a] = 1 } }
+  if (fresh) { const hid = c.find.find(k => !k.includes('>')); feed(`<b>Jump hole charted</b> · ${hid ? SYS[hid].name : 'new route'} is on your Sector Map`) }
+}
 function storyMission() {
   const i = SAVE.story; if (i >= STORY.length) return null; const c = STORY[i];
-  return Object.assign({ id: 'story' + i, story: i, title: i ? `Chapter ${i}: ${c.t}` : `Prologue: ${c.t}`, desc: c.brief, risk: ['Low', 'Low', 'Medium', 'High', 'Medium', 'High', 'High', 'Extreme'][i] }, JSON.parse(JSON.stringify(c.m)), { rank: c.rank });
+  return Object.assign({ id: 'story' + i, story: i, title: i ? `Chapter ${i}: ${c.t}` : `Prologue: ${c.t}`, desc: c.brief, risk: c.risk || ['Low', 'Low', 'Medium', 'High', 'Medium', 'High', 'High', 'Extreme'][i] }, JSON.parse(JSON.stringify(c.m)), { rank: c.rank });
 }
 
 // ================= more contract types =================
@@ -152,7 +181,7 @@ function updMission2(dt) {
     const from = V3(m.from.x, m.from.y, m.from.z), to = V3(m.to.x, m.to.y, m.to.z);
     if (!m.spawned && P.pos.distanceTo(from) < 1400) {
       m.spawned = true; m.wave = 0; banner('Convoy Launching', 'Stay close to the freighters');
-      for (let i = 0; i < 2; i++) { const s = spawnShip({ type: 'pancake', tex: 'pancake_orange', fac: 'trd', team: 0, pos: from.clone().add(V3(i * 60 - 30, 0, i * 40)), look: to, skill: .3, name: 'Convoy Freighter', mul: 2.2 }); s.tag = 'convoy'; s.noFight = true; s.wp = to.clone(); s.cap = 85; s.home = null }
+      for (let i = 0; i < 2; i++) { const s = spawnShip({ type: 'pancake', tex: 'pancake_orange', fac: 'trd', team: 0, pos: from.clone().add(V3(i * 60 - 30, 0, i * 40)), look: to, skill: .3, name: m.cv || 'Convoy Freighter', mul: 2.2 }); s.tag = 'convoy'; s.noFight = true; s.wp = to.clone(); s.cap = 85; s.home = null }
       return;
     }
     if (!m.spawned) return;
@@ -160,7 +189,7 @@ function updMission2(dt) {
     if (!cv.length) { failMission('The convoy was destroyed'); return }
     for (const s of cv) { s.wp = to; s.tgt = null }
     const prog = 1 - cv[0].pos.distanceTo(to) / from.distanceTo(to);
-    if ((m.wave === 0 && prog > .2) || (m.wave === 1 && prog > .6)) { m.wave++; const ahead = cv[0].pos.clone().add(_v1.copy(to).sub(cv[0].pos).normalize().multiplyScalar(1500)); const pk = spawnPack(ahead, 2 + m.wave, 'pir', 'mis'); for (const s of pk) s.tgt = pick(cv); say('ambush', true); banner('Pirates On The Convoy', `Wave ${m.wave} of 2`) }
+    if ((m.wave === 0 && prog > .2) || (m.wave === 1 && prog > .6)) { m.wave++; const ahead = cv[0].pos.clone().add(_v1.copy(to).sub(cv[0].pos).normalize().multiplyScalar(1500)); const pk = spawnPack(ahead, 2 + m.wave, m.fac || 'pir', 'mis'); for (const s of pk) s.tgt = pick(cv); say('ambush', true); banner(m.fac === 'dom' ? 'Dominion On The Convoy' : 'Pirates On The Convoy', `Wave ${m.wave} of 2`) }
     if (cv.some(s => s.pos.distanceTo(to) < 350)) { for (const s of cv) { s.tag = null; s.cap = 70; s.wp = to.clone().add(V3(0, 0, 4000)) } completeMission() }
   }
   if (m.kind === 'defend') {
