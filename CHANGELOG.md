@@ -28,6 +28,8 @@ Fixes from the studio graphics check (run on a laptop graphics card, Dec 11):
 - Phone title screen: Void Ace is on one line, so the menu no longer touches the top edge.
 - Settings: Motion shows which choice is in effect, and the difficulty help describes the difficulty you picked.
 - Every panel closes with a button that says Close. The Fleet Battle meter says Hero Ship.
+- Skies: eight systems shared colours with a neighbour, so they blurred together. Tarsis, Tarn, The Drift, Bastion, Scorch, Ashgate, The Rift and The Brink each have their own colours and their own nebula shape now (a narrow river of light at Bastion, a tear at The Rift, grey ash and embers at Ashgate, rust and turquoise dust at Tarsis). The sky shader takes a shape per system: band direction, band width, cloud cover, cloud size and dust.
+- Camera: the flight camera uses a narrower lens (58 degrees, was 68; cockpit 68, was 74) and the chase camera sits 22% further back, so the ship is the same size on screen and planets near the screen edges stretch much less.
 
 ## 0.9.0 (Dec 11, 2026)
 

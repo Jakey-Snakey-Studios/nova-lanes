@@ -225,6 +225,7 @@ const CHANGES = [
   'iPad: menus, the HUD and station screens are drawn larger so they fill the screen. World labels have a dark outline and stay off the HUD',
   'Planets at night show towns along the coasts, the glow of air around a planet fades out smoothly, and phones no longer stretch planets near the screen edges',
   'The Dock button no longer covers the ship on touch screens, Settings show the Motion choice in effect, and every panel closes with Close',
+  'Eight systems have new skies so no two look alike: Tarsis, Tarn, The Drift, Bastion, Scorch, Ashgate, The Rift and The Brink. The flight camera uses a narrower lens from a little further back, so planets keep their round shape near the screen edges',
   'The galaxy doubles: eight new systems to chart, sixteen in all. Meridian, the Coalition capital and its shipyards; the ice farms of Lumen; the fleet anchorage at Bastion; the fuel skimmers of Tarn; lawless Scorch and its Rustmarket; the Dominion pickets at Ashgate; neutral Solace; and one system that is on no chart. Six new stations to trade at, nine new asteroid fields to mine, and D.E.N.I.S.E. has something to say the first time you arrive in each',
   'Fixed: the Black Hollow jump gate in Cinder and Slagpit Outpost in Tarsis were hidden inside their planets. Both now sit in open space',
   'New Log at every station: the story so far with every comms line written out (tap ▶ to hear it again), plus a codex of the characters you\'ve met, the four factions and every system you\'ve charted',

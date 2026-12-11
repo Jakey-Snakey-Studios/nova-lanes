@@ -232,7 +232,8 @@ function autoTarget() {
 function updCam(dt) {
   const P = PLAYER; if (!P) return;
   const lane = !!GAME.lane, sp = P.vel.length();
-  const back = P.l * 1.25 + 6 + (lane ? 12 : 0) + clamp(sp / 400, 0, 1) * 4, upO = P.h * .95 + 2.4;
+  // A wide lens stretches round things near the screen edges (planets turned into eggs), so the chase camera uses a narrower lens (58 degrees, was 68) from 22% further back: the ship stays the same size on screen.
+  const back = (P.l * 1.25 + 6) * 1.22 + (lane ? 12 : 0) + clamp(sp / 400, 0, 1) * 4, upO = P.h * .95 + 2.4;
   camQ.slerp(P.q, 1 - M.exp(-dt * (lane ? 2.5 : 3.8)));
   _v1.set(0, upO, -back).applyQuaternion(camQ).add(P.pos);
   // critically damped spring
@@ -244,7 +245,7 @@ function updCam(dt) {
   cam.position.copy(camPos);
   _v3.set(0, upO * .55, 30).applyQuaternion(camQ).add(P.pos);
   cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  const fovT = fovFit(68 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
+  const fovT = fovFit(58 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   if (lane) addTrauma(dt * .2);
   shakeCam(dt);
@@ -607,7 +608,7 @@ function updCockpit(dt) {
   cam.position.copy(_v1.set(0, P.h * .32, P.l * .12).applyQuaternion(P.q).add(P.pos));
   _v3.set(0, 0, 100).applyQuaternion(camQ).add(cam.position); cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
   camPos.copy(cam.position); camVel.set(0, 0, 0);
-  const fovT = fovFit(74 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
+  const fovT = fovFit(68 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   shakeCam(dt);
   cockT -= dt; if (cockT <= 0) { cockT = .12; drawCockScreen() }

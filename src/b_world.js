@@ -40,7 +40,7 @@ const SYS = {
     hostile: .45,
   },
   tarsis: {
-    name: 'Tarsis', desc: 'Mining frontier. The Tarsis Refinery buys ore by the tonne; the belts are rich and the claim-jumpers are bold.', gal: [-1, -.5], col: [0x7a5a2a, 0xe0b050], neb: [[.3, .22, .08], [.7, .5, .2], [.15, .12, .1]], sun: [0xffe0a0, V3(.7, .3, .6)], amb: 0x554422,
+    name: 'Tarsis', desc: 'Mining frontier. The Tarsis Refinery buys ore by the tonne; the belts are rich and the claim-jumpers are bold.', gal: [-1, -.5], col: [0x7a5a2a, 0xe0b050], neb: [[.3, .1, .05], [.78, .6, .38], [.1, .55, .5]], sky: [.35, .9, .2, 1.2, .02, .7, .8, .3], sun: [0xffe0a0, V3(.7, .3, .6)], amb: 0x554422,
     planet: { pos: V3(-15000, -2000, -9000), r: 6000, col: [[.45, .35, .25], [.7, .55, .35], [.3, .25, .2]], atm: 0xffc070, ring: true },
     stations: [{ id: 'tarsis_ref', name: 'Tarsis Refinery', pos: V3(0, 0, 0), kind: 'mining' }],
     lanes: [{ a: V3(1200, 0, 900), b: V3(11500, 0, 9000), name: 'Tarsis Haul Lane' }],
@@ -69,7 +69,7 @@ const SYS = {
     hostile: 1,
   },
   drift: {
-    name: 'The Drift', desc: 'A graveyard of the old war, found only through jump holes. Wrecks everywhere, and Dominion ghosts still patrol it.', gal: [3, .45], hidden: true, col: [0x2a2a4a, 0x9aa0ff], neb: [[.06, .06, .14], [.3, .3, .6], [.15, .08, .2]], sun: [0xc8ccff, V3(-.5, .6, .3)], amb: 0x333355,
+    name: 'The Drift', desc: 'A graveyard of the old war, found only through jump holes. Wrecks everywhere, and Dominion ghosts still patrol it.', gal: [3, .45], hidden: true, col: [0x2a2a4a, 0x9aa0ff], neb: [[.03, .07, .08], [.25, .45, .42], [.6, .7, 1]], sky: [-.3, .85, .4, .8, .14, .6, .85, .3], sun: [0xc8ccff, V3(-.5, .6, .3)], amb: 0x333355,
     planet: { pos: V3(14000, -3000, -12000), r: 5000, col: [[.15, .15, .25], [.35, .35, .55], [.08, .08, .12]], atm: 0x8080ff, ring: false },
     stations: [],
     lanes: [],
@@ -98,7 +98,7 @@ const SYS = {
     hostile: .25,
   },
   bastion: {
-    name: 'Bastion', desc: 'The Coalition fleet anchorage. Fort Bastion trains new pilots and buys every weapon you can haul.', gal: [-2.2, -.35], col: [0x2a3a5a, 0x7fd3e6], neb: [[.06, .08, .16], [.25, .4, .6], [.4, .2, .25]], sun: [0xfff0e0, V3(.6, .2, .75)], amb: 0x34404f,
+    name: 'Bastion', desc: 'The Coalition fleet anchorage. Fort Bastion trains new pilots and buys every weapon you can haul.', gal: [-2.2, -.35], col: [0x2a3a5a, 0x7fd3e6], neb: [[.04, .07, .16], [.35, .5, .75], [.75, .9, 1]], sky: [.1, .7, -.7, 2, 0, 1.4, .5, .12], sun: [0xfff0e0, V3(.6, .2, .75)], amb: 0x34404f,
     planet: { pos: V3(15000, -1500, -9000), r: 4800, col: [[.35, .32, .3], [.55, .5, .45], [.2, .18, .17]], atm: 0xa0c8ff, ring: false },
     stations: [{ id: 'fort_bastion', name: 'Fort Bastion', pos: V3(0, 0, 0), kind: 'coalition' }],
     lanes: [{ a: V3(900, 0, 1100), b: V3(9500, 0, 11500), name: 'Drill Lane' }],
@@ -107,7 +107,7 @@ const SYS = {
     hostile: .2,
   },
   tarn: {
-    name: 'Tarn', desc: 'Fuel skimmers dive into a banded gas giant here. The Skimworks pays for food and parts, and the pirates know it.', gal: [-.3, -1.4], col: [0x6a4a2a, 0xffb060], neb: [[.25, .15, .06], [.75, .45, .2], [.2, .1, .1]], sun: [0xffe6c0, V3(-.6, .3, .7)], amb: 0x503a28,
+    name: 'Tarn', desc: 'Fuel skimmers dive into a banded gas giant here. The Skimworks pays for food and parts, and the pirates know it.', gal: [-.3, -1.4], col: [0x6a4a2a, 0xffb060], neb: [[.03, .16, .16], [.85, .5, .15], [.9, .8, .5]], sky: [.7, .6, .3, 1.6, 0, 1.2, .5, .2], sun: [0xffe6c0, V3(-.6, .3, .7)], amb: 0x503a28,
     planet: { pos: V3(-12000, -1500, 14000), r: 8200, col: [[.7, .45, .2], [.95, .75, .45], [.45, .25, .12]], atm: 0xffb060, ring: true },
     stations: [{ id: 'tarn_skim', name: 'Tarn Skimworks', pos: V3(-1500, 0, 1500), kind: 'mining' }],
     lanes: [{ a: V3(-500, 0, 300), b: V3(10500, 0, -9000), name: 'Skimmer Lane' }],
@@ -116,7 +116,7 @@ const SYS = {
     hostile: .5,
   },
   scorch: {
-    name: 'Scorch', desc: 'A burned-out system round a dying white star. Salvage gangs run the Rustmarket, and nobody asks where anything came from.', gal: [1.1, -1.6], col: [0x6a2a10, 0xffe0c0], neb: [[.3, .08, .03], [.9, .6, .4], [.15, .05, .1]], sun: [0xffffff, V3(.3, .2, -.9)], amb: 0x4a2a22,
+    name: 'Scorch', desc: 'A burned-out system round a dying white star. Salvage gangs run the Rustmarket, and nobody asks where anything came from.', gal: [1.1, -1.6], col: [0x6a2a10, 0xffe0c0], neb: [[.25, .05, .02], [1, .85, .6], [.2, .08, .05]], sky: [.2, 1, .1, 1, .1, 1.6, .6, .3], sun: [0xffffff, V3(.3, .2, -.9)], amb: 0x4a2a22,
     planet: { pos: V3(9000, 1500, 15000), r: 5600, col: [[.25, .08, .04], [.55, .18, .06], [.12, .04, .03]], atm: 0xff6a30, ring: false },
     stations: [{ id: 'rustmarket', name: 'Rustmarket', pos: V3(1500, 0, -1500), kind: 'free' }],
     lanes: [{ a: V3(1000, 0, -500), b: V3(-9500, 0, 9000), name: 'Scrapper Run' }],
@@ -126,7 +126,7 @@ const SYS = {
     hostile: .85,
   },
   ashgate: {
-    name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.2, .02, .1], [.6, .1, .2], [.08, .03, .12]], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
+    name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.1, .08, .09], [.42, .36, .36], [1, .15, .1]], sky: [-.5, .8, .3, 1.2, .05, .9, .8, .3], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
     planet: { pos: V3(-14000, -3000, 12000), r: 6000, col: [[.3, .08, .12], [.5, .15, .2], [.15, .04, .06]], atm: 0xff5070, ring: true },
     stations: [], lanes: [],
     gates: [{ to: 'front', pos: V3(-12000, 0, -8000), name: 'Frontline Jump Gate' }, { to: 'harrow', pos: V3(-2000, -900, -15000), name: "Deserter's Jump Hole", hole: true }],
@@ -143,7 +143,7 @@ const SYS = {
     hostile: .08,
   },
   rift: {
-    name: 'The Rift', desc: 'Space itself is torn here. Strange lights move in the tear, the old charts call it the Void, and something answers when you ping it.', gal: [4.1, .9], hidden: true, col: [0x10102a, 0xb080ff], neb: [[.03, .02, .08], [.45, .25, .9], [.05, .3, .35]], sun: [0xd8c8ff, V3(.1, .9, .2)], amb: 0x2a2440,
+    name: 'The Rift', desc: 'Space itself is torn here. Strange lights move in the tear, the old charts call it the Void, and something answers when you ping it.', gal: [4.1, .9], hidden: true, col: [0x10102a, 0xb080ff], neb: [[.03, .02, .08], [.5, .3, 1], [.2, 1, .8]], sky: [.9, .3, .3, 3, -.08, 1.1, .4, .06], sun: [0xd8c8ff, V3(.1, .9, .2)], amb: 0x2a2440,
     planet: { pos: V3(12000, 1000, -14000), r: 4600, col: [[.12, .08, .2], [.3, .2, .45], [.05, .04, .1]], atm: 0xa070ff, ring: true },
     stations: [], lanes: [],
     gates: [{ to: 'drift', pos: V3(-12000, 0, -6000), name: 'Unstable Jump Hole', hole: true }, { to: 'lantern', pos: V3(-11500, 300, 9000), name: 'Unstable Jump Hole', hole: true }],
@@ -170,7 +170,7 @@ const SYS = {
     hostile: .2,
   },
   brink: {
-    name: 'The Brink', desc: 'The last charted system to the west. Farpoint Claim stakes every rock it can reach, and claim jumpers take the rest.', gal: [-3.2, .35], col: [0x4a5a3a, 0xd8e0a0], neb: [[.12, .14, .06], [.55, .6, .35], [.3, .2, .12]], sun: [0xfff2c8, V3(.7, .25, -.65)], amb: 0x44482e,
+    name: 'The Brink', desc: 'The last charted system to the west. Farpoint Claim stakes every rock it can reach, and claim jumpers take the rest.', gal: [-3.2, .35], col: [0x4a5a3a, 0xd8e0a0], neb: [[.1, .12, .08], [.5, .56, .42], [.3, .5, .7]], sky: [.2, .9, -.4, 1, .1, .65, .6, .3], sun: [0xfff2c8, V3(.7, .25, -.65)], amb: 0x44482e,
     planet: { pos: V3(-9000, -2500, 16500), r: 5800, col: [[.4, .42, .28], [.62, .6, .4], [.22, .22, .16]], atm: 0xd8e0a0, ring: true },
     stations: [{ id: 'farpoint', name: 'Farpoint Claim', pos: V3(0, 0, 0), kind: 'mining' }],
     lanes: [{ a: V3(1000, 0, 700), b: V3(11200, 150, 7600), name: 'Claim Lane' }, { a: V3(1000, 0, -700), b: V3(11200, 0, -8100), name: 'Fleet Lane' }],
@@ -233,19 +233,19 @@ function gateTo(fromSys, toSys) { return SYS[toSys].gates.find(g => g.to === fro
 // ================= sky: nebula cube rendered once per system =================
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
-  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 } },
+  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
   vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir;uniform float seed;
+  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
   float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
-  void main(){vec3 d=normalize(vD);vec3 p=d*2.2+seed;
+  void main(){vec3 d=normalize(vD);vec3 p=d*2.2*sk.z+seed;
     float q=fbm(p+fbm(p*1.3)*1.6);float r=fbm(p*2.1+vec3(q*2.));
-    float band=exp(-pow(d.y*2.2+ (q-.5)*1.4,2.));
-    float neb=smoothstep(.35,.95,q)*(.35+band*.9);
+    float band=exp(-pow(dot(d,up)*2.2*sk.x+ (q-.5)*1.4,2.));
+    float neb=smoothstep(.35+sk.y,.95+sk.y,q)*(bs+band*.9);
     vec3 col=mix(c1,c2,smoothstep(.3,.8,r))*neb*1.75;
     col+=c3*smoothstep(.55,.9,fbm(p*3.3+5.))*.6*band;col+=mix(c1,c2,.5)*.045;
-    float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*.55;
+    float dark=smoothstep(.5,.75,fbm(p*4.+11.));col*=1.-dark*sk.w;
     // stars: three layers
     vec3 sp=d*420.;float st=h(floor(sp));vec3 f1=fract(sp)-.5;float sb=step(.9965,st)*pow(fract(st*91.7),3.)*2.8*smoothstep(.5,.15,length(f1));
     vec3 sp2=d*900.;float st2=h(floor(sp2)+3.);vec3 f2=fract(sp2)-.5;sb+=step(.9975,st2)*.9*smoothstep(.5,.2,length(f2));
@@ -261,9 +261,13 @@ const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, { type: THREE.HalfFloatTy
 const skyCam = new THREE.CubeCamera(1, 100, skyRT); skyScene.add(skyCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
+// sky: [band axis x, y, z, band tightness, how sparse the cloud is, cloud size (under 1 = bigger shapes), dark dust, glow away from the band].
+// Colour alone left many systems looking alike, so the systems that shared a hue each get their own nebula shape as well.
+const SKY_DEF = [0, 1, 0, 1, 0, 1, .55, .35];
 function buildSky(sys, seed) {
   const u = skyMat.uniforms; u.c1.value.setRGB(...sys.neb[0]); u.c2.value.setRGB(...sys.neb[1]); u.c3.value.setRGB(...sys.neb[2]);
   u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.seed.value = seed;
+  const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
   skyCam.update(renderer, skyScene);
   scene.background = skyRT.texture;
   if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(skyRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2;
