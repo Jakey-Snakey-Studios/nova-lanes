@@ -20,9 +20,9 @@ old = '{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/js
 assert s.count(old) == 1
 import time
 s = s.replace(old, '{"imports":{"three":"./next/nogl_three.js?v=%d","three/addons/":"./lib/jsm/"}}' % int(time.time()))  # the ?v= keeps a browser from using an older copy
-rich = {"v": 1, "rep": {"coal": 42, "trd": 30, "pir": -60, "dom": -80}, "name": "Ace", "cash": 250000, "ship": "lancer",
+rich = {"v": 1, "rep": {"coal": 42, "trd": 30, "pir": -60, "dom": -80}, "name": "Ace", "cash": 2500000, "ship": "lancer",
         "owned": ["striker", "lancer", "challenger", "omen", "northstar"], "upg": {"gun": 3, "shd": 5, "hull": 2, "eng": 1, "mis": 2, "cargo": 1},
-        "nano": 3, "bat": 2, "sys": "haven", "st": "haven_st", "mission": None, "done": 14, "kills": 120, "xp": 9000, "story": 9, "storyV2": 1,
+        "nano": 3, "bat": 2, "sys": "haven", "st": "haven_st", "mission": None, "done": 14, "kills": 120, "xp": 9000, "story": 9, "storyV2": 1, "started": 1, "crV2": 1, "supV2": 1, "xpV2": 1,
         "set": {"diff": 1, "music": .7, "sfx": .9, "invert": 0, "shake": 1, "glow": 1, "aim": 1, "sens": 1, "auto": 1, "view": 0, "copilot": 1, "chat": 1, "assist": 1}}
 pre = ("<script>/* no-3D test page (tools/mknogl.py) */(function(){var q=new URLSearchParams(location.search);"
        "try{window.AudioContext=undefined;window.webkitAudioContext=undefined;HTMLMediaElement.prototype.play=function(){return Promise.resolve()}}catch(e){}"
