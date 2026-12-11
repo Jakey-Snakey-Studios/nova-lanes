@@ -29,8 +29,87 @@ function buildCap(o) {
   const hang = new THREE.Mesh(new THREE.PlaneGeometry(w * .3, h * .22), o.team === 1 ? MAT.glowR : MAT.glowC); hang.position.set(0, -h * .2, L * .1); hang.rotation.x = M.PI / 2; g.add(hang);
   c.hangar = V3(0, -h * .45, L * .1);
   fsDress(c, o);
+  capEngines(c, def.model); capNavLights(c);
   CAPS.push(c);
   return c;
+}
+// ----- warship lighting: engine cores and exhaust plumes, nav lights and strobes on the hull -----
+// engine bays measured from straight-on stern renders: [x, y, z] as fractions of width, height, length, bay radius as a fraction of width
+const CAP_ENG = { Imperial: [[.36, 0, -.49, .1], [-.36, 0, -.49, .1], [0, .02, -.5, .07]], Insurgent: [[.15, -.08, -.47, .085], [-.15, -.08, -.47, .085], [.41, -.27, -.43, .06], [-.41, -.27, -.43, .06]] };
+const CAPFX_U = { t: { value: 0 } };
+const CAP_PLUME_GEO = (() => { const g = new THREE.CylinderGeometry(1, .18, 1, 24, 6, true); g.translate(0, -.5, 0); g.rotateX(M.PI / 2); return g })(); // unit plume: starts at z=0 and runs to z=-1
+const CAP_CORE_GEO = new THREE.CircleGeometry(1, 32);
+function capPlumeMat(col) {
+  return new THREE.ShaderMaterial({
+    uniforms: { t: CAPFX_U.t, col: { value: new THREE.Color(...col) }, seed: { value: M.random() * 10 } },
+    vertexShader: 'varying vec2 vU; varying vec3 vN, vV; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform float t, seed; uniform vec3 col; varying vec2 vU; varying vec3 vN, vV;\n' +
+      'void main(){ float along = 1. - vU.y; float edge = abs(dot(normalize(vN), normalize(vV))); edge = pow(edge, 1.6);' +
+      ' float bands = .72 + .28 * sin(along * 26. - t * 34. + seed) * sin(along * 9. - t * 13. + seed * 2.);' +
+      ' float fl = .88 + .12 * sin(t * 47. + seed * 5.) * sin(t * 23. + seed);' +
+      ' float a = pow(1. - along, 1.7) * edge * bands * fl; vec3 c = mix(col, vec3(1.), pow(1. - along, 6.) * .7);' +
+      ' gl_FragColor = vec4(c * a * 1.3, 1.); }',
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+function capCoreMat(col) {
+  return new THREE.ShaderMaterial({
+    uniforms: { t: CAPFX_U.t, col: { value: new THREE.Color(...col) } },
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform float t; uniform vec3 col; varying vec2 vP; void main(){ float r = length(vP); float a = smoothstep(1., .55, r); float hot = smoothstep(.7, 0., r);' +
+      ' float ring = smoothstep(.12, 0., abs(r - .62 - .05 * sin(t * 6.))) * .5; vec3 c = col * (a * .9 + ring) + vec3(1., .95, .9) * hot * 1.3; gl_FragColor = vec4(c * (.92 + .08 * sin(t * 31.)), 1.); }',
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+function capEngines(c, model) {
+  const list = CAP_ENG[model]; if (!list) return;
+  const col = c.team === 1 ? [1.6, .55, .18] : [.35, .85, 1.7];
+  c.engFx = [];
+  for (const [x, y, z, r] of list) {
+    const R = r * c.w, at = V3(x * c.w, y * c.h, z * c.L);
+    const core = new THREE.Mesh(CAP_CORE_GEO, capCoreMat(col)); core.scale.setScalar(R); core.position.copy(at); core.rotation.y = M.PI; c.g.add(core);
+    const pl = new THREE.Mesh(CAP_PLUME_GEO, capPlumeMat(col)); pl.position.copy(at); pl.scale.set(R * .82, R * .82, c.L * .32 * (R / (.1 * c.w))); c.g.add(pl);
+    c.engFx.push({ core, pl, at, R, len: pl.scale.z });
+  }
+}
+// nav lights: red to port, green to starboard, white strobes up top and at the stern, each sat on the real hull surface.
+// All of a ship's lights (and its engine halos) are one point cloud: a single draw call, blinking worked out on the GPU
+const _nrc = new THREE.Raycaster();
+function capHullPoint(c, from, dir) { // cast in from outside along dir (group space) and return the first hull hit, or null
+  c.g.updateMatrixWorld(true); const o = from.clone().applyMatrix4(c.g.matrixWorld), d = dir.clone().transformDirection(c.g.matrixWorld);
+  _nrc.set(o, d); _nrc.far = c.L * 3; const hit = _nrc.intersectObject(c.hullObj, true)[0];
+  return hit ? c.g.worldToLocal(hit.point.clone()).addScaledVector(dir, -2.5) : null;
+}
+const CAP_LIGHT_MAT = new THREE.ShaderMaterial({
+  uniforms: { t: CAPFX_U.t, vh: { value: 720 } },
+  vertexShader: 'attribute vec3 col; attribute vec3 kp; uniform float t, vh; uniform float live; varying vec3 vC; varying float vA;\n' +
+    'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; float a = 1.; float f = fract(t * .9 + kp.z);' +
+    ' if (kp.y > 1.5) a = fract(t * .5 + kp.z) < .35 ? 1. : .05; else if (kp.y > .5) a = f < .06 ? 1. : f < .12 ? .25 : f < .17 ? .9 : 0.; else a = .85 + .15 * sin(t * 2. + kp.z * 6.);' +
+    ' vA = a; vC = col; gl_PointSize = a < .02 ? 0. : max(2.5, kp.x * projectionMatrix[1][1] * vh * .5 / -mv.z); }',
+  fragmentShader: 'varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - .5) * 2.; float g = smoothstep(1., 0., r); g = g * g * .5 + smoothstep(.3, 0., r) * .9; gl_FragColor = vec4(vC * g * vA, 1.); }',
+  blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
+});
+function capNavLights(c) {
+  const { w, h, L } = c, P = [], C = [], K = [];
+  const add = (p, col, size, kind, ph) => { if (!p) return; const k = new THREE.Color(col); P.push(p.x, p.y, p.z); C.push(k.r, k.g, k.b); K.push(size, kind, ph) };
+  const put = (col, size, from, dir, kind, ph) => add(capHullPoint(c, from, dir), col, size, kind, ph);
+  for (const z of [.25, -.1, -.38]) { put(0xff2a20, 26, V3(-w * 2, 0, z * L), V3(1, 0, 0), 0, z); put(0x30ff60, 26, V3(w * 2, 0, z * L), V3(-1, 0, 0), 0, z) }
+  for (const [x, z, ph] of [[0, .45, 0], [.3, -.2, .5], [-.3, -.2, .5], [0, -.45, .25]]) put(0xffffff, 34, V3(x * w, h * 2, z * L), V3(0, -1, 0), 1, ph);
+  for (const [x, ph] of [[.42, .12], [-.42, .12]]) put(0xffffff, 30, V3(x * w, 0, -L * 2), V3(0, 0, 1), 1, ph);
+  put(0xff3a30, 30, V3(0, 0, L * 2), V3(0, 0, -1), 2, .7); // bow beacon
+  if (c.engFx) for (const e of c.engFx) add(e.at.clone().add(V3(0, 0, -e.R * .4)), c.team === 1 ? 0x8a3a12 : 0x1e5a8a, e.R * 5, 0, 0); // soft halo around each nozzle
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('col', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('kp', new THREE.Float32BufferAttribute(K, 3));
+  c.lights = new THREE.Points(g, CAP_LIGHT_MAT); c.lights.frustumCulled = false; c.g.add(c.lights);
+}
+function updCapFx(dt) {
+  CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
+  for (const c of CAPS) {
+    const dead = c.dying > 0, k = dead ? M.max(0, c.dying / 7) : 1;
+    if (c.engFx) for (const e of c.engFx) { // engines sputter and die as the ship breaks up
+      const on = dead ? (M.random() < k * .8 ? k : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
+    }
+    if (c.lights) c.lights.visible = !dead || M.random() < k;
+  }
 }
 function capWorld(c, off, out) { return out.copy(off).applyQuaternion(c.q).add(c.pos) }
 function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
@@ -99,6 +178,7 @@ function capAvoid(s, fw) {
   return null;
 }
 function updCaps(dt) {
+  updCapFx(dt);
   for (let ci = CAPS.length - 1; ci >= 0; ci--) {
     const c = CAPS[ci];
     if (c.dying > 0) {

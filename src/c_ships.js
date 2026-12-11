@@ -69,7 +69,15 @@ function shipMat(tex, det = .16, cap = 0) {
         .replace('#include <map_fragment>', '#include <map_fragment>\n float dH = detH(); diffuseColor.rgb *= mix(.9, 1.05, smoothstep(.25, .65, dH));')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor * mix(1.1, .88, dH), .12, 1.);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(dH), hy = dFdy(dH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec3 grad = sign(det) * (hx * r1 + hy * r2) * detAmp; normal = normalize(abs(det) * normal - grad); }')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n totalEmissiveRadiance += rimCol * rimF * rimK;' + (cap ? `\n { vec3 w2 = pow(abs(normalize(vON)), vec3(6.)); w2 /= (w2.x + w2.y + w2.z); vec3 q = vOP * detScale * vec3(7., 12., 7.); vec3 cl = floor(q), fq = fract(q); float r = fract(sin(dot(cl, vec3(12.9898, 78.233, 37.719))) * 43758.5453); float win = step(.2, fq.x) * step(fq.x, .8) * step(.3, fq.y) * step(fq.y, .7) * step(.2, fq.z) * step(fq.z, .8); float side = 1. - w2.y; totalEmissiveRadiance += vec3(1., .8, .55) * step(.955, r) * win * side * 2.6; totalEmissiveRadiance += vec3(.35, .75, 1.) * step(.992, r) * win * side * 3.; }` : ''));
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float rimF = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.);\n totalEmissiveRadiance += rimCol * rimF * rimK;' + (cap ? `\n { vec3 an = abs(normalize(vON)); float sideF = smoothstep(.72, .9, an.x / (an.x + an.y + an.z) * 1.6);` +
+          ` vec2 q = vOP.zy * detScale * vec2(6., 9.); vec2 cl = floor(q), fq = fract(q); float sgn = step(0., vON.x);` +
+          ` float rs = fract(sin(dot(vec3(floor(cl.x / 7.), cl.y, sgn), vec3(12.9898, 78.233, 37.719))) * 43758.5453);` +
+          ` float rw = fract(sin(dot(cl + sgn * 17., vec2(39.3468, 11.135))) * 43758.5453);` +
+          ` float lit = step(.7, rs) * step(.16, rw) * step(fract(cl.y * .5), .1);` +
+          ` float win = smoothstep(.26, .34, fq.x) * smoothstep(.74, .66, fq.x) * smoothstep(.28, .38, fq.y) * smoothstep(.72, .62, fq.y);` +
+          ` float fw = max(fwidth(q.x), fwidth(q.y)); float pat = mix(win * lit, .3 * .84 * .4 * .3, smoothstep(.3, .9, fw));` +
+          ` vec3 wc = mix(vec3(1., .76, .48), vec3(.5, .82, 1.), step(.92, rw));` +
+          ` totalEmissiveRadiance += wc * pat * sideF * 1.7; }` : ''));
   };
   if (cap) { m.metalness = .5; m.envMapIntensity = 1.6; m.clearcoat = .25; m.clearcoatRoughness = .35; m.emissiveIntensity = .09; m.normalScale.set(.7, .7) } // big hulls: brighter, cleaner plating that still catches the light
   return SHIPMAT[key] = m;
