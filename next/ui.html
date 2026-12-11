@@ -173,11 +173,11 @@ input[type=range].padf{outline-offset:6px}
 .pvw .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:56px;background:#0a1426cc;border:1px solid var(--line);color:#fff;font:400 20px Orbitron;cursor:pointer}
 .pvw .nav.l{left:6px}.pvw .nav.r{right:6px}
 .stats{display:flex;flex-direction:column;gap:7px}
-.stats{min-height:0;overflow-y:auto}
+.stats{min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:3px}
 .yact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px}.yact p{flex:1 1 260px;margin:0;font-size:14px;line-height:1.35}
 .ybuy{display:flex;align-items:center;gap:10px;flex:none}.ybuy .yp{font-size:18px;white-space:nowrap}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px 22px}
-.st{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:9px 22px}/* 205: two columns in the docked side panel on an iPad mini (it is 516 px wide there, 6 px short of two 250 px columns, so the bars ran in one long column that had to scroll) */
+.st{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .st .tr{height:8px;background:#ffffff12;position:relative}.st .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--cy)}.st .tr s{position:absolute;top:0;bottom:0;background:var(--am);text-decoration:none}
 .st b{text-align:right;font-variant-numeric:tabular-nums}
 .upg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
@@ -205,7 +205,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short .upg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.short .up{padding:6px 9px;gap:4px}.short .up p{display:none}.short .up h3{font-size:12.5px}.short .up .btn.sm{min-height:32px;font-size:12.5px;padding:3px 10px}
 .short #radar{width:86px}.short #spd{top:calc(max(8px,var(--st)) + 58px);right:calc(max(10px,var(--sr)) + 94px);width:auto}
 /* phones only: the radar is 86 px there and the speed readout sits beside it. Unscoped, this rule put the loot list over the wider radar on tablets and computers */
-.short #feed{right:calc(max(10px,var(--sr)) + 96px);top:calc(max(8px,var(--st)) + 80px)}
+.short #feed{right:calc(max(10px,var(--sr)) + 96px);top:calc(max(8px,var(--st)) + 90px)}/* 90: the speed readout above it ends at 82, and at 80 the top loot line touched it */
 .short .misg{grid-template-columns:repeat(3,minmax(0,1fr))}.short .misg .mis p{-webkit-line-clamp:3;font-size:12px}.short .misg .pay{font-size:14px}
 .short .tabs button{padding:7px 10px 6px;font-size:13px}.short .chead h2{font-size:17px}.short .mis.act p{-webkit-line-clamp:1}
 
@@ -378,7 +378,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 /* speed readout: a dark backing so it reads on bright skies */
 #spd{background:#060b16a8;border-radius:4px;padding:3px 0 2px;text-shadow:0 1px 2px #000}.short #spd{padding:3px 8px 2px}
 /* Hero Ship meter (Fleet Battle): while it charges it is a slim meter at the bottom edge, clear of your ship, and only becomes a button once it is ready */
-#heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 44px);min-width:128px;padding:2px 10px 6px;background:#070d1980;border-color:transparent;border-radius:3px;cursor:default;pointer-events:none;font-size:13px}
+#heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 44px);min-width:112px;padding:0 2px 6px;background:none;border-color:transparent;border-radius:0;cursor:default;pointer-events:none;font-size:13px;color:#c3d2e2;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 9px #000}/* a slim meter: its label over a thin track, no box (the box read as a button that did nothing) */#heroBtn:not(.ready)::before{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#0a1220cc;box-shadow:0 0 0 1px #ffffff1f}
 /* touch screens: the co-pilot's line and story comms sit centred under the objective, clear of the ship, the stick, the Cruise button and the bottom prompts;
    the zone banner drops below them while one is showing (--ob is the objective's bottom edge, measured in g_play.js) */
 .touch #sub{bottom:auto;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));max-width:calc(44vw / var(--z,1))}
@@ -565,6 +565,7 @@ function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.g
     if (Q.get('dock') !== '0') { show('ctxB'); $('ctxB').classList.toggle('low', Q.get('hint') !== '1') }
     if (Q.get('hint') === '1') { show('hint'); $('hint').innerHTML = '<span class="hk am"><b>F</b>Dock</span>' }
     if (Q.get('hero') === '1') show('heroBtn');
+    if (Q.get('feed') === '1') $('feed').innerHTML = '<div>+2 <b>Scrap Metal</b></div><div>+1 <b>Reactor Coil</b></div><div>Bounty <b>+1,250 cr</b></div>'; // loot lines under the speed readout
     if (Q.get('comms') === '1') { const el = $('comms'); el.style.setProperty('--cc', '#b9a4ff'); el.innerHTML = '<div class="cmP"><canvas width="112" height="112"></canvas><span>CK</span></div><div class="cmT"><b>Adm. Corvin Kade</b><i>Dominion</i><p>I built a throne, pilot, and she sat in it. Give me your computer and I can take it back.</p></div>'; el.classList.add('on') }
     $('hud').style.setProperty('--ob', ($('obj').offsetTop + $('obj').offsetHeight) + 'px');
     if (Q.get('sub') === '0') $('sub').classList.remove('on'); if (Q.get('msg') === '0') $('msg').classList.remove('on');

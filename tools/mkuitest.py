@@ -71,6 +71,7 @@ if (Q.get('w')) { // host: one frame of the asked screen size
     if (Q.get('dock') !== '0') { show('ctxB'); $('ctxB').classList.toggle('low', Q.get('hint') !== '1') }
     if (Q.get('hint') === '1') { show('hint'); $('hint').innerHTML = '<span class="hk am"><b>F</b>Dock</span>' }
     if (Q.get('hero') === '1') show('heroBtn');
+    if (Q.get('feed') === '1') $('feed').innerHTML = '<div>+2 <b>Scrap Metal</b></div><div>+1 <b>Reactor Coil</b></div><div>Bounty <b>+1,250 cr</b></div>'; // loot lines under the speed readout
     if (Q.get('comms') === '1') { const el = $('comms'); el.style.setProperty('--cc', '#b9a4ff'); el.innerHTML = '<div class="cmP"><canvas width="112" height="112"></canvas><span>CK</span></div><div class="cmT"><b>Adm. Corvin Kade</b><i>Dominion</i><p>I built a throne, pilot, and she sat in it. Give me your computer and I can take it back.</p></div>'; el.classList.add('on') }
     $('hud').style.setProperty('--ob', ($('obj').offsetTop + $('obj').offsetHeight) + 'px');
     if (Q.get('sub') === '0') $('sub').classList.remove('on'); if (Q.get('msg') === '0') $('msg').classList.remove('on');

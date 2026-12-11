@@ -188,7 +188,7 @@ const SYS = {
     wrecks: 8, hostile: .55,
   },
   gloam: {
-    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.07, .04, .09], [.5, .24, .4], [1.5, .6, .1]], sky: [0, 1, .2, .55, -.08, .55, .75, .5], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
+    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.05, .04, .1], [.09, .12, .42], [1.5, .6, .1]] /* deep indigo cloud with ember light: the magenta cloud here read as a second Solace */, sky: [0, 1, .2, .55, -.08, .55, .75, .5], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
     planet: { pos: V3(-13000, 3000, -13000), r: 8000, col: [[.22, .1, .2], [.5, .25, .22], [.1, .05, .1]], atm: 0xff8a60, ring: false },
     stations: [{ id: 'lowlight', name: 'Lowlight Bazaar', pos: V3(1200, 0, 1200), kind: 'free' }],
     lanes: [{ a: V3(700, 0, 2100), b: V3(-7600, 0, 11900), name: 'Smugglers Run' }, { a: V3(2100, 0, 1900), b: V3(10000, 150, 10500), name: 'Ember Lane' }],

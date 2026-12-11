@@ -255,7 +255,7 @@ function updCam(dt) {
 let demoT = 0, demoS = null;
 function updDemoCam(dt) {
   demoT -= dt;
-  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player); demoS = pick(c) || null; demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
+  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), best = c.filter(s => s.def.model !== 'Spitfire'); demoS = pick(best.length ? best : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
   if (!demoS) { cam.position.set(0, 400, -3800); cam.lookAt(0, 0, 0); return }
   camQ.slerp(demoS.q, 1 - M.exp(-dt * 2));
   _v1.set(18, demoS.h * 1.5 + 6, -(demoS.l * 2.6 + 18)).applyQuaternion(camQ).add(demoS.pos);
@@ -427,6 +427,8 @@ function drawOverlay() {
   // Labels that must always show claim their spots first: the waypoint, then far-off warships (below their spot if the waypoint has it).
   // Place names are drawn after and step aside. Before this, these two kinds skipped the overlap check and were drawn over other labels.
   if (GAME.wp) { const n = apNext() || { pos: GAME.wp.pos, label: GAME.wp.label }, [x, y, on] = proj(n.pos); if (on) labFree(`${n.label} · ${fmtD(n.pos.distanceTo(P.pos))}`, x, y - 14) }
+  // The locked target's name is drawn unconditionally further down, so its spot is claimed here too: a warship behind your target moves its own label below (or drops it) instead of printing through it.
+  if (GAME.tgt) { const t = GAME.tgt, tp = t.pos || t.wpos, d = tp.distanceTo(P.pos), [x, y, on] = proj(tp); if (on) labFree(`${t.isRock ? t.name : t.pos ? t.name : partName(t)} · ${fmtD(d)}`, x, y - clamp(2600 / d * (t.r || 10) * .6, 14, 70) - 18) }
   for (const c of CAPS) { c.labY = null; if (!c.alive || c.dying || c.team !== 1) continue; const [x, y, on] = proj(c.pos); if (!on) continue; const tx = `${c.name} · Hull 100% · 9.9 km`; c.labY = labFree(tx, x, y - 20) ? -20 : labFree(tx, x, y + 34 * UIZ) ? 34 * UIZ : null }
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled

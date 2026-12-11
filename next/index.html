@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797000749">
+<meta name="build" content="1797000992">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -270,11 +270,11 @@ input[type=range].padf{outline-offset:6px}
 .pvw .nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:56px;background:#0a1426cc;border:1px solid var(--line);color:#fff;font:400 20px Orbitron;cursor:pointer}
 .pvw .nav.l{left:6px}.pvw .nav.r{right:6px}
 .stats{display:flex;flex-direction:column;gap:7px}
-.stats{min-height:0;overflow-y:auto}
+.stats{min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:3px}
 .yact{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px}.yact p{flex:1 1 260px;margin:0;font-size:14px;line-height:1.35}
 .ybuy{display:flex;align-items:center;gap:10px;flex:none}.ybuy .yp{font-size:18px;white-space:nowrap}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px 22px}
-.st{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:9px 22px}/* 205: two columns in the docked side panel on an iPad mini (it is 516 px wide there, 6 px short of two 250 px columns, so the bars ran in one long column that had to scroll) */
+.st{display:grid;grid-template-columns:72px 1fr 34px;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .st .tr{height:8px;background:#ffffff12;position:relative}.st .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--cy)}.st .tr s{position:absolute;top:0;bottom:0;background:var(--am);text-decoration:none}
 .st b{text-align:right;font-variant-numeric:tabular-nums}
 .upg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
@@ -302,7 +302,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short .upg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.short .up{padding:6px 9px;gap:4px}.short .up p{display:none}.short .up h3{font-size:12.5px}.short .up .btn.sm{min-height:32px;font-size:12.5px;padding:3px 10px}
 .short #radar{width:86px}.short #spd{top:calc(max(8px,var(--st)) + 58px);right:calc(max(10px,var(--sr)) + 94px);width:auto}
 /* phones only: the radar is 86 px there and the speed readout sits beside it. Unscoped, this rule put the loot list over the wider radar on tablets and computers */
-.short #feed{right:calc(max(10px,var(--sr)) + 96px);top:calc(max(8px,var(--st)) + 80px)}
+.short #feed{right:calc(max(10px,var(--sr)) + 96px);top:calc(max(8px,var(--st)) + 90px)}/* 90: the speed readout above it ends at 82, and at 80 the top loot line touched it */
 .short .misg{grid-template-columns:repeat(3,minmax(0,1fr))}.short .misg .mis p{-webkit-line-clamp:3;font-size:12px}.short .misg .pay{font-size:14px}
 .short .tabs button{padding:7px 10px 6px;font-size:13px}.short .chead h2{font-size:17px}.short .mis.act p{-webkit-line-clamp:1}
 
@@ -475,7 +475,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 /* speed readout: a dark backing so it reads on bright skies */
 #spd{background:#060b16a8;border-radius:4px;padding:3px 0 2px;text-shadow:0 1px 2px #000}.short #spd{padding:3px 8px 2px}
 /* Hero Ship meter (Fleet Battle): while it charges it is a slim meter at the bottom edge, clear of your ship, and only becomes a button once it is ready */
-#heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 44px);min-width:128px;padding:2px 10px 6px;background:#070d1980;border-color:transparent;border-radius:3px;cursor:default;pointer-events:none;font-size:13px}
+#heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 44px);min-width:112px;padding:0 2px 6px;background:none;border-color:transparent;border-radius:0;cursor:default;pointer-events:none;font-size:13px;color:#c3d2e2;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 9px #000}/* a slim meter: its label over a thin track, no box (the box read as a button that did nothing) */#heroBtn:not(.ready)::before{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#0a1220cc;box-shadow:0 0 0 1px #ffffff1f}
 /* touch screens: the co-pilot's line and story comms sit centred under the objective, clear of the ship, the stick, the Cruise button and the bottom prompts;
    the zone banner drops below them while one is showing (--ob is the objective's bottom edge, measured in g_play.js) */
 .touch #sub{bottom:auto;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));max-width:calc(44vw / var(--z,1))}
@@ -1100,7 +1100,7 @@ const SYS = {
     wrecks: 8, hostile: .55,
   },
   gloam: {
-    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.07, .04, .09], [.5, .24, .4], [1.5, .6, .1]], sky: [0, 1, .2, .55, -.08, .55, .75, .5], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
+    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.05, .04, .1], [.09, .12, .42], [1.5, .6, .1]] /* deep indigo cloud with ember light: the magenta cloud here read as a second Solace */, sky: [0, 1, .2, .55, -.08, .55, .75, .5], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
     planet: { pos: V3(-13000, 3000, -13000), r: 8000, col: [[.22, .1, .2], [.5, .25, .22], [.1, .05, .1]], atm: 0xff8a60, ring: false },
     stations: [{ id: 'lowlight', name: 'Lowlight Bazaar', pos: V3(1200, 0, 1200), kind: 'free' }],
     lanes: [{ a: V3(700, 0, 2100), b: V3(-7600, 0, 11900), name: 'Smugglers Run' }, { a: V3(2100, 0, 1900), b: V3(10000, 150, 10500), name: 'Ember Lane' }],
@@ -4520,7 +4520,7 @@ function updCam(dt) {
 let demoT = 0, demoS = null;
 function updDemoCam(dt) {
   demoT -= dt;
-  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player); demoS = pick(c) || null; demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
+  if (!demoS || !demoS.alive || demoT <= 0) { const c = SHIPS_LIVE.filter(s => s.alive && s.team !== 2 && !s.player), best = c.filter(s => s.def.model !== 'Spitfire'); demoS = pick(best.length ? best : c) || null; /* the Spitfire's plain hull looks soft and boxy this close, so the title camera follows the other ships while any are flying */ demoT = rnd(7, 11); if (demoS) { camPos.copy(demoS.pos).add(V3(rnd(-60, 60), 25, rnd(-60, 60))); camQ.copy(demoS.q) } }
   if (!demoS) { cam.position.set(0, 400, -3800); cam.lookAt(0, 0, 0); return }
   camQ.slerp(demoS.q, 1 - M.exp(-dt * 2));
   _v1.set(18, demoS.h * 1.5 + 6, -(demoS.l * 2.6 + 18)).applyQuaternion(camQ).add(demoS.pos);
@@ -4692,6 +4692,8 @@ function drawOverlay() {
   // Labels that must always show claim their spots first: the waypoint, then far-off warships (below their spot if the waypoint has it).
   // Place names are drawn after and step aside. Before this, these two kinds skipped the overlap check and were drawn over other labels.
   if (GAME.wp) { const n = apNext() || { pos: GAME.wp.pos, label: GAME.wp.label }, [x, y, on] = proj(n.pos); if (on) labFree(`${n.label} · ${fmtD(n.pos.distanceTo(P.pos))}`, x, y - 14) }
+  // The locked target's name is drawn unconditionally further down, so its spot is claimed here too: a warship behind your target moves its own label below (or drops it) instead of printing through it.
+  if (GAME.tgt) { const t = GAME.tgt, tp = t.pos || t.wpos, d = tp.distanceTo(P.pos), [x, y, on] = proj(tp); if (on) labFree(`${t.isRock ? t.name : t.pos ? t.name : partName(t)} · ${fmtD(d)}`, x, y - clamp(2600 / d * (t.r || 10) * .6, 14, 70) - 18) }
   for (const c of CAPS) { c.labY = null; if (!c.alive || c.dying || c.team !== 1) continue; const [x, y, on] = proj(c.pos); if (!on) continue; const tx = `${c.name} · Hull 100% · 9.9 km`; c.labY = labFree(tx, x, y - 20) ? -20 : labFree(tx, x, y + 34 * UIZ) ? 34 * UIZ : null }
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled
