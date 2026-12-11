@@ -41,8 +41,9 @@ function logTab(B) {
     return met ? `<div class="lgK" style="--cc:${CAST_COL[w]}"><i>${c.ini || '?'}</i><div><b>${c.name}</b><small>${c.role}</small><p>${CODEX_CAST[w]}</p></div></div>` : `<div class="lgK off"><i>?</i><div><b>Unknown Contact</b><small>Not met yet</small><p>Keep flying the story.</p></div></div>` }).join('');
   const fac = CODEX_FAC.map(([k, n, d]) => `<div class="lgK" style="--cc:#${FAC[k].col.toString(16).padStart(6, '0')}"><i>${n[0]}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');
   const seen = Object.assign({ haven: 1 }, SAVE.denSys || {});
-  const sys = Object.keys(SYS).map(k => seen[k] ? `<div class="lgS"><b>${SYS[k].name}</b><p>${SYS[k].desc}</p></div>` : `<div class="lgS off"><b>Uncharted</b><p>Jump in to chart this system.</p></div>`).join('');
-  const nSeen = Object.keys(SYS).filter(k => seen[k]).length;
+  const nSeen = Object.keys(SYS).filter(k => seen[k]).length, nOff = Object.keys(SYS).length - nSeen;
+  /* uncharted systems share one card: a new pilot's Log used to end in twenty-three identical "Uncharted" boxes */
+  const sys = Object.keys(SYS).filter(k => seen[k]).map(k => `<div class="lgS"><b>${SYS[k].name}</b><p>${SYS[k].desc}</p></div>`).join('') + (nOff ? `<div class="lgS off"><b>${nOff} Uncharted</b><p>Jump into a system to chart it.</p></div>` : '');
   B.innerHTML = `${head}
   <h3 class="lgH">Story So Far <span class="mut">${done} of ${STORY.length} Chapters</span></h3>${story || '<p class="mut">Nothing logged yet. Your first chapter is waiting on the Missions board.</p>'}
   <h3 class="lgH">Characters</h3><div class="lgG">${cast}</div>

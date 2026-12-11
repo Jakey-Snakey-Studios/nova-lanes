@@ -312,6 +312,8 @@ const CHANGES = [
   'If an iPad takes the graphics away to free memory, the game saves and reloads instead of flying on with a black sky',
   'iPad: the hangar and flight no longer hold each other\'s textures, and the sky takes half the memory. Counted from the files the game now fits the iPad mini with room to spare',
   'Shipyard: the Cargo bar reads in tonnes like the side panel. Fleet Battle: labels step aside from your locked target\'s ring',
+  'Station screens on iPad: Loadout buttons no longer squeeze a weapon\'s description, Rank Rewards are one card a row in the hangar, the Log counts uncharted systems on one card, and Standing says what each faction\'s standing means for you now',
+  'Mk II and Mk III for the Pulse Laser and Homing Missiles are priced like every other weapon. Cargo Hold says what it adds: 80 t a level',
   'Trading pays: goods bought cheap at one station now sell for more at another. Before, every trade run lost money',
   'iPad and iPhone: Trade, mission and filter buttons are larger tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',

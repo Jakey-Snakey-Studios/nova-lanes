@@ -22,7 +22,7 @@ const WPN = {
 };
 for (const k in WPN) if (WPN[k].p) WPN[k].p *= PR;
 const MK = ['Mk I', 'Mk II', 'Mk III'], MK_MUL = [1, 1.3, 1.65], MK_RANK = [1, 3, 6]; // Mk II needs Rank 3, Mk III needs Rank 6
-const mkCost = (k, l) => M.round((WPN[k].p || 5000) * [.6, 1.1][l - 1] / 100) * 100; // price to go from Mk l to Mk l+1
+const mkCost = (k, l) => M.round((WPN[k].p || 5000 * PR) * [.6, 1.1][l - 1] / 100) * 100; /* the two starter weapons have no price of their own: theirs counts as 5,000 at the same price scale as the rest (it was left unscaled, so their Mk II cost 3,000 cr beside 108,000 for a bought gun) */ // price to go from Mk l to Mk l+1
 function WS() {
   if (!SAVE.wpn) SAVE.wpn = { own: { pulse: 1, homing: 1 }, fit: { gun: 'pulse', mis: 'homing' } };
   return SAVE.wpn;

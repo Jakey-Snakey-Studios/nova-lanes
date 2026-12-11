@@ -73,6 +73,16 @@ Fixes from the fourth look on the laptop graphics card (Dec 11; built, not yet s
 - Fleet Battle: labels step aside from your locked target's whole ring and its Locked tag. A warship's label ran through the ring, and a gate's name ran into the tag.
 - Docking: the black fade lifts after the hangar's first frame is drawn, not before.
 
+Fixes from a walk through every station screen at iPad mini size (Dec 11; seen in a browser with the 3D picture blanked, not on an iPad):
+
+- Loadout: a fitted weapon with an upgrade on offer squeezed its description into a narrow column beside two buttons. The buttons now drop under the text when they do not fit beside it.
+- Rank Rewards: in the hangar's side panel the cards sat two across with room for one word a line. They are one across there.
+- Log: the star chart list ended in 23 identical Uncharted cards. It lists the systems you have charted and one card with the count of the rest.
+- Standing: each faction says what its standing decides and what it means for you now, on a line of its own.
+- Upgrades: Cargo Hold says what it gives: 80 t more cargo space a level, on every ship. It said 10 slots.
+- Upgrading the Pulse Laser or the Homing Missiles to Mk II cost 3,000 cr beside 108,000 cr for a bought gun, because their price was never moved to the new money scale. Mk II is now 90,000 cr for either and Mk III is 165,000 cr.
+- Title: the Credits button uses the game's own lettering.
+
 Not seen on a real screen or heard by a person when this was written: everything in this build. See BACKLOG.md.
 
 ## 0.10.0 (Dec 11, 2026; on the test page, not public until it passes on the iPad mini)

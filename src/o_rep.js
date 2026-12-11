@@ -2,9 +2,9 @@
 // Every kill, mission, raid and rescue moves your standing. Standing decides prices (Trade Guild),
 // docking and top contracts (Coalition Navy) and whether pirates shoot on sight.
 const REP_F = {
-  coal: { n: 'Coalition Navy', d: 'Docking at Coalition stations and fleet contracts' },
-  trd: { n: 'Trade Guild', d: 'Market prices' },
-  pir: { n: 'Pirate Clans', d: 'Friendly pirates leave you alone' },
+  coal: { n: 'Coalition Navy', d: 'Decides docking at Coalition stations and fleet contracts' },
+  trd: { n: 'Trade Guild', d: 'Decides market prices' },
+  pir: { n: 'Pirate Clans', d: 'Decides whether pirates shoot first' },
   dom: { n: 'Dominion', d: 'Sworn enemy of the Coalition' },
 };
 const REP0 = { coal: 15, trd: 10, pir: -50, dom: -70 };
@@ -42,11 +42,13 @@ function repOk(m) { const r = repNeeds(m); return !r || repOf(r[0]) >= r[1] }
 function repDockBlocked(st) { return GAME.mode === 'camp' && repOf('coal') <= -40 && st.st.kind !== 'free' }
 function pirFriendly() { return GAME.mode === 'camp' && repOf('pir') >= 25 }
 function repHTML() {
+  /* what a standing decides, then what it means right now on its own line (the two used to run together: "Friendly pirates leave you alone · Pirates attack on sight") */
+  const now = (f, v) => f === 'trd' ? `Prices ${repPrice(true) > 1 ? '+' : ''}${M.round((repPrice(true) - 1) * 100)}%` : f === 'coal' ? (v <= -40 ? 'Docking refused' : v >= 25 ? 'Fleet Assault open' : 'Fleet Assault needs Friendly') : f === 'pir' ? (v >= 25 ? 'Pirates hold fire' : 'Pirates attack on sight') : '';
   return `<p class="mut" style="margin:0 0 10px;font-size:13.5px">Every kill, contract and rescue changes how the factions see you. Help the law and pirates hunt you. Raid traders and the Navy turns on you.</p>
   <div class="grid2">${Object.keys(REP_F).map(f => { const v = M.round(repOf(f)), t = repTierAt(v);
     return `<div class="mis"><h3>${REP_F[f].n} <span style="color:${t[2]};font-family:'Exo 2';font-size:13px">${t[1]}</span></h3>
     <div class="repbar"><i style="left:${(v + 100) / 2}%;background:${t[2]}"></i></div>
-    <p style="margin-top:8px">${REP_F[f].d}${f === 'trd' ? ` · Prices ${repPrice(true) > 1 ? '+' : ''}${M.round((repPrice(true) - 1) * 100)}%` : f === 'coal' ? (v <= -40 ? ' · Docking refused' : v >= 25 ? ' · Fleet Assault open' : ' · Fleet Assault needs Friendly') : f === 'pir' ? (v >= 25 ? ' · Pirates hold fire' : ' · Pirates attack on sight') : ''}</p></div>` }).join('')}</div>`;
+    <p style="margin-top:8px">${REP_F[f].d}</p>${now(f, v) ? `<p style="margin-top:4px;color:#e8f2ff"><b style="color:${t[2]}">Now:</b> ${now(f, v)}</p>` : ''}</div>` }).join('')}</div>`;
 }
 
 // ================= hero ship call-in (from Battlefront II) =================
