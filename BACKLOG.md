@@ -33,12 +33,13 @@ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is 
 - [x] 0.11.0: Story Acts 2 and 3 written, built and voiced (14 chapters, 120 lines, two new voices). `tools/check_story.js` passes
 - [ ] Story Acts 2 and 3 played through on a real screen (`#qa-story` walks chapters 8 to 21), and Jacob listens to the new lines, above all the two new voices (Dr. Lys Arden, V.E.R.A.). No new line has been heard by a person
 - [ ] Story balance: story pay alone trails the rank a chapter needs by up to about 5,000 XP through Act 2 (same as Act 1), so a player does a few side jobs between chapters. Confirm that feels right in play
-- [ ] Offline play and offline save confirmed on a Home Screen install
+- [x] 0.11.0: Offline copy of the game (page and all files kept on the device, updates bring only changed files). Passes the pretend-browser check (`tools/check_offline.mjs`); not yet run in a real browser
+- [ ] Offline play and offline save confirmed on a Home Screen install on the iPad mini: open once online, wait for Offline Play: Ready on the title screen, turn on Airplane Mode, open again, fly, dock, close, reopen, Continue Campaign
 - [ ] Jacob's device sign-off (Beta gate), then Showcase listing and version 1.0.0
 
 ## P2: Should Have
 
-- [ ] Station Log codex entries for the 16 newer systems read through once in game
+- [x] 0.11.0: Station Log entries and system notes for all 24 systems proofread in the files (not read in game)
 - [ ] Balance pass on the new markets and ore tables after a few trade runs
 
 ## P3: Nice To Have

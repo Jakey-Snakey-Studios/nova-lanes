@@ -221,6 +221,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 const CHANGES = [
   'The story is complete. Act 2, The Long Way Round: the Dominion turns on its hired pirates, Vex changes sides and the trail leads to Dr. Lys Arden at Solace. Act 3, The Mind: V.E.R.A., the Dominion fleet\'s guiding mind, and the system that is on no chart. Fourteen new chapters, 120 new spoken lines and two new voices',
   'The Log groups the story by act. Story chapters no longer need faction standing',
+  'Offline play: after the first visit the game keeps itself on your device and opens with no connection. The title screen says when it is ready',
   'Engine trails are the same length at every frame rate and fade out before they reach the camera, instead of flaring into wide white columns on fast screens',
   'iPad and iPhone: the game uses far less graphics memory. Station tabs sit in two rows on iPad so none is cut off, and the status panel is wider',
   'The loot list no longer covers the radar, the speed readout reads on bright skies, and the Hero Ship meter is a slim meter until it is ready',

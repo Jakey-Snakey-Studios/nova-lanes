@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><base href="../"><script>try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1796997712">
+<head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
+<meta name="build" content="1796998162">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
-(function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
+(function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>
@@ -539,6 +539,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
     <button class="btn am" id="tBattle">Fleet Battle</button>
     <div class="bd">Jump straight into a capital ship assault. Knock out the shield generators, then the reactor.</div>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn alt sm" id="tSet">Settings</button><button class="btn alt sm" id="tHow">Controls</button></div>
+    <div class="bd" id="tOff"></div>
   </div>
 </div>
 <button id="credits" class="hide">Credits</button>
@@ -6286,6 +6287,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 const CHANGES = [
   'The story is complete. Act 2, The Long Way Round: the Dominion turns on its hired pirates, Vex changes sides and the trail leads to Dr. Lys Arden at Solace. Act 3, The Mind: V.E.R.A., the Dominion fleet\'s guiding mind, and the system that is on no chart. Fourteen new chapters, 120 new spoken lines and two new voices',
   'The Log groups the story by act. Story chapters no longer need faction standing',
+  'Offline play: after the first visit the game keeps itself on your device and opens with no connection. The title screen says when it is ready',
   'Engine trails are the same length at every frame rate and fade out before they reach the camera, instead of flaring into wide white columns on fast screens',
   'iPad and iPhone: the game uses far less graphics memory. Station tabs sit in two rows on iPad so none is cut off, and the status panel is wider',
   'The loot list no longer covers the radar, the speed readout reads on bright skies, and the Hero Ship meter is a slim meter until it is ready',
@@ -6386,6 +6388,26 @@ function startShowcase() {
   }, 250);
 }
 boot();
+
+// ================= offline play: a service worker (sw.js, made by tools/mksw.py) keeps the page and every game file on the device =================
+// Only on the live site, or with ?sw=1 for a local test: a local test server hands out a different build from the same address each time.
+// The title screen says how far along the copy is. A newer build takes over only while you are on the title screen, never in flight.
+(function () {
+  if (!('serviceWorker' in navigator) || !(/github\.io$/.test(location.hostname) || /[?&]sw=1/.test(location.search)) || /showcase/.test(location.hash)) return; // not inside the Showcase's demo frame
+  const sw = navigator.serviceWorker, had = !!sw.controller, el = $('tOff'); let reg = null, asked = false;
+  const note = (d, n) => { if (el) el.textContent = n && d >= n ? 'Offline Play: Ready' : n ? 'Saving For Offline Play: ' + M.floor(d / n * 100) + '%' : '' };
+  sw.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'offline') note(m.done, m.total) });
+  sw.addEventListener('controllerchange', () => { if (had && !window.__swReload) { window.__swReload = 1; location.reload() } }); // a newer build took over: load it
+  const takeover = () => { if (reg && reg.waiting && sw.controller && GAME.mode === 'title' && !asked) { asked = true; if (el) el.textContent = 'Updating…'; reg.waiting.postMessage({ t: 'takeover' }) } };
+  const watch = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') takeover(); if (w.state === 'redundant') asked = false }) };
+  sw.register(window.JSS_SW || 'sw.js').then(r => {
+    reg = r; watch(r.installing); r.addEventListener('updatefound', () => watch(r.installing)); takeover();
+    setInterval(takeover, 3000); // a build that finished downloading in flight waits here until you are back on the title screen
+    // once the title screen is up and the game's own loading is done, copy the rest of the files in the background
+    const fill = () => { const a = r.active || sw.controller; if (a && $('load').classList.contains('off')) a.postMessage({ t: 'fill' }); else setTimeout(fill, 2000) };
+    setTimeout(fill, 3000);
+  }).catch(() => { });
+})();
 
 </script>
 <script>

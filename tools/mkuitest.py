@@ -46,6 +46,11 @@ if (Q.get('w')) { // host: one frame of the asked screen size
     g.fillStyle = '#39445a'; g.beginPath(); g.ellipse(W / 2, H * .64, W * .085, H * .1, 0, 0, 7); g.fill(); g.fillStyle = '#fff8'; g.font = '12px sans-serif'; g.textAlign = 'center'; g.fillText('ship', W / 2, H * .64) }
   const show = id => $(id).classList.remove('hide', 'off');
   if (scr === 'title') { show('title'); show('credits') }
+  if (Q.get('sw') === '1' && navigator.serviceWorker) { // sw=1: install the test page's offline cache from here and show its progress on the title screen (this page has no 3D, so it runs where the game cannot)
+    const el = $('tOff'), sw = navigator.serviceWorker;
+    sw.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'offline' && el) el.textContent = m.total && m.done >= m.total ? 'Offline Play: Ready' : 'Saving For Offline Play: ' + M.floor(m.done / m.total * 100) + '%' });
+    sw.register('sw.js').then(r => { if (el) el.textContent = 'Offline Cache: Registered'; const go = () => { const a = r.active; if (a) a.postMessage({ t: 'fill' }); else setTimeout(go, 1000) }; go() }).catch(e => { if (el) el.textContent = 'Offline Cache Failed: ' + e.message });
+  }
   if (scr === 'pause') { show('hud'); show('pause'); $('pzBody').innerHTML = '<button class="btn">Resume</button><button class="btn alt">Sector Map</button><button class="btn alt">Settings</button><button class="btn alt">Controls</button><button class="btn alt">Quit To Title</button>' }
   if (scr === 'hangar') { show('hgUI'); let n = 0; for (const b of document.querySelectorAll('#hgHot .hs')) { b.style.transform = 'translate(' + (W * (.3 + .18 * (n % 4))) + 'px,' + (H * (.4 + .2 * M.floor(n / 4))) + 'px) translate(-50%,-100%)'; n++ } }
   if (scr === 'station') { // the docked side panel with the Upgrades tab open: tabs, cards, the "can't afford yet" tag, the "fully upgraded" tag
