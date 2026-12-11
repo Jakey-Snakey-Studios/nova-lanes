@@ -9,5 +9,6 @@ node --check /tmp/nl_mod.mjs
 python3 tools/mkstage.py .
 python3 tools/mksw.py . next
 python3 tools/mkuitest.py .
+python3 tools/mknogl.py .
 git checkout index.html
 echo "Staged. The public page file is unchanged; next/ holds the new build."
