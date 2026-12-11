@@ -464,8 +464,9 @@ function buildPlanet(p, sys, id) {
   const atm = new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.045, 64, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { col: { value: atmC }, sunDir: { value: sun } },
-    vertexShader: `varying vec3 vN,vV,vNw;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `varying vec3 vN,vV,vNw;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),normalize(sunDir)));gl_FragColor=vec4(col*f,f);}`,
+    vertexShader: `varying vec3 vN,vV,vNw,vWp;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vec4 mv=viewMatrix*w;vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
+      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*pow(e,6.)*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
   })); g.add(atm);
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');

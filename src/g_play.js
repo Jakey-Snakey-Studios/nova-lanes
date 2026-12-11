@@ -392,6 +392,7 @@ function drawMarks(P) {
 function drawOverlay() {
   oc.clearRect(0, 0, W, H);
   const P = PLAYER; if (!P || GAME.mode === 'title') return;
+  drawFlare(1 / 60);
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
   if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
   if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }

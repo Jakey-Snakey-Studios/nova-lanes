@@ -1,11 +1,12 @@
 
 // ================= particles: one draw call for fire, smoke, sparks and trails =================
 const PMAX = WEAK ? 2600 : 4200;
-const pPos = new Float32Array(PMAX * 3), pCol = new Float32Array(PMAX * 4), pSize = new Float32Array(PMAX);
+const pPos = new Float32Array(PMAX * 3), pCol = new Float32Array(PMAX * 4), pSize = new Float32Array(PMAX), pKr = new Float32Array(PMAX * 2);
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
 pGeo.setAttribute('col', new THREE.BufferAttribute(pCol, 4).setUsage(THREE.DynamicDrawUsage));
 pGeo.setAttribute('size', new THREE.BufferAttribute(pSize, 1).setUsage(THREE.DynamicDrawUsage));
+pGeo.setAttribute('kr', new THREE.BufferAttribute(pKr, 2).setUsage(THREE.DynamicDrawUsage));
 function blobTex() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.75)'); g.addColorStop(.6, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -13,39 +14,51 @@ function blobTex() {
   for (let i = 0; i < 40; i++) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = `rgba(0,0,0,${rnd(.05, .18)})`; x.beginPath(); x.arc(64 + rnd(-40, 40), 64 + rnd(-40, 40), rnd(6, 20), 0, TAU); x.fill() }
   const t = new THREE.CanvasTexture(c); return t;
 }
+/* Dec 10 graphics pass: particles draw from an atlas (tex/fx_atlas.webp, 4x4 cells: 0 soft glow, 1-9 Kenney fire puffs,
+   10-15 Kenney smoke puffs, CC0), each sprite turned by its own angle. Glow and fire add light; smoke covers what is
+   behind it (premultiplied blending: alpha 0 = add, alpha > 0 = cover). Until the atlas loads everything is a soft glow. */
 const pMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { map: { value: blobTex() }, scale: { value: 600 } },
-  vertexShader: `attribute float size;attribute vec4 col;varying vec4 vC;uniform float scale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(size*scale/max(-mv.z,1.),900.);vC=col;}`,
-  fragmentShader: `uniform sampler2D map;varying vec4 vC;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC.rgb*t.rgb*vC.a,t.a*vC.a);}`,
+  transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  uniforms: { map: { value: blobTex() }, scale: { value: 600 }, atlas: { value: 0 } },
+  vertexShader: `attribute float size;attribute vec4 col;attribute vec2 kr;varying vec4 vC;varying vec2 vK;uniform float scale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(size*scale/max(-mv.z,1.),900.);vC=col;vK=kr;}`,
+  fragmentShader: `uniform sampler2D map;uniform float atlas;varying vec4 vC;varying vec2 vK;
+  void main(){vec2 uv=gl_PointCoord;vec4 t;
+    if(atlas>.5){float c=cos(vK.y),s=sin(vK.y);vec2 q=uv-.5;q=vec2(c*q.x-s*q.y,s*q.x+c*q.y);if(max(abs(q.x),abs(q.y))>.5)discard;q+=.5;
+      float k=floor(vK.x+.5);vec2 cell=vec2(mod(k,4.),floor(k/4.));t=texture2D(map,(cell+clamp(q,.004,.996))*.25);}
+    else t=texture2D(map,uv);
+    float a=t.a*vC.a;if(a<.004)discard;
+    float smoke=step(9.5,vK.x)*atlas,fire=step(.5,vK.x)*(1.-smoke)*atlas;vec3 rgb=mix(vC.rgb*t.rgb,vC.rgb*(.55+.9*t.rgb),smoke);
+    gl_FragColor=vec4(rgb*a,a*(smoke+fire*.6));}`,
 });
 const pts = new THREE.Points(pGeo, pMat); pts.frustumCulled = false; scene.add(pts);
 // particle store (struct of arrays)
-const P = { n: 0, x: new Float32Array(PMAX), y: new Float32Array(PMAX), z: new Float32Array(PMAX), vx: new Float32Array(PMAX), vy: new Float32Array(PMAX), vz: new Float32Array(PMAX), life: new Float32Array(PMAX), max: new Float32Array(PMAX), s0: new Float32Array(PMAX), s1: new Float32Array(PMAX), r: new Float32Array(PMAX), g: new Float32Array(PMAX), b: new Float32Array(PMAX), a: new Float32Array(PMAX), drag: new Float32Array(PMAX) };
-function emit(p, v, life, s0, s1, c, a = 1, drag = 0) {
+const P = { n: 0, x: new Float32Array(PMAX), y: new Float32Array(PMAX), z: new Float32Array(PMAX), vx: new Float32Array(PMAX), vy: new Float32Array(PMAX), vz: new Float32Array(PMAX), life: new Float32Array(PMAX), max: new Float32Array(PMAX), s0: new Float32Array(PMAX), s1: new Float32Array(PMAX), r: new Float32Array(PMAX), g: new Float32Array(PMAX), b: new Float32Array(PMAX), a: new Float32Array(PMAX), drag: new Float32Array(PMAX), k: new Float32Array(PMAX), rot: new Float32Array(PMAX), spin: new Float32Array(PMAX) };
+const FIRE = () => 1 + (M.random() * 9 | 0), SMOKE = () => 10 + (M.random() * 6 | 0);
+function emit(p, v, life, s0, s1, c, a = 1, drag = 0, kind = 0) {
   let i = P.n; if (i >= PMAX) { i = (M.random() * PMAX) | 0 } else P.n++;
   P.x[i] = p.x; P.y[i] = p.y; P.z[i] = p.z; P.vx[i] = v ? v.x : 0; P.vy[i] = v ? v.y : 0; P.vz[i] = v ? v.z : 0;
-  P.life[i] = P.max[i] = life; P.s0[i] = s0; P.s1[i] = s1; P.r[i] = c[0]; P.g[i] = c[1]; P.b[i] = c[2]; P.a[i] = a; P.drag[i] = drag;
+  P.life[i] = P.max[i] = life; P.s0[i] = s0; P.s1[i] = s1; P.r[i] = c[0]; P.g[i] = c[1]; P.b[i] = c[2]; P.a[i] = a; P.drag[i] = drag; P.k[i] = kind; P.rot[i] = kind ? M.random() * TAU : 0; P.spin[i] = kind ? rnd(-.5, .5) : 0;
 }
 function updParticles(dt) {
   let i = 0;
   while (i < P.n) {
     P.life[i] -= dt;
-    if (P.life[i] <= 0) { const j = --P.n; for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'life', 'max', 's0', 's1', 'r', 'g', 'b', 'a', 'drag']) P[k][i] = P[k][j]; continue }
+    if (P.life[i] <= 0) { const j = --P.n; for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'life', 'max', 's0', 's1', 'r', 'g', 'b', 'a', 'drag', 'k', 'rot', 'spin']) P[k][i] = P[k][j]; continue }
     const dr = P.drag[i] ? M.exp(-P.drag[i] * dt) : 1;
     P.vx[i] *= dr; P.vy[i] *= dr; P.vz[i] *= dr;
     P.x[i] += P.vx[i] * dt; P.y[i] += P.vy[i] * dt; P.z[i] += P.vz[i] * dt;
     const t = 1 - P.life[i] / P.max[i];
     pPos[i * 3] = P.x[i]; pPos[i * 3 + 1] = P.y[i]; pPos[i * 3 + 2] = P.z[i];
     pSize[i] = P.s0[i] + (P.s1[i] - P.s0[i]) * t;
-    const fade = t < .1 ? t * 10 : 1 - (t - .1) / .9;
-    // fire cools from white-yellow toward its colour
-    const heat = M.max(0, 1 - t * 2.2) * .6;
-    pCol[i * 4] = M.min(2.5, P.r[i] + heat); pCol[i * 4 + 1] = M.min(2.5, P.g[i] + heat * .8); pCol[i * 4 + 2] = M.min(2.5, P.b[i] + heat * .5); pCol[i * 4 + 3] = P.a[i] * fade;
+    const sm = P.k[i] > 9.5, fade = sm ? M.min(1, t * 5) * (1 - t) ** 1.4 : t < .1 ? t * 10 : 1 - (t - .1) / .9;
+    // fire cools from white-yellow toward its colour; smoke only ever shows its own colour
+    const fr = P.k[i] > .5 && !sm, heat = sm ? 0 : M.max(0, 1 - t * 2.2) * (fr ? .3 : .6), cg = fr ? 1 - t * .75 : 1, cb = fr ? 1 - t * .95 : 1, dim = fr ? (1 - t) ** .6 : 1;
+    pKr[i * 2] = P.k[i]; pKr[i * 2 + 1] = P.rot[i] += P.spin[i] * dt;
+    pCol[i * 4] = M.min(2.5, P.r[i] * dim + heat); pCol[i * 4 + 1] = M.min(2.5, P.g[i] * cg + heat * .8); pCol[i * 4 + 2] = M.min(2.5, P.b[i] * cb + heat * .5); pCol[i * 4 + 3] = P.a[i] * fade;
     i++;
   }
   pGeo.setDrawRange(0, P.n);
-  pGeo.attributes.position.needsUpdate = pGeo.attributes.col.needsUpdate = pGeo.attributes.size.needsUpdate = true;
+  pGeo.attributes.position.needsUpdate = pGeo.attributes.col.needsUpdate = pGeo.attributes.size.needsUpdate = pGeo.attributes.kr.needsUpdate = true;
   pMat.uniforms.scale.value = H * DPR * .5 / M.tan(cam.fov * M.PI / 360) * .5;
 }
 const _pv = V3(), _pv2 = V3();
@@ -61,11 +74,13 @@ const BLIGHTS = []; for (let i = 0; i < 2; i++) { const l = new THREE.PointLight
 let bli = 0;
 function boom(p, size = 1, ship = true) {
   const s = size;
-  for (let i = 0; i < 26 * M.min(2.4, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(4, 38) * s); emit(_pv2.copy(p).addScaledVector(_pv, .15), _pv, rnd(.5, 1.3), rnd(6, 14) * s, rnd(16, 34) * s, [1, rnd(.35, .6), .12], 1, 1.6) }
-  for (let i = 0; i < 16 * M.min(2, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(60, 220) * M.sqrt(s)); emit(p, _pv, rnd(.4, 1.1), rnd(1, 2.2), .2, [1.4, .9, .5], 1, 1.2) }
-  for (let i = 0; i < 10 * M.min(2, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(5, 20) * s); emit(p, _pv, rnd(1.4, 2.6), rnd(10, 18) * s, rnd(30, 50) * s, [.12, .1, .1], .55, .8) }
-  emit(p, null, .18, 30 * s, 80 * s, [2, 1.6, 1.2], 1);
-  const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(p); L.l.color.set(0xffa050); L.l.intensity = 5200 * s; L.l.distance = 600 * s + 500; L.t = .8;
+  /* fireball: textured fire puffs that swell and cool, a tight white-hot core, fast sparks, then smoke that hangs and drifts */
+  for (let i = 0; i < 16 * M.min(2.4, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(4, 34) * s); emit(_pv2.copy(p).addScaledVector(_pv, .2), _pv, rnd(.45, .95), rnd(9, 16) * s, rnd(24, 40) * s, [.9, rnd(.5, .66), .3], 1, 1.7, FIRE()) }
+  for (let i = 0; i < 6 * M.min(2, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(2, 12) * s); emit(p, _pv, rnd(.2, .4), rnd(5, 9) * s, rnd(10, 16) * s, [1.3, 1.05, .7], .8, 2) }
+  for (let i = 0; i < 16 * M.min(2, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(60, 240) * M.sqrt(s)); emit(p, _pv, rnd(.4, 1.2), rnd(1, 2.2), .2, [1.4, .9, .5], 1, 1.2) }
+  for (let i = 0; i < 9 * M.min(2, s); i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(4, 18) * s); emit(_pv2.copy(p).addScaledVector(_pv, .5), _pv, rnd(1.8, 3.4), rnd(14, 22) * s, rnd(40, 64) * s, [.24, .21, .19], .55, .7, SMOKE()) }
+  emit(p, null, .14, 22 * s ** .75, 52 * s ** .75, [1.8, 1.45, 1.05], .9);
+  const L = BLIGHTS[bli = (bli + 1) % BLIGHTS.length]; L.l.position.copy(p); L.l.color.set(0xffa050); L.l.intensity = 3200 * s; L.l.distance = 600 * s + 500; L.t = .8;
   const d = p.distanceTo(cam.position);
   if (ship) sfx(s > 3 ? 'bigboom' : 'boom', M.min(1, .45 + s * .15), s > 3 ? 1 : rnd(.9, 1.15), p);
   if (d < 600) addTrauma(clamp((600 - d) / 600 * .5 * M.min(2, s), 0, .6));
@@ -75,7 +90,7 @@ function microBoom(p, c = [1, .55, .2]) {
   emit(p, null, .07, 3, 6, [2.2, 1.7, 1.2], 1);
   for (let i = 0; i < 6; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(3, 12)); emit(p, _pv, rnd(.22, .42), rnd(1.4, 2.4), rnd(3.5, 5.5), [c[0] * 1.6, c[1] * 1.4, c[2]], 1, 2) }
   for (let i = 0; i < 5; i++) { _pv.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(30, 90)); emit(p, _pv, rnd(.2, .45), rnd(.6, 1.1), .1, [1.6, 1.1, .6], 1, 2.5) }
-  emit(p, _pv.set(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), rnd(.7, 1.1), 2.5, 7, [.16, .14, .13], .5, .8);
+  emit(p, _pv.set(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), rnd(.7, 1.1), 2.5, 7, [.3, .26, .23], .4, .8, SMOKE());
 }
 const DEB = [];
 const debGeo = new THREE.BoxGeometry(1, .5, 1.6);
@@ -230,7 +245,7 @@ function updVol(dt) {
 function damageFx(s, dt) {
   if (s.hp > s.hpMax * .45 || cam.position.distanceToSquared(s.pos) > 2500 * 2500) return;
   const heavy = s.hp < s.hpMax * .2;
-  if (M.random() < dt * (heavy ? 30 : 14)) { _pv.set(rnd(-.3, .3) * s.w, rnd(-.2, .3) * s.h, rnd(-.4, .2) * s.l).applyQuaternion(s.q).add(s.pos); puff(_pv, heavy ? [1, .45, .12] : [.16, .14, .14], heavy ? 3 : 4, heavy ? .45 : 1.1, 2) }
+  if (M.random() < dt * (heavy ? 30 : 14)) { _pv.set(rnd(-.3, .3) * s.w, rnd(-.2, .3) * s.h, rnd(-.4, .2) * s.l).applyQuaternion(s.q).add(s.pos); if (heavy) emit(_pv, _pv2.set(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), .5, 3, 6.5, [1.05, .7, .42], .9, 1, FIRE()); else emit(_pv, _pv2.set(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), 1.5, 3.5, 10, [.3, .27, .25], .45, .6, SMOKE()) }
   if (heavy && M.random() < dt * 6) sparks(_pv, [1, .6, .25], 3);
 }
 
