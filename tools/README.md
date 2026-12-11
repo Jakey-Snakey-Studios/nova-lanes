@@ -16,6 +16,7 @@ Not part of the game. These are the checks and helpers used before an update goe
 - `?dev=ipad-mini-6` (or another profile id from the table in `src/p1.html`) on any page address runs that device's graphics settings on a computer.
 
 - `stage.sh`: builds, checks the syntax, writes the test page (`next/index.html`) and the layout page (`next/ui.html`) from that build, then restores the public page file. Always stage with this: running the staging tools after restoring the public page puts the old public build on the test page.
+- `mkuitest.py`: writes the layout page (`next/ui.html`), the game's real HTML and CSS with stand-in content and no 3D, for checking layout where there is no graphics card. Query: `w`, `h` (screen size), `tab=1` (tablet zoom), `touch=1`, `scr=title|hud|hangar|pause|station`; on the HUD screen `hero=1` (Hero Ship meter), `hint=1` (hint bar), `dock=0` (no Dock button), `comms=1` (a story panel), `sub=0` (no co-pilot line), `msg=0` (no zone banner); on the station screen `t=<tab>`.
 
 Release order: build, `node --check`, `check_glsl.mjs`, `check_galaxy.js`, `check_voice.js`, `check_map.js`, `check_story.js`, stage, look at every changed thing on a real screen, run it on the iPad mini, then ship.
 

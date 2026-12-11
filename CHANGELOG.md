@@ -22,6 +22,7 @@ Fixes from the second look on a laptop graphics card (Dec 11):
 - The speed readout has a dark backing, so it reads on bright skies. Thumb button labels are larger.
 - iPad status panel is wider, so the cargo icon no longer runs into the word Ready.
 - Fleet Battle: while the Hero Ship meter charges it is a slim meter at the bottom edge. It becomes a button only when it is ready. Before, a box sat across your ship's tail.
+- Touch screens: the co-pilot's line and the story panel now sit under the objective. Before, the line sat across your ship on a phone, and on an iPad the story panel sat under the Cruise button and over the zone banner. The banner drops below a line while one is showing, and the Hero Ship meter steps clear of a Dock or Exit Lane button.
 - Phones: the ship sits higher on screen, clear of the hint bar.
 - The waypoint label and far-off warship labels claim their spots first and place names step aside. Before, those two were drawn straight over other labels.
 - Planet night lights are small separate towns and a few cities, and dimmer. Before, they read as broad bright patches.

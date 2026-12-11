@@ -471,11 +471,11 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 #heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 44px);min-width:128px;padding:2px 10px 6px;background:#070d1980;border-color:transparent;border-radius:3px;cursor:default;pointer-events:none;font-size:13px}
 /* touch screens: the co-pilot's line and story comms sit centred under the objective, clear of the ship, the stick, the Cruise button and the bottom prompts;
    the zone banner drops below them while one is showing (--ob is the objective's bottom edge, measured in g_play.js) */
-.touch #sub{bottom:auto;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));max-width:calc(50vw / var(--z,1))}
+.touch #sub{bottom:auto;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));max-width:calc(44vw / var(--z,1))}
 .touch #comms{left:50%;top:max(calc(var(--ob,78px) + 6px),max(8px,var(--st)));transform:translate(-50%,-8px)}
 .touch #comms.on{transform:translateX(-50%)}
 .touch #hud:has(#sub.on) #msg{top:calc(var(--ob,78px) + 54px)}.touch #hud:has(#comms.on) #msg{top:calc(var(--ob,78px) + 124px)}
-.short #comms{width:min(440px,calc(52vw / var(--z,1)))}
+.short #comms{width:min(416px,calc(49vw / var(--z,1)))}
 .short #comms b,.short #comms i{display:inline}.short #comms i{margin-left:8px}.short #comms p{margin-top:2px}
 .short #hud:has(#comms.on) #msg{top:calc(var(--ob,74px) + 88px)}
 /* the charging meter also clears a Dock or Exit Lane button sitting at the bottom edge, and with a keyboard the co-pilot's line clears the raised meter */

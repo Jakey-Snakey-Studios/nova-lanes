@@ -21,7 +21,7 @@ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is 
 - [ ] Title screen: close-up ships looked blocky on the laptop. The title camera did not change between builds, so find which ship models and fix them
 - [ ] Phone station screens still use 11 to 12.5 px text in places (the iPad draws them 29% larger, so they pass there). Needs a layout pass on a real phone
 - [ ] Studio shell: the Showcase chip on the title screen is 11 px text. It is the same block in every studio game, so it changes in the shell, not in one game.
-- [ ] Phones: spoken-line subtitles sit across the ship. There is no free strip between the ship and the bottom buttons at 390 px tall; needs a design choice (top of screen, or the bottom row when it is empty).
+- [x] 0.11.0: on touch screens the co-pilot's line and the story panel sit under the objective (the line sat across the ship on phones; on the iPad mini layout the story panel sat under the Cruise button and over the zone banner). Looked at on the layout page at iPad mini and phone sizes; not seen in play
 - [ ] iPad mini graphics memory, next steps if the test shows pressure (each needs a look on a screen before it ships): ship and station textures capped at 512 px on tablets, sky at half size on tablets, pirate base model textures (eleven at 1024 px) cut to 512 px
 - [ ] Jacob listens to the 8 newest D.E.N.I.S.E. first-visit lines (Halcyon, Corona, The Brink, The Pale, Gloam, Harrow, Vigil, Lantern); loudness matched by measurement only, pronunciation not heard
 
