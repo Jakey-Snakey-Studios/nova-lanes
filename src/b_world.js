@@ -40,7 +40,7 @@ const SYS = {
     hostile: .45,
   },
   tarsis: {
-    name: 'Tarsis', desc: 'Mining frontier. The Tarsis Refinery buys ore by the tonne; the belts are rich and the claim-jumpers are bold.', gal: [-1, -.5], col: [0x7a5a2a, 0xe0b050], neb: [[.3, .1, .05], [.78, .6, .38], [.1, .55, .5]], sky: [.35, .9, .2, 1.2, .02, .7, .8, .3], sun: [0xffe0a0, V3(.7, .3, .6)], amb: 0x554422,
+    name: 'Tarsis', desc: 'Mining frontier. The Tarsis Refinery buys ore by the tonne; the belts are rich and the claim jumpers are bold.', gal: [-1, -.5], col: [0x7a5a2a, 0xe0b050], neb: [[.3, .1, .05], [.78, .6, .38], [.1, .55, .5]], sky: [.35, .9, .2, 1.2, .02, .7, .8, .3], sun: [0xffe0a0, V3(.7, .3, .6)], amb: 0x554422,
     planet: { pos: V3(-15000, -2000, -9000), r: 6000, col: [[.45, .35, .25], [.7, .55, .35], [.3, .25, .2]], atm: 0xffc070, ring: true },
     stations: [{ id: 'tarsis_ref', name: 'Tarsis Refinery', pos: V3(0, 0, 0), kind: 'mining' }],
     lanes: [{ a: V3(1200, 0, 900), b: V3(11500, 0, 9000), name: 'Tarsis Haul Lane' }],
