@@ -592,10 +592,12 @@ function bakePlanet(p, kind, seed) {
           /* (Dec 11) the first version drew broad bright patches that read as wildfires. Now: settled regions, and inside them small separate towns and a few larger cities, dimmer overall */
           /* (Dec 11, third pass) the second version thresholded smooth noise, which makes soft square-edged blobs: on a real screen they read as blurry gold rectangles.
              Now every light is its own round point: a few cities with a bright centre, small towns scattered through settled land and thickest around the cities and coasts.
-             Point spacing follows the bake size (res), so a light is about two texels across on a tablet's smaller map as well. */
+             Point spacing follows the bake size (res), so a light is about two texels across on a tablet's smaller map as well.
+             (Dec 11, fourth pass) seen from under two planet radii, a town narrower than one texel was stretched by the texture filter into a soft little square.
+             Towns are now wider than a texel (about four across, fading smoothly) and spaced further apart, so they stay round when the planet fills the screen; they are dimmer to keep the same total glow. */
           vec3 lp=n+fract(seed*vec3(.31,.17,.53));float pop=smoothstep(.42,.6,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.64,h);
-          float city=lights(lp,30.*res,.34,.32),halo=lights(lp,30.*res,1.05,.32),town=lights(lp+3.7,104.*res,.3,.6),dens=pop*(.35+.65*coast);
-          emis=land*(1.-ice)*clamp(city*dens*1.1+town*(.12+.95*min(halo,1.))*dens*.8,0.,1.);
+          float city=lights(lp,30.*res,.34,.32),halo=lights(lp,30.*res,1.05,.32),town=lights(lp+3.7,80.*res,.42,.5),dens=pop*(.35+.65*coast);
+          emis=land*(1.-ice)*clamp(city*dens*1.1+town*(.12+.95*min(halo,1.))*dens*.5,0.,1.);
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
@@ -610,16 +612,37 @@ function bakePlanet(p, kind, seed) {
   for (let i = 0; i < 2; i++) { u.pass.value = i; renderer.setRenderTarget(PL_RT[i]); renderer.render(PL_BAKE.sc, PL_BAKE.cam) }
   renderer.setRenderTarget(prev); renderer.toneMapping = tm;
 }
+// Planets are solid (see the ship motion step): ships level off between PL_TOP and PL_FLOOR planet radii from the centre. The air shell is drawn out to 1.045.
+const PL_TOP = 1.12, PL_FLOOR = 1.06;
+// Autopilot help: if the straight line from a to b passes through or just over the planet, returns a point to steer for that clears it (out), otherwise b itself.
+const _vSk = V3();
+function skirt(a, b, out) {
+  const pl = CUR && CUR.sys && CUR.sys.planet; if (!pl) return b;
+  const ab = _v2.copy(b).sub(a), L2 = ab.lengthSq(); if (L2 < 1) return b;
+  const t = _v1.copy(pl.pos).sub(a).dot(ab) / L2; if (t <= 0 || t >= 1) return b; // the closest point of the line to the planet is behind the ship or beyond the target
+  out.copy(a).addScaledVector(ab, t).sub(pl.pos); const d = out.length(), clear = pl.r * 1.3; if (d >= clear) return b;
+  if (d < 1) out.set(0, 1, 0); else out.divideScalar(d);
+  return out.multiplyScalar(pl.r * 1.45).add(pl.pos);
+}
 function buildPlanet(p, sys, id) {
   const g = new THREE.Group(); g.position.copy(p.pos);
   const kind = PL_KIND[id] ?? 0, sun = sys.sun[1].clone().normalize(), sunCol = new THREE.Color(sys.sun[0]), atmC = new THREE.Color(p.atm);
   let seed = 0; for (const ch of id || 'x') seed = (seed * 31 + ch.charCodeAt(0)) % 97; bakePlanet(p, kind, seed * .37 + 1);
   const pm = new THREE.ShaderMaterial({
     uniforms: { tA: { value: PL_RT[0].texture }, tB: { value: PL_RT[1].texture }, sunDir: { value: sun }, sunCol: { value: sunCol }, atm: { value: atmC }, glow: { value: new THREE.Color(kind === 3 ? 0xff5a18 : 0xffc880) }, kind: { value: kind }, t: { value: 0 } },
-    vertexShader: `varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `varying vec2 vUv;varying vec3 vN,vW;uniform sampler2D tA,tB;uniform vec3 sunDir,sunCol,atm,glow;uniform float kind,t;
+    vertexShader: `varying vec2 vUv;varying vec3 vN,vW,vP;void main(){vUv=uv;vP=normal;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `varying vec2 vUv;varying vec3 vN,vW,vP;uniform sampler2D tA,tB;uniform vec3 sunDir,sunCol,atm,glow;uniform float kind,t;
+    float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+    float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
     void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW),L=normalize(sunDir);vec4 a=texture2D(tA,vUv);vec4 b=texture2D(tB,vUv);
-      float cloud=texture2D(tB,vUv+vec2(t*.0005,0.)).r;float ndl=dot(N,L);float day=smoothstep(-.14,.32,ndl);float dif=max(ndl,0.)*.9+day*.1;
+      float cloud=texture2D(tB,vUv+vec2(t*.0005,0.)).r;
+      /* (Dec 11) close-up grain. Some gates and asteroid fields sit within a fifth of a radius of their planet, where one texel of the painted map covers many screen pixels and the ground turned to smooth mush.
+         Three layers of fine noise are drawn straight onto the surface there. Each layer fades in only once its grain is several pixels wide, so from normal distances the planet looks exactly as before and nothing shimmers. */
+      vec3 q=normalize(vP);if(kind<.5)q*=vec3(1.,3.5,1.);float px=length(fwidth(q));
+      float w1=1.-smoothstep(.12,.3,px*90.),w2=1.-smoothstep(.12,.3,px*210.),w3=1.-smoothstep(.12,.3,px*520.);
+      if(w1>0.){float det=(vn(q*90.)-.5)*.5*w1+(vn(q*210.+7.)-.5)*.3*w2+(vn(q*520.+3.)-.5)*.2*w3;
+        a.rgb*=1.+det*(kind<.5?.3:.55)*(1.-a.a*.6);cloud=clamp(cloud+det*.9*smoothstep(0.,.3,cloud)*(1.-smoothstep(.7,1.,cloud)),0.,1.);}
+      float ndl=dot(N,L);float day=smoothstep(-.14,.32,ndl);float dif=max(ndl,0.)*.9+day*.1;
       vec3 col=mix(a.rgb,vec3(.86,.88,.92),cloud*.8);vec3 lit=col*sunCol*dif*.95;
       vec3 H=normalize(L+V);lit+=sunCol*pow(max(dot(N,H),0.),80.)*a.a*(1.-cloud)*1.5*day;
       float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(.1+1.2*day);

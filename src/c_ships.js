@@ -201,6 +201,18 @@ function fly(s, pitch, yaw, roll, thr, boost, dt, levelUp) {
   const fw = fwdOf(s, _v3);
   // drift: velocity chases the nose
   s.vel.lerp(_v2.copy(fw).multiplyScalar(s.spd), 1 - M.exp(-dt * 2.1));
+  // (Dec 11) planets are solid. Nothing used to stop a ship flying into one and out the far side. In a band just above the air (1.06 to 1.12 planet radii from the centre)
+  // the ship's speed toward the ground is bled away, all of it at the bottom of the band, so every ship levels off and skims along the top of the air instead.
+  const pl = CUR && CUR.sys && CUR.sys.planet;
+  if (pl) {
+    const d = s.pos.distanceTo(pl.pos), top = pl.r * PL_TOP;
+    if (d < top && d > 1) {
+      const lo = pl.r * PL_FLOOR, k = M.min(1, (top - d) / (top - lo)); _v2.copy(s.pos).sub(pl.pos).divideScalar(d);
+      const vn = s.vel.dot(_v2); if (vn < 0) s.vel.addScaledVector(_v2, -vn * k);
+      if (d < lo) s.pos.copy(pl.pos).addScaledVector(_v2, lo);
+      s.plWarn = k;
+    } else s.plWarn = 0;
+  }
   s.pos.addScaledVector(s.vel, dt);
 }
 

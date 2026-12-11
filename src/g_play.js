@@ -33,7 +33,7 @@ function updPlayer(dt) {
     if (GAME.ap) {
       const n = apNext();
       if (!n) GAME.ap = null; else {
-        steer(P, n.pos, ST); pitch = ST.pitch; yaw = ST.yaw; thr = 1;
+        steer(P, skirt(P.pos, n.pos, _vSk), ST); ST.dist = n.pos.distanceTo(P.pos); pitch = ST.pitch; yaw = ST.yaw; thr = 1; // goes round a planet that is in the way
         GAME.apLabel = n.label;
         if (!n.gate && !n.lane && n.pos.distanceTo(P.pos) < (GAME.wp.kind === 'st' ? 500 : 350)) { GAME.ap = null; P.cruise = 0; banner('Arrived', GAME.wp.label); if (GAME.wp.kind === 'st') { const s = nearStation(); s && (GAME.ctxHint = 1) } }
         else if (ST.dist > 2500 && ST.dot > .9 && !P.cruise && !hostileNear(1500)) startCruise();
@@ -303,6 +303,7 @@ let straightT = 0;
 function hintFor(P) {
   if (GAME.jump) return ['', 0];
   if (GAME.lane) return [chip('ctx', 'Exit Lane'), 0];
+  if (P.plWarn > 0) return ['<span class="tx">Too close to the planet. Pull up.</span>', 0];
   if (GAME.ctx === 'dock') return [DEV === 'touch' ? '' : chip('ctx', 'Dock', 1), 0];
   if (GAME.ap) return [`<span class="tx">Autopilot: ${GAME.apLabel || ''}</span>${P.cruise === 0 && !hostileNear(1500) ? chip('cruise', 'Cruise') : ''}<span class="tx">Steer to take over</span>`, 0];
   if (HUDS.shielded > 0) return ['<span class="tx">Shields up. Take out the shield generators first.</span>', 0];

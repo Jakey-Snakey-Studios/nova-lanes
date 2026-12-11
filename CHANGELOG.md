@@ -50,6 +50,9 @@ Performance and release checks (Dec 11; built, not yet seen on a graphics card):
 - Trading works: goods a station sells cheap now cost less than other stations pay for them, so a run to another system makes money (566 of 697 station pairs with no perks; a full hold of Food Rations from Lumen Port to Farpoint clears about 26,000 cr). Before, a station paid a quarter of a good's value but charged half to nine tenths of it, so every trade run lost money, while the Trade tab said it would pay.
 - Ten stations no longer both sell a good and pay extra for it, and no station pays more for a thing than it asks for it. Tarsis Refinery buys ore and now sells Hull Alloys and Coolant; Meridian Shipyards pays for Hull Alloys.
 - Phone tap sizes: the Sell and Buy buttons and the mission list's buttons are 36 px tall with more space between Sell 1 and All (they were 28), and the filter chips are 32 px (they were 26).
+- Planets are solid: a ship that flies at a planet levels off just above its air and skims along it, with a "Too close to the planet" line on the flight screen. Before, nothing stopped a ship flying into a planet and out the far side. The autopilot steers round a planet that sits between you and the waypoint.
+- Planets close up: fine grain is drawn onto the ground and cloud edges once a planet fills the view, so the surface no longer turns to smooth mush near the gates and asteroid fields that sit close to one (Aurora's Solace gate, Tarsis's Mother Lode). From normal distances planets look as before.
+- Night-side towns are wider, softer points spaced further apart. The laptop saw the old ones turn into soft little squares from under two planet radii.
 - Two small flight screen labels are larger on the iPad (the sub-system names and the speed unit).
 - Title Case: the Log's chapter and chart counts and two Hangar tile captions.
 - The title screen's camera follows the better-looking ships and leaves the Spitfire in the background.
