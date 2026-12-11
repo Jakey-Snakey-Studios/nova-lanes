@@ -46,7 +46,7 @@ scene.add(cam);
    iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
    The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
    stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
-const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK ? (JSS_DEV.msaa || 0) : 0;
+const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK && !/[?&]aa=0/.test(location.search) ? (JSS_DEV.msaa || 0) : 0; // ?aa=0 turns the smoothing off for a side-by-side check
 const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
 renderer.info.autoReset = false; // the frame loop resets the counters once a frame, so draw calls and triangles add up over every pass
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
@@ -56,7 +56,7 @@ if (LOCK_AA) composer.renderTarget1.samples = 0;
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);gl_FragColor=vec4(min(c.rgb,vec3(40.)),c.a);}' }));
+  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),40): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(40.)),c.a);}' }));
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
 function warmCompile(S, C, both) {
@@ -101,14 +101,32 @@ function toApp(cx, cy) { if (!ROT) return [cx, cy]; const [iw] = vpSize(); retur
 // ================= loaders =================
 const gltfL = new GLTFLoader(), texL = new THREE.TextureLoader();
 { const dr = new DRACOLoader(); dr.setDecoderPath('lib/draco/'); dr.setDecoderConfig({ type: 'wasm' }); gltfL.setDRACOLoader(dr) } // NASA models ship Draco-compressed
-async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = g.scene; return g.scene }
+async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = capModelTex(g.scene); return g.scene }
 const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
-async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', res, rej)) }
+async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).
 const TEXCAP = (window.JSS_DEV && JSS_DEV.tex) || 1024;
-function capTex(t) { const im = t.image; if (!im || M.max(im.width, im.height) <= TEXCAP) return t; const k = TEXCAP / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; return t }
+function capTex(t, cap = TEXCAP) { const im = t.image; if (!im || M.max(im.width, im.height) <= cap) return t; const k = cap / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; return t }
+// Models carry their own textures as well (the hangar kit alone has 14 at 2048 px and 20 at 1024 px: about 430 MB once uploaded, far past an iPad mini).
+// On phones and tablets every one of them comes down to the profile's size at load, and the full-size decoded picture is released straight away.
+// The hangar's wall and floor sheets cover whole walls, so on tablets their colour pictures keep 1024 px (surface-detail maps still drop to 512):
+// about 50 MB for the kit instead of 335 MB. Phones take 512 throughout.
+function capModelTex(root, colCap = TEXCAP) {
+  if (TEXCAP > 512) return root; const seen = new Set();
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m) continue;
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'clearcoatNormalMap']) {
+        const t = m[k]; if (!t || !t.isTexture || t.isCompressedTexture || seen.has(t)) continue; seen.add(t);
+        const im = t.image; capTex(t, k === 'map' ? colCap : TEXCAP); if (im && t.image !== im && im.close) im.close();
+      }
+    }
+  });
+  return root;
+}
 async function loadTex(n, srgb = true, rep = false) { const t = capTex(await texL.loadAsync('tex/' + n + '.webp')); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping } TEX[n] = t; return t }
 
 // ================= input =================

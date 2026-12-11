@@ -569,9 +569,15 @@ function bakePlanet(p, kind, seed) {
   if (!PL_RT) PL_RT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(sz, sz / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); t.texture.anisotropy = 4; return t });
   if (!PL_BAKE) {
     const m = new THREE.ShaderMaterial({
-      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, seed: { value: 0 }, kind: { value: 0 }, pass: { value: 0 } },
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, seed: { value: 0 }, kind: { value: 0 }, pass: { value: 0 }, res: { value: sz / 2048 } },
       vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-      fragmentShader: `varying vec2 vUv;uniform vec3 c0,c1,c2;uniform float seed,kind,pass;${PL_NOISE}
+      fragmentShader: `varying vec2 vUv;uniform vec3 c0,c1,c2;uniform float seed,kind,pass,res;${PL_NOISE}
+      vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+      /* round points of light: one candidate per grid cell at a random spot inside it, a share of them (keep) lit, each a soft dot of radius rad cells */
+      float lights(vec3 p,float F,float rad,float keep){vec3 q=p*F,i=floor(q),f=fract(q);float s=0.;
+        for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 o=vec3(float(x),float(y),float(z));float k=hash(i+o+17.3);if(k>keep)continue;
+          vec3 c=o+.15+.7*h3(i+o)-f;s+=exp(-dot(c,c)/(rad*rad)*2.)*(.45+.55*fract(k*57.));}
+        return s;}
       void main(){float ph=vUv.x*6.2831853,th=(1.-vUv.y)*3.14159265;vec3 n=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));vec3 sp=n+seed*vec3(3.1,1.7,5.3);
         vec3 c=c0;float spec=0.,cloud=0.,emis=0.;
         if(kind<.5){ /* gas giant: warped bands, storm ovals, fine streaks */
@@ -583,8 +589,12 @@ function bakePlanet(p, kind, seed) {
           float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
           cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));/* night lights: built-up patches and bright centres along the coasts, with a street-level grain four texels wide (the old one-texel dots read as speckle noise) */
           /* (Dec 11) the first version drew broad bright patches that read as wildfires. Now: settled regions, and inside them small separate towns and a few larger cities, dimmer overall */
-          float pop=smoothstep(.5,.66,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),town=smoothstep(.68,.82,vn(sp*38.+1.)),metro=smoothstep(.76,.9,vn(sp*17.+7.)),grain=.35+.65*smoothstep(.35,.75,vn(sp*120.));
-          emis=land*(1.-ice)*pop*clamp((town*.7+metro*.55)*(.45+.55*coast),0.,1.)*grain;
+          /* (Dec 11, third pass) the second version thresholded smooth noise, which makes soft square-edged blobs: on a real screen they read as blurry gold rectangles.
+             Now every light is its own round point: a few cities with a bright centre, small towns scattered through settled land and thickest around the cities and coasts.
+             Point spacing follows the bake size (res), so a light is about two texels across on a tablet's smaller map as well. */
+          vec3 lp=n+fract(seed*vec3(.31,.17,.53));float pop=smoothstep(.42,.6,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.64,h);
+          float city=lights(lp,30.*res,.34,.32),halo=lights(lp,30.*res,1.05,.32),town=lights(lp+3.7,104.*res,.3,.6),dens=pop*(.35+.65*coast);
+          emis=land*(1.-ice)*clamp(city*dens*1.1+town*(.12+.95*min(halo,1.))*dens*.8,0.,1.);
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
@@ -633,7 +643,7 @@ function buildPlanet(p, sys, id) {
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');
     for (let i = 0; i < 256; i++) { x.fillStyle = `rgba(${p.col[1].map(v => v * 255 | 0)},${(M.sin(i * .3) * .5 + .5) * rnd(.2, .7) * (i < 10 || i > 245 ? .2 : 1)})`; x.fillRect(i, 0, 1, 4) }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.sys = 1; // painted for this system: clearWorld lets it go
     // map u along radius
     const uv = rg.attributes.uv, pos = rg.attributes.position; for (let i = 0; i < uv.count; i++) { const r = M.hypot(pos.getX(i), pos.getY(i)); uv.setXY(i, (r - p.r * 1.35) / (p.r * .75), .5) }
     const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: .85 }));
@@ -643,7 +653,15 @@ function buildPlanet(p, sys, id) {
 }
 
 function clearWorld() {
-  WORLD.traverse(o => { if (o.geometry && !(ROCK_GEOS || []).includes(o.geometry) && !o.userData.keepGeo) o.geometry.dispose(); if (o.material && o.material.map && o.material.map.isCanvasTexture && o.material !== ROCK_MAT && !Object.values(MAT).includes(o.material)) o.material.map.dispose() });
+  // Only textures painted for this one system (marked userData.sys) are let go. The old test let go of every canvas texture, which on tablets
+  // (where shared textures are shrunk through a canvas) threw away the station plating on every jump and uploaded it again.
+  // Each animated model copy owns a small bone texture, and each instanced mesh its own buffers: both stayed behind after every jump.
+  WORLD.traverse(o => {
+    if (o.geometry && !(ROCK_GEOS || []).includes(o.geometry) && !o.userData.keepGeo) o.geometry.dispose();
+    if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
+    if (o.isInstancedMesh) o.dispose();
+    const mp = o.material && o.material.map; if (mp && mp.userData && mp.userData.sys) mp.dispose();
+  });
   if (CUR) for (const o of CUR.stations) for (const p of o.beams || []) if (p.spr) scene.remove(p.spr);
   WORLD.clear(); OBST.length = 0; for (const b of BEAMFX) { b.busy = false; b.g.visible = false } // station beams of the last system let go of their effects clearChunks();
 }
