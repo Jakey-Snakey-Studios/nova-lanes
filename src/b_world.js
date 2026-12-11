@@ -576,8 +576,8 @@ function bakePlanet(p, kind, seed) {
           vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
           float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
           cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));/* night lights: built-up patches and bright centres along the coasts, with a street-level grain four texels wide (the old one-texel dots read as speckle noise) */
-          float pop=smoothstep(.46,.62,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),patch=smoothstep(.48,.66,fbm(sp*13.+5.)),core=smoothstep(.62,.86,vn(sp*21.+1.)),grain=.3+.7*smoothstep(.3,.75,vn(sp*85.));
-          emis=land*(1.-ice)*pop*clamp((patch*.55+core*.8)*(.5+.5*coast),0.,1.)*grain;
+          float pop=smoothstep(.46,.62,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),built=smoothstep(.48,.66,fbm(sp*13.+5.)),core=smoothstep(.62,.86,vn(sp*21.+1.)),grain=.3+.7*smoothstep(.3,.75,vn(sp*85.));
+          emis=land*(1.-ice)*pop*clamp((built*.55+core*.8)*(.5+.5*coast),0.,1.)*grain;
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
