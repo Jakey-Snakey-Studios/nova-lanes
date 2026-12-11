@@ -6,7 +6,7 @@ export class WebGLRenderer {
   constructor(o = {}) {
     const cv = o.canvas || document.createElement('canvas'); let w = cv.width || 300, h = cv.height || 150, pr = 1, rt = null;
     const base = {
-      isWebGLRenderer: true, domElement: cv, autoClear: true, toneMapping: 0, toneMappingExposure: 1, outputColorSpace: 'srgb', localClippingEnabled: false, sortObjects: true,
+      isWebGLRenderer: true, coordinateSystem: 2000, domElement: cv, autoClear: true, toneMapping: 0, toneMappingExposure: 1, outputColorSpace: 'srgb', localClippingEnabled: false, sortObjects: true,
       shadowMap: { enabled: false, type: 0 }, xr: { enabled: false, isPresenting: false, addEventListener() { }, getCamera() { } },
       info: { reset() { }, render: { calls: 0, triangles: 0, frame: 0 }, memory: { textures: 0, geometries: 0 }, programs: [] },
       capabilities: { isWebGL2: true, maxTextureSize: 4096, maxCubemapSize: 4096, maxSamples: 4, getMaxAnisotropy: () => 1, precision: 'highp' },
