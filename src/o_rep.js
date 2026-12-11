@@ -69,5 +69,5 @@ function heroHud() {
   const show = !!B && !B.won && !!PLAYER && PLAYER.alive && !PLAYER.hero && GAME.mode !== 'title';
   b.classList.toggle('hide', !show); if (!show) return;
   const p = M.min(1, (B.bp || 0) / heroCost()); b.classList.toggle('ready', p >= 1);
-  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero ${M.floor(p * 100)}%`;
+  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero Ship ${M.floor(p * 100)}%`;
 }

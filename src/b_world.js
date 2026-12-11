@@ -571,7 +571,9 @@ function bakePlanet(p, kind, seed) {
           float h=fbm(sp*1.7)+.3*fbm(sp*6.)-.15;float land=smoothstep(.5,.53,h);
           vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
           float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
-          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));emis=land*(1.-ice)*smoothstep(.66,.8,vn(sp*150.))*smoothstep(.5,.62,fbm(sp*6.+3.));
+          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));/* night lights: built-up patches and bright centres along the coasts, with a street-level grain four texels wide (the old one-texel dots read as speckle noise) */
+          float pop=smoothstep(.46,.62,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),patch=smoothstep(.48,.66,fbm(sp*13.+5.)),core=smoothstep(.62,.86,vn(sp*21.+1.)),grain=.3+.7*smoothstep(.3,.75,vn(sp*85.));
+          emis=land*(1.-ice)*pop*clamp((patch*.55+core*.8)*(.5+.5*coast),0.,1.)*grain;
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
@@ -612,8 +614,10 @@ function buildPlanet(p, sys, id) {
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { col: { value: atmC }, sunDir: { value: sun } },
     vertexShader: `varying vec3 vN,vV,vNw,vWp;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vec4 mv=viewMatrix*w;vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
-      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*pow(e,6.)*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
+    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){/* the air is brightest against the planet's edge and fades to nothing at the top of the shell (it used to be brightest at the shell's own outer edge, which drew a hard, stair-stepped ring).
+        On this shell the facing term runs from .29 at the planet's limb to 0 at the outer edge. */
+      float h=clamp(abs(dot(normalize(vN),normalize(vV)))/.29,0.,1.);float f=h*h*(.7+.6*h);vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
+      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*h*h*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
   })); g.add(atm);
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');

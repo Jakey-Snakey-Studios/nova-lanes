@@ -190,7 +190,7 @@ function pvShow(k) {
   pvDraw();
 }
 function pvDraw() {
-  const c = $('pv'); if (!c || !pvR) return; const w = c.clientWidth, h = c.clientHeight; pvR.setPixelRatio(M.min(2, devicePixelRatio)); pvR.setSize(w, h, false);
+  const c = $('pv'); if (!c || !pvR) return; const r = UIZ > 1 ? appRect(c) : null, w = r ? M.round(r[2] - r[0]) : c.clientWidth, h = r ? M.round(r[3] - r[1]) : c.clientHeight; if (w < 2 || h < 2) return; pvR.setPixelRatio(M.min(2, devicePixelRatio)); pvR.setSize(w, h, false);
   pvC.aspect = w / h; pvC.position.set(0, 7, 22); pvC.lookAt(0, -.5, 0); pvC.updateProjectionMatrix(); pvM.rotation.set(0, pvRot, 0); pvR.render(pvS, pvC);
 }
 
@@ -290,7 +290,9 @@ $('bPause').onclick = () => { sfx('click', .5); openPause() };
 $('hgPause').onclick = () => { sfx('click', .5); openPause() }; // the hangar's own menu button: settings, controls, save and quit
 function settingsDlg() {
   if (SAVE.set.assist === undefined) SAVE.set.assist = 1;
-  const s = SAVE.set; if (s.chat === undefined) s.chat = 1; const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${s[k] === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+  const s = SAVE.set; if (s.chat === undefined) s.chat = 1; const cur = k => k === 'motion' && s.motion === undefined ? (RM() ? 0 : 1) : s[k]; /* Motion follows the device until the player picks, so show what is in effect */
+  const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${cur(k) === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+  const DIFF_HELP = ['Easy: enemies hit softer, miss more and your shields recharge faster.', 'Normal: a fair fight. Enemies aim well and shields recharge at the standard rate.', 'Hard: enemies hit harder, aim better and your shields recharge slower.'];
   dialog('Settings', `<div class="setrow"><span>Difficulty</span>${seg('diff', ['Easy', 'Normal', 'Hard'])}</div>
   <div class="setrow"><span>Music</span><input type="range" min="0" max="1" step=".05" value="${s.music}" data-r="music"></div>
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
@@ -307,8 +309,8 @@ function settingsDlg() {
   <div class="setrow"><span>Glow Effects</span>${seg('glow', ['Off', 'On'])}</div>
   ${window.top !== window.self ? '' : '<div class="setrow"><span>Save Backup</span><span style="display:flex;gap:6px"><button class="btn sm alt" id="sExp">Export</button><button class="btn sm alt" id="sImp">Import</button></span></div>'}
   <div class="setrow"><span>Pilot Name</span><input type="text" id="sName" maxlength="16" value="${SAVE.name.replace(/"/g, '')}"></div>
-  <p class="mut" style="font-size:13px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
-  $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); save(); sfx('click', .4) }));
+  <p class="mut" id="sDiffH" style="font-size:13px">${DIFF_HELP[s.diff] || DIFF_HELP[1]}</p>`, [['Close', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
+  $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); if (g.dataset.k === 'diff' && $('sDiffH')) $('sDiffH').textContent = DIFF_HELP[s.diff] || DIFF_HELP[1]; save(); sfx('click', .4) }));
   $('dlgB').addEventListener('click', () => setTimeout(rmApply, 0));
   $('dlgB').querySelectorAll('[data-r]').forEach(r => r.addEventListener('input', () => { s[r.dataset.r] = +r.value; Music.vol(); save() }));
   const n = $('sName'); n.addEventListener('change', () => { SAVE.name = n.value.trim() || 'Ace'; save() });
@@ -320,9 +322,9 @@ function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
   <p class="mut" style="font-size:14px">Left side: drag to steer. Your guns fire on their own whenever an enemy is in your sights. Tap an enemy to target it. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
   <div class="kv" style="margin-top:6px"><b>Mouse And Keyboard</b><span></span></div>
-  <p class="mut" style="font-size:14px">The mouse cursor steers (like Freelancer). Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
+  <p class="mut" style="font-size:14px">The mouse cursor steers. Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
   <div class="kv" style="margin-top:6px"><b>Controller</b><span></span></div>
-  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Got It', '']]);
+  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Close', '']]);
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>

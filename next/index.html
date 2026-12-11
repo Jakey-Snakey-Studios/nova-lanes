@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1796990530">
+<meta name="build" content="1796991872">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -129,24 +129,24 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 /* ---------- loading / veil ---------- */
 #load{position:absolute;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 60%,#14274a,#05070d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .45s}
 #load.off{opacity:0;pointer-events:none}
-#load h1{font-size:clamp(34px,7vw,72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#7fd8ff 60%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #47d7ff66)}
+#load h1{font-size:clamp(34px,calc(7vw / var(--z,1)),72px);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#7fd8ff 60%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #47d7ff66)}
 #load .sub{font:400 13px Orbitron;letter-spacing:.02em;color:var(--am)}
-#ldBar{width:min(60vw,420px);height:6px;background:#ffffff14;overflow:hidden}#ldBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .25s}
-#ldT{font-size:14px;color:var(--mut);min-height:20px;text-align:center;max-width:80vw}
+#ldBar{width:min(calc(60vw / var(--z,1)),420px);height:6px;background:#ffffff14;overflow:hidden}#ldBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));box-shadow:0 0 12px var(--cy);transition:width .25s}
+#ldT{font-size:14px;color:var(--mut);min-height:20px;text-align:center;max-width:calc(80vw / var(--z,1))}
 #veil{position:absolute;inset:0;z-index:38;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}#veil.on{opacity:1;pointer-events:auto}
 
 /* ---------- hyperspace ---------- */
-#hyper{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .5s;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 12vh 6vw}
+#hyper{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .5s;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 0 calc(12vh / var(--z,1)) calc(6vw / var(--z,1))}
 #hyper.on{opacity:1}
 #hyper div{display:flex;flex-direction:column;gap:4px}
-#hyper span{font:400 clamp(11px,1.5vw,14px) Orbitron;letter-spacing:.02em;color:var(--am);text-shadow:0 0 8px #000}
-#hyper b{font:400 italic clamp(30px,6vw,64px)/1 Orbitron;text-transform:uppercase;color:#fff;text-shadow:0 0 24px #47d7ff,0 3px 0 #0b3a66}
+#hyper span{font:400 clamp(11px,calc(1.5vw / var(--z,1)),14px) Orbitron;letter-spacing:.02em;color:var(--am);text-shadow:0 0 8px #000}
+#hyper b{font:400 italic clamp(30px,calc(6vw / var(--z,1)),64px)/1 Orbitron;text-transform:uppercase;color:#fff;text-shadow:0 0 24px #47d7ff,0 3px 0 #0b3a66}
 
 /* ---------- title ---------- */
-#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;padding:4vh calc(max(28px,var(--sl)) + 2vw);gap:10px;background:linear-gradient(90deg,#05070de6 0%,#05070d99 38%,#05070d00 70%)}
-#title h1{font-size:clamp(40px,8vw,92px);line-height:.95;letter-spacing:.05em;background:linear-gradient(180deg,#fff 10%,#9fe6ff 55%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #47d7ff55)}
-#title .tag{font:400 clamp(11px,1.6vw,15px) Orbitron;letter-spacing:.02em;color:var(--am);margin-bottom:10px}
-#title .col{display:flex;flex-direction:column;gap:9px;align-items:flex-start;width:min(360px,44vw)}
+#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;padding:calc(4vh / var(--z,1)) calc(max(28px,var(--sl)) + calc(2vw / var(--z,1)));gap:10px;background:linear-gradient(90deg,#05070de6 0%,#05070d99 38%,#05070d00 70%)}
+#title h1{font-size:clamp(40px,calc(8vw / var(--z,1)),92px);line-height:.95;letter-spacing:.05em;background:linear-gradient(180deg,#fff 10%,#9fe6ff 55%,#2a8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #47d7ff55)}
+#title .tag{font:400 clamp(11px,calc(1.6vw / var(--z,1)),15px) Orbitron;letter-spacing:.02em;color:var(--am);margin-bottom:10px}
+#title .col{display:flex;flex-direction:column;gap:9px;align-items:flex-start;width:min(360px,calc(44vw / var(--z,1)))}
 #title .col .btn{width:100%;text-align:left}
 #title .bd{font-size:13px;color:var(--mut);max-width:44ch;margin-top:2px}
 #credits{position:absolute;right:max(14px,var(--sr));bottom:max(10px,var(--sb));font-size:12px;color:#ffffff66;z-index:21;background:none;border:0;cursor:pointer}
@@ -154,7 +154,7 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 /* ---------- HUD ---------- */
 #hud{position:absolute;inset:0;z-index:5;pointer-events:none}
 #stat .row.sh,#stat .row.hp{display:none}/* Dec 10: no health or shield bars, Halo / Gears style; the screen shows damage instead */
-#stat{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(160px,17vw,210px);background:linear-gradient(90deg,#060b16e8,#060b1690);padding:7px 14px 8px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);border-left:2px solid var(--cy)}
+#stat{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(160px,calc(17vw / var(--z,1)),210px);background:linear-gradient(90deg,#060b16e8,#060b1690);padding:7px 14px 8px 11px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);border-left:2px solid var(--cy)}
 #stat .nm{font:400 13px Orbitron;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;white-space:nowrap}#stat .nm b{font-weight:400;overflow:hidden;text-overflow:ellipsis}#stat .nm span{color:var(--mut);font:600 12px 'Exo 2';letter-spacing:.06em}
 #stat .row{display:grid;grid-template-columns:40px 1fr 28px;align-items:center;gap:6px;margin-top:4px}
 #stat .row em{font:400 9.5px Orbitron;font-style:normal;letter-spacing:.1em;color:var(--mut)}
@@ -171,28 +171,28 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #stat .kit svg{width:14px;height:14px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #stat .kit b{font:400 12px Orbitron;color:var(--ink);font-variant-numeric:tabular-nums}
 .short #stat{padding:5px 12px 6px 9px;width:200px}.short #stat .nm{font-size:12px;margin-bottom:1px}.short #stat .row{margin-top:3px;grid-template-columns:36px 1fr 26px}.short #stat .bar{height:7px}.short #stat #bsB{height:3px}.short #stat .kit{margin-top:5px;padding-top:4px}.short #stat .kit b{font-size:11px}
-#obj{position:absolute;left:50%;top:max(8px,var(--st));transform:translateX(-50%);text-align:center;max-width:46vw;background:#060b16b0;padding:5px 16px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
-#obj b{display:block;font:400 clamp(12px,1.5vw,15px) Orbitron;letter-spacing:.02em;color:var(--am)}#obj span{font-size:13px;color:var(--ink);font-weight:600}
+#obj{position:absolute;left:50%;top:max(8px,var(--st));transform:translateX(-50%);text-align:center;max-width:calc(46vw / var(--z,1));background:#060b16b0;padding:5px 16px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%)}
+#obj b{display:block;font:400 clamp(12px,calc(1.5vw / var(--z,1)),15px) Orbitron;letter-spacing:.02em;color:var(--am)}#obj span{font-size:13px;color:var(--ink);font-weight:600}
 #topR{position:absolute;right:max(10px,var(--sr));top:max(8px,var(--st));display:flex;gap:7px;align-items:center;pointer-events:auto}
 #cash{font:400 16px Orbitron;color:var(--am);background:#060b16b0;padding:6px 12px;font-variant-numeric:tabular-nums}
 .ib{width:46px;height:46px;border:1px solid var(--line);background:#0a1426cc;color:var(--ink);display:grid;place-items:center;font:400 12px Orbitron;cursor:pointer;touch-action:manipulation;border-radius:8px}
 .ib:active{background:#1d3456}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#radar{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 54px);width:clamp(100px,12.5vw,140px);aspect-ratio:1}
-#spd{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 58px + clamp(100px,12.5vw,140px));width:clamp(100px,12.5vw,140px);text-align:center;font:400 14px Orbitron;color:var(--cy);font-variant-numeric:tabular-nums;white-space:nowrap}
+#radar{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 54px);width:clamp(100px,calc(12.5vw / var(--z,1)),140px);aspect-ratio:1}
+#spd{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 58px + clamp(100px,calc(12.5vw / var(--z,1)),140px));width:clamp(100px,calc(12.5vw / var(--z,1)),140px);text-align:center;font:400 14px Orbitron;color:var(--cy);font-variant-numeric:tabular-nums;white-space:nowrap}
 #spd small{color:var(--mut);font-size:10px;letter-spacing:.12em;margin-left:3px}
 #spd.cruise{color:var(--am)}
-#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,2.6vw,26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
+#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,calc(2.6vw / var(--z,1)),26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #msg.on{opacity:1}#msg small{display:block;font:600 14px 'Exo 2';letter-spacing:0;text-transform:none;color:var(--mut)}
-#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(40vw,420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 9px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:38vw;padding:2px 8px 3px}
-#feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,13.5vw,150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(40vw / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 9px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(38vw / var(--z,1));padding:2px 8px 3px}
+#feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,calc(13.5vw / var(--z,1)),150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #feed div{font:400 13px Orbitron;background:#060b16b0;padding:3px 10px;animation:fin .25s ease-out;letter-spacing:.03em}
 #feed div b{color:var(--am)}
 @keyframes fin{from{opacity:0;transform:translateX(20px)}}
-#hint{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 6px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;font:600 14px 'Exo 2';color:#e9f3ff;background:#060b16d8;padding:6px 14px;border:1px solid var(--line);white-space:nowrap;max-width:min(60vw,760px);overflow:hidden;border-radius:10px}
+#hint{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 6px);transform:translateX(-50%);display:flex;gap:14px;align-items:center;font:600 14px 'Exo 2';color:#e9f3ff;background:#060b16d8;padding:6px 14px;border:1px solid var(--line);white-space:nowrap;max-width:min(calc(60vw / var(--z,1)),760px);overflow:hidden;border-radius:10px}
 #hint .hk{display:inline-flex;align-items:center;gap:6px}#hint .hk b{font:400 12px Orbitron;letter-spacing:.04em;color:#04121c;background:#bfeaff;border-radius:6px;padding:3px 7px;min-width:24px;text-align:center}
 #hint .hk.am b{background:var(--am)}#hint.pulse{animation:hpulse 1.6s ease-in-out infinite}@keyframes hpulse{50%{border-color:var(--am);box-shadow:0 0 14px #ffbf3c55}}
-#hint .tx{color:var(--mut)}.touch #hint{bottom:calc(max(8px,var(--sb)) + 4px);max-width:44vw}
+#hint .tx{color:var(--mut)}.touch #hint{bottom:calc(max(8px,var(--sb)) + 4px);max-width:calc(44vw / var(--z,1))}
 #ctxB{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 44px);transform:translateX(-50%);pointer-events:auto}
 #lock{position:absolute;left:50%;top:60%;transform:translateX(-50%);font:400 14px Orbitron;color:var(--red);letter-spacing:.2em;text-shadow:0 0 8px #000;animation:blink .35s infinite}
 
@@ -209,17 +209,17 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 .cbtn.on{box-shadow:inset 0 0 0 1px var(--cy),0 0 12px #47d7ff66}
 .cbtn.cd{opacity:.45}
 .cbtn em{position:absolute;top:6%;right:8%;min-width:20px;height:20px;border-radius:10px;padding:0 5px;font:400 12px/20px Orbitron;font-style:normal;letter-spacing:0;color:#04121c;background:var(--am)}
-#bMis{right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + 6px);width:clamp(86px,10.5vw,108px);height:clamp(86px,10.5vw,108px);font-size:11px;color:#1d0c00;background:linear-gradient(180deg,#ffd27a,#f08a1c);border:1.5px solid #ffe2a8}
+#bMis{right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + 6px);width:clamp(86px,calc(10.5vw / var(--z,1)),108px);height:clamp(86px,calc(10.5vw / var(--z,1)),108px);font-size:11px;color:#1d0c00;background:linear-gradient(180deg,#ffd27a,#f08a1c);border:1.5px solid #ffe2a8}
 #bMis:active{background:linear-gradient(180deg,#ffe0a0,#d87410)}
 #bMis em{background:#1d0c00;color:#ffd27a}
 #bMis.lock{background:linear-gradient(180deg,#ff8a7a,#e0281a);color:#fff;border-color:#ffd0c8;box-shadow:0 0 0 3px #ff3a2a88,0 0 18px #ff3a2a99}
 
-#bBoost{right:calc(max(16px,var(--sr)) + clamp(100px,12.4vw,124px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(64px,8vw,76px);height:clamp(64px,8vw,76px)}
-#bBrake{right:calc(max(16px,var(--sr)) + clamp(178px,21.6vw,212px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(58px,7vw,66px);height:clamp(58px,7vw,66px)}
-#bEvade{right:calc(max(16px,var(--sr)) + 16px);bottom:calc(max(16px,var(--sb)) + clamp(100px,12.4vw,124px));width:clamp(60px,7.4vw,70px);height:clamp(60px,7.4vw,70px)}
-#bRep{right:calc(max(16px,var(--sr)) + clamp(92px,11.4vw,112px));bottom:calc(max(16px,var(--sb)) + clamp(86px,10.6vw,104px));width:52px;height:52px;font-size:9px}
+#bBoost{right:calc(max(16px,var(--sr)) + clamp(100px,calc(12.4vw / var(--z,1)),124px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(64px,calc(8vw / var(--z,1)),76px);height:clamp(64px,calc(8vw / var(--z,1)),76px)}
+#bBrake{right:calc(max(16px,var(--sr)) + clamp(178px,calc(21.6vw / var(--z,1)),212px));bottom:calc(max(16px,var(--sb)) + 4px);width:clamp(58px,calc(7vw / var(--z,1)),66px);height:clamp(58px,calc(7vw / var(--z,1)),66px)}
+#bEvade{right:calc(max(16px,var(--sr)) + 16px);bottom:calc(max(16px,var(--sb)) + clamp(100px,calc(12.4vw / var(--z,1)),124px));width:clamp(60px,calc(7.4vw / var(--z,1)),70px);height:clamp(60px,calc(7.4vw / var(--z,1)),70px)}
+#bRep{right:calc(max(16px,var(--sr)) + clamp(92px,calc(11.4vw / var(--z,1)),112px));bottom:calc(max(16px,var(--sb)) + clamp(86px,calc(10.6vw / var(--z,1)),104px));width:52px;height:52px;font-size:9px}
 #bCruise{left:max(16px,var(--sl));top:calc(max(10px,var(--st)) + 132px);width:56px;height:56px;font-size:9px}
-#afire{position:absolute;right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + clamp(176px,21.5vw,206px));font:400 10px Orbitron;letter-spacing:.02em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000}
+#afire{position:absolute;right:calc(max(16px,var(--sr)) + 6px);bottom:calc(max(16px,var(--sb)) + clamp(176px,calc(21.5vw / var(--z,1)),206px));font:400 10px Orbitron;letter-spacing:.02em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000}
 #afire.on{opacity:1}
 .short #bCruise{top:calc(max(8px,var(--st)) + 112px)}
 
@@ -242,7 +242,7 @@ input[type=range].padf{outline-offset:6px}
 .card{width:min(1000px,100%);max-height:100%;background:linear-gradient(180deg,#0e1a30f2,#08101ef2);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
 .card.small{width:min(520px,100%)}
 .chead{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#16305a88,transparent)}
-.chead h2{font-size:clamp(17px,2.4vw,24px);letter-spacing:.02em;flex:1}
+.chead h2{font-size:clamp(17px,calc(2.4vw / var(--z,1)),24px);letter-spacing:.02em;flex:1}
 .chead .sys{font:600 13px 'Exo 2';color:var(--mut)}
 .cbody{padding:12px 14px;overflow:auto;flex:1;min-height:0}
 .cfoot{display:flex;gap:10px;justify-content:flex-end;padding:9px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -301,7 +301,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short .misg{grid-template-columns:repeat(3,minmax(0,1fr))}.short .misg .mis p{-webkit-line-clamp:3;font-size:12px}.short .misg .pay{font-size:14px}
 .short .tabs button{padding:7px 10px 6px;font-size:13px}.short .chead h2{font-size:17px}.short .mis.act p{-webkit-line-clamp:1}
 
-#cine i{position:absolute;left:0;right:0;height:0;background:#000;z-index:37;transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}#cine i:first-child{top:0}#cine i:last-child{bottom:0}#cine.on i{height:9vh}
+#cine i{position:absolute;left:0;right:0;height:0;background:#000;z-index:37;transition:height .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}#cine i:first-child{top:0}#cine i:last-child{bottom:0}#cine.on i{height:calc(9vh / var(--z,1))}
 #hgUI{position:absolute;inset:0;z-index:21;pointer-events:none;animation:hgIn .6s ease-out}#hgUI>*{pointer-events:auto}
 @keyframes hgIn{from{opacity:0}to{opacity:1}}
 .hgTop{position:absolute;left:max(14px,var(--sl));right:max(14px,var(--sr));top:max(10px,var(--st));display:flex;align-items:center;gap:18px;padding:8px 16px;background:linear-gradient(90deg,#060b16e0,#060b1660);border-left:3px solid var(--am);pointer-events:none}
@@ -322,7 +322,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .hgGo{position:absolute;right:max(16px,var(--sr));bottom:max(14px,var(--sb));font-size:20px;padding:14px 26px;display:flex;align-items:center;gap:10px;animation:hgBtn .5s .3s ease-out both}.hgGo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #hgUI.sub .hgMenu,#hgUI.sub .hgGo,#hgUI.sub .hgShip .hgDrag{display:none}#hgUI.sub .hgShip{left:max(14px,var(--sl));transform:none;text-align:left;padding:8px 14px}#hgUI.sub .hgSt{justify-content:flex-start}
 #station.side{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:flex-end;padding-top:calc(max(10px,var(--st)) + 64px)}
-#station.side .card{width:min(720px,60vw);height:100%;animation:slideIn .35s cubic-bezier(.2,.8,.2,1)}
+#station.side .card{width:min(720px,calc(60vw / var(--z,1)));height:100%;animation:slideIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 #station.side .yard{grid-template-columns:1fr;grid-template-rows:auto 1fr}
 .ytree{display:flex;flex-direction:column;gap:6px}.ytree .yhd{display:flex;align-items:center;gap:8px}.ytree .yhd b{font:400 18px Orbitron;letter-spacing:.02em}.ytree .yhd span{color:var(--mut);font:600 13px 'Exo 2'}
@@ -336,7 +336,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short .hgTop{padding:5px 12px;gap:12px}.short .hgId h2{font-size:17px}.short .hgId span{font-size:11px}.short .xb{width:100px}.short #hgCash{font-size:16px}
 .short .hgMenu{top:calc(max(8px,var(--st)) + 54px);width:210px;gap:4px}.short .hgMenu button{padding:5px 12px;font-size:13px;gap:9px}.short .hgMenu svg{width:18px;height:18px}.short .hgMenu small{font-size:10.5px}
 .short .hgShip b{font-size:19px}.short .hgShip{padding:4px 20px}.short .hgDrag{display:none}.short .hgGo{font-size:17px;padding:10px 20px}
-.short #station.side{padding-top:calc(max(8px,var(--st)) + 48px)}.short #station.side .card{width:64vw}
+.short #station.side{padding-top:calc(max(8px,var(--st)) + 48px)}.short #station.side .card{width:calc(64vw / var(--z,1))}
 
 /* ---- HUD style system: one frame, one hot colour (amber = act on this), red = danger, cyan = you, green = loot ---- */
 #obj,#stat,#cash,#feed div,#hint,#sub,#hgUI .hgTop{border-radius:4px}
@@ -347,11 +347,11 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 #stat .row u{font:600 12px 'Exo 2'}
 #cash{color:var(--ink);background:#070d19c4;font-size:15px}
 #feed div{font:600 13px 'Exo 2';letter-spacing:0;background:#070d19c4;padding:3px 9px}
-#msg{font-size:clamp(15px,2.1vw,21px);letter-spacing:.1em}#msg small{font:500 13px 'Exo 2';color:#c4d2e4}
+#msg{font-size:clamp(15px,calc(2.1vw / var(--z,1)),21px);letter-spacing:.1em}#msg small{font:500 13px 'Exo 2';color:#c4d2e4}
 #hint{border-radius:4px;font:600 13px 'Exo 2';background:#070d19c4;opacity:.8}#hint.pulse{opacity:1}
 #sub{font-size:13.5px;border-radius:4px;background:#070d19c4}
 .short #sub{font-size:12.5px}
-#comms{position:absolute;left:max(12px,var(--sl,0px));top:calc(max(8px,var(--st,0px)) + 108px);width:min(360px,46vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:linear-gradient(180deg,#0c1424e6,#070c17e6);border:1px solid color-mix(in srgb,var(--cc,#7fd3e6) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cc,#7fd3e6) 18%,transparent);opacity:0;transform:translateX(-12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:6}
+#comms{position:absolute;left:max(12px,var(--sl,0px));top:calc(max(8px,var(--st,0px)) + 108px);width:min(360px,calc(46vw / var(--z,1)));display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:linear-gradient(180deg,#0c1424e6,#070c17e6);border:1px solid color-mix(in srgb,var(--cc,#7fd3e6) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cc,#7fd3e6) 18%,transparent);opacity:0;transform:translateX(-12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:6}
 #comms.on{opacity:1;transform:none}
 #comms .cmP{position:relative;flex:0 0 56px;height:56px;display:grid;place-items:center}#comms .cmP canvas{position:absolute;inset:0;width:100%;height:100%}
 #comms .cmP span{position:relative;font:700 12px 'Orbitron',sans-serif;color:#eef4ff;letter-spacing:.06em;text-shadow:0 0 6px var(--cc,#7fd3e6)}
@@ -359,7 +359,7 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 #comms .cmT{min-width:0}#comms b{display:block;font:700 13px 'Orbitron',sans-serif;color:var(--cc,#7fd3e6);letter-spacing:.03em}
 #comms i{display:block;font:600 11.5px 'Exo 2';font-style:normal;color:#9fb0c4;margin-bottom:3px}
 #comms p{margin:0;font:600 14px/1.3 'Exo 2';color:#eef4ff}
-.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,52vw);padding:7px 9px}.short #comms .cmP{flex-basis:44px;height:44px}.short #comms p{font-size:12.5px}
+.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,calc(52vw / var(--z,1)));padding:7px 9px}.short #comms .cmP{flex-basis:44px;height:44px}.short #comms p{font-size:12.5px}
 #lock{color:var(--am);font:600 13px 'Exo 2';letter-spacing:.14em}
 
 #hgMenu{display:none}
@@ -381,15 +381,15 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 /* checklist minimums (Dec 8): 13 px text and 44 px+ tap targets at every size */
 #tCamp,#tBattle,#tSet,#tHow,#hgLaunch,#ctxB{min-height:46px!important}
 #credits{font-size:13px!important;display:inline-block;padding:15px 12px!important;min-width:60px;min-height:46px;box-sizing:border-box;text-align:center}#sub{font-size:13px!important}
-#hyper span{font-size:max(13px,1.5vw)!important}
+#hyper span{font-size:max(13px,calc(1.5vw / var(--z,1)))!important}
 #hgSys,#hgRank{font-size:13px!important}
 .hs{min-height:46px;padding-top:6px!important;padding-bottom:6px!important}.hs b{font-size:13px!important}.hs small,.hs span{font-size:13px!important}
 #stat em,#stat .nm,#shipNm,#sysNm,#shV,#hpV,#kMis,#kRep,#kCar,#spd small,#sub b,#bMisN,#bRepN{font-size:13px!important}
 .cbtn{font-size:13px!important;line-height:1.05}#afire{font-size:13px!important}
 body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
-@media (max-height:500px){#title h1{font-size:clamp(34px,11vh,56px)!important}#title .col{gap:6px}#title .bd{font-size:13px;line-height:1.3;margin-top:0}#title .tag{margin-bottom:4px}}
+@media (max-height:500px){#title h1{font-size:clamp(34px,calc(11vh / var(--z,1)),56px)!important}#title h1 br{display:none}#title .col{gap:6px}#title .bd{font-size:13px;line-height:1.3;margin-top:0}#title .tag{margin-bottom:4px}}
 .cbtn{overflow:hidden;letter-spacing:0!important}#bRep,#bCruise,#bBrake{font-size:12px!important}
-#newPanel{position:fixed;right:14px;top:84px;z-index:30;width:min(360px,46vw);background:#070d19e6;border:1px solid #47d7ff55;border-left:3px solid var(--am);border-radius:6px;padding:12px 14px;font:500 13px 'Exo 2';color:#dbe6f2}#newPanel b{font:600 15px Orbitron;color:var(--am)}#newPanel ul{margin:8px 0 10px;padding-left:18px;line-height:1.4}#newPanel li{margin:3px 0}.np-row{display:flex;gap:8px}.np-row .btn{min-height:44px}
+#newPanel{position:fixed;right:14px;top:84px;z-index:30;width:min(360px,calc(46vw / var(--z,1)));background:#070d19e6;border:1px solid #47d7ff55;border-left:3px solid var(--am);border-radius:6px;padding:12px 14px;font:500 13px 'Exo 2';color:#dbe6f2}#newPanel b{font:600 15px Orbitron;color:var(--am)}#newPanel ul{margin:8px 0 10px;padding-left:18px;line-height:1.4}#newPanel li{margin:3px 0}.np-row{display:flex;gap:8px}.np-row .btn{min-height:44px}
 .btn{white-space:nowrap;padding-left:24px;padding-right:24px}.btn.sm{padding-left:20px;padding-right:20px}.mis .row .btn{flex-shrink:0}.mis .row{flex-wrap:wrap;row-gap:4px}.mis .row .btn{margin-left:auto}.short .mis .btn.sm{padding-left:16px;padding-right:16px}.mis .pay{white-space:nowrap}.short .misg .pay{font-size:13px}.short .up .btn.sm{padding-left:16px;padding-right:16px}
 .up h3{align-items:flex-start;gap:6px}.up h3 .mut{white-space:nowrap;flex-shrink:0;font-size:.85em;padding-top:1px}.up .btn{width:100%;margin-top:auto}.us{display:none}.short .ul{display:none}.short .us{display:inline}
 .mis .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}.mis .kv>span:last-child{display:flex;align-items:center;gap:6px;white-space:nowrap}.mis .kv .btn.sm{min-height:30px;font-size:12.5px;padding:3px 14px}.short .mis .kv{font-size:12.5px;padding:3px 0}.short .mis .kv .btn.sm{min-height:28px;font-size:11.5px;padding:2px 12px}
@@ -424,16 +424,16 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 #bRep em{background:#5fe08a}#bRep.cd em{background:var(--am)}
 #bCruise{--s:56px}
 /* top bar: keep the objective clear of the cash and buttons on phones */
-@media (max-width:1100px){#obj{max-width:max(200px,calc(100vw - 590px));padding:3px 10px 4px}#obj b{font-size:12px}#obj span{font-size:12px;line-height:1.25}}
+@media (max-width:1100px){#obj{max-width:max(200px,calc(calc(100vw / var(--z,1)) - 590px));padding:3px 10px 4px}#obj b{font-size:12px}#obj span{font-size:12px;line-height:1.25}}
 .short .ib{width:40px;height:40px}.short #cash{font-size:13px;padding:5px 9px}.short #topR{gap:5px}
 
 /* station panel on phones: no repeated header, tabs that fit, ship stats kept clear of the panel (Dec 9) */
 #station.side .chead{display:none}
 .short #station.side{padding-top:calc(max(8px,var(--st)) + 50px)}
-.short #station.side .card{width:min(640px,66vw)}
+.short #station.side .card{width:min(640px,calc(66vw / var(--z,1)))}
 .short .tabs{gap:0;padding:0 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .short .tabs button{padding:8px 8px 6px!important;font-size:11.5px!important}
-#hgUI.sub .hgShip{max-width:calc(100vw - min(640px,66vw) - 30px);box-sizing:border-box}#hgUI.sub .hgSt{flex-wrap:wrap;row-gap:2px}
+#hgUI.sub .hgShip{max-width:calc(calc(100vw / var(--z,1)) - min(640px,calc(66vw / var(--z,1))) - 30px);box-sizing:border-box}#hgUI.sub .hgSt{flex-wrap:wrap;row-gap:2px}
 .btn.locked{opacity:1;color:#9fb3c8;border-style:dashed;font-size:12px}
 .pips i:not(.on){background:transparent!important;box-shadow:inset 0 0 0 1.5px #9fb3c899}
 
@@ -448,6 +448,13 @@ html.jssc #bMis em.jssc-n{background:#ffd36a!important;color:#1d0c00!important}
 html.jssc #bRep.cd em.jssc-n{background:#ffd36a!important}
 html.jssc-void #stick{border:0!important;border-radius:0;background:radial-gradient(circle,#07101ec8 0 60%,#3fd0ff 60.5% 61.5%,transparent 62%),radial-gradient(circle,transparent 0 92%,#3fd0ff88 92.5% 94%,transparent 94.5%),repeating-conic-gradient(from 22.5deg,#3fd0ff 0 2deg,transparent 2deg 45deg)!important;clip-path:circle(48%)}
 html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:radial-gradient(circle at 50% 30%,#d8f8ff,#3fd0ff 40%,#0e4a72 72%,#07101e)!important;box-shadow:none!important;filter:drop-shadow(0 0 8px #3fd0ffaa)}
+
+/* ---- tablet UI scale (Dec 11): see a_core.js. --tz is set on #app on tablets. --z exists only inside the enlarged parts, and every viewport unit in this sheet is
+   divided by it, so a layout inside an enlarged part behaves exactly as it would on a screen that much smaller. ---- */
+#title,#credits,#hud,#station,#pause,#dlg,.hgZ{--z:var(--tz,1);zoom:var(--z)}
+.uiz .hs b{font-size:calc(13px * var(--tz))!important}.uiz .hs small,.uiz .hs span{font-size:calc(12.5px * var(--tz))!important}.uiz .hs{padding-left:18px;padding-right:18px}
+/* the Dock button drops to the bottom edge when the hint bar is empty (touch), so it no longer covers the ship */
+#ctxB.low{bottom:calc(max(8px,var(--sb)) + 6px)}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -474,7 +481,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div id="feed"></div>
   <div id="hint" class="hide"></div>
   <button id="ctxB" class="btn am hide">Dock</button>
-  <div id="heroBtn" class="hide"><span>Hero 0%</span><i></i></div>
+  <div id="heroBtn" class="hide"><span>Hero Ship 0%</span><i></i></div>
   <div id="lock" class="hide">Missile Lock</div>
 </div>
 <div id="ctl" class="off">
@@ -491,7 +498,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 
 <div id="title" class="hide">
   <div class="tag">Dogfights · Fleet Battles · Star Lanes</div>
-  <h1>Void<br>Ace</h1>
+  <h1>Void <br>Ace</h1>
   <div class="col">
     <button class="btn" id="tCamp">Campaign</button>
     <div class="bd" id="tCampD">Roam twenty-four star systems. Dock, take contracts, raid pirate bases, find hidden jump holes and build your loadout.</div>
@@ -504,8 +511,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 
 <div id="cine"><i></i><i></i></div>
 <div id="hgUI" class="hide">
-  <div class="hgTop"><div class="hgId"><h2 id="hgSt">Haven Station</h2><span id="hgSys">Haven System · Bay 07</span></div><div class="hgRk"><b id="hgRank">Rank 1</b><div class="xb"><i id="hgXp"></i></div></div><span id="hgCash" class="am rz">0 cr</span><button class="ib" id="hgPause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
-  <div class="hgMenu" id="hgMenu">
+  <div class="hgTop hgZ"><div class="hgId"><h2 id="hgSt">Haven Station</h2><span id="hgSys">Haven System · Bay 07</span></div><div class="hgRk"><b id="hgRank">Rank 1</b><div class="xb"><i id="hgXp"></i></div></div><span id="hgCash" class="am rz">0 cr</span><button class="ib" id="hgPause" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="hgMenu hgZ" id="hgMenu">
     <button data-t="mis"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><span>Missions<small id="hgMisS"></small></span></button>
     <button data-t="yard"><svg viewBox="0 0 24 24"><path d="M12 3l3 7 6 1-5 4 2 6-6-4-6 4 2-6-5-4 6-1z"/></svg><span>Shipyard<small id="hgYardS"></small></span></button>
     <button data-t="upg"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Upgrades<small id="hgUpgS"></small></span></button>
@@ -515,8 +522,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
     <button data-t="set"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings<small>Sound, Controls, Camera</small></span></button>
   </div>
   <div id="hgHot"><button class="hs" data-t="mis"><b>Briefing Room</b><small id="hsMis">Missions</small></button><button class="hs" data-t="yard"><b>Shipyard</b><small id="hsYard">Ships</small></button><button class="hs" data-t="load"><b>Workshop</b><small>Loadout · Upgrades</small></button><button class="hs" data-t="trade"><b>Cargo Hold</b><small id="hsTr">Trade</small></button><button class="hs" data-t="sup"><b>Ship Systems</b><small id="hsSup">Supplies</small></button></div>
-  <div class="hgShip"><b id="hgShipNm">Striker</b><span id="hgShipCl">Interceptor</span><div class="hgSt" id="hgShipSt"></div><em class="hgDrag">Drag the ship to turn it</em></div>
-  <button class="btn am hgGo" id="hgLaunch">Launch <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div class="hgShip hgZ"><b id="hgShipNm">Striker</b><span id="hgShipCl">Interceptor</span><div class="hgSt" id="hgShipSt"></div><em class="hgDrag">Drag the ship to turn it</em></div>
+  <button class="btn am hgGo hgZ" id="hgLaunch">Launch <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
@@ -612,8 +619,22 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); co
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;
 function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document.documentElement.clientWidth], hs = [innerHeight, document.documentElement.clientHeight]; if (vv && M.abs((vv.scale || 1) - 1) < .01) { ws.push(vv.width); hs.push(vv.height) } return [M.round(M.min(...ws.filter(v => v > 50))), M.round(M.min(...hs.filter(v => v > 50)))] }
+// ---- tablet UI scale (Dec 11) ----
+// The menus and the HUD were laid out for a phone, so on an iPad they sat small in a corner of a big screen. On tablets the title, the HUD, the station and the
+// dialogs are drawn larger with CSS zoom (text stays sharp, which a transform does not promise). UIZ is 1 on phones and computers.
+const IS_TAB = !!(window.JSS_DEV && JSS_DEV.tab) || (matchMedia('(pointer:coarse)').matches && M.min(screen.width, screen.height) >= 600);
+const ZOOM_OK = IS_TAB && !!(window.CSS && window.CSS.supports && window.CSS.supports('zoom', '2'));
+let UIZ = 1;
+// Browsers disagree on the box a zoomed element reports: screen pixels (newer) or its own unzoomed pixels (older). Measured once, so nothing here guesses.
+const ZRECT = (() => { if (!ZOOM_OK) return 1; const p = document.createElement('div'); p.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden;pointer-events:none'; (document.body || document.documentElement).appendChild(p); const r = p.getBoundingClientRect(); p.remove(); return M.max(r.width, r.height) > 15 ? 1 : 0 })();
+const ZSEL = '#title,#credits,#hud,#station,#pause,#dlg,.hgZ';
+// an element's box on the screen, in real pixels, whatever the browser reports for zoomed parts
+function scrRect(el) { const r = el.getBoundingClientRect(), k = ZRECT || UIZ === 1 || !el.closest(ZSEL) ? 1 : UIZ; return { left: r.left * k, top: r.top * k, right: r.right * k, bottom: r.bottom * k, width: r.width * k, height: r.height * k } }
+// the same box in app coordinates [left, top, right, bottom] (the app is turned a quarter when a phone is held upright)
+function appRect(el) { const r = scrRect(el); if (!ROT) return [r.left, r.top, r.right, r.bottom]; const [iw] = vpSize(); return [r.top, iw - r.right, r.bottom, iw - r.left] }
 function resize() {
   const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
+  { const z = ZOOM_OK && W >= 900 ? M.round(clamp(M.min(W / 880, H / 520), 1, 1.3) * 100) / 100 : 1; if (z !== UIZ) { UIZ = z; a.style.setProperty('--tz', z); a.classList.toggle('uiz', z > 1) } }
   a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : '';
   a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520); a.classList.toggle('touch', IS_TOUCH);
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
@@ -1401,7 +1422,9 @@ function bakePlanet(p, kind, seed) {
           float h=fbm(sp*1.7)+.3*fbm(sp*6.)-.15;float land=smoothstep(.5,.53,h);
           vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
           float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
-          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));emis=land*(1.-ice)*smoothstep(.66,.8,vn(sp*150.))*smoothstep(.5,.62,fbm(sp*6.+3.));
+          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));/* night lights: built-up patches and bright centres along the coasts, with a street-level grain four texels wide (the old one-texel dots read as speckle noise) */
+          float pop=smoothstep(.46,.62,fbm(sp*6.+3.)),coast=1.-smoothstep(.53,.62,h),patch=smoothstep(.48,.66,fbm(sp*13.+5.)),core=smoothstep(.62,.86,vn(sp*21.+1.)),grain=.3+.7*smoothstep(.3,.75,vn(sp*85.));
+          emis=land*(1.-ice)*pop*clamp((patch*.55+core*.8)*(.5+.5*coast),0.,1.)*grain;
         }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
           float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
         }else{ /* lava world: black crust split by glowing cracks */
@@ -1442,8 +1465,10 @@ function buildPlanet(p, sys, id) {
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { col: { value: atmC }, sunDir: { value: sun } },
     vertexShader: `varying vec3 vN,vV,vNw,vWp;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vec4 mv=viewMatrix*w;vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
-      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*pow(e,6.)*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
+    fragmentShader: `varying vec3 vN,vV,vNw,vWp;uniform vec3 col,sunDir;void main(){/* the air is brightest against the planet's edge and fades to nothing at the top of the shell (it used to be brightest at the shell's own outer edge, which drew a hard, stair-stepped ring).
+        On this shell the facing term runs from .29 at the planet's limb to 0 at the outer edge. */
+      float h=clamp(abs(dot(normalize(vN),normalize(vV)))/.29,0.,1.);float f=h*h*(.7+.6*h);vec3 L=normalize(sunDir);f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),L));
+      /* backlit: looking toward the sun through the air, the limb blazes (an eclipse ring) */ float fw=pow(max(dot(normalize(vWp-cameraPosition),L),0.),6.);f+=fw*h*h*2.2;gl_FragColor=vec4(mix(col,vec3(1.,.85,.7),fw*.5)*f,f);}`,
   })); g.add(atm);
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');
@@ -4375,7 +4400,7 @@ function updCam(dt) {
   cam.position.copy(camPos);
   _v3.set(0, upO * .55, 30).applyQuaternion(camQ).add(P.pos);
   cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
-  const fovT = 68 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0);
+  const fovT = fovFit(68 + (P.boosting ? 9 : 0) + (lane ? 18 : 0) + (P.cruise === 2 ? 8 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   if (lane) addTrauma(dt * .2);
   shakeCam(dt);
@@ -4411,11 +4436,11 @@ function updHud(dt) {
     $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; const rp = P.repCd > 0 ? M.ceil(P.repCd) + 's' : 'Ready'; $('kRep').textContent = rp;
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
-    { const sb = $('stat').getBoundingClientRect(), cb = $('bCruise'), top = M.round(sb.bottom + 10) + 'px'; if (sb.height && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
+    { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it
     $('bCruise').classList.toggle('on', P.cruise > 0); $('bEvade').classList.toggle('cd', P.evadeCd > 0); $('bMis').classList.toggle('cd', P.misN <= 0); $('bMis').classList.toggle('lock', P.lockT >= 1); $('afire').classList.toggle('on', !!P.autoF);
     const cb = $('ctxB'), h = $('hint');
     if (GAME.lane) { cb.textContent = 'Exit Lane'; cb.classList.remove('hide') } else if (GAME.ctx === 'dock') { cb.textContent = 'Dock'; cb.classList.remove('hide') } else cb.classList.add('hide');
-    const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse);
+    const [hint, pulse] = hintFor(P); h.innerHTML = hint; h.classList.toggle('hide', !hint || !!GAME.jump); h.classList.toggle('pulse', !!pulse); cb.classList.toggle('low', !hint);
   }
   HUDS.dmgFlash = M.max(0, HUDS.dmgFlash - dt * 2); HUDS.shHit = M.max(0, (HUDS.shHit || 0) - dt * 4); if (RM()) HUDS.dmgFlash = M.min(HUDS.dmgFlash, .3); HUDS.hitMark = M.max(0, HUDS.hitMark - dt); HUDS.shielded = M.max(0, HUDS.shielded - dt); HUDS.beamWarn = M.max(0, (HUDS.beamWarn || 0) - dt); HUDS.white = M.max(0, (HUDS.white || 0) - dt * .7);
 }
@@ -4444,6 +4469,9 @@ function hintFor(P) {
   return ['', 0];
 }
 
+// The flight camera's field of view was set for a 16:9 screen. A phone is wider than that, and the extra width stretched planets near the screen edges into egg shapes,
+// so screens wider than 16:9 keep the 16:9 view across and see a little less up and down instead. An iPad or a monitor is unchanged.
+function fovFit(f) { const a = W / H; return a > 16 / 9 ? 2 * M.atan(M.tan(f * M.PI / 360) * (16 / 9) / a) * 180 / M.PI : f }
 // projection helper: returns [x,y,onScreen,behind]
 const _pj = V3();
 function proj(p) { _pj.copy(p).project(cam); const behind = _pj.z > 1; let x = (_pj.x * .5 + .5) * W, y = (-_pj.y * .5 + .5) * H; if (behind) { x = W - x; y = H - y } return [x, y, !behind && x > 0 && x < W && y > 0 && y < H, behind] }
@@ -4453,19 +4481,27 @@ function edgeArrow(x, y, behind, col, label, sz = 1, al = 1) {
   const pad = 40 + 6 * sz, a = M.atan2(dy, dx), mx = W / 2 - pad, my = H / 2 - pad - H * .04;
   const ex = cx + M.cos(a) * mx * .94, ey = cy + M.sin(a) * my * .9;
   oc.globalAlpha = al; oc.save(); oc.translate(ex, ey); oc.rotate(a); oc.scale(sz, sz); oc.fillStyle = col; oc.beginPath(); oc.moveTo(14, 0); oc.lineTo(-6, -9); oc.lineTo(-2, 0); oc.lineTo(-6, 9); oc.closePath(); oc.fill(); oc.strokeStyle = '#000a'; oc.lineWidth = 1.2 / sz; oc.stroke(); oc.restore();
-  if (label) { oc.fillStyle = col; oc.font = '600 13px "Exo 2"'; oc.textAlign = 'center'; const lx = ex - M.cos(a) * (22 + 8 * sz), ly = ey - M.sin(a) * (22 + 8 * sz) + 4; if (labFree(label, lx, ly)) { oc.shadowColor = '#000d'; oc.shadowBlur = 4; oc.fillText(label, lx, ly); oc.shadowColor = 'transparent'; oc.shadowBlur = 0 } }
+  if (label) { oc.fillStyle = col; oc.font = ofn(13); oc.textAlign = 'center'; const lx = ex - M.cos(a) * (22 + 8 * sz), ly = ey - M.sin(a) * (22 + 8 * sz) + 4; if (labFree(label, lx, ly)) inkText(label, lx, ly) }
   oc.globalAlpha = 1; return a;
 }
 const arrowAngs = [], LABS = [];
-function labFree(txt, x, y) { const w = txt.length * 3.4 + 4; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < 14) return false; LABS.push([x, y, w]); return true }
+// HUD panels in app coordinates, measured a couple of times a second: world labels are not drawn where they would sit on a panel, and markers pass behind it
+const HUDZ = []; let hudzT = -1;
+function hudZones() { const now = performance.now(); if (now - hudzT < 500) return; hudzT = now; HUDZ.length = 0;
+  for (const id of ['stat', 'obj', 'topR', 'radar', 'spd', 'comms', 'feed', 'sub', 'hint', 'ctxB', 'heroBtn', 'msg']) { const e = $(id); if (!e || e.offsetParent === null || ((id === 'comms' || id === 'sub' || id === 'msg') && !e.classList.contains('on'))) continue; const r = appRect(e); if (r[2] - r[0] > 4 && r[3] - r[1] > 4) HUDZ.push([r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]) } }
+function hudClip() { oc.beginPath(); oc.rect(0, 0, W, H); for (const [l, t, r, b] of HUDZ) oc.rect(l, t, r - l, b - t); oc.clip('evenodd') }
+const ofn = (px, orb) => (orb ? '400 ' : '600 ') + M.round(px * UIZ) + (orb ? 'px Orbitron' : 'px "Exo 2"'); // overlay text grows with the tablet UI scale
+// text with a dark outline: a soft shadow vanished against bright skies (Lumen, Tarsis, Tarn)
+function inkText(txt, x, y) { const st = oc.strokeStyle, lw = oc.lineWidth, lj = oc.lineJoin; oc.lineJoin = 'round'; oc.lineWidth = 3.2 * UIZ; oc.strokeStyle = 'rgba(3,8,16,.78)'; oc.strokeText(txt, x, y); oc.fillText(txt, x, y); oc.strokeStyle = st; oc.lineWidth = lw; oc.lineJoin = lj }
+function labFree(txt, x, y) { const w = (txt.length * 3.4 + 4) * UIZ, hh = 14 * UIZ; for (const [l, t, r, b] of HUDZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < hh) return false; LABS.push([x, y, w]); return true }
 function arrowFree(x, y, behind, min) { const a = M.atan2((behind && M.abs(x - W / 2) + M.abs(y - H / 2) < 1) ? 1 : y - H / 2, x - W / 2); for (const b of arrowAngs) { let d = M.abs(a - b); if (d > M.PI) d = TAU - d; if (d < min) return false } arrowAngs.push(a); return true }
-function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.shadowColor = '#000d'; oc.shadowBlur = 4; oc.shadowOffsetY = 1; oc.fillStyle = col; oc.fillText(txt, x, y); oc.shadowColor = 'transparent'; oc.shadowBlur = 0; oc.shadowOffsetY = 0; oc.globalAlpha = 1 }
+function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.fillStyle = col; inkText(txt, x, y); oc.globalAlpha = 1 }
 // labels only show for things near the crosshair (or close by), so the screen stays clear
 const inFocus = (x, y) => M.hypot(x - W / 2, y - H / 2) < M.min(W, H) * .2;
 function podLabel(o) { return o.kind === 'wpn' ? WPN[o.data.k].n : o.kind === 'cash' ? `${o.data.v} cr` : o.kind === 'mod' ? o.data.name : o.kind === 'box' ? `${o.data.name} · ${o.data.items.length} items` : COM[o.data.k].n }
 // points of interest, loot and rocks worth shooting
 function drawMarks(P) {
-  oc.font = '600 13px "Exo 2"'; oc.textAlign = 'center';
+  oc.font = ofn(13); oc.textAlign = 'center';
   if (EV && EV.label && EV.kind !== 'storm' || (EV && EV.kind === 'storm' && EV.pos.distanceTo(P.pos) > EV.storm.R)) { // random event marker: always labelled
     const d = EV.pos.distanceTo(P.pos), [x, y, on, bh] = proj(EV.pos), lab = `${EV.label || 'Signal'} · ${fmtD(d)}`, pul = .6 + .4 * M.sin(performance.now() / 200);
     if (on) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 2; oc.globalAlpha = pul; oc.beginPath(); oc.moveTo(x, y - 11); oc.lineTo(x + 11, y); oc.lineTo(x, y + 11); oc.lineTo(x - 11, y); oc.closePath(); oc.stroke(); oc.globalAlpha = 1; tagText(lab, x, y - 17, '#ffbf3c') }
@@ -4525,8 +4561,8 @@ function drawOverlay() {
   const P = PLAYER; if (!P || GAME.mode === 'title') return;
   drawFlare(1 / 60);
   if (HUDS.white > 0) { oc.fillStyle = `rgba(255,246,230,${M.min(1, HUDS.white) * (RM() ? .35 : .9)})`; oc.fillRect(0, 0, W, H) } // a capital ship's reactor going up
-  if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = '400 12px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
-  if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = '400 18px Orbitron'; oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
+  if (HUDS.beamWarn > 0 && HUDS.beamFrom) { const [bx, by, bon, bbh] = proj(HUDS.beamFrom); if (bon) { oc.save(); oc.strokeStyle = '#ff4a3a'; oc.lineWidth = 2.5; oc.beginPath(); oc.arc(bx, by, 22 + 6 * M.sin(performance.now() / 60), 0, TAU); oc.stroke(); oc.font = ofn(12, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('BEAM', bx, by - 30); oc.restore() } else edgeArrow(bx, by, bbh, '#ff4a3a', 'BEAM') }
+  if (HUDS.beamWarn > 0 && (performance.now() % 400 < 260)) { oc.save(); oc.font = ofn(18, 1); oc.textAlign = 'center'; oc.fillStyle = '#ff4a3a'; oc.fillText('⚠ BEAM LOCK · MOVE OFF THE RED LINE', W / 2, H * .28); oc.restore() }
   // damage you can feel instead of read: a crimson ring that closes in as the hull goes (Gears' crimson omen), a heartbeat pulse when it's
   // low, a cold blue rim when the shields are down, and a quick blue flicker when they take a hit
   if (P.alive && !GAME.intro) {
@@ -4537,8 +4573,9 @@ function drawOverlay() {
   }
   if (HUDS.dmgFlash > 0) { const g = oc.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${HUDS.dmgFlash * .45})`); oc.fillStyle = g; oc.fillRect(0, 0, W, H) }
   if (!P.alive || GAME.jump || GAME.dock || GAME.launchCam || GAME.intro) return;
-  oc.lineWidth = 1.6; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
+  oc.lineWidth = 1.6; oc.font = ofn(12); oc.textAlign = 'center';
   arrowAngs.length = 0; LABS.length = 0;
+  hudZones(); oc.save(); hudClip(); // markers and labels stay off the HUD panels until the restore just before the crosshair
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled
   let offN = 0, nearOff = null, no = 1e9;
@@ -4600,25 +4637,26 @@ function drawOverlay() {
       oc.strokeStyle = col; oc.lineWidth = 2;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { oc.beginPath(); oc.moveTo(x + sx * r, y + sy * (r - 7)); oc.lineTo(x + sx * r, y + sy * r); oc.lineTo(x + sx * (r - 7), y + sy * r); oc.stroke() }
       // lock ring
-      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = '400 12px Orbitron'; oc.fillText('LOCKED', x, y + r + 34) } }
+      if (P.lockT > 0) { const lk = M.min(1, P.lockT); oc.strokeStyle = lk >= 1 ? '#ff2a2a' : '#ffbf3c'; oc.beginPath(); oc.arc(x, y, r + 26 * (1 - lk) + 6, 0, TAU); oc.stroke(); if (lk >= 1) { oc.fillStyle = '#ff2a2a'; oc.font = ofn(12, 1); oc.fillText('LOCKED', x, y + r + 34) } }
       // name and bars
-      oc.font = '600 12px "Exo 2"'; oc.fillStyle = '#fff';
+      oc.font = ofn(12); oc.fillStyle = '#fff';
       const nm = t.isRock ? t.name : t.pos ? t.name : partName(t);
       oc.fillText(`${nm} · ${fmtD(d)}`, x, y - r - 18);
-      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = '600 10px "Exo 2"'; oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = '600 12px "Exo 2"' }
+      if (t.cap && t.cap.hullMax < 1e8) { const c = t.cap; oc.fillStyle = '#0009'; oc.fillRect(x - 40, y + r + 8, 80, 12); oc.fillStyle = '#ffbf3c'; oc.fillRect(x - 40, y + r + 8, 80 * c.hull / c.hullMax, 4); oc.fillStyle = '#ff7a6a'; oc.fillRect(x - 40, y + r + 14, 80 * M.max(0, t.hp) / t.hpMax, 3); oc.font = ofn(10); oc.fillStyle = '#ffd9a0'; oc.fillText(`Hull ${M.ceil(c.hull / c.hullMax * 100)}%${capShieldsUp(c) ? ' · shielded' : ''}`, x, y + r + 30); oc.font = ofn(12) }
       if (t.shMax) { oc.fillStyle = '#0009'; oc.fillRect(x - 30, y - r - 13, 60, 7); oc.fillStyle = '#5fe0ff'; oc.fillRect(x - 30, y - r - 13, 60 * t.sh / t.shMax, 3); oc.fillStyle = '#8ff0b0'; oc.fillRect(x - 30, y - r - 9, 60 * M.max(0, t.hp) / t.hpMax, 3) }
       // lead pip: aim here
       const lp = leadPoint(t), [lx, ly, lon] = proj(lp);
       if (lon && d < 2200) { oc.strokeStyle = '#ffbf3c'; oc.lineWidth = 1.6; oc.beginPath(); oc.arc(lx, ly, 7, 0, TAU); oc.moveTo(lx - 11, ly); oc.lineTo(lx - 4, ly); oc.moveTo(lx + 4, ly); oc.lineTo(lx + 11, ly); oc.stroke(); oc.setLineDash([3, 4]); oc.beginPath(); oc.moveTo(x, y); oc.lineTo(lx, ly); oc.stroke(); oc.setLineDash([]) }
     } else edgeArrow(x, y, bh, col, fmtD(d));
   }
+  oc.restore();
   // crosshair: where your guns point
   const fp = _v1.copy(fwdOf(P, _v4)).multiplyScalar(500).add(P.pos), [nx, ny] = proj(fp), ma = mAim();
   const cx = ma ? IN.px : nx, cy = ma ? IN.py : ny;
   if (ma) { oc.strokeStyle = '#bff0ff66'; oc.lineWidth = 1.4; oc.beginPath(); oc.moveTo(nx - 6, ny); oc.lineTo(nx + 6, ny); oc.moveTo(nx, ny - 6); oc.lineTo(nx, ny + 6); oc.stroke() } // small mark where the nose points
   cv.style.cursor = ma ? 'none' : '';
   if (P.tail && P.tail.tgt) { // tail gun engaged: a small cue under the reticle, brighter while it's firing
-    const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = '600 12px "Exo 2"'; oc.textAlign = 'center';
+    const k = P.tail.fireT > 0 ? 1 : .55, ty = H * .5 + M.min(H * .22, 150); oc.save(); oc.globalAlpha = k; oc.fillStyle = '#7fe0ff'; oc.font = ofn(12); oc.textAlign = 'center';
     oc.beginPath(); oc.moveTo(W / 2 - 7, ty + 6); oc.lineTo(W / 2 + 7, ty + 6); oc.lineTo(W / 2, ty + 13); oc.closePath(); oc.fill(); oc.fillText('Tail Gun · ' + fmtD(P.tail.tgt.pos.distanceTo(P.pos)), W / 2, ty); oc.restore() }
   if (SAVE.set.aim !== 0 && !P.cruise && !GAME.lane && !GAME.ap) { // capture circle (faint) and the gun reticle
     oc.save(); oc.globalAlpha = .3; oc.strokeStyle = '#bff0ff'; oc.lineWidth = 1; oc.setLineDash([3, 6]); oc.beginPath(); oc.arc(cx, cy, pipR(), 0, TAU); oc.stroke(); oc.restore();
@@ -4642,7 +4680,7 @@ function drawOverlay() {
 const rc = $('radar'), rx = rc.getContext('2d');
 function drawRadar() {
   const P = PLAYER; if (!P) return;
-  const s = rc.clientWidth, pr = M.min(3, window.devicePixelRatio || 1); if (s < 20) return; if (rc.width !== s * pr) { rc.width = rc.height = s * pr } rx.setTransform(pr, 0, 0, pr, 0, 0);
+  const s = UIZ > 1 ? M.round(scrRect(rc).width / UIZ) : rc.clientWidth, bw = M.round(s * M.min(3, window.devicePixelRatio || 1) * UIZ), pr = bw / s; if (s < 20) return; if (rc.width !== bw) { rc.width = rc.height = bw } rx.setTransform(pr, 0, 0, pr, 0, 0); // on a tablet the radar is drawn larger, so it gets the pixels to match
   const R = s / 2, RANGE = 3000;
   rx.clearRect(0, 0, s, s);
   rx.fillStyle = 'rgba(6,12,24,.72)'; rx.beginPath(); rx.arc(R, R, R - 1, 0, TAU); rx.fill();
@@ -4724,7 +4762,7 @@ function updCockpit(dt) {
   cam.position.copy(_v1.set(0, P.h * .32, P.l * .12).applyQuaternion(P.q).add(P.pos));
   _v3.set(0, 0, 100).applyQuaternion(camQ).add(cam.position); cam.up.copy(UP).applyQuaternion(camQ); cam.lookAt(_v3);
   camPos.copy(cam.position); camVel.set(0, 0, 0);
-  const fovT = 74 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0);
+  const fovT = fovFit(74 + (P.boosting ? 8 : 0) + (GAME.lane ? 16 : 0) + (GAME.jump ? M.min(30, GAME.jump.t * 20) : 0));
   camFov += (fovT - camFov) * (1 - M.exp(-dt * 2.2)); cam.fov = camFov; cam.updateProjectionMatrix();
   shakeCam(dt);
   cockT -= dt; if (cockT <= 0) { cockT = .12; drawCockScreen() }
@@ -4923,7 +4961,7 @@ function pvShow(k) {
   pvDraw();
 }
 function pvDraw() {
-  const c = $('pv'); if (!c || !pvR) return; const w = c.clientWidth, h = c.clientHeight; pvR.setPixelRatio(M.min(2, devicePixelRatio)); pvR.setSize(w, h, false);
+  const c = $('pv'); if (!c || !pvR) return; const r = UIZ > 1 ? appRect(c) : null, w = r ? M.round(r[2] - r[0]) : c.clientWidth, h = r ? M.round(r[3] - r[1]) : c.clientHeight; if (w < 2 || h < 2) return; pvR.setPixelRatio(M.min(2, devicePixelRatio)); pvR.setSize(w, h, false);
   pvC.aspect = w / h; pvC.position.set(0, 7, 22); pvC.lookAt(0, -.5, 0); pvC.updateProjectionMatrix(); pvM.rotation.set(0, pvRot, 0); pvR.render(pvS, pvC);
 }
 
@@ -5023,7 +5061,9 @@ $('bPause').onclick = () => { sfx('click', .5); openPause() };
 $('hgPause').onclick = () => { sfx('click', .5); openPause() }; // the hangar's own menu button: settings, controls, save and quit
 function settingsDlg() {
   if (SAVE.set.assist === undefined) SAVE.set.assist = 1;
-  const s = SAVE.set; if (s.chat === undefined) s.chat = 1; const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${s[k] === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+  const s = SAVE.set; if (s.chat === undefined) s.chat = 1; const cur = k => k === 'motion' && s.motion === undefined ? (RM() ? 0 : 1) : s[k]; /* Motion follows the device until the player picks, so show what is in effect */
+  const seg = (k, opts) => `<div class="seg" data-k="${k}">${opts.map((o, i) => `<button data-v="${i}" class="${cur(k) === i ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+  const DIFF_HELP = ['Easy: enemies hit softer, miss more and your shields recharge faster.', 'Normal: a fair fight. Enemies aim well and shields recharge at the standard rate.', 'Hard: enemies hit harder, aim better and your shields recharge slower.'];
   dialog('Settings', `<div class="setrow"><span>Difficulty</span>${seg('diff', ['Easy', 'Normal', 'Hard'])}</div>
   <div class="setrow"><span>Music</span><input type="range" min="0" max="1" step=".05" value="${s.music}" data-r="music"></div>
   <div class="setrow"><span>Effects</span><input type="range" min="0" max="1" step=".05" value="${s.sfx}" data-r="sfx"></div>
@@ -5040,8 +5080,8 @@ function settingsDlg() {
   <div class="setrow"><span>Glow Effects</span>${seg('glow', ['Off', 'On'])}</div>
   ${window.top !== window.self ? '' : '<div class="setrow"><span>Save Backup</span><span style="display:flex;gap:6px"><button class="btn sm alt" id="sExp">Export</button><button class="btn sm alt" id="sImp">Import</button></span></div>'}
   <div class="setrow"><span>Pilot Name</span><input type="text" id="sName" maxlength="16" value="${SAVE.name.replace(/"/g, '')}"></div>
-  <p class="mut" style="font-size:13px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
-  $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); save(); sfx('click', .4) }));
+  <p class="mut" id="sDiffH" style="font-size:13px">${DIFF_HELP[s.diff] || DIFF_HELP[1]}</p>`, [['Close', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
+  $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); if (g.dataset.k === 'diff' && $('sDiffH')) $('sDiffH').textContent = DIFF_HELP[s.diff] || DIFF_HELP[1]; save(); sfx('click', .4) }));
   $('dlgB').addEventListener('click', () => setTimeout(rmApply, 0));
   $('dlgB').querySelectorAll('[data-r]').forEach(r => r.addEventListener('input', () => { s[r.dataset.r] = +r.value; Music.vol(); save() }));
   const n = $('sName'); n.addEventListener('change', () => { SAVE.name = n.value.trim() || 'Ace'; save() });
@@ -5053,9 +5093,9 @@ function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
   <p class="mut" style="font-size:14px">Left side: drag to steer. Your guns fire on their own whenever an enemy is in your sights. Tap an enemy to target it. Right thumb: Missile (keep the target in your sights until it says Locked), Boost (hold), Evade and Repair. Cruise is top left.</p>
   <div class="kv" style="margin-top:6px"><b>Mouse And Keyboard</b><span></span></div>
-  <p class="mut" style="font-size:14px">The mouse cursor steers (like Freelancer). Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
+  <p class="mut" style="font-size:14px">The mouse cursor steers. Left click or Space: fire. Right click or E: missile. Shift: boost. W/S: throttle. A/D: roll. X: evade. R: repair. T or Tab: next target. Z: cruise engine. F: dock or exit a lane. M: map. V: chase or cockpit view. Esc: pause.</p>
   <div class="kv" style="margin-top:6px"><b>Controller</b><span></span></div>
-  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Got It', '']]);
+  <p class="mut" style="font-size:14px">Left stick steers, right stick rolls. RT fire, LT boost, RB missile, LB target, B evade, X repair, A dock or exit a lane. Click the left stick for cruise, click the right stick to switch view. Y or Back map, Start pause. In menus: D-pad or left stick moves the highlight, A selects, B goes back, LB and RB switch tabs, left and right adjust sliders, and the right stick scrolls. PlayStation controllers show their own button symbols.</p>`, [['Close', '']]);
 }
 function creditsDlg() {
   dialog('Credits', `<p style="font-size:14px"><b>Void Ace</b> is an original game. Gameplay ideas inspired by classic space combat and space trading games.</p>
@@ -5463,7 +5503,7 @@ function heroHud() {
   const show = !!B && !B.won && !!PLAYER && PLAYER.alive && !PLAYER.hero && GAME.mode !== 'title';
   b.classList.toggle('hide', !show); if (!show) return;
   const p = M.min(1, (B.bp || 0) / heroCost()); b.classList.toggle('ready', p >= 1);
-  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero ${M.floor(p * 100)}%`;
+  b.querySelector('i').style.width = (p * 100).toFixed(0) + '%'; b.querySelector('span').textContent = p >= 1 ? (IS_TOUCH ? 'Call Hero' : 'Call Hero (H)') : `Hero Ship ${M.floor(p * 100)}%`;
 }
 
 
@@ -5837,7 +5877,7 @@ function padLayer() {
   if (e = vis('title')) return { el: e, back: () => { } };
   return null;
 }
-function padShown(b) { if (b.disabled || b.offsetParent === null) return false; const r = b.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(b).visibility !== 'hidden' }
+function padShown(b) { if (b.disabled || b.offsetParent === null) return false; const r = scrRect(b); return r.width > 4 && r.height > 4 && getComputedStyle(b).visibility !== 'hidden' }
 function padItems(root) { return [...root.querySelectorAll('button, .btn, input[type=range], select, [data-t], .hs, .cbtn')].filter(b => !b.closest('.hide') && padShown(b) && (b.tagName !== 'DIV' || b.onclick || b.dataset.t)) }
 function padFocus(el) {
   if (PADUI.el) PADUI.el.classList.remove('padf');
@@ -5848,15 +5888,15 @@ function padFocus(el) {
 function padRing() {
   let r = $('padRing'); if (!r) { r = document.createElement('div'); r.id = 'padRing'; document.body.appendChild(r) }
   const e = PADUI.el; if (!e || DEV !== 'pad' || e.offsetParent === null) { r.style.display = 'none'; return }
-  const b = e.getBoundingClientRect(); r.style.display = 'block'; r.style.left = (b.left - 5) + 'px'; r.style.top = (b.top - 5) + 'px'; r.style.width = (b.width + 10) + 'px'; r.style.height = (b.height + 10) + 'px';
+  const b = scrRect(e); r.style.display = 'block'; r.style.left = (b.left - 5) + 'px'; r.style.top = (b.top - 5) + 'px'; r.style.width = (b.width + 10) + 'px'; r.style.height = (b.height + 10) + 'px';
 }
 function padMove(items, dir) {
   const cur = PADUI.el; if (!cur || !items.includes(cur)) { padFocus(items[0]); return }
-  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  const a = scrRect(cur), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   const dx = dir === 'l' ? -1 : dir === 'r' ? 1 : 0, dy = dir === 'u' ? -1 : dir === 'd' ? 1 : 0;
   let best = null, bs = 1e9;
   for (const b of items) {
-    if (b === cur) continue; const r = b.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.top + r.height / 2;
+    if (b === cur) continue; const r = scrRect(b), bx = r.left + r.width / 2, by = r.top + r.height / 2;
     const px = bx - ax, py = by - ay, along = px * dx + py * dy; if (along <= 4) continue;
     const off = M.abs(px * dy) + M.abs(py * dx); if (off > along * 1.8) continue; const s = along * 2 + off * 1.5; if (s < bs) { bs = s; best = b }
   }

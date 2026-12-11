@@ -64,8 +64,22 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); co
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;
 function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document.documentElement.clientWidth], hs = [innerHeight, document.documentElement.clientHeight]; if (vv && M.abs((vv.scale || 1) - 1) < .01) { ws.push(vv.width); hs.push(vv.height) } return [M.round(M.min(...ws.filter(v => v > 50))), M.round(M.min(...hs.filter(v => v > 50)))] }
+// ---- tablet UI scale (Dec 11) ----
+// The menus and the HUD were laid out for a phone, so on an iPad they sat small in a corner of a big screen. On tablets the title, the HUD, the station and the
+// dialogs are drawn larger with CSS zoom (text stays sharp, which a transform does not promise). UIZ is 1 on phones and computers.
+const IS_TAB = !!(window.JSS_DEV && JSS_DEV.tab) || (matchMedia('(pointer:coarse)').matches && M.min(screen.width, screen.height) >= 600);
+const ZOOM_OK = IS_TAB && !!(window.CSS && window.CSS.supports && window.CSS.supports('zoom', '2'));
+let UIZ = 1;
+// Browsers disagree on the box a zoomed element reports: screen pixels (newer) or its own unzoomed pixels (older). Measured once, so nothing here guesses.
+const ZRECT = (() => { if (!ZOOM_OK) return 1; const p = document.createElement('div'); p.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden;pointer-events:none'; (document.body || document.documentElement).appendChild(p); const r = p.getBoundingClientRect(); p.remove(); return M.max(r.width, r.height) > 15 ? 1 : 0 })();
+const ZSEL = '#title,#credits,#hud,#station,#pause,#dlg,.hgZ';
+// an element's box on the screen, in real pixels, whatever the browser reports for zoomed parts
+function scrRect(el) { const r = el.getBoundingClientRect(), k = ZRECT || UIZ === 1 || !el.closest(ZSEL) ? 1 : UIZ; return { left: r.left * k, top: r.top * k, right: r.right * k, bottom: r.bottom * k, width: r.width * k, height: r.height * k } }
+// the same box in app coordinates [left, top, right, bottom] (the app is turned a quarter when a phone is held upright)
+function appRect(el) { const r = scrRect(el); if (!ROT) return [r.left, r.top, r.right, r.bottom]; const [iw] = vpSize(); return [r.top, iw - r.right, r.bottom, iw - r.left] }
 function resize() {
   const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
+  { const z = ZOOM_OK && W >= 900 ? M.round(clamp(M.min(W / 880, H / 520), 1, 1.3) * 100) / 100 : 1; if (z !== UIZ) { UIZ = z; a.style.setProperty('--tz', z); a.classList.toggle('uiz', z > 1) } }
   a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : '';
   a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520); a.classList.toggle('touch', IS_TOUCH);
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices

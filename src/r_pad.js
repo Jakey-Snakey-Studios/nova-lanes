@@ -15,7 +15,7 @@ function padLayer() {
   if (e = vis('title')) return { el: e, back: () => { } };
   return null;
 }
-function padShown(b) { if (b.disabled || b.offsetParent === null) return false; const r = b.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(b).visibility !== 'hidden' }
+function padShown(b) { if (b.disabled || b.offsetParent === null) return false; const r = scrRect(b); return r.width > 4 && r.height > 4 && getComputedStyle(b).visibility !== 'hidden' }
 function padItems(root) { return [...root.querySelectorAll('button, .btn, input[type=range], select, [data-t], .hs, .cbtn')].filter(b => !b.closest('.hide') && padShown(b) && (b.tagName !== 'DIV' || b.onclick || b.dataset.t)) }
 function padFocus(el) {
   if (PADUI.el) PADUI.el.classList.remove('padf');
@@ -26,15 +26,15 @@ function padFocus(el) {
 function padRing() {
   let r = $('padRing'); if (!r) { r = document.createElement('div'); r.id = 'padRing'; document.body.appendChild(r) }
   const e = PADUI.el; if (!e || DEV !== 'pad' || e.offsetParent === null) { r.style.display = 'none'; return }
-  const b = e.getBoundingClientRect(); r.style.display = 'block'; r.style.left = (b.left - 5) + 'px'; r.style.top = (b.top - 5) + 'px'; r.style.width = (b.width + 10) + 'px'; r.style.height = (b.height + 10) + 'px';
+  const b = scrRect(e); r.style.display = 'block'; r.style.left = (b.left - 5) + 'px'; r.style.top = (b.top - 5) + 'px'; r.style.width = (b.width + 10) + 'px'; r.style.height = (b.height + 10) + 'px';
 }
 function padMove(items, dir) {
   const cur = PADUI.el; if (!cur || !items.includes(cur)) { padFocus(items[0]); return }
-  const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  const a = scrRect(cur), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   const dx = dir === 'l' ? -1 : dir === 'r' ? 1 : 0, dy = dir === 'u' ? -1 : dir === 'd' ? 1 : 0;
   let best = null, bs = 1e9;
   for (const b of items) {
-    if (b === cur) continue; const r = b.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.top + r.height / 2;
+    if (b === cur) continue; const r = scrRect(b), bx = r.left + r.width / 2, by = r.top + r.height / 2;
     const px = bx - ax, py = by - ay, along = px * dx + py * dy; if (along <= 4) continue;
     const off = M.abs(px * dy) + M.abs(py * dx); if (off > along * 1.8) continue; const s = along * 2 + off * 1.5; if (s < bs) { bs = s; best = b }
   }
