@@ -46,6 +46,7 @@ Performance and release checks (Dec 11; built, not yet seen on a graphics card):
 - Automatic quality steps: when frames run slow for a few seconds the game gives up the cheapest thing first. A lighter glow, then edge smoothing on iPads (computers lower sharpness a little instead), and only last the glow itself. Before, the first step switched the glow off outright. A step never comes back during a session, so the picture does not flicker between settings.
 - Far-off stations: past about 9.5 km a station no longer draws its guns, beam mounts and parked freighters, which were most of its draw work and too small to see at that range.
 - iPad tap sizes: the Sell and Buy buttons on the Trade tab, the Accept buttons on the mission list, the filter chips and the Log's Play button are 44 px tall on the iPad (they were 34 to 39).
+- Phone tap sizes: the Sell and Buy buttons and the mission list's buttons are 36 px tall with more space between Sell 1 and All (they were 28), and the filter chips are 32 px (they were 26).
 - Two small flight screen labels are larger on the iPad (the sub-system names and the speed unit).
 - Title Case: the Log's chapter and chart counts and two Hangar tile captions.
 - The title screen's camera follows the better-looking ships and leaves the Spitfire in the background.
