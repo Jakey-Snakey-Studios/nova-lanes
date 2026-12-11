@@ -6,7 +6,7 @@ const BASE_RESPAWN = 25 * 60 * 1000;
 const baseDead = id => SAVE.bases && SAVE.bases[id] && Date.now() - SAVE.bases[id] < BASE_RESPAWN;
 const shellMat = (c, a) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, toneMapped: false, uniforms: { t: { value: 0 }, c: { value: new THREE.Color(c) }, a: { value: a } },
   vertexShader: 'varying vec3 vN,vV;void main(){vec4 w=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-w.xyz);gl_Position=projectionMatrix*w;}',
-  fragmentShader: 'varying vec3 vN,vV;uniform float t,a;uniform vec3 c;void main(){float f=pow(1.-abs(dot(vN,vV)),2.5);float s=.6+.4*sin(t*2.+vN.y*12.);gl_FragColor=vec4(c*f*s*a,f*a);}' });
+  fragmentShader: 'varying vec3 vN,vV;uniform float t,a;uniform vec3 c;void main(){float f=pow(max(1.-abs(dot(vN,vV)),0.),2.5);float s=.6+.4*sin(t*2.+vN.y*12.);gl_FragColor=vec4(c*f*s*a,f*a);}' });
 function buildBase(b) {
   const big = b.big, R = big ? 110 : 70, g = new THREE.Group(); g.position.copy(b.pos); WORLD.add(g);
   const B = { b, g, R, parts: [], spawnT: 8, aware: false, dying: 0, alive: true, shield: null };

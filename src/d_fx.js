@@ -183,7 +183,7 @@ const shMat = () => new THREE.ShaderMaterial({
   vertexShader: `varying vec3 vN,vV,vP;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vP=normalize(position);gl_Position=projectionMatrix*mv;}`,
   // only the impact shows: a bright spot where the bolt struck plus one ripple running outward from it, fading fast.
   // No glow over the rest of the hull (that read as a grey bubble around every ship).
-  fragmentShader: `varying vec3 vN,vV,vP;uniform float a,t;uniform vec3 col,hit;void main(){float h=max(dot(vP,normalize(hit)),0.);float d=1.-h;float spot=pow(h,18.)*1.6;float r=(1.-a)*.55;float ring=smoothstep(.07,0.,abs(d-r))*smoothstep(.75,.2,d);float f=pow(1.-abs(dot(vN,vV)),2.);float v=(spot+ring*.9)*(.55+f*.6)*a;if(v<.004)discard;gl_FragColor=vec4(col*v,1.);}`,
+  fragmentShader: `varying vec3 vN,vV,vP;uniform float a,t;uniform vec3 col,hit;void main(){float h=max(dot(vP,normalize(hit)),0.);float d=1.-h;float spot=pow(h,18.)*1.6;float r=(1.-a)*.55;float ring=smoothstep(.07,0.,abs(d-r))*smoothstep(.75,.2,d);float f=pow(max(1.-abs(dot(vN,vV)),0.),2.);float v=(spot+ring*.9)*(.55+f*.6)*a;if(v<.004)discard;gl_FragColor=vec4(col*v,1.);}`,
 });
 const SHB = []; const shGeo = new THREE.SphereGeometry(1, 24, 16);
 for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(shGeo, shMat()); m.visible = false; m.frustumCulled = false; scene.add(m); SHB.push({ m, s: null, t: 0 }) }
@@ -218,7 +218,7 @@ function vShellMat(c, edge) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     uniforms: { a: { value: 1 }, c: { value: new THREE.Color(c[0], c[1], c[2]) } },
     vertexShader: `varying vec3 vN,vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=1.-abs(dot(vN,vV));float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
+    fragmentShader: `uniform float a;uniform vec3 c;varying vec3 vN,vV;void main(){float f=max(1.-abs(dot(vN,vV)),0.);float rim=pow(f,${edge.toFixed(1)})*1.7+pow(f,2.)*.1;gl_FragColor=vec4(c*rim*a,rim*a);}` });
 }
 function volShock(p, R) {
   const shell = new THREE.Mesh(vShellGeo, vShellMat([1.7, .85, .35], 6)); shell.position.copy(p); shell.scale.setScalar(1); shell.frustumCulled = false; scene.add(shell);
@@ -258,7 +258,7 @@ const flameMat = new THREE.ShaderMaterial({
   vertexShader: `attribute vec3 fcol;varying vec3 vC;varying float vL,vR;varying vec3 vN,vV;uniform float t;
     void main(){vC=fcol;vL=-position.z;vec3 p=position;float w=sin(t*40.+float(gl_InstanceID)*3.1+vL*9.)*.06;p.xy*=1.+w;
     vec4 mv=modelViewMatrix*instanceMatrix*vec4(p,1.);vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-  fragmentShader: `varying vec3 vC;varying float vL;varying vec3 vN,vV;void main(){float core=pow(abs(dot(vN,vV)),1.6);float along=1.-vL;float a=pow(along,1.6)*(.25+core*.95);
+  fragmentShader: `varying vec3 vC;varying float vL;varying vec3 vN,vV;void main(){float core=pow(abs(dot(vN,vV)),1.6);float along=clamp(1.-vL,0.,1.);float a=pow(along,1.6)*(.25+core*.95);
     vec3 col=mix(vC,vec3(1.,.97,.92),pow(along,8.)*core*.22)*1.;a*=smoothstep(0.,.12,vL);gl_FragColor=vec4(col*a,a);}`,
 });
 const flameIM = new THREE.InstancedMesh(flameGeo, flameMat, FLAME_MAX); flameIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage); flameIM.frustumCulled = false;
@@ -277,7 +277,7 @@ trGeo.setIndex(new THREE.BufferAttribute(trIdx, 1).setUsage(THREE.DynamicDrawUsa
 const trMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
   vertexShader: `attribute vec4 col;varying vec4 vC;varying float vS;void main(){vC=col;vS=float(gl_VertexID%2)*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec4 vC;varying float vS;void main(){float e=1.-abs(vS);e=pow(e,.6);gl_FragColor=vec4(vC.rgb*vC.a*e,vC.a*e);}`,
+  fragmentShader: `varying vec4 vC;varying float vS;void main(){float e=max(1.-abs(vS),0.);e=pow(e,.6);gl_FragColor=vec4(vC.rgb*vC.a*e,vC.a*e);}`,
 });
 const trMesh = new THREE.Mesh(trGeo, trMat); trMesh.frustumCulled = false; scene.add(trMesh);
 const _tt = V3(), _tc = V3(), _ts = V3();

@@ -15,6 +15,7 @@ The story is complete: three acts, 22 chapters. This build also fixes what the s
 Fixes from the second look on a laptop graphics card (Dec 11):
 
 - Engine trails: at high frame rates the trail behind your ship was drawn as wide, white, stippled columns. A trail is now the same length at every frame rate, splits its brightness between a ship's engines, and fades out well before it reaches the camera.
+- iPad graphics: engine trails, flames, shields and other glow effects could blow out to solid white along their edges with the iPad's smoothing on. Each of those effects now keeps its brightness in range.
 - iPad and iPhone graphics memory, about 580 MB down to about 250 MB by estimate: textures follow the device profile (512 px on iPads and iPhones), reflections come from a small copy of the sky, the sky keeps no smaller copies, and planets are painted at half size on tablets.
 - Station screens on iPad: the ten tabs sit in two rows of five, so none is cut off or can scroll out of sight. Rows that scroll sideways fade at the right edge to show there is more.
 - The tag for an upgrade you cannot afford yet is always two tidy lines.

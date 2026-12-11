@@ -47,7 +47,7 @@ function capPlumeMat(col) {
       'void main(){ float along = 1. - vU.y; float edge = abs(dot(normalize(vN), normalize(vV))); edge = pow(edge, 1.6);' +
       ' float bands = .72 + .28 * sin(along * 26. - t * 34. + seed) * sin(along * 9. - t * 13. + seed * 2.);' +
       ' float fl = .88 + .12 * sin(t * 47. + seed * 5.) * sin(t * 23. + seed);' +
-      ' float a = pow(1. - along, 1.7) * edge * bands * fl; vec3 c = mix(col, vec3(1.), pow(1. - along, 6.) * .7);' +
+      ' float al = clamp(1. - along, 0., 1.); float a = pow(al, 1.7) * edge * bands * fl; vec3 c = mix(col, vec3(1.), pow(al, 6.) * .7);' +
       ' gl_FragColor = vec4(c * a * 1.3, 1.); }',
     blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
   });

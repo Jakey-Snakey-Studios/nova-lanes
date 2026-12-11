@@ -316,7 +316,7 @@ function clearFS() { FLAK.length = 0; for (const b of BEAMFX) { b.busy = false; 
 const WRECKS = [];
 const fsShellMat = new THREE.ShaderMaterial({
   uniforms: { uA: { value: 1 }, uC: { value: new THREE.Color(1, .7, .4) } }, vertexShader: BEAM_VS,
-  fragmentShader: `uniform float uA; uniform vec3 uC; varying vec3 vN, vV; varying vec2 vUv; void main(){ float f = 1. - abs(dot(normalize(vN), normalize(vV))); float a = pow(f, 3.) * uA; gl_FragColor = vec4(uC * 2. * a, a); }`,
+  fragmentShader: `uniform float uA; uniform vec3 uC; varying vec3 vN, vV; varying vec2 vUv; void main(){ float f = max(1. - abs(dot(normalize(vN), normalize(vV))), 0.); float a = pow(f, 3.) * uA; gl_FragColor = vec4(uC * 2. * a, a); }`,
   transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
 });
 const DEB_N = 140, DEBS = [];
