@@ -95,12 +95,14 @@ function stTabSet(t) {
     const catMul = k => COM[k].cat === 'Contraband' ? (lawless ? 1.7 : .55) : 1;
     // Fallout-style trading: a station pays only part of an item's value (more with Barter), and it only has so many credits on hand
     const SELLF = .25 + .06 * perk('bar'), pu = stPurse(STN.st.id);
-    const price = (k, sell) => M.max(1, M.round(COM[k].p * (sell ? (mk.sell[k] || 1.25) : (mk.pay[k] || 1) * catMul(k) * SELLF) * repPrice(sell)));
+    // what the station asks for its own surplus, and what it pays you. It never pays more for a thing than 85% of what it asks for it, so there is no profit in buying and selling at one counter.
+    const ask = k => M.max(2, M.round(COM[k].p * (mk.sell[k] ? mk.sell[k] * ASKF : 1.25) * repPrice(true)));
+    const price = (k, sell) => { if (sell) return ask(k); const bid = M.max(1, M.round(COM[k].p * (mk.sell[k] || mk.pay[k] || 1) * catMul(k) * SELLF * repPrice(false))); return mk.sell[k] ? M.max(1, M.min(bid, M.floor(ask(k) * .85))) : bid };
     const have = Object.entries(SAVE.cargo).filter(([k, q]) => q > 0 && COM[k]);
     const f = STN.cargoF || 'All', shown = have.filter(([k]) => f === 'All' || COM[k].cat === f).sort((a, b) => CATS.indexOf(COM[a[0]].cat) - CATS.indexOf(COM[b[0]].cat) || COM[b[0]].r - COM[a[0]].r || COM[a[0]].n.localeCompare(COM[b[0]].n));
     const used = cargoUsed(), cap = cargoCap(), tot = have.reduce((a, [k, q]) => a + price(k) * q, 0), junkTot = have.filter(([k]) => COM[k].cat === 'Junk').reduce((a, [k, q]) => a + price(k) * q, 0);
     const cats = ['All', ...CATS.filter(c => have.some(([k]) => COM[k].cat === c))];
-    const tag = k => { const m = mk.pay[k] || 1, c = catMul(k); return m * c > 1.1 ? ' <span class="grn">▲</span>' : m * c < .95 ? ' <span class="red">▼</span>' : '' };
+    const tag = k => { const m = mk.sell[k] ? .8 : mk.pay[k] || 1, c = mk.sell[k] ? 1 : catMul(k); return m * c > 1.1 ? ' <span class="grn">▲</span>' : m * c < .95 ? ' <span class="red">▼</span>' : '' };
     B.innerHTML = `<div class="hold"><div class="holdHead"><h3>Cargo Hold</h3><span class="mut">${fmtT(used)} of ${fmtT(cap)}</span><span class="purse">Station credits <b class="am">${fmt(pu.c)} cr</b>${pu.c < pu.max ? ` · refills ${fmt(PURSE_RATE)} cr a minute` : ''} · pays ${M.round(SELLF * 100)}% of value</span><div class="wbar"><i style="width:${M.min(100, used / cap * 100)}%"></i></div></div>
       <div class="chips">${cats.map(c => `<button class="chip${c === f ? ' on' : ''}" data-f="${c}">${c}</button>`).join('')}</div>
       ${have.length ? `<div class="inv">${shown.map(([k, q]) => { const I = COM[k]; return `<div class="it"><div class="itN"><b style="color:${RCOL[I.r]}">${I.n}</b> <span class="mut">×${q}</span>${tag(k)}<small>${I.cat} · ${fmtT(I.w * q)} · ${I.d}</small></div><div class="itB"><b class="am">${price(k)} cr</b><button class="btn sm alt" data-s1="${k}" ${pu.c < price(k) ? 'disabled' : ''}>Sell 1</button>${q > 1 ? `<button class="btn sm alt" data-sa="${k}" ${pu.c < price(k) ? 'disabled' : ''}>All</button>` : ''}</div></div>` }).join('')}</div>

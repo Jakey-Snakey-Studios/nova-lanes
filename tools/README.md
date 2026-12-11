@@ -12,13 +12,15 @@ Not part of the game. These are the checks and helpers used before an update goe
 - `mkpreview.py`: writes the page for the private preview (watch mode, QA tour included).
 
 - `check_story.js`: checks the story table: every chapter's system, station or base exists and can be reached from Haven with the jump holes charted by then, every scene line has a speaker with a comms colour and a Log entry, and every line's sound sits inside its voice file without overlapping another. Prints the rank each chapter needs beside the XP the story has paid by then. Run `node tools/check_story.js .`.
+- `check_market.js`: checks the station markets: no station both sells a good and pays extra for it, nothing can be bought and sold back at one counter for a profit at any Barter level, and every good on sale makes money at three or more other stations (two for contraband). Its price rule mirrors the Trade tab in `src/h_ui.js`; change both together. Run `node tools/check_market.js .`.
+- `story_sim.js`: walks the story with the rank each chapter needs and prints where story pay and kills fall short. Run `node tools/story_sim.js .`.
 - `qa_tour.js` story walk: `#qa-story` plays chapters 8 to 21 in order (opening scene, 16 seconds in the mission area, then the ending scene); `#qa-storyall` starts at chapter 1. Add `-mute` for silence.
 - `?dev=ipad-mini-6` (or another profile id from the table in `src/p1.html`) on any page address runs that device's graphics settings on a computer.
 
 - `stage.sh`: builds, checks the syntax, writes the test page (`next/index.html`) and the layout page (`next/ui.html`) from that build, then restores the public page file. Always stage with this: running the staging tools after restoring the public page puts the old public build on the test page.
 - `mkuitest.py`: writes the layout page (`next/ui.html`), the game's real HTML and CSS with stand-in content and no 3D, for checking layout where there is no graphics card. Query: `w`, `h` (screen size), `tab=1` (tablet zoom), `touch=1`, `scr=title|hud|hangar|pause|station`; on the HUD screen `hero=1` (Hero Ship meter), `hint=1` (hint bar), `dock=0` (no Dock button), `comms=1` (a story panel), `sub=0` (no co-pilot line), `msg=0` (no zone banner); on the station screen `t=<tab>`.
 
-Release order: build, `node --check`, `check_glsl.mjs`, `check_galaxy.js`, `check_voice.js`, `check_map.js`, `check_story.js`, stage, look at every changed thing on a real screen, run it on the iPad mini, then ship.
+Release order: build, `node --check`, `check_glsl.mjs`, `check_galaxy.js`, `check_voice.js`, `check_map.js`, `check_story.js`, `check_market.js`, stage, look at every changed thing on a real screen, run it on the iPad mini, then ship.
 
 ## Voice Lines (`voice/`)
 

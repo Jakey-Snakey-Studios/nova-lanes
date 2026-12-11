@@ -75,26 +75,28 @@ function rollTbl(t) { const T = (LOOT_T[t] || LOOT_T.pir).map(([k, w]) => [k, CO
 function rollBox(t, n) { const o = {}; for (let i = 0; i < n; i++) { const k = rollTbl(t), q = COM[k].r >= 2 ? 1 : 1 + M.floor(M.random() * (COM[k].w <= .2 ? 4 : 2)); o[k] = (o[k] || 0) + q } return Object.entries(o) }
 
 // what each station pays (multiplier) and sells cheap: trade runs between systems pay off
+// A station never both sells a good and pays extra for it (tools/check_market.js). ASKF sets what a station asks for its surplus: on the same scale as what stations pay, so every run to another system makes money.
+const ASKF = .27;
 const MARKET = {
   haven_st: { pay: { data: 1.35, crys: 1.2, iron: 1.15, arms: .8 }, sell: { food: .7, med: .85 } },
   freeport: { pay: { arms: 1.45, parts: 1.3, food: 1.5, med: 1.4 }, sell: { gold: .75, scrap: .6, lux: .8 } },
   veil_obs: { pay: { crys: 1.6, nio: 1.4, lux: 1.4, med: 1.2 }, sell: { data: .75, food: .8 } },
-  tarsis_ref: { pay: { food: 1.6, med: 1.5, parts: 1.4, iron: 1.3, nio: 1.25, gold: 1.2 }, sell: { iron: .6, nio: .7, gold: .8 } },
-  aurora_ex: { pay: { lux: 1.6, data: 1.5, gold: 1.45, crys: 1.4, ion: 1.6 }, sell: { lux: .8, food: .7, med: .75, parts: .85 } },
-  meridian_yd: { pay: { iron: 1.45, nio: 1.4, parts: 1.35, arms: 1.2 }, sell: { arms: .75, parts: .8, data: .85 } },
+  tarsis_ref: { pay: { food: 1.6, med: 1.5, parts: 1.4, iron: 1.3, nio: 1.25, gold: 1.2 }, sell: { alloy: .6, cool: .7 } }, // the refinery buys ore and sells what it makes of it
+  aurora_ex: { pay: { lux: 1.6, data: 1.5, gold: 1.45, crys: 1.4, ion: 1.6 }, sell: { food: .7, med: .75, parts: .85 } },
+  meridian_yd: { pay: { iron: 1.45, nio: 1.4, alloy: 1.3 }, sell: { arms: .75, parts: .8, data: .85 } },
   lumen_port: { pay: { parts: 1.6, med: 1.6, ion: 1.3, lux: 1.25 }, sell: { food: .55, crys: .8 } },
   fort_bastion: { pay: { arms: 1.6, med: 1.35, data: 1.3, ion: 1.3 }, sell: { iron: .8, food: .75 } },
   tarn_skim: { pay: { food: 1.55, parts: 1.5, med: 1.3 }, sell: { ion: .6, nio: .75, gold: .85 } },
-  rustmarket: { pay: { scrap: 1.6, arms: 1.5, data: 1.4, lux: 1.3 }, sell: { parts: .6, gold: .7, scrap: .7 } },
-  solace_st: { pay: { med: 1.65, food: 1.4, crys: 1.4, data: 1.3 }, sell: { lux: .75, med: .85 } },
+  rustmarket: { pay: { scrap: 1.6, arms: 1.5, data: 1.4, lux: 1.3 }, sell: { parts: .6, gold: .7 } },
+  solace_st: { pay: { med: 1.65, food: 1.4, crys: 1.4, data: 1.3 }, sell: { lux: .75 } },
   // second expansion: the rich inner worlds pay for luxuries and rare finds, the frontier pays for supplies, the lawless south pays for guns and contraband
-  halcyon_prom: { pay: { lux: 1.75, gold: 1.5, crys: 1.5, spice: 1.4, food: 1.2 }, sell: { food: .85, med: .8, lux: .9 } },
-  sunwell: { pay: { ion: 1.7, crys: 1.5, data: 1.45, parts: 1.3 }, sell: { data: .8, med: .8 } },
+  halcyon_prom: { pay: { lux: 1.75, gold: 1.5, crys: 1.5, spice: 1.4 }, sell: { food: .85, med: .8 } },
+  sunwell: { pay: { ion: 1.7, crys: 1.5, parts: 1.3 }, sell: { data: .8, med: .8 } },
   farpoint: { pay: { food: 1.7, med: 1.6, parts: 1.55, arms: 1.4, lux: 1.2 }, sell: { iron: .5, nio: .65, gold: .75 } },
-  lowlight: { pay: { stim: 1.6, slugs: 1.6, spice: 1.5, data: 1.45, scrap: 1.4 }, sell: { arms: .7, stim: .8, parts: .75 } },
+  lowlight: { pay: { slugs: 1.6, spice: 1.5, data: 1.45, scrap: 1.4 }, sell: { arms: .7, stim: .8, parts: .75 } },
   harrow_deep: { pay: { arms: 1.7, slugs: 1.5, med: 1.5, parts: 1.4, alloy: 1.4 }, sell: { scrap: .6, gold: .7, stim: .85 } },
-  vigil_post: { pay: { data: 1.6, parts: 1.4, arms: 1.35, med: 1.3 }, sell: { food: .7, arms: .8 } },
-  lantern_deep: { pay: { crys: 1.75, core: 1.5, data: 1.5, ion: 1.4, food: 1.3 }, sell: { data: .7, med: .8 } },
+  vigil_post: { pay: { data: 1.6, parts: 1.4, arms: 1.35, med: 1.3 }, sell: { food: .7 } },
+  lantern_deep: { pay: { crys: 1.75, core: 1.5, ion: 1.4, food: 1.3 }, sell: { data: .7, med: .8 } },
 };
 const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50, corsair: 25, delta: 15, reaper: 30, wraith: 20, northstar: 35, lancer: 45 };
 const RAR = [{ n: 'Common', c: '#d8dee6', v: [.82, .86, .9], k: 4 }, { n: 'Rare', c: '#47a8ff', v: [.28, .6, 1], k: 8 }, { n: 'Epic', c: '#b78bff', v: [.7, .45, 1], k: 13 }, { n: 'Legendary', c: '#ffbf3c', v: [1, .75, .2], k: 20 }];

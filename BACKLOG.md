@@ -45,7 +45,8 @@ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is 
 ## P2: Should Have
 
 - [x] 0.11.0: Station Log entries and system notes for all 24 systems proofread in the files (not read in game)
-- [ ] Balance pass on the new markets and ore tables after a few trade runs
+- [x] 0.11.0: Market balance checked in the numbers: no trade run made money (stations paid 25% of value and charged 50 to 90%). Fixed with a lower asking price for a station's own surplus, and `tools/check_market.js` guards it. Best single stop about 26,000 cr, median about 12,000, against 33,000 to 50,000 for a bounty contract
+- [ ] Trade runs and ore prices felt in play after a few runs (numbers only so far)
 
 ## P3: Nice To Have
 
