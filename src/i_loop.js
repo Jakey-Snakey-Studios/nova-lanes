@@ -215,6 +215,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Comms hologram: each caller shows as a glowing holo badge with a ring that pulses with their actual voice',
   'New explosions: textured fireballs that swell and cool from white-hot to deep red, then leave dark smoke hanging in space. Damaged ships trail real smoke and fire',
   'Sun lens flare: a hot core, slow starburst rays, a light streak and coloured ghosts when you look toward a star. It fades behind planets, warships and stations',
   'Eclipses: fly behind a planet and its air lights up as a blazing ring against the sun',

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796957638">
+<meta name="build" content="1796984172">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -339,12 +339,13 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short #sub{font-size:12.5px}
 #comms{position:absolute;left:max(12px,var(--sl,0px));top:calc(max(8px,var(--st,0px)) + 108px);width:min(360px,46vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:linear-gradient(180deg,#0c1424e6,#070c17e6);border:1px solid color-mix(in srgb,var(--cc,#7fd3e6) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cc,#7fd3e6) 18%,transparent);opacity:0;transform:translateX(-12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:6}
 #comms.on{opacity:1;transform:none}
-#comms .cmP{flex:0 0 48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#dfe6ee,#7d8794 45%,#2a313b 80%);border:2px solid var(--cc,#7fd3e6);box-shadow:inset 0 0 8px #0009}
-#comms .cmP span{font:700 16px 'Orbitron',sans-serif;color:#0b1018;letter-spacing:.04em}
+#comms .cmP{position:relative;flex:0 0 56px;height:56px;display:grid;place-items:center}#comms .cmP canvas{position:absolute;inset:0;width:100%;height:100%}
+#comms .cmP span{position:relative;font:700 12px 'Orbitron',sans-serif;color:#eef4ff;letter-spacing:.06em;text-shadow:0 0 6px var(--cc,#7fd3e6)}
+#comms:after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px)}
 #comms .cmT{min-width:0}#comms b{display:block;font:700 13px 'Orbitron',sans-serif;color:var(--cc,#7fd3e6);letter-spacing:.03em}
 #comms i{display:block;font:600 11.5px 'Exo 2';font-style:normal;color:#9fb0c4;margin-bottom:3px}
 #comms p{margin:0;font:600 14px/1.3 'Exo 2';color:#eef4ff}
-.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,52vw);padding:7px 9px}.short #comms .cmP{flex-basis:38px;height:38px}.short #comms p{font-size:12.5px}
+.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,52vw);padding:7px 9px}.short #comms .cmP{flex-basis:44px;height:44px}.short #comms p{font-size:12.5px}
 #lock{color:var(--am);font:600 13px 'Exo 2';letter-spacing:.14em}
 
 #hgMenu{display:none}
@@ -5350,16 +5351,30 @@ function commsNext() {
   const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
   CM.log.push({ who, txt, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
   el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
-  el.innerHTML = `<div class="cmP"><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
+  el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
   el.classList.add('on');
   if (AC && CM.buf[who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
     try { if (CM.src) CM.src.stop() } catch (e) { }
-    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, o[0], o[1]); CM.src = s;
+    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); if (!CM.an) { CM.an = AC.createAnalyser(); CM.an.fftSize = 256; CM.an.smoothingTimeConstant = .6; CM.ad = new Uint8Array(CM.an.frequencyBinCount) } g.connect(CM.an); s.start(0, o[0], o[1]); CM.src = s;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .4, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur + .3, .5) }
   }
   // D.E.N.I.S.E.'s own chatter stays quiet until the scene is over
   denBusy = performance.now() / 1000 + dur + .5 + CM.q.length * 3; denCurPri = 9;
-  CM.cur = setTimeout(commsNext, (dur + .45) * 1000);
+  CM.cur = setTimeout(commsNext, (dur + .45) * 1000); CM.until = performance.now() + (dur + .3) * 1000; cmDraw();
+}
+/* the speaker's 'portrait' is a hologram: a ring of voice bars driven by the real line as it plays (AnalyserNode), a slow
+   scan sweep and a soft core in the speaker's colour. It reads as a live channel rather than a placeholder face. */
+function cmDraw() {
+  const cv = document.querySelector('#comms canvas'); if (!cv || !$('comms').classList.contains('on')) return;
+  const x = cv.getContext('2d'), w = 112, c = getComputedStyle($('comms')).getPropertyValue('--cc').trim() || '#7fd3e6', t = performance.now() / 1000, live = performance.now() < CM.until;
+  x.clearRect(0, 0, w, w); x.save(); x.translate(w / 2, w / 2);
+  let lv = 0; if (CM.an && live) { CM.an.getByteFrequencyData(CM.ad); for (let i = 2; i < 40; i++) lv += CM.ad[i]; lv /= 38 * 255 }
+  const g = x.createRadialGradient(0, 0, 4, 0, 0, 40); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = .25 + lv * .9; x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40, 0, TAU); x.fill(); x.globalAlpha = 1;
+  x.strokeStyle = c; x.lineWidth = 2; x.lineCap = 'round';
+  for (let i = 0; i < 36; i++) { const a = i / 36 * TAU - M.PI / 2, v = CM.an && live ? CM.ad[2 + (i < 18 ? i : 35 - i) * 2] / 255 : .08 + .04 * M.sin(t * 3 + i), r0 = 30, r1 = r0 + 4 + v * 20; x.globalAlpha = .45 + v * .55; x.beginPath(); x.moveTo(M.cos(a) * r0, M.sin(a) * r0); x.lineTo(M.cos(a) * r1, M.sin(a) * r1); x.stroke() }
+  x.globalAlpha = .35; x.lineWidth = 1; x.beginPath(); x.arc(0, 0, 27, 0, TAU); x.stroke();
+  x.rotate(t * 1.4); x.globalAlpha = .5; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 53, 0, .7); x.stroke(); x.restore();
+  requestAnimationFrame(cmDraw);
 }
 function commsSkip() { CM.q.length = 0; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
 // contact trigger: the first time a story mission's enemies appear, or you get close to its marker
@@ -5629,6 +5644,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Comms hologram: each caller shows as a glowing holo badge with a ring that pulses with their actual voice',
   'New explosions: textured fireballs that swell and cool from white-hot to deep red, then leave dark smoke hanging in space. Damaged ships trail real smoke and fire',
   'Sun lens flare: a hot core, slow starburst rays, a light streak and coloured ghosts when you look toward a star. It fades behind planets, warships and stations',
   'Eclipses: fly behind a planet and its air lights up as a blazing ring against the sun',

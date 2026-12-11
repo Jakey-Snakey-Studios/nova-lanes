@@ -22,16 +22,30 @@ function commsNext() {
   const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
   CM.log.push({ who, txt, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
   el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
-  el.innerHTML = `<div class="cmP"><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
+  el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
   el.classList.add('on');
   if (AC && CM.buf[who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
     try { if (CM.src) CM.src.stop() } catch (e) { }
-    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, o[0], o[1]); CM.src = s;
+    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); if (!CM.an) { CM.an = AC.createAnalyser(); CM.an.fftSize = 256; CM.an.smoothingTimeConstant = .6; CM.ad = new Uint8Array(CM.an.frequencyBinCount) } g.connect(CM.an); s.start(0, o[0], o[1]); CM.src = s;
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .4, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur + .3, .5) }
   }
   // D.E.N.I.S.E.'s own chatter stays quiet until the scene is over
   denBusy = performance.now() / 1000 + dur + .5 + CM.q.length * 3; denCurPri = 9;
-  CM.cur = setTimeout(commsNext, (dur + .45) * 1000);
+  CM.cur = setTimeout(commsNext, (dur + .45) * 1000); CM.until = performance.now() + (dur + .3) * 1000; cmDraw();
+}
+/* the speaker's 'portrait' is a hologram: a ring of voice bars driven by the real line as it plays (AnalyserNode), a slow
+   scan sweep and a soft core in the speaker's colour. It reads as a live channel rather than a placeholder face. */
+function cmDraw() {
+  const cv = document.querySelector('#comms canvas'); if (!cv || !$('comms').classList.contains('on')) return;
+  const x = cv.getContext('2d'), w = 112, c = getComputedStyle($('comms')).getPropertyValue('--cc').trim() || '#7fd3e6', t = performance.now() / 1000, live = performance.now() < CM.until;
+  x.clearRect(0, 0, w, w); x.save(); x.translate(w / 2, w / 2);
+  let lv = 0; if (CM.an && live) { CM.an.getByteFrequencyData(CM.ad); for (let i = 2; i < 40; i++) lv += CM.ad[i]; lv /= 38 * 255 }
+  const g = x.createRadialGradient(0, 0, 4, 0, 0, 40); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = .25 + lv * .9; x.fillStyle = g; x.beginPath(); x.arc(0, 0, 40, 0, TAU); x.fill(); x.globalAlpha = 1;
+  x.strokeStyle = c; x.lineWidth = 2; x.lineCap = 'round';
+  for (let i = 0; i < 36; i++) { const a = i / 36 * TAU - M.PI / 2, v = CM.an && live ? CM.ad[2 + (i < 18 ? i : 35 - i) * 2] / 255 : .08 + .04 * M.sin(t * 3 + i), r0 = 30, r1 = r0 + 4 + v * 20; x.globalAlpha = .45 + v * .55; x.beginPath(); x.moveTo(M.cos(a) * r0, M.sin(a) * r0); x.lineTo(M.cos(a) * r1, M.sin(a) * r1); x.stroke() }
+  x.globalAlpha = .35; x.lineWidth = 1; x.beginPath(); x.arc(0, 0, 27, 0, TAU); x.stroke();
+  x.rotate(t * 1.4); x.globalAlpha = .5; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 53, 0, .7); x.stroke(); x.restore();
+  requestAnimationFrame(cmDraw);
 }
 function commsSkip() { CM.q.length = 0; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
 // contact trigger: the first time a story mission's enemies appear, or you get close to its marker
