@@ -32,7 +32,7 @@ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is 
 - [ ] Jacob listens to the 8 new D.E.N.I.S.E. first-visit lines (loudness and tone were matched by measurement only)
 - [ ] Full QA checklist pass: menu crawl, touch controls, turn card, Showcase demo mode, phone texture memory still to do. Done in the files on Dec 11: no outside requests (none), Title Case (four labels fixed), iPad tap targets (Trade, mission list, filter chips and Log Play raised to 44 px), iPad text sizes (two labels raised). Phone text under 13 px is its own item below
 - [x] 0.11.0: Performance, Phase 1: automatic quality steps when frames run slow (lighter glow, then iPad edge smoothing or a little sharpness on computers, then glow off; one way per session; `?q=N` starts at step N for testing), and far-off stations skip their guns, beam mounts and parked ships past 9.5 km. Built and syntax-checked only
-- [ ] Fifth look on a graphics card for the quality steps: `?dev=ipad-mini-6&q=1`, `&q=2` and `&q=3` on `#qa-hold-mute` (picture must stay clean at each step, no white columns after edge smoothing is dropped), and a station seen from beyond 9.5 km and on approach (guns and parked ships must appear without a pop the eye catches)
+- [ ] Fifth look on a graphics card for the quality steps: `?dev=ipad-mini-6&q=1`, `&q=2` and `&q=3` on `#qa-hold-mute` (picture must stay clean at each step, no white columns after edge smoothing is dropped), and a station seen from beyond 9.5 km and on approach (guns and parked ships must appear without a pop the eye catches). Also a forced graphics reset (`renderer.getContext().getExtension('WEBGL_lose_context').loseContext()` in flight): the page must save and reload to the title, and a third reset inside a minute must show the Graphics Reset card instead of reloading. Also a crawl of every station tab, Pause and Settings at 1133x744 and 844x390 for clipped text, text under 13 px and taps under 44 px
 - [ ] Jacob's frame-time recording for Visual Editor Review 2
 - [x] 0.11.0: Story Acts 2 and 3 written, built and voiced (14 chapters, 120 lines, two new voices). `tools/check_story.js` passes
 - [ ] Story Acts 2 and 3 played through on a real screen (`#qa-story` walks chapters 8 to 21), and Jacob listens to the new lines, above all the two new voices (Dr. Lys Arden, V.E.R.A.). No new line has been heard by a person
@@ -45,6 +45,7 @@ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is 
 ## P2: Should Have
 
 - [x] 0.11.0: Station Log entries and system notes for all 24 systems proofread in the files (not read in game)
+- [x] 0.11.0: lost graphics context handled (save, then reload; a card after two resets in a minute). Built from the browser rules, not yet forced on a real graphics card
 - [x] 0.11.0: Market balance checked in the numbers: no trade run made money (stations paid 25% of value and charged 50 to 90%). Fixed with a lower asking price for a station's own surplus, and `tools/check_market.js` guards it. Best single stop about 26,000 cr, median about 12,000, against 33,000 to 50,000 for a bounty contract
 - [ ] Trade runs and ore prices felt in play after a few runs (numbers only so far)
 

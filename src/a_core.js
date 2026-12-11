@@ -38,6 +38,23 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !WEAK, powerPreference: 'high-performance' }) }
 catch (e) { $('ldT').textContent = 'This game needs 3D graphics (WebGL), and this device or browser has it turned off.'; throw e }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+// A device can take the graphics context away: iPads do it when memory runs tight or the game sits in the background. Baked planets, the sky and
+// reflections exist only on the graphics card, so they cannot be redrawn in place. Save and reload rather than leave a black or frozen picture.
+{
+  let lostT = 0;
+  const mayReload = () => { try { const n = Date.now(), a = (sessionStorage.getItem('va.gfx') || '').split(',').filter(t => t && n - t < 60000); if (a.length >= 2) return false; a.push(n); sessionStorage.setItem('va.gfx', a.join(',')) } catch (e) { } return true };
+  const recover = () => {
+    clearTimeout(lostT); if (document.hidden || !window.GFX_LOST) return; try { save() } catch (e) { }
+    if (mayReload()) { location.reload(); return }
+    if ($('gfxLost')) return; const d = document.createElement('div'); d.id = 'gfxLost'; // twice in a minute: stop reloading and say so
+    d.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05070cf2;color:#e8ecf2;font:500 17px 'Exo 2',system-ui;text-align:center;padding:24px;cursor:pointer";
+    d.innerHTML = "<div><div style=\"font:700 22px Orbitron,system-ui;margin-bottom:10px;letter-spacing:.04em\">Graphics Reset</div>This device took the graphics away twice in a minute. Your progress is saved.<br>Close other apps, then tap here to reload.</div>";
+    d.onclick = () => location.reload(); document.body.appendChild(d);
+  };
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); window.GFX_LOST = true; clearTimeout(lostT); lostT = setTimeout(recover, 2500) });
+  cv.addEventListener('webglcontextrestored', recover);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && window.GFX_LOST) { clearTimeout(lostT); lostT = setTimeout(recover, 600) } });
+}
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(68, 1, .5, 120000);

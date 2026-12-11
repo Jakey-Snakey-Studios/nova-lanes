@@ -254,6 +254,7 @@ const CHANGES = [
   'iPad: the hangar uses far less graphics memory, memory no longer grows with each jump, and the Shipyard shows all seven stat bars at once',
   'Planet night lights are separate points of light: cities with bright centres and towns around them',
   'When frames run slow the game now gives up a lighter glow first, then edge smoothing, and only last the glow itself. Far-off stations skip their guns and parked ships',
+  'If an iPad takes the graphics away to free memory, the game saves and reloads instead of flying on with a black sky',
   'Trading pays: goods bought cheap at one station now sell for more at another. Before, every trade run lost money',
   'iPad and iPhone: Trade, mission and filter buttons are larger tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
