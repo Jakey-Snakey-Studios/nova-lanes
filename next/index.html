@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1796998529">
+<meta name="build" content="1796998725">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -151,6 +151,7 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 #title .col{display:flex;flex-direction:column;gap:9px;align-items:flex-start;width:min(360px,calc(44vw / var(--z,1)))}
 #title .col .btn{width:100%;text-align:left}
 #title .bd{font-size:13px;color:var(--mut);max-width:44ch;margin-top:2px}
+#title.upd .btn{pointer-events:none;opacity:.45}
 #credits{position:absolute;right:max(14px,var(--sr));bottom:max(10px,var(--sb));font-size:12px;color:#ffffff66;z-index:21;background:none;border:0;cursor:pointer}
 
 /* ---------- HUD ---------- */
@@ -6394,11 +6395,17 @@ boot();
 (function () {
   if (!('serviceWorker' in navigator) || !(/github\.io$/.test(location.hostname) || /[?&]sw=1/.test(location.search)) || /showcase/.test(location.hash)) return; // not inside the Showcase's demo frame
   const sw = navigator.serviceWorker, had = !!sw.controller, el = $('tOff'); let reg = null, asked = false;
-  const note = (d, n) => { if (el) el.textContent = n && d >= n ? 'Offline Play: Ready' : n ? 'Saving For Offline Play: ' + M.floor(d / n * 100) + '%' : '' };
+  const note = (d, n) => { if (el && !$('title').classList.contains('upd')) el.textContent = n && d >= n ? 'Offline Play: Ready' : n ? 'Saving For Offline Play: ' + M.floor(d / n * 100) + '%' : '' };
   sw.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'offline') note(m.done, m.total) });
   sw.addEventListener('controllerchange', () => { if (had && !window.__swReload) { window.__swReload = 1; location.reload() } }); // a newer build took over: load it
   const takeover = () => { if (reg && reg.waiting && sw.controller && GAME.mode === 'title' && !asked) { asked = true; if (el) el.textContent = 'Updating…'; reg.waiting.postMessage({ t: 'takeover' }) } };
-  const watch = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') takeover(); if (w.state === 'redundant') asked = false }) };
+  // while a newer build is coming down, the title's buttons wait (a few seconds on Wi-Fi), so nobody starts a session on the build that is about to be replaced.
+  // If it takes longer than 25 seconds, or fails, the buttons come back and the newer build takes over the next time the title screen is up.
+  const hold = on => { const t = $('title'); if (t) t.classList.toggle('upd', on); if (on && el) el.textContent = 'Updating…' };
+  const watch = w => {
+    if (!w) return; if (had) { hold(true); setTimeout(() => hold(false), 25000) }
+    w.addEventListener('statechange', () => { if (w.state === 'installed') takeover(); if (w.state === 'redundant') { asked = false; hold(false) } });
+  };
   sw.register(window.JSS_SW || 'sw.js').then(r => {
     reg = r; watch(r.installing); r.addEventListener('updatefound', () => watch(r.installing)); takeover();
     setInterval(takeover, 3000); // a build that finished downloading in flight waits here until you are back on the title screen

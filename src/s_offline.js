@@ -4,11 +4,17 @@
 (function () {
   if (!('serviceWorker' in navigator) || !(/github\.io$/.test(location.hostname) || /[?&]sw=1/.test(location.search)) || /showcase/.test(location.hash)) return; // not inside the Showcase's demo frame
   const sw = navigator.serviceWorker, had = !!sw.controller, el = $('tOff'); let reg = null, asked = false;
-  const note = (d, n) => { if (el) el.textContent = n && d >= n ? 'Offline Play: Ready' : n ? 'Saving For Offline Play: ' + M.floor(d / n * 100) + '%' : '' };
+  const note = (d, n) => { if (el && !$('title').classList.contains('upd')) el.textContent = n && d >= n ? 'Offline Play: Ready' : n ? 'Saving For Offline Play: ' + M.floor(d / n * 100) + '%' : '' };
   sw.addEventListener('message', e => { const m = e.data || {}; if (m.t === 'offline') note(m.done, m.total) });
   sw.addEventListener('controllerchange', () => { if (had && !window.__swReload) { window.__swReload = 1; location.reload() } }); // a newer build took over: load it
   const takeover = () => { if (reg && reg.waiting && sw.controller && GAME.mode === 'title' && !asked) { asked = true; if (el) el.textContent = 'Updating…'; reg.waiting.postMessage({ t: 'takeover' }) } };
-  const watch = w => { if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') takeover(); if (w.state === 'redundant') asked = false }) };
+  // while a newer build is coming down, the title's buttons wait (a few seconds on Wi-Fi), so nobody starts a session on the build that is about to be replaced.
+  // If it takes longer than 25 seconds, or fails, the buttons come back and the newer build takes over the next time the title screen is up.
+  const hold = on => { const t = $('title'); if (t) t.classList.toggle('upd', on); if (on && el) el.textContent = 'Updating…' };
+  const watch = w => {
+    if (!w) return; if (had) { hold(true); setTimeout(() => hold(false), 25000) }
+    w.addEventListener('statechange', () => { if (w.state === 'installed') takeover(); if (w.state === 'redundant') { asked = false; hold(false) } });
+  };
   sw.register(window.JSS_SW || 'sw.js').then(r => {
     reg = r; watch(r.installing); r.addEventListener('updatefound', () => watch(r.installing)); takeover();
     setInterval(takeover, 3000); // a build that finished downloading in flight waits here until you are back on the title screen
