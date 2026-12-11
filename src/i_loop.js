@@ -145,6 +145,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (dt > .25) dt = 1 / 60; dt = M.min(dt, 1 / 24);
   frameAvg = frameAvg * .95 + dt * 1000 * .05;
+  try { padUI(dt) } catch (e) { }
   const station = !$('station').classList.contains('hide');
   const paused = GAME.paused || !$('map').classList.contains('hide') || !$('dlg').classList.contains('hide') && GAME.mode !== 'title';
   if (PRESS.has('pause') && GAME.mode !== 'title') { GAME.paused ? closePause() : (!anyPanel() && openPause()) }
@@ -215,6 +216,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Play it all on a controller: every menu, the hangar, stations, the map and settings now work with an Xbox, PlayStation or MFi controller. A glowing highlight shows where you are, with button hints that match your controller',
   'Smoother big moments: every effect is now prepared at load for the exact way the game draws it, so shield hits, warship deaths and break-ups no longer stutter the first time they happen',
   'Fixed: dying in a fleet battle after your carrier was lost could leave you stuck with no respawn. You now warp back in nearby',
   'Warships come alive: burning engine cores with long flickering exhaust trails, rows of lit deck windows along the hulls, and red, green and white nav lights and strobes. Engines sputter out as a warship breaks apart',

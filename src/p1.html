@@ -218,6 +218,11 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 .short #bCruise{top:calc(max(8px,var(--st)) + 112px)}
 
 /* ---------- panels ---------- */
+.padf{outline:2px solid #ffd36a!important;outline-offset:3px;box-shadow:0 0 0 5px #ffb02033,0 0 22px #ffb02088!important;filter:brightness(1.15);z-index:2}
+input[type=range].padf{outline-offset:6px}
+#padRing{position:fixed;z-index:59;pointer-events:none;display:none;border:2px solid #ffd36a;border-radius:4px;box-shadow:0 0 0 3px #ffb02030,0 0 18px #ffb020aa,inset 0 0 12px #ffb02055;transition:left .09s,top .09s,width .09s,height .09s;animation:padP 1.2s ease-in-out infinite alternate}@keyframes padP{to{box-shadow:0 0 0 4px #ffb02040,0 0 26px #ffb020cc,inset 0 0 14px #ffb02066}}
+#padHint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;gap:16px;padding:7px 14px;background:#060c18e0;border:1px solid #47d7ff44;border-radius:6px;font:600 12px 'Exo 2',system-ui;color:#cfe6f5;letter-spacing:.04em;pointer-events:none}
+#padHint span{display:flex;align-items:center;gap:6px}#padHint i{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#1a2c44;border:1px solid #7fe6ff88;color:#fff;font:700 11px Orbitron,system-ui}
 .pnl{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:max(10px,var(--st)) max(14px,var(--sr)) max(10px,var(--sb)) max(14px,var(--sl));background:#02040ab0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .card{width:min(1000px,100%);max-height:100%;background:linear-gradient(180deg,#0e1a30f2,#08101ef2);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
 .card.small{width:min(520px,100%)}
