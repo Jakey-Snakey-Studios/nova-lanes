@@ -6,9 +6,17 @@
    #qa-tour. #qa-<system id> jumps to one system and stays there. #qa-hold starts a campaign and waits, for
    driving by hand through window.__nl (jumpNow and friends).
    Nothing is saved while it runs: it switches off saving first and works on the pilot in memory only.
+   Silent runs: add -mute to the address (#qa-tour-mute, #qa-hold-mute, #qa-<system id>-mute). A browser driven by a
+   test tool is always silent. Jacob, Dec 11: sound from a game he could not see startled him, so anything run out
+   of sight stays muted. The label says "muted" when sound is off.
    It only uses the game's own paths: start a campaign, press the station's Launch button, then the jumpNow test hook. */
 (function () {
   var started = 0;
+  var MUTE = !!navigator.webdriver || /^#qa-[a-z-]*-mute$/.test(location.hash || '');
+  if (MUTE) { // no sound at all: the game never gets an audio engine, and music elements never play
+    try { window.AudioContext = undefined; window.webkitAudioContext = undefined } catch (e) { }
+    try { HTMLMediaElement.prototype.play = function () { return Promise.resolve() } } catch (e) { }
+  }
   function byId(id) { return document.getElementById(id) }
   function go(which) {
     if (started) return; started = 1;
@@ -20,7 +28,7 @@
     window.addEventListener('error', function (e) { errs.push(e.message) });
     window.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason && e.reason.message || e.reason)) });
     (function tick(t) { fc++; if (t - ft >= 1000) { fps = Math.round(fc * 1000 / (t - ft)); fc = 0; ft = t } requestAnimationFrame(tick) })(ft);
-    setInterval(function () { lab.textContent = txt + ' | ' + fps + ' fps' + (errs.length ? ' | ' + errs.length + ' errors: ' + String(errs[0]).slice(0, 70) : '') }, 250);
+    setInterval(function () { lab.textContent = txt + ' | ' + fps + ' fps' + (MUTE ? ' | muted' : '') + (errs.length ? ' | ' + errs.length + ' errors: ' + String(errs[0]).slice(0, 70) : '') }, 250);
     (function wait() {
       var n = window.__nl, ld = byId('load');
       if (!n || !ld || !ld.classList.contains('off')) return setTimeout(wait, 500);
@@ -63,7 +71,7 @@
       }
     }
   }
-  function fromHash() { var m = /^#qa-([a-z-]+)$/.exec(location.hash || ''); if (m) go(m[1]) }
+  function fromHash() { var m = /^#qa-([a-z-]+?)(-mute)?$/.exec(location.hash || ''); if (m) go(m[1]) }
   window.addEventListener('hashchange', fromHash); fromHash();
   // on the preview: add a Tour button to the New In This Build panel
   if (window.FORCE_WATCH) {
