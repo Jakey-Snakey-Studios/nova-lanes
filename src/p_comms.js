@@ -20,6 +20,7 @@ function commsNext() {
   if (!it) { el.classList.remove('on'); return }
   const [who, key] = it, S = SV.spk && SV.spk[who], txt = S && S.t[key] ? S.t[key][0] : '', o = S && S.i[key] ? S.i[key][0] : null;
   const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
+  SAVE.met = SAVE.met || {}; if (!SAVE.met[who]) { SAVE.met[who] = 1; save() }
   CM.log.push({ who, txt, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
   el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
   el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;

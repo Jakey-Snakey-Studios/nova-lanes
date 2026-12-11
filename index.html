@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796985613">
+<meta name="build" content="1796985772">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -229,6 +229,15 @@ input[type=range].padf{outline-offset:6px}
 #padRing{position:fixed;z-index:59;pointer-events:none;display:none;border:2px solid #ffd36a;border-radius:4px;box-shadow:0 0 0 3px #ffb02030,0 0 18px #ffb020aa,inset 0 0 12px #ffb02055;transition:left .09s,top .09s,width .09s,height .09s;animation:padP 1.2s ease-in-out infinite alternate}@keyframes padP{to{box-shadow:0 0 0 4px #ffb02040,0 0 26px #ffb020cc,inset 0 0 14px #ffb02066}}
 #padHint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:none;gap:16px;padding:7px 14px;background:#060c18e0;border:1px solid #47d7ff44;border-radius:6px;font:600 12px 'Exo 2',system-ui;color:#cfe6f5;letter-spacing:.04em;pointer-events:none}
 #padHint span{display:flex;align-items:center;gap:6px}#padHint i{font-style:normal;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#1a2c44;border:1px solid #7fe6ff88;color:#fff;font:700 11px Orbitron,system-ui}
+.lgH{margin:16px 0 8px;font:600 15px Orbitron,system-ui;color:var(--am);display:flex;gap:10px;align-items:baseline}.lgH .mut{font:500 12px 'Exo 2';color:#8aa0b8}
+.lgNow h3{color:var(--am)}
+.lgC{border:1px solid var(--line);background:#0c172bcc;margin-bottom:6px;padding:0 12px}.lgC summary{cursor:pointer;padding:10px 0;font:600 14px 'Exo 2';list-style:none;display:flex;gap:8px;align-items:center}.lgC summary::-webkit-details-marker{display:none}.lgC summary em{margin-left:auto;font:500 11px Orbitron;color:#7fe6a0;font-style:normal}.lgN{font:600 11px Orbitron;color:#8fdcff;letter-spacing:.06em}
+.lgC p{margin:0 0 8px;font-size:13px}.lgL{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid #ffffff0a;font-size:13.5px;line-height:1.35}.lgL:last-child{padding-bottom:10px}
+.lgP{flex-shrink:0;width:26px;height:26px;border:1px solid #47d7ff66;background:#0a1a30;color:#8fdcff;border-radius:50%;font-size:10px;cursor:pointer;padding:0}.lgP.on{background:#47d7ff;color:#04121c}
+.lgG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.lgK{display:flex;gap:10px;border:1px solid var(--line);background:#0c172bcc;padding:10px}.lgK i{flex-shrink:0;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font:700 13px Orbitron;font-style:normal;color:var(--cc,#cfd8e3);border:1px solid var(--cc,#cfd8e3);background:radial-gradient(circle,color-mix(in srgb,var(--cc,#cfd8e3) 30%,transparent),transparent 70%);box-shadow:0 0 12px color-mix(in srgb,var(--cc,#cfd8e3) 40%,transparent)}
+.lgK b{display:block;font-size:14px}.lgK small{display:block;color:#8aa0b8;font-size:11.5px;margin-bottom:3px}.lgK p,.lgS p{margin:0;font-size:12.5px;color:#b8c8d8;line-height:1.35}
+.lgS{border:1px solid var(--line);background:#0c172bcc;padding:10px}.lgS b{display:block;font-size:14px;margin-bottom:3px}.lgK.off,.lgS.off{opacity:.45}
 .pnl{position:absolute;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;padding:max(10px,var(--st)) max(14px,var(--sr)) max(10px,var(--sb)) max(14px,var(--sl));background:#02040ab0;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .card{width:min(1000px,100%);max-height:100%;background:linear-gradient(180deg,#0e1a30f2,#08101ef2);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
 .card.small{width:min(520px,100%)}
@@ -502,6 +511,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
     <button data-t="upg"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span>Upgrades<small id="hgUpgS"></small></span></button>
     <button data-t="trade"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><span>Trade<small id="hgTrS"></small></span></button>
     <button data-t="sup"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg><span>Systems<small id="hgSupS"></small></span></button>
+    <button data-t="log"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"/></svg><span>Log<small>Story, characters, places</small></span></button>
     <button data-t="set"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings<small>Sound, controls, camera</small></span></button>
   </div>
   <div id="hgHot"><button class="hs" data-t="mis"><b>Briefing Room</b><small id="hsMis">Missions</small></button><button class="hs" data-t="yard"><b>Shipyard</b><small id="hsYard">Ships</small></button><button class="hs" data-t="load"><b>Workshop</b><small>Loadout · upgrades</small></button><button class="hs" data-t="trade"><b>Cargo Hold</b><small id="hsTr">Trade</small></button><button class="hs" data-t="sup"><b>Ship Systems</b><small id="hsSup">Supplies</small></button></div>
@@ -510,7 +520,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 </div>
 <div id="station" class="pnl hide"><div class="card">
   <div class="chead"><h2 id="stNm">Haven Station</h2><span class="sys" id="stSys">Haven System</span><span id="stCash" class="am rz" style="font-size:18px">0 cr</span></div>
-  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Systems</button><button data-t="perk">Perks</button><button data-t="rew">Rewards</button><button data-t="rep">Standing</button></div>
+  <div class="tabs" id="stTabs"><button data-t="mis" class="on">Missions</button><button data-t="yard">Shipyard</button><button data-t="load">Loadout</button><button data-t="upg">Upgrades</button><button data-t="trade">Trade</button><button data-t="sup">Systems</button><button data-t="perk">Perks</button><button data-t="rew">Rewards</button><button data-t="rep">Standing</button><button data-t="log">Log</button></div>
   <div class="cbody" id="stBody"></div>
   <div class="cfoot"><button class="btn alt sm" id="stSave">‹ Hangar</button><button class="btn am" id="stLaunch">Launch</button></div>
 </div></div>
@@ -4634,6 +4644,7 @@ function stTabSet(t) {
       <div class="upg perks">${PERKS.map(p => { const l = perk(p.k), next = l + 1, req = perkReq(next), can = l < p.max && pts > 0 && r >= req;
         return `<div class="up"><h3>${p.n}<span class="mut">${l}/${p.max}</span></h3><div class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${p.d}</p>${l >= p.max ? '<span class="mkTag max">Fully Upgraded</span>' : r < req ? `<span class="mkTag lock">Level ${next} At Rank ${req} <em>(You're Rank ${r})</em></span>` : `<button class="btn sm${can ? ' am' : ' alt'}" data-pk="${p.k}" ${can ? '' : 'disabled'}>Take Level ${next}</button>`}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk, p = PERKS.find(x => x.k === k); if (perkPts() <= 0 || perk(k) >= p.max || rankOf() < perkReq(perk(k) + 1)) return; SAVE.perks[k] = perk(k) + 1; save(); sfx('alert', .5); stTabSet('perk') });
+  } else if (t === 'log') { logTab(B)
   } else if (t === 'rew') {
     /* the Rank 14+ reward track: everything arrives automatically at its rank; the only choice is which hull finish to wear */
     const r = rankOf(), got = SAVE.rew || [], nx = RANK_REW.find(w => r < w.r);
@@ -5450,6 +5461,7 @@ function commsNext() {
   if (!it) { el.classList.remove('on'); return }
   const [who, key] = it, S = SV.spk && SV.spk[who], txt = S && S.t[key] ? S.t[key][0] : '', o = S && S.i[key] ? S.i[key][0] : null;
   const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
+  SAVE.met = SAVE.met || {}; if (!SAVE.met[who]) { SAVE.met[who] = 1; save() }
   CM.log.push({ who, txt, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
   el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
   el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
@@ -5483,6 +5495,55 @@ function commsTick() {
   const m = SAVE.mission; if (!m || m.story === undefined || m.midDone || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp') return;
   let near = false; try { if (m.sys === CUR.id) near = missionPos(m).distanceTo(PLAYER.pos) < 2600 } catch (e) { }
   if (m.spawned || (near && m.kind !== 'patrol')) { m.midDone = 1; storyScene(m.story, 'mid') }
+}
+
+// ================= Log: story so far, comms transcripts you can replay, and a codex of people, factions and places =================
+const CODEX_CAST = {
+  denise: 'Digital Executive for Navigation, Intelligence, Strategy and Extermination. Your ship\'s computer, your co-pilot and, by her own account, the best pilot in the sector.',
+  hale: 'Commander of Haven Command and the Coalition\'s sector defence. Dry, precise and harder to impress than she lets on. She gave you the ship and expects it back in one piece.',
+  vex: 'Ace of the Red Fang pirate wing out of Cinder. Flies a tuned interceptor, never alone and never without a smirk. Someone is paying her very well.',
+  quill: 'Information broker at Freeport Cinder. Sells anything to anyone, keeps every promise exactly as written, and knows more about the Dominion than any trader should.',
+  kade: 'Dominion fleet admiral, master of the warship Tyrant. Patient, polite and certain the sector already belongs to him.',
+};
+const CODEX_FAC = [
+  ['coal', 'Coalition', 'The sector government. Patrols the lanes, runs the stations and pays well for every pirate you bring down.'],
+  ['pir', 'Pirates', 'Wolf packs and raiding gangs working out of Cinder, the Veil and Black Hollow. Fast ships, cheap paint, no manners.'],
+  ['dom', 'Dominion', 'An expansionist empire beyond the Frontline. Huge warships, strict order and very long plans.'],
+  ['trd', 'Traders', 'Freighter crews and the Traders\' Guild. Neutral in every war, and grateful when you keep them alive.'],
+];
+function chName(i) { return i === 0 ? 'Prologue' : 'Chapter ' + i }
+function logPlay(who, key) {
+  storyVoxLoad(); unlockAudio && unlockAudio();
+  const S = SV.spk && SV.spk[who], o = S && S.i[key] && S.i[key][0], b = CM.buf[who];
+  if (!AC || !o) return; if (!b) { feed('Comms archive loading…'); return }
+  try { if (CM.src) CM.src.stop() } catch (e) { }
+  const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, o[0], o[1]); CM.src = s;
+}
+function logTab(B) {
+  storyVoxLoad(); SAVE.met = SAVE.met || {};
+  const done = M.min(SAVE.story || 0, STORY.length);
+  for (let i = 0; i < done; i++) for (const pt of ['start', 'mid', 'end']) for (const [w] of (SV.scenes && SV.scenes[i] && SV.scenes[i][pt]) || []) SAVE.met[w] = 1; // older saves: everyone heard in a finished chapter counts as met
+  const tag = w => `<b style="color:${CAST_COL[w] || '#cfd8e3'}">${(SV.cast && SV.cast[w] || { name: w }).name}</b>`;
+  const lines = (ch, part) => ((SV.scenes && SV.scenes[ch] && SV.scenes[ch][part]) || []).map(([w, k]) => { const t = SV.spk && SV.spk[w] && SV.spk[w].t[k] ? SV.spk[w].t[k][0] : ''; return t ? `<div class="lgL"><button class="lgP" data-w="${w}" data-k="${k}" title="Play">▶</button><span>${tag(w)} ${t}</span></div>` : '' }).join('');
+  let story = '';
+  for (let i = done - 1; i >= 0; i--) {
+    const c = STORY[i];
+    story += `<details class="lgC"${i === done - 1 ? ' open' : ''}><summary><span class="lgN">${chName(i)}</span> ${c.t}<em>Complete</em></summary><p class="mut">${c.brief}</p>${lines(i, 'start')}${lines(i, 'mid')}${lines(i, 'end')}</details>`;
+  }
+  const nx = done < STORY.length ? STORY[done] : null;
+  const head = nx ? `<div class="mis story lgNow"><h3>Now: ${chName(done)}: ${nx.t}</h3><p>${nx.brief}</p><p class="mut">Find it on the Missions board${nx.rank > rankOf() ? ` once you reach Rank ${nx.rank}` : ''}.</p></div>` : `<div class="mis story lgNow"><h3>Act 1 Complete</h3><p>The Ash Accord is broken and the Tyrant is gone. The sector is yours to roam.</p></div>`;
+  const cast = Object.keys(CODEX_CAST).map(w => { const met = w === 'denise' || SAVE.met[w], c = SV.cast && SV.cast[w] || { name: w, role: '' };
+    return met ? `<div class="lgK" style="--cc:${CAST_COL[w]}"><i>${c.ini || '?'}</i><div><b>${c.name}</b><small>${c.role}</small><p>${CODEX_CAST[w]}</p></div></div>` : `<div class="lgK off"><i>?</i><div><b>Unknown Contact</b><small>Not met yet</small><p>Keep flying the story.</p></div></div>` }).join('');
+  const fac = CODEX_FAC.map(([k, n, d]) => `<div class="lgK" style="--cc:#${FAC[k].col.toString(16).padStart(6, '0')}"><i>${n[0]}</i><div><b>${n}</b><p>${d}</p></div></div>`).join('');
+  const seen = Object.assign({ haven: 1 }, SAVE.denSys || {});
+  const sys = Object.keys(SYS).map(k => seen[k] ? `<div class="lgS"><b>${SYS[k].name}</b><p>${SYS[k].desc}</p></div>` : `<div class="lgS off"><b>Uncharted</b><p>Jump in to chart this system.</p></div>`).join('');
+  const nSeen = Object.keys(SYS).filter(k => seen[k]).length;
+  B.innerHTML = `${head}
+  <h3 class="lgH">Story So Far <span class="mut">${done} of ${STORY.length} chapters</span></h3>${story || '<p class="mut">Nothing logged yet. Your first chapter is waiting on the Missions board.</p>'}
+  <h3 class="lgH">Characters</h3><div class="lgG">${cast}</div>
+  <h3 class="lgH">Factions</h3><div class="lgG">${fac}</div>
+  <h3 class="lgH">Systems <span class="mut">${nSeen} of ${Object.keys(SYS).length} charted</span></h3><div class="lgG">${sys}</div>`;
+  B.querySelectorAll('.lgP').forEach(b => b.onclick = () => { logPlay(b.dataset.w, b.dataset.k); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 900) });
 }
 
 // ================= sun lens flare (Dec 10 graphics pass) =================
@@ -5837,6 +5898,7 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'New Log at every station: the story so far with every comms line written out (tap ▶ to hear it again), plus a codex of the characters you\'ve met, the four factions and every system you\'ve charted',
   'Play it all on a controller: every menu, the hangar, stations, the map and settings now work with an Xbox, PlayStation or MFi controller. A glowing highlight shows where you are, with button hints that match your controller',
   'Smoother big moments: every effect is now prepared at load for the exact way the game draws it, so shield hits, warship deaths and break-ups no longer stutter the first time they happen',
   'Fixed: dying in a fleet battle after your carrier was lost could leave you stuck with no respawn. You now warp back in nearby',

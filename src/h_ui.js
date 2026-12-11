@@ -121,6 +121,7 @@ function stTabSet(t) {
       <div class="upg perks">${PERKS.map(p => { const l = perk(p.k), next = l + 1, req = perkReq(next), can = l < p.max && pts > 0 && r >= req;
         return `<div class="up"><h3>${p.n}<span class="mut">${l}/${p.max}</span></h3><div class="pips">${Array.from({ length: p.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div><p>${p.d}</p>${l >= p.max ? '<span class="mkTag max">Fully Upgraded</span>' : r < req ? `<span class="mkTag lock">Level ${next} At Rank ${req} <em>(You're Rank ${r})</em></span>` : `<button class="btn sm${can ? ' am' : ' alt'}" data-pk="${p.k}" ${can ? '' : 'disabled'}>Take Level ${next}</button>`}</div>` }).join('')}</div>`;
     B.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const k = b.dataset.pk, p = PERKS.find(x => x.k === k); if (perkPts() <= 0 || perk(k) >= p.max || rankOf() < perkReq(perk(k) + 1)) return; SAVE.perks[k] = perk(k) + 1; save(); sfx('alert', .5); stTabSet('perk') });
+  } else if (t === 'log') { logTab(B)
   } else if (t === 'rew') {
     /* the Rank 14+ reward track: everything arrives automatically at its rank; the only choice is which hull finish to wear */
     const r = rankOf(), got = SAVE.rew || [], nx = RANK_REW.find(w => r < w.r);
