@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797017794">
+<meta name="build" content="1797018172">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -5195,7 +5195,7 @@ function pvDraw() {
 
 // ================= map =================
 let mapMode = 'sys', mapSel = null, mapItems = [];
-function openMap() { if (GAME.mode !== 'camp' && GAME.mode !== 'battle') return; sfx('zoom', .5); mapMode = GAME.mode === 'battle' ? 'sys' : mapMode; mapSel = null; show('map', true); drawMap(); }
+function openMap() { if (GAME.mode !== 'camp' && GAME.mode !== 'battle') return; sfx('zoom', .5); mapMode = GAME.mode === 'battle' ? 'sys' : mapMode; mapSel = null; $('mapSeg').style.display = GAME.mode === 'battle' ? 'none' : ''; /* a Fleet Battle stays in one system, so the Sector tab is hidden there */ show('map', true); drawMap(); }
 $('bMap').onclick = () => { sfx('click', .5); openMap() };
 $('bView').onclick = () => toggleView();
 $('mapX').onclick = () => { sfx('click', .5); show('map', false) };
@@ -5225,14 +5225,14 @@ function drawMap() {
     for (const b of S.bases || []) { if (baseDead(b.id)) continue; const [bx, by] = P(b.pos); x.strokeStyle = '#ff5a4a'; x.lineWidth = 2; x.strokeRect(bx - 7, by - 7, 14, 14); x.fillStyle = '#ff7a6a'; x.font = '600 12px "Exo 2"'; x.textAlign = 'center'; lbl(b.name, bx, by + 22); mapItems.push({ x: bx, y: by, pos: b.pos, name: b.name, kind: 'base' }) }
     for (const g of S.gates) { if (g.hole && !holeFound(g)) continue; const [gx, gy] = P(g.pos); x.strokeStyle = '#ffbf3c'; x.lineWidth = 2.5; x.beginPath(); x.arc(gx, gy, 9, 0, TAU); x.stroke(); x.fillStyle = '#ffbf3c'; x.font = '600 12px "Exo 2"'; lbl(g.name, gx, gy - 14); mapItems.push({ x: gx, y: gy, kind: 'gate', name: g.name, pos: g.pos, to: g.to, desc: `Jump gate to the ${SYS[g.to].name} system. Fly through the middle.` }) }
     for (const s of S.stations) { const [sx, sy] = P(s.pos); x.fillStyle = '#ffbf3c'; x.fillRect(sx - 7, sy - 7, 14, 14); x.fillStyle = '#fff'; x.font = '600 12px "Exo 2"'; lbl(s.name, sx, sy - 13); mapItems.push({ x: sx, y: sy, kind: 'st', name: s.name, pos: s.pos.clone().add(V3(0, 0, 420)), desc: 'Station. Dock to take missions, buy ships and upgrades, and repair for free.' }) }
-    if (S.battle) { for (const c of CAPS) { const [qx, qy] = P(c.pos); x.fillStyle = c.team ? '#ff5a4a' : '#5fe0ff'; x.beginPath(); x.ellipse(qx, qy, 12, 5, 0, 0, TAU); x.fill(); x.fillText(c.name, qx, qy - 10) } }
+    if (S.battle) { for (const c of CAPS) { const [qx, qy] = P(c.pos); x.fillStyle = c.team ? '#ff5a4a' : '#5fe0ff'; x.beginPath(); x.ellipse(qx, qy, 12, 5, 0, 0, TAU); x.fill(); lbl(c.name, qx, qy - 10) } }
     for (const s of SHIPS_LIVE) { if (s.player) continue; const [sx, sy] = P(s.pos); x.fillStyle = s.team === 1 ? '#ff5a4a' : s.team === 2 ? '#d8dee6' : '#5fe0ff'; x.beginPath(); x.arc(sx, sy, 2.2, 0, TAU); x.fill() }
     const m = SAVE.mission; if (m && m.sys === CUR.id) { const mp = missionPos(m), [mx, my] = P(mp); x.strokeStyle = '#ffbf3c'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx, my - 10); x.lineTo(mx + 10, my); x.lineTo(mx, my + 10); x.lineTo(mx - 10, my); x.closePath(); x.stroke(); mapItems.push({ x: mx, y: my, kind: 'mis', name: m.title, pos: mp, desc: m.desc }) }
     if (GAME.wp && GAME.wp.sys === CUR.id) { const [wx, wy] = P(GAME.wp.pos); x.strokeStyle = '#ffbf3c'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(...P(PLAYER ? PLAYER.pos : V3())); x.lineTo(wx, wy); x.stroke(); x.setLineDash([]) }
     if (PLAYER) { const [px, py] = P(PLAYER.pos), f = fwdOf(PLAYER, _v4); const a = M.atan2(f.z, f.x); x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(10, 0); x.lineTo(-6, -6); x.lineTo(-3, 0); x.lineTo(-6, 6); x.fill(); x.restore() }
     if (mapSel) { x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(mapSel.x, mapSel.y, 16, 0, TAU); x.stroke() }
     const sel = mapSel;
-    side.innerHTML = sel ? `<h3>${sel.name}</h3><p>${sel.desc}</p>${PLAYER ? `<p class="cy">${fmtD(sel.pos.distanceTo(PLAYER.pos))} away</p>` : ''}<button class="btn sm" id="mWp">Set Waypoint</button><button class="btn am sm" id="mAp">Autopilot</button>` : `<h3>${S.name}</h3><p>${S.desc}</p><p>Tap a station, gate, lane or field to set a course. Autopilot uses trade lanes and cruise engines for you.</p>${SAVE.mission ? `<button class="btn am sm" id="mMis">Course To Mission</button>` : ''}`;
+    side.innerHTML = sel ? `<h3>${sel.name}</h3><p>${sel.desc}</p>${PLAYER ? `<p class="cy">${fmtD(sel.pos.distanceTo(PLAYER.pos))} away</p>` : ''}<button class="btn sm" id="mWp">Set Waypoint</button><button class="btn am sm" id="mAp">Autopilot</button>` : `<h3>${S.name}</h3><p>${S.desc}</p><p>${GAME.mode === 'battle' ? 'Your fleet is blue and the Dominion fleet is red. Tap a gate or field to set a course.' : 'Tap a station, gate, lane or field to set a course. Autopilot uses trade lanes and cruise engines for you.'}</p>${SAVE.mission && GAME.mode === 'camp' ? `<button class="btn am sm" id="mMis">Course To Mission</button>` : ''}`;
     if (sel) { $('mWp').onclick = () => { GAME.wp = { sys: CUR.id, pos: sel.pos.clone(), label: sel.name, kind: sel.kind }; show('map', false) }; $('mAp').onclick = () => { GAME.wp = { sys: CUR.id, pos: sel.pos.clone(), label: sel.name, kind: sel.kind }; GAME.ap = true; apHold = 0; show('map', false); banner('Autopilot', sel.name) } }
     const mm = $('mMis'); if (mm) mm.onclick = () => { setWaypointToMission(); GAME.ap = true; show('map', false); banner('Autopilot', SAVE.mission.title) };
   } else {
