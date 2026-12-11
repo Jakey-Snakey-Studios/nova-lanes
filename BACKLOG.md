@@ -11,6 +11,10 @@ Jacob's rule (Dec 11): get the graphics right. The studio does not go for realis
 Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is the target device and his final test. No build changes the public page until it has run on his iPad mini from the test page.
 
 - [ ] iPad mini test of 0.10.0 from the test page: title, hangar, launch, a jump through three systems, a station dock, the Sector Map, a spoken line. Nothing in 0.10.0 has been seen or heard on a real device yet
+- [ ] Real-screen look at the graphics-check fixes (all built without a graphics card to look at them): planet night lights, the air rim, label outlines, the phone camera width and ship size, the Dock button position, the larger iPad menus and HUD. The menus and HUD were looked at on the layout page (next/ui.html) at iPad mini and phone sizes; planets and flight were not seen.
+- [ ] Taste calls for Jacob from the graphics check (he approved these skies on Dec 11, so they are left as they are): Tarsis reads as a flat beige haze; look-alike palettes (Tarn and Tarsis, Scorch and Cinder, Meridian, Bastion and Lumen, Solace, The Rift and The Drift, Ashgate and Frontline).
+- [ ] Studio shell: the Showcase chip on the title screen is 11 px text. It is the same block in every studio game, so it changes in the shell, not in one game.
+- [ ] Phones: spoken-line subtitles sit across the ship. There is no free strip between the ship and the bottom buttons at 390 px tall; needs a design choice (top of screen, or the bottom row when it is empty).
 - [ ] iPad mini graphics memory, next steps if the test shows pressure (each needs a look on a screen before it ships): ship and station textures capped at 512 px on tablets, sky at half size on tablets, pirate base model textures (eleven at 1024 px) cut to 512 px
 - [ ] Jacob listens to the 8 newest D.E.N.I.S.E. first-visit lines (Halcyon, Corona, The Brink, The Pale, Gloam, Harrow, Vigil, Lantern); loudness matched by measurement only, pronunciation not heard
 

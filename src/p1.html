@@ -449,6 +449,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 .uiz .hs b{font-size:calc(13px * var(--tz))!important}.uiz .hs small,.uiz .hs span{font-size:calc(12.5px * var(--tz))!important}.uiz .hs{padding-left:18px;padding-right:18px}
 /* the Dock button drops to the bottom edge when the hint bar is empty (touch), so it no longer covers the ship */
 #ctxB.low{bottom:calc(max(8px,var(--sb)) + 6px)}
+/* on a tablet the objective keeps clear of the status panel and the top right buttons, which are drawn larger there */
+.uiz #obj{max-width:max(200px,calc(calc(100vw / var(--z,1)) - 600px))}
 </style>
 <script src="jss-dev.js"></script>
 </head>

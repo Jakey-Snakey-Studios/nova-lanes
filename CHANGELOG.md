@@ -17,6 +17,18 @@ Built to Jacob's iPad mini rule: every game has to run flawlessly on the iPad mi
 - Dominion patrols are announced as Dominion, not as pirates.
 - Ashgate has drifting wrecks.
 
+Fixes from the studio graphics check (run on a laptop graphics card, Dec 11):
+
+- iPad: the title, the HUD, the station screens, Pause and Settings are drawn about 30% larger, so they fill the screen instead of sitting phone-sized in a corner. Phones and computers are unchanged.
+- World labels have a dark outline, so they read against bright skies, and they no longer sit on top of the HUD or under the thumb buttons. Markers pass behind HUD panels.
+- Planets at night show towns and cities along the coasts instead of a scatter of orange dots.
+- The glow of air around a planet now fades out smoothly. Before, it ended in a hard, stair-stepped ring.
+- Phones: the camera keeps the same view across as a 16:9 screen. Before, the extra width of a phone stretched planets near the edges into egg shapes. The ship looks about a fifth larger on a phone; an iPad or a monitor is unchanged.
+- The Dock button sits at the bottom edge on touch screens, so it no longer covers the ship.
+- Phone title screen: Void Ace is on one line, so the menu no longer touches the top edge.
+- Settings: Motion shows which choice is in effect, and the difficulty help describes the difficulty you picked.
+- Every panel closes with a button that says Close. The Fleet Battle meter says Hero Ship.
+
 ## 0.9.0 (Dec 11, 2026)
 
 First numbered version. Everything built before this date counts as 0.8 and earlier.

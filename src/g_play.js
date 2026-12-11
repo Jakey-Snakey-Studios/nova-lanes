@@ -330,14 +330,15 @@ function edgeArrow(x, y, behind, col, label, sz = 1, al = 1) {
 }
 const arrowAngs = [], LABS = [];
 // HUD panels in app coordinates, measured a couple of times a second: world labels are not drawn where they would sit on a panel, and markers pass behind it
-const HUDZ = []; let hudzT = -1;
-function hudZones() { const now = performance.now(); if (now - hudzT < 500) return; hudzT = now; HUDZ.length = 0;
+const HUDZ = [], LABZ = []; let hudzT = -1e9;
+function hudZones() { const now = performance.now(); if (now - hudzT < 500) return; hudzT = now; HUDZ.length = 0; LABZ.length = 0;
+  if (IS_TOUCH) for (const e of document.querySelectorAll('#ctl .cbtn')) { if (e.offsetParent === null) continue; const r = appRect(e); if (r[2] - r[0] > 4) LABZ.push(r) } // labels also stay out from under the thumb buttons
   for (const id of ['stat', 'obj', 'topR', 'radar', 'spd', 'comms', 'feed', 'sub', 'hint', 'ctxB', 'heroBtn', 'msg']) { const e = $(id); if (!e || e.offsetParent === null || ((id === 'comms' || id === 'sub' || id === 'msg') && !e.classList.contains('on'))) continue; const r = appRect(e); if (r[2] - r[0] > 4 && r[3] - r[1] > 4) HUDZ.push([r[0] - 4, r[1] - 4, r[2] + 4, r[3] + 4]) } }
 function hudClip() { oc.beginPath(); oc.rect(0, 0, W, H); for (const [l, t, r, b] of HUDZ) oc.rect(l, t, r - l, b - t); oc.clip('evenodd') }
 const ofn = (px, orb) => (orb ? '400 ' : '600 ') + M.round(px * UIZ) + (orb ? 'px Orbitron' : 'px "Exo 2"'); // overlay text grows with the tablet UI scale
 // text with a dark outline: a soft shadow vanished against bright skies (Lumen, Tarsis, Tarn)
 function inkText(txt, x, y) { const st = oc.strokeStyle, lw = oc.lineWidth, lj = oc.lineJoin; oc.lineJoin = 'round'; oc.lineWidth = 3.2 * UIZ; oc.strokeStyle = 'rgba(3,8,16,.78)'; oc.strokeText(txt, x, y); oc.fillText(txt, x, y); oc.strokeStyle = st; oc.lineWidth = lw; oc.lineJoin = lj }
-function labFree(txt, x, y) { const w = (txt.length * 3.4 + 4) * UIZ, hh = 14 * UIZ; for (const [l, t, r, b] of HUDZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < hh) return false; LABS.push([x, y, w]); return true }
+function labFree(txt, x, y) { const w = (txt.length * 3.4 + 4) * UIZ, hh = 14 * UIZ; for (const [l, t, r, b] of HUDZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [l, t, r, b] of LABZ) if (x + w > l && x - w < r && y + 4 > t && y - hh < b) return false; for (const [a, b, c] of LABS) if (M.abs(a - x) < w + c && M.abs(b - y) < hh) return false; LABS.push([x, y, w]); return true }
 function arrowFree(x, y, behind, min) { const a = M.atan2((behind && M.abs(x - W / 2) + M.abs(y - H / 2) < 1) ? 1 : y - H / 2, x - W / 2); for (const b of arrowAngs) { let d = M.abs(a - b); if (d > M.PI) d = TAU - d; if (d < min) return false } arrowAngs.push(a); return true }
 function tagText(txt, x, y, col, al = 1) { if (!labFree(txt, x, y)) return; oc.globalAlpha = al; oc.fillStyle = col; inkText(txt, x, y); oc.globalAlpha = 1 }
 // labels only show for things near the crosshair (or close by), so the screen stays clear

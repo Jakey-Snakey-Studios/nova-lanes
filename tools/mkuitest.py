@@ -60,7 +60,7 @@ if (Q.get('w')) { // host: one frame of the asked screen size
     requestAnimationFrame(() => setTimeout(() => {
       ''' + cruise + '''
       hudZones();
-      if (Q.get('zones') === '1') { oc.fillStyle = 'rgba(255,0,60,.28)'; for (const [l, t, r, b] of HUDZ) oc.fillRect(l, t, r - l, b - t) }
+      if (Q.get('zones') === '1') { oc.fillStyle = 'rgba(255,0,60,.28)'; for (const [l, t, r, b] of HUDZ) oc.fillRect(l, t, r - l, b - t); oc.fillStyle = 'rgba(60,255,120,.22)'; for (const [l, t, r, b] of LABZ) oc.fillRect(l, t, r - l, b - t) }
       oc.save(); hudClip(); oc.font = ofn(13); oc.textAlign = 'center';
       for (let y = 24; y < H; y += 44 * UIZ) for (let x = 60; x < W; x += 150 * UIZ) { oc.strokeStyle = '#7fd8ff'; oc.lineWidth = 1.4; oc.strokeRect(x - 6, y - 6, 12, 12); tagText('Haven Station · 1.2 km', x, y - 12, ((x / 150 | 0) + (y / 44 | 0)) % 2 ? '#7fd8ff' : '#ffffff', .85) }
       oc.restore(); document.title = 'ready z=' + UIZ + ' zrect=' + ZRECT + ' zones=' + HUDZ.length + ' ' + W + 'x' + H;
