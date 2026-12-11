@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes next/ui.html: the game's own styles and screen markup with no 3D, so the menus and the HUD can be looked at in a browser that has no graphics card.
 Usage: mkuitest.py <repo dir>      (build first with src/build.sh)
-Open it as  ui.html?w=1133&h=744&tab=1&touch=1&scr=hud   (w, h: screen size; tab=1: treat as a tablet; scr: title, hud, hangar, pause)
+Open it as  ui.html?w=1133&h=744&tab=1&touch=1&scr=hud   (w, h: screen size; tab=1: treat as a tablet; scr: title, hud, hangar, pause, station)
 The tablet scale, the screen-box helpers and the label code are cut from the real source files, not copied by hand, so this page tests the code the game runs."""
 import sys, os, re
 repo = sys.argv[1]
@@ -48,6 +48,12 @@ if (Q.get('w')) { // host: one frame of the asked screen size
   if (scr === 'title') { show('title'); show('credits') }
   if (scr === 'pause') { show('hud'); show('pause'); $('pzBody').innerHTML = '<button class="btn">Resume</button><button class="btn alt">Sector Map</button><button class="btn alt">Settings</button><button class="btn alt">Controls</button><button class="btn alt">Quit To Title</button>' }
   if (scr === 'hangar') { show('hgUI'); let n = 0; for (const b of document.querySelectorAll('#hgHot .hs')) { b.style.transform = 'translate(' + (W * (.3 + .18 * (n % 4))) + 'px,' + (H * (.4 + .2 * M.floor(n / 4))) + 'px) translate(-50%,-100%)'; n++ } }
+  if (scr === 'station') { // the docked side panel with the Upgrades tab open: tabs, cards, the "can't afford yet" tag, the "fully upgraded" tag
+    show('station'); $('station').classList.add('side'); for (const b of $('stTabs').children) b.classList.toggle('on', b.dataset.t === (Q.get('t') || 'upg'));
+    const up = (n, l, tag) => '<div class="up"><h3>' + n + '<span class="mut">Lv ' + l + '/5</span></h3><div class="pips">' + [0, 1, 2, 3, 4].map(i => '<i class="' + (i < l ? 'on' : '') + '"></i>').join('') + '</div><p>Stronger with every level, and it carries over to every ship you fly.</p>' + tag + '</div>';
+    $('stBody').innerHTML = '<div class="upg">' + up('Hull Plating', 2, '<span class="mkTag cash">Lv 3 · 48,000 cr <em>(Need 109,500 More)</em></span>') + up('Shield Capacitor', 5, '<span class="mkTag max">Fully Upgraded</span>') + up('Engine Tuning', 1, '<button class="btn sm am"><span class="ul">Upgrade · </span><span class="us">▲ </span>12,000 cr</button>') + up('Weapon Cooling', 0, '<span class="mkTag cash">Lv 1 · 6,000 cr <em>(Need 500 More)</em></span>') + '</div>';
+    $('stCash').textContent = '1,400 cr';
+  }
   if (scr === 'hud') {
     show('hud'); if (IS_TOUCH) show('ctl');
     $('objT').textContent = 'Escort The Convoy'; $('objS').textContent = 'Stay within 2 km of the freighter Marigold until it reaches the Haven gate'; $('cash').textContent = '1,400 cr';
