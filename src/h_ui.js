@@ -290,7 +290,7 @@ function settingsDlg() {
   <div class="setrow"><span>Screen Shake</span>${seg('shake', ['Off', 'On'])}</div>
   <div class="setrow"><span>Motion</span>${seg('motion', ['Reduced', 'Full'])}</div>
   <div class="setrow"><span>Glow Effects</span>${seg('glow', ['Off', 'On'])}</div>
-  <div class="setrow"><span>Save Backup</span><span style="display:flex;gap:6px"><button class="btn sm alt" id="sExp">Export</button><button class="btn sm alt" id="sImp">Import</button></span></div>
+  ${window.top !== window.self ? '' : '<div class="setrow"><span>Save Backup</span><span style="display:flex;gap:6px"><button class="btn sm alt" id="sExp">Export</button><button class="btn sm alt" id="sImp">Import</button></span></div>'}
   <div class="setrow"><span>Pilot Name</span><input type="text" id="sName" maxlength="16" value="${SAVE.name.replace(/"/g, '')}"></div>
   <p class="mut" style="font-size:13px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
   $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); save(); sfx('click', .4) }));
@@ -298,8 +298,8 @@ function settingsDlg() {
   $('dlgB').querySelectorAll('[data-r]').forEach(r => r.addEventListener('input', () => { s[r.dataset.r] = +r.value; Music.vol(); save() }));
   const n = $('sName'); n.addEventListener('change', () => { SAVE.name = n.value.trim() || 'Ace'; save() });
   /* save backup (Phase 1): a file you keep, so a cleared browser never costs you a pilot */
-  $('sExp').onclick = () => { save(); const b = new Blob([JSON.stringify({ game: 'void-ace', v: 1, at: new Date().toISOString(), save: SAVE })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `void-ace-${(SAVE.name || 'pilot').replace(/[^\w-]/g, '')}-rank${rankOf()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1500); banner('Save Exported', 'Keep the file somewhere safe') };
-  $('sImp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); const sv = j && j.game === 'void-ace' ? j.save : null; if (!sv || typeof sv.xp !== 'number') throw 0; localStorage.setItem(SKEY, JSON.stringify(sv)); banner('Save Imported', 'Reloading'); setTimeout(() => location.reload(), 900) } catch (e) { banner('Not A Void Ace Save', 'Pick a file made with Export') } }; f.click() };
+  if ($('sExp')) $('sExp').onclick = () => { save(); const b = new Blob([JSON.stringify({ game: 'void-ace', v: 1, at: new Date().toISOString(), save: SAVE })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `void-ace-${(SAVE.name || 'pilot').replace(/[^\w-]/g, '')}-rank${rankOf()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1500); banner('Save Exported', 'Keep the file somewhere safe') };
+  if ($('sImp')) $('sImp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); const sv = j && j.game === 'void-ace' ? j.save : null; if (!sv || typeof sv.xp !== 'number') throw 0; localStorage.setItem(SKEY, JSON.stringify(sv)); banner('Save Imported', 'Reloading'); setTimeout(() => location.reload(), 900) } catch (e) { banner('Not A Void Ace Save', 'Pick a file made with Export') } }; f.click() };
 }
 function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
