@@ -53,6 +53,7 @@ Performance and release checks (Dec 11; built, not yet seen on a graphics card):
 - Planets are solid: a ship that flies at a planet levels off just above its air and skims along it, with a "Too close to the planet" line on the flight screen. Before, nothing stopped a ship flying into a planet and out the far side. The autopilot steers round a planet that sits between you and the waypoint.
 - Planets close up: fine grain is drawn onto the ground and cloud edges once a planet fills the view, so the surface no longer turns to smooth mush near the gates and asteroid fields that sit close to one (Aurora's Solace gate, Tarsis's Mother Lode). From normal distances planets look as before.
 - Night-side towns are wider, softer points spaced further apart. The laptop saw the old ones turn into soft little squares from under two planet radii.
+- A story scene waits for D.E.N.I.S.E. to finish her line before it starts (a line with more than six seconds left is cut short). The laptop caught the two talking at once, with the story box drawn over her line on the iPad layout.
 - Two small flight screen labels are larger on the iPad (the sub-system names and the speed unit).
 - Title Case: the Log's chapter and chart counts and two Hangar tile captions.
 - The title screen's camera follows the better-looking ships and leaves the Spitfire in the background.

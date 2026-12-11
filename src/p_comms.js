@@ -16,6 +16,14 @@ function storyScene(ch, part) {
 }
 function commsNext() {
   clearTimeout(CM.cur); CM.cur = 0;
+  // (Dec 11) a story line never talks over the co-pilot. If she is mid-line when a scene starts, the scene waits for her to finish; a line with more than 6 s still to run is cut short instead.
+  // Before, both spoke at once, and on touch screens the comms box was drawn on top of her line (they share the spot under the objective).
+  if (CM.q.length) {
+    const left = denCurPri === 9 ? 0 : denBusy - .3 - performance.now() / 1000;
+    if (left > .05 && left <= 6) { denCurPri = 9; CM.cur = setTimeout(commsNext, (left + .05) * 1000); return } // priority 9 keeps her from starting another line while the scene waits
+    if (left > 6) { try { if (DEN.src) DEN.src.stop() } catch (e) { } DEN.src = null; DEN.tok = (DEN.tok || 0) + 1 }
+    clearTimeout(say.t); $('sub').classList.remove('on');
+  }
   const it = CM.q.shift(), el = $('comms');
   if (!it) { el.classList.remove('on'); return }
   const [who, key] = it, S = SV.spk && SV.spk[who], txt = S && S.t[key] ? S.t[key][0] : '', o = S && S.i[key] ? S.i[key][0] : null;
