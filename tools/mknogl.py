@@ -18,7 +18,8 @@ p = lambda *a: os.path.join(repo, *a)
 s = open(p('next', 'index.html'), encoding='utf-8').read()
 old = '{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}'
 assert s.count(old) == 1
-s = s.replace(old, '{"imports":{"three":"./next/nogl_three.js","three/addons/":"./lib/jsm/"}}')
+import time
+s = s.replace(old, '{"imports":{"three":"./next/nogl_three.js?v=%d","three/addons/":"./lib/jsm/"}}' % int(time.time()))  # the ?v= keeps a browser from using an older copy
 rich = {"v": 1, "rep": {"coal": 42, "trd": 30, "pir": -60, "dom": -80}, "name": "Ace", "cash": 250000, "ship": "lancer",
         "owned": ["striker", "lancer", "challenger", "omen", "northstar"], "upg": {"gun": 3, "shd": 5, "hull": 2, "eng": 1, "mis": 2, "cargo": 1},
         "nano": 3, "bat": 2, "sys": "haven", "st": "haven_st", "mission": None, "done": 14, "kills": 120, "xp": 9000, "story": 9, "storyV2": 1,
