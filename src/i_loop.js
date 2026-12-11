@@ -226,6 +226,8 @@ const CHANGES = [
   'iPad and iPhone: the game uses far less graphics memory. Station tabs sit in two rows on iPad so none is cut off, and the status panel is wider',
   'The loot list no longer covers the radar, the speed readout reads on bright skies, and the Hero Ship meter is a slim meter until it is ready',
   'The waypoint and warship labels no longer sit on top of place names. Planet night lights are small towns. Six systems have retuned skies so no two look alike',
+  'iPad: the hangar uses far less graphics memory, memory no longer grows with each jump, and the Shipyard shows all seven stat bars at once',
+  'Planet night lights are separate points of light: cities with bright centres and towns around them',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
   'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
   'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',

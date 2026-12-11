@@ -293,6 +293,8 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short #map .mbody{grid-template-columns:minmax(0,1fr) 190px}
 .short .btn{min-height:42px;font-size:15px}
 .short .mis{padding:6px 10px;gap:3px}.short .mis h3{font-size:13px}.short .mis p{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.short .grid2{gap:6px}.short .mis .btn.sm{min-height:32px;padding:3px 13px}
+/* Phone Shipyard: price and the stat bars come first so they show without scrolling; the ship's description follows below */
+.short .stats{gap:5px}.short .yact{display:contents}.short .ybuy{order:1}.short .sg{order:2;gap:4px 18px}.short .st{font-size:12px}.short .yact p{order:3;flex:none;font-size:12.5px;margin-top:3px}.short .tree{padding:4px 2px 5px}.short .ytree{gap:3px}
 .short .upg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.short .up{padding:6px 9px;gap:4px}.short .up p{display:none}.short .up h3{font-size:12.5px}.short .up .btn.sm{min-height:32px;font-size:12.5px;padding:3px 10px}
 .short #radar{width:86px}.short #spd{top:calc(max(8px,var(--st)) + 58px);right:calc(max(10px,var(--sr)) + 94px);width:auto}
 /* phones only: the radar is 86 px there and the speed readout sits beside it. Unscoped, this rule put the loot list over the wider radar on tablets and computers */

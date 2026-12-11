@@ -27,7 +27,20 @@ Fixes from the second look on a laptop graphics card (Dec 11):
 - Touch screens: the co-pilot's line and the story panel now sit under the objective. Before, the line sat across your ship on a phone, and on an iPad the story panel sat under the Cruise button and over the zone banner. The banner drops below a line while one is showing, and the Hero Ship meter steps clear of a Dock or Exit Lane button.
 - Phones: the ship sits higher on screen, clear of the hint bar.
 - The waypoint label and far-off warship labels claim their spots first and place names step aside. Before, those two were drawn straight over other labels.
-- Planet night lights are small separate towns and a few cities, and dimmer. Before, they read as broad bright patches.
+- Planet night lights: every light is now its own small round point. A few cities have a bright centre, and towns scatter through settled land, thickest near cities and coasts. Before, they were soft gold blobs with square edges.
+
+Fixes from the third look on the laptop graphics card (Dec 11):
+
+- iPad hangar memory: the hangar's walls, floor and props carried their own large textures (15 at 2048 px, 20 at 1024 px), about 450 MB once loaded, far more than an iPad mini has to give. On iPads and iPhones they are now brought down to the device's size as they load (wall and floor colour sheets keep 1024 px on iPads), about 80 MB by estimate. Computers are unchanged.
+- Graphics memory no longer creeps up with every jump: animated station guns, the pirate hub and asteroid fields now hand their memory back when you leave a system. Station plating is also no longer thrown away and loaded again on every jump on iPads.
+- iPad glow safety: the pass that guards the glow against runaway brightness is stricter, so one bad pixel cannot turn into a white column.
+- Shipyard on iPad: the stat bars sit in two columns and all seven show at once. Before, they ran in one column that had to scroll, and the scroll bar sat on the numbers.
+- Shipyard on phones: the price, the Buy button and the stat bars come first. Before, the bars sat below the description, out of sight until you scrolled.
+- Phones: the loot list starts lower, clear of the speed readout.
+- Fleet Battle: the Hero Ship meter is a label over a thin track with no box until it is ready.
+- Your target's name claims its spot first, so a warship behind your target no longer prints its label through it.
+- Gloam's sky is deep indigo with ember light. Its magenta cloud looked like a second Solace.
+- The title screen's camera follows the better-looking ships and leaves the Spitfire in the background.
 - Skies: Lantern, Gloam, Halcyon, Lumen, Scorch and Ashgate changed so that these pairs no longer look alike: Gloam and Lantern, Halcyon and Lumen, Scorch and Tarsis, Ashgate and The Pale.
 - Crash Notes count draw calls for the whole frame. Before, they always read 1.
 

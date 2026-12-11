@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797000992">
+<meta name="build" content="1797001283">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -299,6 +299,8 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short #map .mbody{grid-template-columns:minmax(0,1fr) 190px}
 .short .btn{min-height:42px;font-size:15px}
 .short .mis{padding:6px 10px;gap:3px}.short .mis h3{font-size:13px}.short .mis p{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.short .grid2{gap:6px}.short .mis .btn.sm{min-height:32px;padding:3px 13px}
+/* Phone Shipyard: price and the stat bars come first so they show without scrolling; the ship's description follows below */
+.short .stats{gap:5px}.short .yact{display:contents}.short .ybuy{order:1}.short .sg{order:2;gap:4px 18px}.short .st{font-size:12px}.short .yact p{order:3;flex:none;font-size:12.5px;margin-top:3px}.short .tree{padding:4px 2px 5px}.short .ytree{gap:3px}
 .short .upg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.short .up{padding:6px 9px;gap:4px}.short .up p{display:none}.short .up h3{font-size:12.5px}.short .up .btn.sm{min-height:32px;font-size:12.5px;padding:3px 10px}
 .short #radar{width:86px}.short #spd{top:calc(max(8px,var(--st)) + 58px);right:calc(max(10px,var(--sr)) + 94px);width:auto}
 /* phones only: the radar is 86 px there and the speed readout sits beside it. Unscoped, this rule put the loot list over the wider radar on tablets and computers */
@@ -6330,6 +6332,8 @@ const CHANGES = [
   'iPad and iPhone: the game uses far less graphics memory. Station tabs sit in two rows on iPad so none is cut off, and the status panel is wider',
   'The loot list no longer covers the radar, the speed readout reads on bright skies, and the Hero Ship meter is a slim meter until it is ready',
   'The waypoint and warship labels no longer sit on top of place names. Planet night lights are small towns. Six systems have retuned skies so no two look alike',
+  'iPad: the hangar uses far less graphics memory, memory no longer grows with each jump, and the Shipyard shows all seven stat bars at once',
+  'Planet night lights are separate points of light: cities with bright centres and towns around them',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
   'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
   'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',
