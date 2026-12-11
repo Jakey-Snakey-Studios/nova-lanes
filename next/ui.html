@@ -383,7 +383,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 .short #comms{left:50%;top:max(calc(var(--ob,74px) + 6px),max(8px,var(--st)));width:min(440px,calc(52vw / var(--z,1)));transform:translate(-50%,-8px)}
 .short #comms.on{transform:translateX(-50%)}
 .short #comms b,.short #comms i{display:inline}.short #comms i{margin-left:8px}.short #comms p{margin-top:2px}
-.short #msg{top:41%}
+.short #hud:has(#sub.on) #msg{top:calc(var(--ob,74px) + 54px)}.short #hud:has(#comms.on) #msg{top:calc(var(--ob,74px) + 88px)}
 /* on a tablet the objective keeps clear of the status panel and the top right buttons, which are drawn larger there */
 .uiz #obj{max-width:max(200px,calc(calc(100vw / var(--z,1)) - 600px))}
 </style>
