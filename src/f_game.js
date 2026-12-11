@@ -165,16 +165,17 @@ function genMissions(stId) {
   return story ? [story, ...out] : out;
 }
 function missionPos(m) { const q = mpos(m); if (q) return q; if (m.kind === 'patrol') { const p = m.pts[M.min(m.step || 0, 2)]; return V3(p.x, p.y, p.z) } if (m.kind === 'assault') return V3(0, 150, 2400); return V3(m.pos.x, m.pos.y, m.pos.z) }
-function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false }); if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); say('mission', true) }
+function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false }); if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
 function checkMission() {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
 }
 function completeMission() {
   const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
-  if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Campaign Complete' : `Chapter ${m.story + 1} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
+  if (m.story !== undefined) setTimeout(() => storyScene(m.story, 'end'), 1400);
+  if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Act 1 Complete' : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
   save();
-  banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); say('mission_done', true);
+  banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); if (m.story === undefined) say('mission_done', true);
   GAME.ap = null; if (GAME.wp && GAME.wp.kind === 'mis') GAME.wp = null;
 }
 function updMission(dt) {

@@ -5,6 +5,7 @@ const RANKS = ['Cadet', 'Ensign', 'Pilot', 'Flight Officer', 'Lieutenant', 'Wing
 // a rank takes real work: about 500 XP for Rank 2, 3,800 for Rank 4, 29,000 for Rank 10. Combat and contracts are the main source.
 const xpFor = r => r <= 1 ? 0 : M.round(500 * (r - 1) ** 1.85);
 if (SAVE.xp === undefined) SAVE.xp = 0; if (SAVE.story === undefined) SAVE.story = 0;
+if (!SAVE.storyV2) { if (SAVE.story > 0) SAVE.story++; if (SAVE.mission && SAVE.mission.story !== undefined) SAVE.mission.story++; SAVE.storyV2 = 1 } /* Dec 10: the Prologue became chapter 0, so saves already in the story move up one */
 if (!SAVE.crV2) { SAVE.cash = M.round((SAVE.cash || 0) * CR); if (SAVE.mission && SAVE.mission.reward) SAVE.mission.reward *= CR; SAVE.crV2 = 1 }
 if (!SAVE.supV2) { const v = ((SAVE.nano || 0) * 300 + (SAVE.bat || 0) * 250) * 15; if (v) SAVE.cash += v; SAVE.nano = SAVE.bat = 0; SAVE.supV2 = 1; SAVE.supRef = v } // supplies are abilities now: refund what was in the locker
 if (!SAVE.xpV2) { const old = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6); let r = 1; while (r < 20 && SAVE.xp >= old(r + 1)) r++; const f = r < 20 ? (SAVE.xp - old(r)) / (old(r + 1) - old(r)) : 0; SAVE.xp = M.round(xpFor(r) + f * (xpFor(r + 1) - xpFor(r))); SAVE.xpV2 = 1 } // keep your rank on the new curve
@@ -93,6 +94,7 @@ function rankHud() { const el = $('shipNm'); if (el && PLAYER) el.textContent = 
 
 // ================= story: The Ash Accord =================
 const STORY = [
+  { t: 'Wake Up', rank: 1, brief: 'Haven Command: your new ship computer passed inspection. Fly the calibration course: three nav points off Haven Station, then deal with whatever turns up.', m: { kind: 'patrol', sys: 'haven', pts: [{ x: 1400, y: 120, z: 2600 }, { x: -1200, y: -80, z: 3600 }, { x: 600, y: 60, z: 4800 }], n: 2, fac: 'pir', reward: CR * (1500) } },
   { t: 'Cold Trail', rank: 1, brief: 'Haven Command: the raid on the station was no accident. Those pirates came out of the Kessler Belt. Sweep three nav points there and see what\'s hiding in the rocks.', m: { kind: 'patrol', sys: 'haven', pts: [{ x: 8800, y: 0, z: 8200 }, { x: 11200, y: 150, z: 9800 }, { x: 10200, y: -100, z: 11600 }], n: 3, fac: 'pir', reward: CR * (3000) } },
   { t: 'Convoy Duty', rank: 2, brief: 'A medical convoy is leaving Haven Station for the belt colonies. The same pirates have been hitting every shipment. Fly escort and keep at least one freighter alive.', m: { kind: 'escort', sys: 'haven', from: { x: 300, y: 0, z: 700 }, to: { x: 5200, y: 0, z: 7400 }, reward: CR * (4500) } },
   { t: 'Red Fang', rank: 3, brief: 'The raids lead back to one pilot: Vex Marrow of the Red Fang, hiding in Cinder\'s Ember Field. She flies a tuned interceptor and never fights alone. Bring her down.', m: { kind: 'ace', sys: 'cinder', pos: { x: 6500, y: 0, z: 2500 }, name: 'Vex Marrow', fac: 'pir', reward: CR * (7000) } },
@@ -103,7 +105,7 @@ const STORY = [
 ];
 function storyMission() {
   const i = SAVE.story; if (i >= STORY.length) return null; const c = STORY[i];
-  return Object.assign({ id: 'story' + i, story: i, title: `Story ${i + 1}: ${c.t}`, desc: c.brief, risk: ['Low', 'Medium', 'High', 'Medium', 'High', 'High', 'Extreme'][i] }, JSON.parse(JSON.stringify(c.m)), { rank: c.rank });
+  return Object.assign({ id: 'story' + i, story: i, title: i ? `Chapter ${i}: ${c.t}` : `Prologue: ${c.t}`, desc: c.brief, risk: ['Low', 'Low', 'Medium', 'High', 'Medium', 'High', 'High', 'Extreme'][i] }, JSON.parse(JSON.stringify(c.m)), { rank: c.rank });
 }
 
 // ================= more contract types =================

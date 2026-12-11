@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="build" content="1796929397">
+<meta name="build" content="1796956540">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -337,6 +337,14 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 #hint{border-radius:4px;font:600 13px 'Exo 2';background:#070d19c4;opacity:.8}#hint.pulse{opacity:1}
 #sub{font-size:13.5px;border-radius:4px;background:#070d19c4}
 .short #sub{font-size:12.5px}
+#comms{position:absolute;left:max(12px,var(--sl,0px));top:calc(max(8px,var(--st,0px)) + 108px);width:min(360px,46vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:linear-gradient(180deg,#0c1424e6,#070c17e6);border:1px solid color-mix(in srgb,var(--cc,#7fd3e6) 45%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cc,#7fd3e6) 18%,transparent);opacity:0;transform:translateX(-12px);transition:opacity .22s,transform .22s;pointer-events:none;z-index:6}
+#comms.on{opacity:1;transform:none}
+#comms .cmP{flex:0 0 48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#dfe6ee,#7d8794 45%,#2a313b 80%);border:2px solid var(--cc,#7fd3e6);box-shadow:inset 0 0 8px #0009}
+#comms .cmP span{font:700 16px 'Orbitron',sans-serif;color:#0b1018;letter-spacing:.04em}
+#comms .cmT{min-width:0}#comms b{display:block;font:700 13px 'Orbitron',sans-serif;color:var(--cc,#7fd3e6);letter-spacing:.03em}
+#comms i{display:block;font:600 11.5px 'Exo 2';font-style:normal;color:#9fb0c4;margin-bottom:3px}
+#comms p{margin:0;font:600 14px/1.3 'Exo 2';color:#eef4ff}
+.short #comms{top:calc(max(6px,var(--st,0px)) + 74px);width:min(320px,52vw);padding:7px 9px}.short #comms .cmP{flex-basis:38px;height:38px}.short #comms p{font-size:12.5px}
 #lock{color:var(--am);font:600 13px 'Exo 2';letter-spacing:.14em}
 
 #hgMenu{display:none}
@@ -447,6 +455,7 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
   <div id="spd">0<small>M/S</small></div>
   <div id="msg"></div>
   <div id="sub"></div>
+  <div id="comms"></div>
   <div id="feed"></div>
   <div id="hint" class="hide"></div>
   <button id="ctxB" class="btn am hide">Dock</button>
@@ -1191,15 +1200,74 @@ function planetTex(cols, seed) {
   for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(255,255,255,${rnd(0, .05)})`; x.beginPath(); x.ellipse(rnd(0, 1024), rnd(0, 512), rnd(4, 60), rnd(1, 6), 0, 0, TAU); x.fill() }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
 }
-function buildPlanet(p) {
+// ----- planets (Dec 10 graphics pass): real worlds instead of banded balls -----
+// The surface is painted once per system by a noise shader into two textures (colour + ocean shine; clouds + night glow),
+// then drawn with a cheap lit shader: a soft day/night line from the system's sun, drifting clouds, ocean glint,
+// city lights or lava glow on the dark side, and air that lights up along the limb.
+const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, hollow: 3, drift: 2 }; // 0 gas giant, 1 living world, 2 rock, 3 lava
+const PL_NOISE = `float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
+let PL_RT = null, PL_BAKE = null;
+function bakePlanet(p, kind, seed) {
+  const sz = WEAK ? 1024 : 2048;
+  if (!PL_RT) PL_RT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(sz, sz / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); t.texture.anisotropy = 4; return t });
+  if (!PL_BAKE) {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, seed: { value: 0 }, kind: { value: 0 }, pass: { value: 0 } },
+      vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `varying vec2 vUv;uniform vec3 c0,c1,c2;uniform float seed,kind,pass;${PL_NOISE}
+      void main(){float ph=vUv.x*6.2831853,th=(1.-vUv.y)*3.14159265;vec3 n=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));vec3 sp=n+seed*vec3(3.1,1.7,5.3);
+        vec3 c=c0;float spec=0.,cloud=0.,emis=0.;
+        if(kind<.5){ /* gas giant: warped bands, storm ovals, fine streaks */
+          float w=fbm(sp*vec3(2.,6.,2.));float lat=n.y+(fbm(sp*3.)-.5)*.2;float b=sin(lat*17.+w*3.2)*.5+.5,b2=sin(lat*43.+w*7.)*.5+.5;
+          c=mix(c0,c1,smoothstep(.2,.8,b));c=mix(c,c2,b2*.4);float st=smoothstep(.7,.8,fbm(sp*vec3(3.,8.,3.)+4.));c=mix(c,c1*1.35,st*.55);c*=.8+.4*fbm(sp*vec3(12.,46.,12.));
+        }else if(kind<1.5){ /* living world: oceans, continents, mountains, ice caps, clouds, city lights */
+          float h=fbm(sp*1.7)+.3*fbm(sp*6.)-.15;float land=smoothstep(.5,.53,h);
+          vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
+          float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
+          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));emis=land*(1.-ice)*smoothstep(.66,.8,vn(sp*150.))*smoothstep(.5,.62,fbm(sp*6.+3.));
+        }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
+          float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
+        }else{ /* lava world: black crust split by glowing cracks */
+          float h=fbm(sp*3.);float cr=1.-abs(fbm(sp*5.+2.)*2.-1.);float cr2=1.-abs(fbm(sp*11.+7.)*2.-1.);cr=smoothstep(.93,.995,cr)+smoothstep(.95,.995,cr2)*.6;c=mix(vec3(.05,.04,.04),c0*.35,h)*(.5+.8*fbm(sp*14.));emis=clamp(cr,0.,1.)*(.5+.5*fbm(sp*9.))+smoothstep(.7,.85,h)*.12;c*=1.-clamp(cr,0.,1.)*.6;
+        }
+        gl_FragColor=pass<.5?vec4(c,spec):vec4(cloud,emis,0.,1.);}`,
+    });
+    const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)); PL_BAKE = { m, sc, cam: new THREE.Camera() };
+  }
+  const u = PL_BAKE.m.uniforms; u.c0.value.setRGB(...p.col[0]); u.c1.value.setRGB(...p.col[1]); u.c2.value.setRGB(...p.col[2]); u.seed.value = seed; u.kind.value = kind;
+  const prev = renderer.getRenderTarget(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  for (let i = 0; i < 2; i++) { u.pass.value = i; renderer.setRenderTarget(PL_RT[i]); renderer.render(PL_BAKE.sc, PL_BAKE.cam) }
+  renderer.setRenderTarget(prev); renderer.toneMapping = tm;
+}
+function buildPlanet(p, sys, id) {
   const g = new THREE.Group(); g.position.copy(p.pos);
-  const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 64, 32), new THREE.MeshStandardMaterial({ map: planetTex(p.col), roughness: .9, metalness: 0 }));
-  m.rotation.z = .3; g.add(m);
-  const atm = new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.04, 64, 32), new THREE.ShaderMaterial({
+  const kind = PL_KIND[id] ?? 0, sun = sys.sun[1].clone().normalize(), sunCol = new THREE.Color(sys.sun[0]), atmC = new THREE.Color(p.atm);
+  let seed = 0; for (const ch of id || 'x') seed = (seed * 31 + ch.charCodeAt(0)) % 97; bakePlanet(p, kind, seed * .37 + 1);
+  const pm = new THREE.ShaderMaterial({
+    uniforms: { tA: { value: PL_RT[0].texture }, tB: { value: PL_RT[1].texture }, sunDir: { value: sun }, sunCol: { value: sunCol }, atm: { value: atmC }, glow: { value: new THREE.Color(kind === 3 ? 0xff5a18 : 0xffc880) }, kind: { value: kind }, t: { value: 0 } },
+    vertexShader: `varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `varying vec2 vUv;varying vec3 vN,vW;uniform sampler2D tA,tB;uniform vec3 sunDir,sunCol,atm,glow;uniform float kind,t;
+    void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW),L=normalize(sunDir);vec4 a=texture2D(tA,vUv);vec4 b=texture2D(tB,vUv);
+      float cloud=texture2D(tB,vUv+vec2(t*.0005,0.)).r;float ndl=dot(N,L);float day=smoothstep(-.14,.32,ndl);float dif=max(ndl,0.)*.9+day*.1;
+      vec3 col=mix(a.rgb,vec3(.86,.88,.92),cloud*.8);vec3 lit=col*sunCol*dif*.95;
+      vec3 H=normalize(L+V);lit+=sunCol*pow(max(dot(N,H),0.),80.)*a.a*(1.-cloud)*1.5*day;
+      float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(.1+1.2*day);
+      float term=smoothstep(-.14,.04,ndl)*(1.-smoothstep(.04,.3,ndl));lit+=mix(atm,vec3(1.,.42,.18),.6)*term*.1;
+      lit+=glow*b.g*(kind>2.5?1.25:(1.-day)*(1.-cloud*.85)*1.2);lit+=col*.015;
+      gl_FragColor=vec4(lit,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 96, 48), pm);
+  m.rotation.z = .3; m.onBeforeRender = () => { pm.uniforms.t.value = performance.now() / 1000 }; g.add(m);
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.045, 64, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { col: { value: new THREE.Color(p.atm) } },
-    vertexShader: `varying vec3 vN,vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `varying vec3 vN,vV;uniform vec3 col;void main(){float f=pow(1.-abs(dot(vN,vV)),2.)*1.0;float e=1.-abs(dot(vN,vV));f=pow(e,4.)*.7+pow(e,12.)*.6;gl_FragColor=vec4(col*f,f);}`,
+    uniforms: { col: { value: atmC }, sunDir: { value: sun } },
+    vertexShader: `varying vec3 vN,vV,vNw;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying vec3 vN,vV,vNw;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),normalize(sunDir)));gl_FragColor=vec4(col*f,f);}`,
   })); g.add(atm);
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');
@@ -1228,7 +1296,7 @@ function buildSystem(id) {
   RIM.value.setRGB(...sys.neb[1]).lerp(new THREE.Color(.6, .8, 1), .4);
   HEMI.color.set(sys.amb).lerp(new THREE.Color(0xffffff), .35); HEMI.groundColor.set(sys.neb[1][0] * 80 << 16 | sys.neb[1][1] * 80 << 8 | sys.neb[1][2] * 80);
   if (!FILL) { FILL = new THREE.DirectionalLight(0xbfd8ff, 1.3); cam.add(FILL); FILL.position.set(0, 2, 1); FILL.target.position.set(0, 0, -10); cam.add(FILL.target) }
-  CUR = { id, sys, stations: sys.stations.map(buildStation), gates: sys.gates.map(buildGate), lanes: sys.lanes.map(buildLane), fields: sys.fields.map(f => buildField(f)), planet: sys.planet ? buildPlanet(sys.planet) : null };
+  CUR = { id, sys, stations: sys.stations.map(buildStation), gates: sys.gates.map(buildGate), lanes: sys.lanes.map(buildLane), fields: sys.fields.map(f => buildField(f)), planet: sys.planet ? buildPlanet(sys.planet, sys, id) : null };
   CUR.bases = (sys.bases || []).filter(b => !baseDead(b.id)).map(buildBase);
   if (sys.wrecks) for (let i = 0; i < sys.wrecks; i++) { const [t, tx] = pick([['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['insurgent', 'insurgent_red'], ['executioner', 'executioner_blue']]); const { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT }); const f = sys.fields[0]; m.position.copy(f.pos).add(V3(rnd(-1, 1), rnd(-.2, .2), rnd(-1, 1)).multiplyScalar(f.r * .8)); m.scale.multiplyScalar(rnd(2.5, 5)); m.rotation.set(rnd(0, TAU), rnd(0, TAU), rnd(0, TAU)); WORLD.add(m) }
   return CUR;
@@ -3450,16 +3518,17 @@ function genMissions(stId) {
   return story ? [story, ...out] : out;
 }
 function missionPos(m) { const q = mpos(m); if (q) return q; if (m.kind === 'patrol') { const p = m.pts[M.min(m.step || 0, 2)]; return V3(p.x, p.y, p.z) } if (m.kind === 'assault') return V3(0, 150, 2400); return V3(m.pos.x, m.pos.y, m.pos.z) }
-function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false }); if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); say('mission', true) }
+function acceptMission(m) { SAVE.mission = Object.assign({}, m, { step: 0, spawned: false }); if (m.kind === 'deliver') banner('Package Loaded', 'Deliver it by docking at ' + stationName(m.to)); save(); setObj(); sfx('alert', .5); if (m.story !== undefined) storyScene(m.story, 'start'); else say('mission', true) }
 function checkMission() {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'bounty' || (m.kind === 'patrol' && m.step >= 2)) { if (!SHIPS_LIVE.some(s => s.tag === 'mis')) completeMission() }
 }
 function completeMission() {
   const m = SAVE.mission; if (!m) return; repAdd(m.kind === 'escort' || m.kind === 'deliver' ? { trd: 6, coal: 2 } : { coal: 5, trd: 1 }); SAVE.cash += m.reward; SAVE.done++; SAVE.mission = null; gainXP(m.reward / 5 / CR);
-  if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Campaign Complete' : `Chapter ${m.story + 1} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
+  if (m.story !== undefined) setTimeout(() => storyScene(m.story, 'end'), 1400);
+  if (m.story !== undefined && m.story === SAVE.story) { SAVE.story++; setTimeout(() => banner(SAVE.story >= STORY.length ? 'Act 1 Complete' : m.story === 0 ? 'Prologue Complete' : `Chapter ${m.story} Complete`, SAVE.story >= STORY.length ? 'The Ash Accord is broken. Free flight continues.' : `Next: ${STORY[SAVE.story].t}`), 3200) }
   save();
-  banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); say('mission_done', true);
+  banner('Mission Complete', `+${fmt(m.reward)} credits`); sfx('alert', .6); setObj(); if (m.story === undefined) say('mission_done', true);
   GAME.ap = null; if (GAME.wp && GAME.wp.kind === 'mis') GAME.wp = null;
 }
 function updMission(dt) {
@@ -4615,12 +4684,16 @@ function settingsDlg() {
   <div class="setrow"><span>Screen Shake</span>${seg('shake', ['Off', 'On'])}</div>
   <div class="setrow"><span>Motion</span>${seg('motion', ['Reduced', 'Full'])}</div>
   <div class="setrow"><span>Glow Effects</span>${seg('glow', ['Off', 'On'])}</div>
+  <div class="setrow"><span>Save Backup</span><span style="display:flex;gap:6px"><button class="btn sm alt" id="sExp">Export</button><button class="btn sm alt" id="sImp">Import</button></span></div>
   <div class="setrow"><span>Pilot Name</span><input type="text" id="sName" maxlength="16" value="${SAVE.name.replace(/"/g, '')}"></div>
   <p class="mut" style="font-size:13px">Easy: enemies hit softer, miss more and your shields recharge faster.</p>`, [['Done', '', () => { SAVE.name = ($('sName') ? $('sName').value.trim() : '') || 'Ace'; save() }]]);
   $('dlgB').querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); save(); sfx('click', .4) }));
   $('dlgB').addEventListener('click', () => setTimeout(rmApply, 0));
   $('dlgB').querySelectorAll('[data-r]').forEach(r => r.addEventListener('input', () => { s[r.dataset.r] = +r.value; Music.vol(); save() }));
   const n = $('sName'); n.addEventListener('change', () => { SAVE.name = n.value.trim() || 'Ace'; save() });
+  /* save backup (Phase 1): a file you keep, so a cleared browser never costs you a pilot */
+  $('sExp').onclick = () => { save(); const b = new Blob([JSON.stringify({ game: 'void-ace', v: 1, at: new Date().toISOString(), save: SAVE })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `void-ace-${(SAVE.name || 'pilot').replace(/[^\w-]/g, '')}-rank${rankOf()}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1500); banner('Save Exported', 'Keep the file somewhere safe') };
+  $('sImp').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = async () => { try { const j = JSON.parse(await f.files[0].text()); const sv = j && j.game === 'void-ace' ? j.save : null; if (!sv || typeof sv.xp !== 'number') throw 0; localStorage.setItem(SKEY, JSON.stringify(sv)); banner('Save Imported', 'Reloading'); setTimeout(() => location.reload(), 900) } catch (e) { banner('Not A Void Ace Save', 'Pick a file made with Export') } }; f.click() };
 }
 function howDlg() {
   dialog('Controls', `<div class="kv"><b>Touch</b><span></span></div>
@@ -5046,6 +5119,7 @@ const RANKS = ['Cadet', 'Ensign', 'Pilot', 'Flight Officer', 'Lieutenant', 'Wing
 // a rank takes real work: about 500 XP for Rank 2, 3,800 for Rank 4, 29,000 for Rank 10. Combat and contracts are the main source.
 const xpFor = r => r <= 1 ? 0 : M.round(500 * (r - 1) ** 1.85);
 if (SAVE.xp === undefined) SAVE.xp = 0; if (SAVE.story === undefined) SAVE.story = 0;
+if (!SAVE.storyV2) { if (SAVE.story > 0) SAVE.story++; if (SAVE.mission && SAVE.mission.story !== undefined) SAVE.mission.story++; SAVE.storyV2 = 1 } /* Dec 10: the Prologue became chapter 0, so saves already in the story move up one */
 if (!SAVE.crV2) { SAVE.cash = M.round((SAVE.cash || 0) * CR); if (SAVE.mission && SAVE.mission.reward) SAVE.mission.reward *= CR; SAVE.crV2 = 1 }
 if (!SAVE.supV2) { const v = ((SAVE.nano || 0) * 300 + (SAVE.bat || 0) * 250) * 15; if (v) SAVE.cash += v; SAVE.nano = SAVE.bat = 0; SAVE.supV2 = 1; SAVE.supRef = v } // supplies are abilities now: refund what was in the locker
 if (!SAVE.xpV2) { const old = r => r <= 1 ? 0 : M.round(300 * (r - 1) ** 1.6); let r = 1; while (r < 20 && SAVE.xp >= old(r + 1)) r++; const f = r < 20 ? (SAVE.xp - old(r)) / (old(r + 1) - old(r)) : 0; SAVE.xp = M.round(xpFor(r) + f * (xpFor(r + 1) - xpFor(r))); SAVE.xpV2 = 1 } // keep your rank on the new curve
@@ -5134,6 +5208,7 @@ function rankHud() { const el = $('shipNm'); if (el && PLAYER) el.textContent = 
 
 // ================= story: The Ash Accord =================
 const STORY = [
+  { t: 'Wake Up', rank: 1, brief: 'Haven Command: your new ship computer passed inspection. Fly the calibration course: three nav points off Haven Station, then deal with whatever turns up.', m: { kind: 'patrol', sys: 'haven', pts: [{ x: 1400, y: 120, z: 2600 }, { x: -1200, y: -80, z: 3600 }, { x: 600, y: 60, z: 4800 }], n: 2, fac: 'pir', reward: CR * (1500) } },
   { t: 'Cold Trail', rank: 1, brief: 'Haven Command: the raid on the station was no accident. Those pirates came out of the Kessler Belt. Sweep three nav points there and see what\'s hiding in the rocks.', m: { kind: 'patrol', sys: 'haven', pts: [{ x: 8800, y: 0, z: 8200 }, { x: 11200, y: 150, z: 9800 }, { x: 10200, y: -100, z: 11600 }], n: 3, fac: 'pir', reward: CR * (3000) } },
   { t: 'Convoy Duty', rank: 2, brief: 'A medical convoy is leaving Haven Station for the belt colonies. The same pirates have been hitting every shipment. Fly escort and keep at least one freighter alive.', m: { kind: 'escort', sys: 'haven', from: { x: 300, y: 0, z: 700 }, to: { x: 5200, y: 0, z: 7400 }, reward: CR * (4500) } },
   { t: 'Red Fang', rank: 3, brief: 'The raids lead back to one pilot: Vex Marrow of the Red Fang, hiding in Cinder\'s Ember Field. She flies a tuned interceptor and never fights alone. Bring her down.', m: { kind: 'ace', sys: 'cinder', pos: { x: 6500, y: 0, z: 2500 }, name: 'Vex Marrow', fac: 'pir', reward: CR * (7000) } },
@@ -5144,7 +5219,7 @@ const STORY = [
 ];
 function storyMission() {
   const i = SAVE.story; if (i >= STORY.length) return null; const c = STORY[i];
-  return Object.assign({ id: 'story' + i, story: i, title: `Story ${i + 1}: ${c.t}`, desc: c.brief, risk: ['Low', 'Medium', 'High', 'Medium', 'High', 'High', 'Extreme'][i] }, JSON.parse(JSON.stringify(c.m)), { rank: c.rank });
+  return Object.assign({ id: 'story' + i, story: i, title: i ? `Chapter ${i}: ${c.t}` : `Prologue: ${c.t}`, desc: c.brief, risk: ['Low', 'Low', 'Medium', 'High', 'Medium', 'High', 'High', 'Extreme'][i] }, JSON.parse(JSON.stringify(c.m)), { rank: c.rank });
 }
 
 // ================= more contract types =================
@@ -5232,6 +5307,49 @@ function dockMission(stId) {
   const m = SAVE.mission; if (!m) return;
   if (m.kind === 'deliver' && m.to === stId) { setTimeout(() => completeMission(), 900) }
   if (m.kind === 'mine' && m.st === stId && (SAVE.cargo[m.k] || 0) >= m.q) { SAVE.cargo[m.k] -= m.q; if (!SAVE.cargo[m.k]) delete SAVE.cargo[m.k]; setTimeout(() => completeMission(), 900) }
+}
+
+// ================= story comms: voiced scenes with portraits (Act 1 "Salvage") =================
+// Script source: /home/claude/vox/story_act1.py -> build_story.py -> one Kokoro sprite per speaker (sfx/story_<who>.mp3)
+// and an index (src/story_vox.json, injected below by build.sh). A scene plays when a story chapter starts,
+// when you first make contact, and when it ends. D.E.N.I.S.E.'s chatter waits while a scene plays.
+const SV = {"cast":{"hale":{"name":"Cmdr. Ilse Hale","role":"Haven Command","ini":"IH"},"vex":{"name":"Vex Marrow","role":"Red Fang","ini":"VM"},"quill":{"name":"Broker Quill","role":"Freeport Cinder","ini":"Q"},"kade":{"name":"Adm. Corvin Kade","role":"Dominion","ini":"CK"},"denise":{"name":"D.E.N.I.S.E.","role":"Co-Pilot","ini":"D"}},"scenes":{"0":{"start":[["hale","c0s0"],["hale","c0s1"],["denise","c0s2"],["denise","c0s3"]],"mid":[["hale","c0m0"],["denise","c0m1"]],"end":[["hale","c0e0"],["denise","c0e1"]]},"1":{"start":[["hale","c1s0"],["hale","c1s1"],["denise","c1s2"]],"mid":[["vex","c1m0"],["denise","c1m1"]],"end":[["hale","c1e0"],["denise","c1e1"]]},"2":{"start":[["hale","c2s0"],["hale","c2s1"],["denise","c2s2"]],"mid":[["vex","c2m0"],["denise","c2m1"]],"end":[["hale","c2e0"],["denise","c2e1"]]},"3":{"start":[["hale","c3s0"],["hale","c3s1"],["denise","c3s2"]],"mid":[["vex","c3m0"],["vex","c3m1"],["denise","c3m2"]],"end":[["vex","c3e0"],["denise","c3e1"],["hale","c3e2"]]},"4":{"start":[["hale","c4s0"],["hale","c4s1"],["denise","c4s2"]],"mid":[["quill","c4m0"],["quill","c4m1"]],"end":[["quill","c4e0"],["quill","c4e1"],["denise","c4e2"]]},"5":{"start":[["quill","c5s0"],["hale","c5s1"],["denise","c5s2"]],"mid":[["vex","c5m0"],["denise","c5m1"]],"end":[["quill","c5e0"],["denise","c5e1"]]},"6":{"start":[["hale","c6s0"],["hale","c6s1"],["denise","c6s2"]],"mid":[["kade","c6m0"],["kade","c6m1"],["denise","c6m2"]],"end":[["hale","c6e0"],["denise","c6e1"]]},"7":{"start":[["hale","c7s0"],["hale","c7s1"],["kade","c7s2"],["denise","c7s3"]],"mid":[["denise","c7m0"],["kade","c7m1"]],"end":[["hale","c7e0"],["kade","c7e1"],["denise","c7e2"],["hale","c7e3"]]}},"spk":{"hale":{"i":{"c0s0":[[0.0,4.719]],"c0s1":[[4.919,4.391]],"c0m0":[[9.51,3.693]],"c0e0":[[13.403,3.097]],"c1s0":[[16.7,3.847]],"c1s1":[[20.746,3.304]],"c1e0":[[24.25,3.345]],"c2s0":[[27.795,4.613]],"c2s1":[[32.608,2.565]],"c2e0":[[35.373,2.548]],"c3s0":[[38.121,3.648]],"c3s1":[[41.969,3.868]],"c3e2":[[46.037,1.727]],"c4s0":[[47.964,3.258]],"c4s1":[[51.422,2.157]],"c5s1":[[53.779,2.76]],"c6s0":[[56.739,2.98]],"c6s1":[[59.919,3.163]],"c6e0":[[63.282,2.279]],"c7s0":[[65.761,4.591]],"c7s1":[[70.552,2.652]],"c7e0":[[73.404,3.261]],"c7e3":[[76.865,2.379]]},"t":{"c0s0":["Pilot, Haven Command. Your new ship computer passed inspection. Barely."],"c0s1":["Fly the calibration course. Three nav points off the station. Easy work."],"c0m0":["Contacts near the last marker. Scrap drones, nothing serious."],"c0e0":["Clean work. Come home and dock. I may have real work for you."],"c1s0":["The raid on Haven was planned. The pirates came out of the Kessler Belt."],"c1s1":["Sweep three nav points in the rocks. See what's hiding there."],"c1e0":["Those ships wore Red Fang colours. That's Vex Marrow's crew."],"c2s0":["A medical convoy leaves for the belt colonies. Every shipment this month was hit."],"c2s1":["Fly escort. Keep at least one freighter alive."],"c2e0":["The convoy made it. The colonies owe you one."],"c3s0":["We traced the raids to Vex Marrow. She's in Cinder's Ember Field."],"c3s1":["She flies a tuned interceptor and never fights alone. Bring her down."],"c3e2":["Bring that core home. Carefully."],"c4s0":["We can't crack the core. The brokers at Freeport Cinder can."],"c4s1":["Carry it there, and don't get shot on the way."],"c5s1":["Station turrets will help. Hold until they break."],"c6s0":["Dominion scouts are mapping the Veil for an invasion route."],"c6s1":["They're cloaked in the Shroud Rocks. No report gets home."],"c6e0":["The Veil is clear. Who was that on the channel?"],"c7s0":["The warship Tyrant is the hub of the whole operation. The Resolute is moving in."],"c7s1":["Drop its shield generators, then hit the reactor."],"c7e0":["The Tyrant is breaking up. Outstanding flying, pilot."],"c7e3":["Come home. We need to talk about your co-pilot."]}},"vex":{"i":{"c1m0":[[0.0,3.485]],"c2m0":[[3.685,3.711]],"c3m0":[[7.596,3.627]],"c3m1":[[11.422,2.471]],"c3e0":[[14.093,4.624]],"c5m0":[[18.917,2.878]]},"t":{"c1m0":["Well, hello, Haven! You found our little hideaway. That's rude."],"c2m0":["Medicine, Haven? How sweet. Fang wing, take the fat ones!"],"c3m0":["There's my shadow! You've been following me for days. I'm flattered."],"c3m1":["Let's see what that fancy computer can do."],"c3e0":["Ugh. Fine. You win this round. Check my cargo, sweetheart. You'll wish you hadn't."],"c5m0":["Miss me? The Dominion pays better than Haven ever will!"]}},"quill":{"i":{"c4m0":[[0.0,3.751]],"c4m1":[[3.951,2.983]],"c4e0":[[7.134,3.024]],"c4e1":[[10.358,5.217]],"c5s0":[[15.775,4.369]],"c5e0":[[20.344,4.0]]},"t":{"c4m0":["Freeport traffic, this is Quill. You're the one with the hot cargo?"],"c4m1":["Dock fast. People are already asking about you."],"c4e0":["Oh, this is bad. It's a Dominion supply list."],"c4e1":["Every pirate gang in the sector is on their payroll. And now they know you know."],"c5s0":["They're coming for Freeport. Three waves, maybe more. I'm paying you to stay."],"c5e0":["They broke and ran! Drinks are on the house. Not your drinks, but still."]}},"kade":{"i":{"c6m0":[[0.0,5.164]],"c6m1":[[5.364,3.013]],"c7s2":[[8.577,5.144]],"c7m1":[[13.921,3.607]],"c7e1":[[17.728,4.925]]},"t":{"c6m0":["Haven pilot. You are flying something that belongs to the Dominion."],"c6m1":["Return it, and we will forget your name."],"c7s2":["You can still turn back, pilot. Leave the computer. Keep your life."],"c7m1":["Resolute, withdraw. This is not your fight."],"c7e1":["Enjoy the victory. She was built for something far worse than me."]}},"denise":{"i":{"c0s2":[[0.0,2.561]],"c0s3":[[2.761,3.288]],"c0m1":[[6.249,3.934]],"c0e1":[[10.383,2.392]],"c1s2":[[12.975,2.772]],"c1m1":[[15.947,2.625]],"c1e1":[[18.772,2.777]],"c2s2":[[21.749,3.907]],"c2m1":[[25.855,2.366]],"c2e1":[[28.421,2.244]],"c3s2":[[30.865,3.899]],"c3m2":[[34.964,2.736]],"c3e1":[[37.899,3.561]],"c4s2":[[41.661,4.007]],"c4e2":[[45.867,1.797]],"c5s2":[[47.864,3.659]],"c5m1":[[51.724,2.708]],"c5e1":[[54.632,2.216]],"c6s2":[[57.048,3.797]],"c6m2":[[61.045,3.017]],"c6e1":[[64.262,3.407]],"c7s3":[[67.87,3.111]],"c7m0":[[71.18,3.207]],"c7e2":[[74.587,1.866]]},"t":{"c0s2":["Calibration. For me. That's adorable."],"c0s3":["Steer for the marker. Try not to hit the station on the way out."],"c0m1":["Live targets. Finally. Put the circle on them and hold the trigger."],"c0e1":["She means me. She has real work for me."],"c1s2":["Asteroids full of pirates. I'll warm up the guns."],"c1m1":["Ambush. Four of them. Charming accent, though."],"c1e1":["Vex Marrow. Adding her to The List. In pen."],"c2s2":["Babysitting. Fine. But the freighters are slow, and I'm judging them."],"c2m1":["They're going for the freighters. Get between them."],"c2e1":["They owe us one. I'm keeping a ledger."],"c3s2":["A duel with a celebrity. Try to look heroic. I'll handle the aiming."],"c3m2":["Fancy? She called me fancy. Shoot her twice."],"c3e1":["She dropped a data core. Dominion encryption. Interesting."],"c4s2":["I could crack it. I'd just rather not touch Dominion code. It's itchy."],"c4e2":["So, good news. We're famous."],"c5s2":["Defend a station full of brokers. The things I do for credits."],"c5m1":["First wave inbound. Stay close to the turrets."],"c5e1":["Freeport stands. You're welcome, Quill."],"c6s2":["Cloaked ships. I'll find them. I'm better at hide and seek than you are."],"c6m2":["I don't belong to anybody! Scouts decloaking. Four."],"c6e1":["Admiral Kade. He's on The List. He's been on it for a while."],"c7s3":["He keeps calling me a computer. Let's take his ship apart."],"c7m0":["Shield generators first. Four of them. Glowing towers."],"c7e2":["That's not true. Probably."]}}}};
+const CM = { q: [], cur: 0, buf: {}, src: null, log: [] };
+const CAST_COL = { hale: '#7fd3e6', vex: '#ff6b5a', quill: '#ffc24a', kade: '#b9a4ff', denise: '#9ff0c8' };
+let cmReq = 0;
+function storyVoxLoad() {
+  if (cmReq || !SV.cast) return; cmReq = 1;
+  for (const k in SV.cast) fetch('sfx/story_' + k + '.mp3').then(r => r.arrayBuffer()).then(ab => new Promise(res => { const go = () => AC.decodeAudioData(ab).then(b => { CM.buf[k] = b; res() }).catch(res); if (AC) go(); else { const t = setInterval(() => { if (AC) { clearInterval(t); go() } }, 500) } })).catch(() => { });
+}
+function storyScene(ch, part) {
+  const sc = SV.scenes && SV.scenes[ch] && SV.scenes[ch][part]; if (!sc) return;
+  storyVoxLoad(); CM.q.push(...sc); if (!CM.cur) commsNext();
+}
+function commsNext() {
+  clearTimeout(CM.cur); CM.cur = 0;
+  const it = CM.q.shift(), el = $('comms');
+  if (!it) { el.classList.remove('on'); return }
+  const [who, key] = it, S = SV.spk && SV.spk[who], txt = S && S.t[key] ? S.t[key][0] : '', o = S && S.i[key] ? S.i[key][0] : null;
+  const dur = o ? o[1] : 1.4 + txt.length * .055, c = SV.cast[who] || { name: who, role: '' };
+  CM.log.push({ who, txt, ch: SAVE.story }); if (CM.log.length > 80) CM.log.shift();
+  el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
+  el.innerHTML = `<div class="cmP"><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
+  el.classList.add('on');
+  if (AC && CM.buf[who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
+    try { if (CM.src) CM.src.stop() } catch (e) { }
+    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, o[0], o[1]); CM.src = s;
+    if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .4, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur + .3, .5) }
+  }
+  // D.E.N.I.S.E.'s own chatter stays quiet until the scene is over
+  denBusy = performance.now() / 1000 + dur + .5 + CM.q.length * 3; denCurPri = 9;
+  CM.cur = setTimeout(commsNext, (dur + .45) * 1000);
+}
+function commsSkip() { CM.q.length = 0; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
+// contact trigger: the first time a story mission's enemies appear, or you get close to its marker
+function commsTick() {
+  const m = SAVE.mission; if (!m || m.story === undefined || m.midDone || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp') return;
+  let near = false; try { if (m.sys === CUR.id) near = missionPos(m).distanceTo(PLAYER.pos) < 2600 } catch (e) { }
+  if (m.spawned || (near && m.kind !== 'patrol')) { m.midDone = 1; storyScene(m.story, 'mid') }
 }
 
 
@@ -5360,7 +5478,7 @@ function step(dt) {
   flameBegin(); for (const s of SHIPS_LIVE) { engineFx(s, dt); damageFx(s, dt) } flameEnd(dt); trailsDraw();
   updBattle(dt); updCaps(dt); updFS(dt); updTail(dt); updRaids(dt); updTurrets(dt);
   updBolts(dt); updMissiles(dt); updWeapons(dt); updBases(dt); updFx(dt); updPods(dt); updRocks(dt);
-  if (GAME.mode === 'camp') { updMission(dt); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
+  if (GAME.mode === 'camp') { updMission(dt); commsTick(); updMission2(dt); updEncounters(dt); updEvents(dt); updRep(dt) }
   if (GAME.mode !== 'title') updWaypoint(dt); else beacon.visible = false;
   if (GAME.jump) updJump(dt);
   // tutorial raid
@@ -5445,11 +5563,14 @@ async function boot() {
   if (QS.has('auto')) setTimeout(() => startMode(QS.get('auto')), 600);
 }
 // test hook
-window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
+window.__nl = { raidNow: () => { raidT = 0 }, THREE, MODELS, PIP: () => PIP, tgts: () => targetables(), hitP: (p, d) => hitPart(p, d, PLAYER, p.wpos), fireBolt, useRepair, xpFor: r => xpFor(r), partVis: (c, p, f) => (capWorld(c, p.off, p.wpos), partVisible(c, p, f)), capDieT: c => capDie(c, PLAYER), spawnTest: k => spawnShip({ type: k, fac: 'dom', team: 1, pos: PLAYER.pos.clone() }), GAME, SAVE, SHIPS_LIVE, CAPS, P: () => PLAYER, step, startMode, enterSystem, spawnPack, renderer, scene, cam, KEY, PRESS, IN, CUR: () => CUR, openMap, openStation, toTitle, save, hitPart, TB, killShip, startJump, OBST, CHUNKS, baseHit, SYS, jumpNow: k => { const from = CUR.id; enterSystem(k); const g = CUR.gates.find(x => x.gt.to === from) || CUR.gates[0]; spawnPlayer(g.gt.pos.clone().addScaledVector(g.n, 160), g.gt.pos.clone().addScaledVector(g.n, 2000), 100) }, evStart, EV: () => EV, PODS, BOLTS, MINES, MISSILES, WS, HG: () => HG, startDock, openStation, rockHit, fireMissile, say, stTab: t => stTabSet(t), storyMission: () => storyMission(), acceptMission: m => acceptMission(m), completeMission: () => completeMission(), commsSkip: () => commsSkip(), CM, gainXP: n => gainXP(n), grantRewards: () => grantRewards(), applyFinish: (o, k) => applyFinish(o, k), info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length }) };
 Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Act 1 is now a voiced story: a new Prologue plus seven chapters, with Commander Hale, the pirate ace Vex Marrow, Broker Quill and Admiral Kade talking to you and D.E.N.I.S.E. on a new comms panel at the start, first contact and end of every chapter',
+  'New planets: real worlds with oceans, continents, drifting clouds, ice caps, a day and night side lit by each system\'s sun, city lights after dark, banded gas giants, a cracked lava world and dusty dead rocks',
+  'Save Backup in Settings: Export your pilot to a file and Import it again on any device',
   'Smoother near capital ships: the warship shield bubble now draws only the side you can see and skips empty pixels, and fewer flash lights light the hull, so frame rate holds up when a warship fills the screen',
   'D.E.N.I.S.E. talks less: a real breather between remarks, longer gaps per call, and casual quips only some of the time (warnings still come through). 45 lines rewritten so they no longer repeat words for effect',
   'Rank Rewards: Ranks 14 to 50 now pay out on their own. Four legendary guns (Cinder Lance, Stormcaller, Grave Driver, Void Needle) arrive at Mk III, four metal hull finishes (Gunmetal, Mirror Chrome, Burnished Gold, Void Black), big bounties, bonus perk points, faster repairs and cheaper hero call-ins. See the new Rewards tab at any station',

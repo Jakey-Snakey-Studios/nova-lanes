@@ -398,15 +398,74 @@ function planetTex(cols, seed) {
   for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(255,255,255,${rnd(0, .05)})`; x.beginPath(); x.ellipse(rnd(0, 1024), rnd(0, 512), rnd(4, 60), rnd(1, 6), 0, 0, TAU); x.fill() }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
 }
-function buildPlanet(p) {
+// ----- planets (Dec 10 graphics pass): real worlds instead of banded balls -----
+// The surface is painted once per system by a noise shader into two textures (colour + ocean shine; clouds + night glow),
+// then drawn with a cheap lit shader: a soft day/night line from the system's sun, drifting clouds, ocean glint,
+// city lights or lava glow on the dark side, and air that lights up along the limb.
+const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, hollow: 3, drift: 2 }; // 0 gas giant, 1 living world, 2 rock, 3 lava
+const PL_NOISE = `float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
+let PL_RT = null, PL_BAKE = null;
+function bakePlanet(p, kind, seed) {
+  const sz = WEAK ? 1024 : 2048;
+  if (!PL_RT) PL_RT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(sz, sz / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); t.texture.anisotropy = 4; return t });
+  if (!PL_BAKE) {
+    const m = new THREE.ShaderMaterial({
+      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, seed: { value: 0 }, kind: { value: 0 }, pass: { value: 0 } },
+      vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+      fragmentShader: `varying vec2 vUv;uniform vec3 c0,c1,c2;uniform float seed,kind,pass;${PL_NOISE}
+      void main(){float ph=vUv.x*6.2831853,th=(1.-vUv.y)*3.14159265;vec3 n=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));vec3 sp=n+seed*vec3(3.1,1.7,5.3);
+        vec3 c=c0;float spec=0.,cloud=0.,emis=0.;
+        if(kind<.5){ /* gas giant: warped bands, storm ovals, fine streaks */
+          float w=fbm(sp*vec3(2.,6.,2.));float lat=n.y+(fbm(sp*3.)-.5)*.2;float b=sin(lat*17.+w*3.2)*.5+.5,b2=sin(lat*43.+w*7.)*.5+.5;
+          c=mix(c0,c1,smoothstep(.2,.8,b));c=mix(c,c2,b2*.4);float st=smoothstep(.7,.8,fbm(sp*vec3(3.,8.,3.)+4.));c=mix(c,c1*1.35,st*.55);c*=.8+.4*fbm(sp*vec3(12.,46.,12.));
+        }else if(kind<1.5){ /* living world: oceans, continents, mountains, ice caps, clouds, city lights */
+          float h=fbm(sp*1.7)+.3*fbm(sp*6.)-.15;float land=smoothstep(.5,.53,h);
+          vec3 ocean=mix(c0*.35,c0*1.1,smoothstep(.28,.5,h));vec3 ld=mix(vec3(.13,.26,.1),vec3(.42,.38,.2),fbm(sp*8.));ld=mix(ld,vec3(.5,.46,.4),smoothstep(.62,.74,h));
+          float ice=smoothstep(.8,.9,abs(n.y)+(fbm(sp*5.)-.5)*.16);c=mix(ocean,ld,land);c=mix(c,vec3(.9,.94,1.),ice);spec=(1.-land)*(1.-ice);
+          cloud=smoothstep(.6,.8,fbm(sp*2.6+vec3(9.))+.22*fbm(sp*11.));emis=land*(1.-ice)*smoothstep(.66,.8,vn(sp*150.))*smoothstep(.5,.62,fbm(sp*6.+3.));
+        }else if(kind<2.5){ /* dead rock: dusty plains, ridges, bright crater rays */
+          float h=fbm(sp*2.6);float r=1.-abs(fbm(sp*5.)*2.-1.);float mare=smoothstep(.42,.58,fbm(sp*1.4+5.));c=mix(c0*.55,c1*.8,h);c=mix(c,c2*.7,mare*.6);c*=.5+.9*fbm(sp*15.);c=mix(c,c1*1.15,smoothstep(.9,.99,r)*.5);
+        }else{ /* lava world: black crust split by glowing cracks */
+          float h=fbm(sp*3.);float cr=1.-abs(fbm(sp*5.+2.)*2.-1.);float cr2=1.-abs(fbm(sp*11.+7.)*2.-1.);cr=smoothstep(.93,.995,cr)+smoothstep(.95,.995,cr2)*.6;c=mix(vec3(.05,.04,.04),c0*.35,h)*(.5+.8*fbm(sp*14.));emis=clamp(cr,0.,1.)*(.5+.5*fbm(sp*9.))+smoothstep(.7,.85,h)*.12;c*=1.-clamp(cr,0.,1.)*.6;
+        }
+        gl_FragColor=pass<.5?vec4(c,spec):vec4(cloud,emis,0.,1.);}`,
+    });
+    const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)); PL_BAKE = { m, sc, cam: new THREE.Camera() };
+  }
+  const u = PL_BAKE.m.uniforms; u.c0.value.setRGB(...p.col[0]); u.c1.value.setRGB(...p.col[1]); u.c2.value.setRGB(...p.col[2]); u.seed.value = seed; u.kind.value = kind;
+  const prev = renderer.getRenderTarget(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  for (let i = 0; i < 2; i++) { u.pass.value = i; renderer.setRenderTarget(PL_RT[i]); renderer.render(PL_BAKE.sc, PL_BAKE.cam) }
+  renderer.setRenderTarget(prev); renderer.toneMapping = tm;
+}
+function buildPlanet(p, sys, id) {
   const g = new THREE.Group(); g.position.copy(p.pos);
-  const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 64, 32), new THREE.MeshStandardMaterial({ map: planetTex(p.col), roughness: .9, metalness: 0 }));
-  m.rotation.z = .3; g.add(m);
-  const atm = new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.04, 64, 32), new THREE.ShaderMaterial({
+  const kind = PL_KIND[id] ?? 0, sun = sys.sun[1].clone().normalize(), sunCol = new THREE.Color(sys.sun[0]), atmC = new THREE.Color(p.atm);
+  let seed = 0; for (const ch of id || 'x') seed = (seed * 31 + ch.charCodeAt(0)) % 97; bakePlanet(p, kind, seed * .37 + 1);
+  const pm = new THREE.ShaderMaterial({
+    uniforms: { tA: { value: PL_RT[0].texture }, tB: { value: PL_RT[1].texture }, sunDir: { value: sun }, sunCol: { value: sunCol }, atm: { value: atmC }, glow: { value: new THREE.Color(kind === 3 ? 0xff5a18 : 0xffc880) }, kind: { value: kind }, t: { value: 0 } },
+    vertexShader: `varying vec2 vUv;varying vec3 vN,vW;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `varying vec2 vUv;varying vec3 vN,vW;uniform sampler2D tA,tB;uniform vec3 sunDir,sunCol,atm,glow;uniform float kind,t;
+    void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vW),L=normalize(sunDir);vec4 a=texture2D(tA,vUv);vec4 b=texture2D(tB,vUv);
+      float cloud=texture2D(tB,vUv+vec2(t*.0005,0.)).r;float ndl=dot(N,L);float day=smoothstep(-.14,.32,ndl);float dif=max(ndl,0.)*.9+day*.1;
+      vec3 col=mix(a.rgb,vec3(.86,.88,.92),cloud*.8);vec3 lit=col*sunCol*dif*.95;
+      vec3 H=normalize(L+V);lit+=sunCol*pow(max(dot(N,H),0.),80.)*a.a*(1.-cloud)*1.5*day;
+      float fr=pow(1.-max(dot(N,V),0.),3.);lit+=atm*fr*(.1+1.2*day);
+      float term=smoothstep(-.14,.04,ndl)*(1.-smoothstep(.04,.3,ndl));lit+=mix(atm,vec3(1.,.42,.18),.6)*term*.1;
+      lit+=glow*b.g*(kind>2.5?1.25:(1.-day)*(1.-cloud*.85)*1.2);lit+=col*.015;
+      gl_FragColor=vec4(lit,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 96, 48), pm);
+  m.rotation.z = .3; m.onBeforeRender = () => { pm.uniforms.t.value = performance.now() / 1000 }; g.add(m);
+  const atm = new THREE.Mesh(new THREE.SphereGeometry(p.r * 1.045, 64, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { col: { value: new THREE.Color(p.atm) } },
-    vertexShader: `varying vec3 vN,vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader: `varying vec3 vN,vV;uniform vec3 col;void main(){float f=pow(1.-abs(dot(vN,vV)),2.)*1.0;float e=1.-abs(dot(vN,vV));f=pow(e,4.)*.7+pow(e,12.)*.6;gl_FragColor=vec4(col*f,f);}`,
+    uniforms: { col: { value: atmC }, sunDir: { value: sun } },
+    vertexShader: `varying vec3 vN,vV,vNw;void main(){vN=normalize(normalMatrix*normal);vNw=normalize(mat3(modelMatrix)*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying vec3 vN,vV,vNw;uniform vec3 col,sunDir;void main(){float e=1.-abs(dot(vN,vV));float f=pow(e,4.)*.7+pow(e,12.)*.6;f*=.12+.88*smoothstep(-.45,.35,dot(normalize(vNw),normalize(sunDir)));gl_FragColor=vec4(col*f,f);}`,
   })); g.add(atm);
   if (p.ring) {
     const rg = new THREE.RingGeometry(p.r * 1.35, p.r * 2.1, 96, 1), c = document.createElement('canvas'); c.width = 256; c.height = 4; const x = c.getContext('2d');
@@ -435,7 +494,7 @@ function buildSystem(id) {
   RIM.value.setRGB(...sys.neb[1]).lerp(new THREE.Color(.6, .8, 1), .4);
   HEMI.color.set(sys.amb).lerp(new THREE.Color(0xffffff), .35); HEMI.groundColor.set(sys.neb[1][0] * 80 << 16 | sys.neb[1][1] * 80 << 8 | sys.neb[1][2] * 80);
   if (!FILL) { FILL = new THREE.DirectionalLight(0xbfd8ff, 1.3); cam.add(FILL); FILL.position.set(0, 2, 1); FILL.target.position.set(0, 0, -10); cam.add(FILL.target) }
-  CUR = { id, sys, stations: sys.stations.map(buildStation), gates: sys.gates.map(buildGate), lanes: sys.lanes.map(buildLane), fields: sys.fields.map(f => buildField(f)), planet: sys.planet ? buildPlanet(sys.planet) : null };
+  CUR = { id, sys, stations: sys.stations.map(buildStation), gates: sys.gates.map(buildGate), lanes: sys.lanes.map(buildLane), fields: sys.fields.map(f => buildField(f)), planet: sys.planet ? buildPlanet(sys.planet, sys, id) : null };
   CUR.bases = (sys.bases || []).filter(b => !baseDead(b.id)).map(buildBase);
   if (sys.wrecks) for (let i = 0; i < sys.wrecks; i++) { const [t, tx] = pick([['pancake', 'pancake_orange'], ['omen', 'omen_orange'], ['insurgent', 'insurgent_red'], ['executioner', 'executioner_blue']]); const { m } = shipMesh(SHIPS[t], tx); m.traverse(o => { if (o.isMesh) o.material = DERELICT_MAT }); const f = sys.fields[0]; m.position.copy(f.pos).add(V3(rnd(-1, 1), rnd(-.2, .2), rnd(-1, 1)).multiplyScalar(f.r * .8)); m.scale.multiplyScalar(rnd(2.5, 5)); m.rotation.set(rnd(0, TAU), rnd(0, TAU), rnd(0, TAU)); WORLD.add(m) }
   return CUR;
