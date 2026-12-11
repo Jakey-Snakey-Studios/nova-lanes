@@ -61,6 +61,9 @@ if (Q.get('w')) { // host: one frame of the asked screen size
     if (Q.get('dock') !== '0') { show('ctxB'); $('ctxB').classList.toggle('low', Q.get('hint') !== '1') }
     if (Q.get('hint') === '1') { show('hint'); $('hint').innerHTML = '<span class="hk am"><b>F</b>Dock</span>' }
     if (Q.get('hero') === '1') show('heroBtn');
+    if (Q.get('comms') === '1') { const el = $('comms'); el.style.setProperty('--cc', '#b9a4ff'); el.innerHTML = '<div class="cmP"><canvas width="112" height="112"></canvas><span>CK</span></div><div class="cmT"><b>Adm. Corvin Kade</b><i>Dominion</i><p>I built a throne, pilot, and she sat in it. Give me your computer and I can take it back.</p></div>'; el.classList.add('on') }
+    $('hud').style.setProperty('--ob', ($('obj').offsetTop + $('obj').offsetHeight) + 'px');
+    if (Q.get('sub') === '0') $('sub').classList.remove('on'); if (Q.get('msg') === '0') $('msg').classList.remove('on');
     $('stick').style.left = (W * .14 + 20) + 'px'; $('stick').style.top = (H * .68) + 'px';
     const rc = $('radar'), s = rc.clientWidth; rc.width = rc.height = s; const rx = rc.getContext('2d'); rx.strokeStyle = '#7fd8ff'; rx.fillStyle = '#060b16c0'; rx.beginPath(); rx.arc(s / 2, s / 2, s / 2 - 2, 0, 7); rx.fill(); rx.stroke();
     requestAnimationFrame(() => setTimeout(() => {
