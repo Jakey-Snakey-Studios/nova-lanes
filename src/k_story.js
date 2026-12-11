@@ -125,7 +125,9 @@ function extraMissions(stId, r) {
   // courier: carry a sealed package to another station
   const others = []; for (const k in SYS) for (const s of SYS[k].stations) if (s.id !== stId) others.push(s);
   const to = others[(SAVE.done + 1) % others.length];
-  if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: CR * (2200 + (stationSys(to.id) !== sys ? 1800 : 0)), risk: 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}. No questions asked. Pirates may come asking.` });
+  // pay grows with the number of jumps, now that the far stations can be six or more gates away
+  const jumps = to ? M.max(0, (sysPath(sys, stationSys(to.id)) || [sys]).length - 1) : 0;
+  if (to) out.push({ id: 'del' + SAVE.done, kind: 'deliver', to: to.id, reward: CR * (2200 + (jumps ? 1800 + (jumps - 1) * 900 : 0)), risk: jumps > 3 ? 'Medium' : 'Low', title: `Courier: ${to.name}`, desc: `Carry a sealed package to ${to.name}${jumps ? `, ${jumps} jump${jumps > 1 ? 's' : ''} away in ${SYS[stationSys(to.id)].name}` : ''}. No questions asked. Pirates may come asking.` });
   // mining contract
   const want = { haven_st: 'nio', freeport: 'gold', veil_obs: 'crys' }[stId] || 'iron', q = 6 + rk;
   out.push({ id: 'min' + SAVE.done, kind: 'mine', st: stId, k: want, q, reward: M.round(COM[want].p * q * 1.6), risk: 'Low', title: `Mining Contract: ${COM[want].n}`, desc: `Bring ${q} ${COM[want].n} to ${st.name}. Shoot glowing ore-rich asteroids to find it. Pays well above market.` });

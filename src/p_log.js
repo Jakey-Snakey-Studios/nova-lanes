@@ -15,10 +15,11 @@ const CODEX_FAC = [
 function chName(i) { return i === 0 ? 'Prologue' : 'Chapter ' + i }
 function logPlay(who, key) {
   storyVoxLoad(); unlockAudio && unlockAudio();
-  const S = SV.spk && SV.spk[who], o = S && S.i[key] && S.i[key][0], b = CM.buf[who];
-  if (!AC || !o) return; if (!b) { feed('Comms archive loading…'); return }
-  try { if (CM.src) CM.src.stop() } catch (e) { }
-  const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, o[0], o[1]); CM.src = s;
+  const S = SV.spk && SV.spk[who], o = S && S.i[key] && S.i[key][0];
+  if (!AC || !o) return; if (!VOX['story_' + who]) { feed('Comms archive loading…'); return }
+  try { if (CM.src) CM.src.stop() } catch (e) { } CM.src = null;
+  const tok = CM.tok = (CM.tok || 0) + 1;
+  voxClip('story_' + who, o[0], o[1]).then(c => { if (tok !== CM.tok) return; const s = AC.createBufferSource(); s.buffer = c.buf; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); s.start(0, c.at, c.len); CM.src = s }).catch(() => { });
 }
 function logTab(B) {
   storyVoxLoad(); SAVE.met = SAVE.met || {};

@@ -3,12 +3,12 @@
 // and an index (src/story_vox.json, injected below by build.sh). A scene plays when a story chapter starts,
 // when you first make contact, and when it ends. D.E.N.I.S.E.'s chatter waits while a scene plays.
 const SV = /*STORYVOX*/{};
-const CM = { q: [], cur: 0, buf: {}, src: null, log: [] };
+const CM = { q: [], cur: 0, src: null, log: [] };
 const CAST_COL = { hale: '#7fd3e6', vex: '#ff6b5a', quill: '#ffc24a', kade: '#b9a4ff', denise: '#9ff0c8' };
 let cmReq = 0;
 function storyVoxLoad() {
   if (cmReq || !SV.cast) return; cmReq = 1;
-  for (const k in SV.cast) fetch('sfx/story_' + k + '.mp3').then(r => r.arrayBuffer()).then(ab => new Promise(res => { const go = () => AC.decodeAudioData(ab).then(b => { CM.buf[k] = b; res() }).catch(res); if (AC) go(); else { const t = setInterval(() => { if (AC) { clearInterval(t); go() } }, 500) } })).catch(() => { });
+  for (const k in SV.cast) fetch('sfx/story_' + k + '.mp3').then(r => r.arrayBuffer()).then(ab => voxAdd('story_' + k, ab)).catch(() => { }); // kept as MP3; one line is decoded at a time (see voxClip)
 }
 function storyScene(ch, part) {
   const sc = SV.scenes && SV.scenes[ch] && SV.scenes[ch][part]; if (!sc) return;
@@ -25,9 +25,13 @@ function commsNext() {
   el.style.setProperty('--cc', CAST_COL[who] || '#cfd8e3');
   el.innerHTML = `<div class="cmP"><canvas width="112" height="112"></canvas><span>${c.ini || '?'}</span></div><div class="cmT"><b>${c.name}</b><i>${c.role}</i><p>${txt}</p></div>`;
   el.classList.add('on');
-  if (AC && CM.buf[who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
-    try { if (CM.src) CM.src.stop() } catch (e) { }
-    const s = AC.createBufferSource(); s.buffer = CM.buf[who]; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); if (!CM.an) { CM.an = AC.createAnalyser(); CM.an.fftSize = 256; CM.an.smoothingTimeConstant = .6; CM.ad = new Uint8Array(CM.an.frequencyBinCount) } g.connect(CM.an); s.start(0, o[0], o[1]); CM.src = s;
+  if (AC && VOX['story_' + who] && AC.state === 'running' && o && SAVE.set.copilot !== false) {
+    try { if (CM.src) CM.src.stop() } catch (e) { } CM.src = null;
+    const tok = CM.tok = (CM.tok || 0) + 1;
+    voxClip('story_' + who, o[0], o[1]).then(c => {
+      if (tok !== CM.tok || AC.state !== 'running') return;
+      const s = AC.createBufferSource(); s.buffer = c.buf; const g = AC.createGain(); g.gain.value = 1.15; s.connect(g); g.connect(SFXG); if (!CM.an) { CM.an = AC.createAnalyser(); CM.an.fftSize = 256; CM.an.smoothingTimeConstant = .6; CM.ad = new Uint8Array(CM.an.frequencyBinCount) } g.connect(CM.an); s.start(0, c.at, c.len); CM.src = s;
+    }).catch(() => { });
     if (MUSG) { const t = AC.currentTime; MUSG.gain.cancelScheduledValues(t); MUSG.gain.setTargetAtTime(SAVE.set.music * .55 * .4, t, .08); MUSG.gain.setTargetAtTime(SAVE.set.music * .55, t + dur + .3, .5) }
   }
   // D.E.N.I.S.E.'s own chatter stays quiet until the scene is over
@@ -48,7 +52,7 @@ function cmDraw() {
   x.rotate(t * 1.4); x.globalAlpha = .5; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 53, 0, .7); x.stroke(); x.restore();
   requestAnimationFrame(cmDraw);
 }
-function commsSkip() { CM.q.length = 0; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
+function commsSkip() { CM.q.length = 0; CM.tok = (CM.tok || 0) + 1; try { if (CM.src) CM.src.stop() } catch (e) { } commsNext() }
 // contact trigger: the first time a story mission's enemies appear, or you get close to its marker
 function commsTick() {
   const m = SAVE.mission; if (!m || m.story === undefined || m.midDone || !PLAYER || !PLAYER.alive || GAME.mode !== 'camp') return;

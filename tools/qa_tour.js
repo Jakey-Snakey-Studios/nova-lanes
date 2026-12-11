@@ -2,7 +2,7 @@
    Flies through every system on a real screen, 12 s each, with a label that names the system and the frame rate,
    and shows any script error. D.E.N.I.S.E.'s first-visit line plays in each system, so the tour is also the
    listening test for new lines.
-   Ways in: the "Tour The 16 Systems" button on the preview's New In This Build panel, or the address ending
+   Ways in: the "Tour The 24 Systems" button on the preview's New In This Build panel, or the address ending
    #qa-tour. #qa-<system id> jumps to one system and stays there. #qa-hold starts a campaign and waits, for
    driving by hand through window.__nl (jumpNow and friends).
    Nothing is saved while it runs: it switches off saving first and works on the pilot in memory only.
@@ -80,7 +80,7 @@
       if (started || ++tries > 240) return clearInterval(iv);
       if (!row) return;
       clearInterval(iv);
-      var b = document.createElement('button'); b.className = 'btn sm alt'; b.id = 'npTour'; b.textContent = 'Tour The 16 Systems';
+      var b = document.createElement('button'); b.className = 'btn sm alt'; b.id = 'npTour'; b.textContent = 'Tour The 24 Systems';
       b.onclick = function () { go('tour') };
       row.style.flexWrap = 'wrap'; b.style.minHeight = '44px'; row.appendChild(b);
     }, 500);

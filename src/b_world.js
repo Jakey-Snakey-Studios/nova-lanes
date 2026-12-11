@@ -26,7 +26,7 @@ const SYS = {
     planet: { pos: V3(-6000, -3500, -18000), r: 7000, col: [[.3, .12, .3], [.55, .3, .5], [.15, .05, .2]], atm: 0xd060ff, ring: false },
     stations: [],
     lanes: [],
-    gates: [{ to: 'cinder', pos: V3(-9000, 0, 9000), name: 'Cinder Jump Gate' }, { to: 'veil', pos: V3(9000, 300, 10500), name: 'Veil Jump Gate' }, { to: 'ashgate', pos: V3(14000, 0, -6000), name: 'Ashgate Jump Gate' }],
+    gates: [{ to: 'cinder', pos: V3(-9000, 0, 9000), name: 'Cinder Jump Gate' }, { to: 'veil', pos: V3(9000, 300, 10500), name: 'Veil Jump Gate' }, { to: 'ashgate', pos: V3(14000, 0, -6000), name: 'Ashgate Jump Gate' }, { to: 'vigil', pos: V3(2500, 0, 15500), name: 'Vigil Jump Gate' }],
     fields: [{ pos: V3(-3000, 0, -1500), r: 1400, n: 70, name: 'Debris Field' }],
     battle: true, hostile: 0,
   },
@@ -54,7 +54,7 @@ const SYS = {
     planet: { pos: V3(10000, 3000, 15000), r: 5600, col: [[.2, .5, .45], [.5, .85, .7], [.9, 1, .95]], atm: 0x90ffd0, ring: false },
     stations: [{ id: 'aurora_ex', name: 'Aurora Exchange', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1000, 0, -1000), b: V3(11000, 0, -9000), name: 'Exchange Lane' }, { a: V3(-1000, 0, 1000), b: V3(-10500, 0, 8500), name: 'Veil Run' }],
-    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }],
+    gates: [{ to: 'haven', pos: V3(12500, 0, -10500), name: 'Haven Jump Gate' }, { to: 'veil', pos: V3(-12000, 0, 10000), name: 'Veil Jump Gate' }, { to: 'meridian', pos: V3(-14000, 300, -6000), name: 'Meridian Jump Gate' }, { to: 'solace', pos: V3(4000, 600, 15000), name: 'Solace Jump Gate' }, { to: 'halcyon', pos: V3(-3500, -300, 15000), name: 'Halcyon Jump Gate' }],
     fields: [{ pos: V3(-5000, -300, -6000), r: 1800, n: 90, name: 'Jeweller\'s Ring' }],
     hostile: .15,
   },
@@ -63,7 +63,7 @@ const SYS = {
     planet: { pos: V3(-8000, -4000, 17000), r: 7500, col: [[.2, .06, .05], [.45, .12, .08], [.1, .03, .03]], atm: 0xff3020, ring: true },
     stations: [],
     lanes: [],
-    gates: [{ to: 'cinder', pos: V3(-12000, 0, -9000), name: 'Cinder Jump Gate' }, { to: 'tarsis', pos: V3(-13500, 0, 6000), name: 'Smuggler\'s Jump Hole', hole: true }, { to: 'drift', pos: V3(12000, -400, 9000), name: 'Unstable Jump Hole', hole: true }, { to: 'scorch', pos: V3(-6000, 0, -14500), name: 'Scorch Jump Gate' }],
+    gates: [{ to: 'cinder', pos: V3(-12000, 0, -9000), name: 'Cinder Jump Gate' }, { to: 'tarsis', pos: V3(-13500, 0, 6000), name: 'Smuggler\'s Jump Hole', hole: true }, { to: 'drift', pos: V3(12000, -400, 9000), name: 'Unstable Jump Hole', hole: true }, { to: 'scorch', pos: V3(-6000, 0, -14500), name: 'Scorch Jump Gate' }, { to: 'harrow', pos: V3(3500, 0, -15000), name: 'Harrow Jump Gate' }],
     fields: [{ pos: V3(3500, 0, 2500), r: 3000, n: 170, name: 'Hollow Rocks', pirates: true }],
     bases: [{ id: 'hollow_fort', name: 'Black Hollow Fortress', pos: V3(6500, 400, -3000), big: true }],
     hostile: 1,
@@ -93,7 +93,7 @@ const SYS = {
     planet: { pos: V3(-13000, 2500, -14000), r: 5400, col: [[.7, .78, .85], [.9, .95, 1], [.45, .55, .65]], atm: 0xbfe8ff, ring: false },
     stations: [{ id: 'lumen_port', name: 'Lumen Agri-Port', pos: V3(0, 0, 0), kind: 'trade' }],
     lanes: [{ a: V3(1100, 0, 800), b: V3(11500, 0, 8500), name: 'Frostline Lane' }],
-    gates: [{ to: 'meridian', pos: V3(13500, 0, 9500), name: 'Meridian Jump Gate' }],
+    gates: [{ to: 'meridian', pos: V3(13500, 0, 9500), name: 'Meridian Jump Gate' }, { to: 'corona', pos: V3(4500, 300, 15000), name: 'Corona Jump Gate' }, { to: 'brink', pos: V3(-15000, -200, -3500), name: 'Brink Jump Gate' }],
     fields: [{ pos: V3(-5500, 300, 5000), r: 2600, n: 140, name: 'Hailstone Ring' }, { pos: V3(6500, -200, -6000), r: 1800, n: 80, name: 'Rime Shoal', pirates: true }],
     hostile: .25,
   },
@@ -102,7 +102,7 @@ const SYS = {
     planet: { pos: V3(15000, -1500, -9000), r: 4800, col: [[.35, .32, .3], [.55, .5, .45], [.2, .18, .17]], atm: 0xa0c8ff, ring: false },
     stations: [{ id: 'fort_bastion', name: 'Fort Bastion', pos: V3(0, 0, 0), kind: 'coalition' }],
     lanes: [{ a: V3(900, 0, 1100), b: V3(9500, 0, 11500), name: 'Drill Lane' }],
-    gates: [{ to: 'meridian', pos: V3(11500, 0, 12500), name: 'Meridian Jump Gate' }, { to: 'tarsis', pos: V3(-6000, 200, -15000), name: 'Tarsis Jump Gate' }],
+    gates: [{ to: 'meridian', pos: V3(11500, 0, 12500), name: 'Meridian Jump Gate' }, { to: 'tarsis', pos: V3(-6000, 200, -15000), name: 'Tarsis Jump Gate' }, { to: 'brink', pos: V3(-13500, 0, 9000), name: 'Brink Jump Gate' }],
     fields: [{ pos: V3(-7500, 0, 3500), r: 2200, n: 110, name: 'Gunnery Range' }],
     hostile: .2,
   },
@@ -111,7 +111,7 @@ const SYS = {
     planet: { pos: V3(-12000, -1500, 14000), r: 8200, col: [[.7, .45, .2], [.95, .75, .45], [.45, .25, .12]], atm: 0xffb060, ring: true },
     stations: [{ id: 'tarn_skim', name: 'Tarn Skimworks', pos: V3(-1500, 0, 1500), kind: 'mining' }],
     lanes: [{ a: V3(-500, 0, 300), b: V3(10500, 0, -9000), name: 'Skimmer Lane' }],
-    gates: [{ to: 'tarsis', pos: V3(-13000, 0, -9000), name: 'Tarsis Jump Gate' }, { to: 'scorch', pos: V3(12500, 200, -10500), name: 'Scorch Jump Gate' }],
+    gates: [{ to: 'tarsis', pos: V3(-13000, 0, -9000), name: 'Tarsis Jump Gate' }, { to: 'scorch', pos: V3(12500, 200, -10500), name: 'Scorch Jump Gate' }, { to: 'gloam', pos: V3(5500, -200, -15000), name: 'Gloam Jump Gate' }],
     fields: [{ pos: V3(6000, 0, 6000), r: 2800, n: 160, name: 'Skimmer Debris', pirates: true }],
     hostile: .5,
   },
@@ -120,7 +120,7 @@ const SYS = {
     planet: { pos: V3(9000, 1500, 15000), r: 5600, col: [[.25, .08, .04], [.55, .18, .06], [.12, .04, .03]], atm: 0xff6a30, ring: false },
     stations: [{ id: 'rustmarket', name: 'Rustmarket', pos: V3(1500, 0, -1500), kind: 'free' }],
     lanes: [{ a: V3(1000, 0, -500), b: V3(-9500, 0, 9000), name: 'Scrapper Run' }],
-    gates: [{ to: 'tarn', pos: V3(-11000, 0, 10500), name: 'Tarn Jump Gate' }, { to: 'cinder', pos: V3(-3000, 300, -15000), name: 'Cinder Jump Gate' }, { to: 'hollow', pos: V3(14000, -200, -5000), name: 'Black Hollow Jump Gate' }],
+    gates: [{ to: 'tarn', pos: V3(-11000, 0, 10500), name: 'Tarn Jump Gate' }, { to: 'cinder', pos: V3(-3000, 300, -15000), name: 'Cinder Jump Gate' }, { to: 'hollow', pos: V3(14000, -200, -5000), name: 'Black Hollow Jump Gate' }, { to: 'gloam', pos: V3(-11000, 0, -11500), name: 'Gloam Jump Gate' }, { to: 'harrow', pos: V3(12500, 300, -12000), name: 'Harrow Jump Gate' }],
     fields: [{ pos: V3(7000, 0, 3500), r: 3200, n: 190, name: 'Cinderslag', pirates: true }],
     bases: [{ id: 'scorch_camp', name: 'Scrapjaw Camp', pos: V3(9500, 200, 7000), big: false }],
     hostile: .85,
@@ -129,16 +129,16 @@ const SYS = {
     name: 'Ashgate', desc: 'The Dominion border picket. No station, no law, just mines, wrecks and Dominion patrols watching the jump gate.', gal: [3.1, -.6], col: [0x4a0a2a, 0xff5070], neb: [[.2, .02, .1], [.6, .1, .2], [.08, .03, .12]], sun: [0xffc8d0, V3(-.4, .3, -.85)], amb: 0x40222e,
     planet: { pos: V3(-14000, -3000, 12000), r: 6000, col: [[.3, .08, .12], [.5, .15, .2], [.15, .04, .06]], atm: 0xff5070, ring: true },
     stations: [], lanes: [],
-    gates: [{ to: 'front', pos: V3(-12000, 0, -8000), name: 'Frontline Jump Gate' }],
+    gates: [{ to: 'front', pos: V3(-12000, 0, -8000), name: 'Frontline Jump Gate' }, { to: 'harrow', pos: V3(-2000, -900, -15000), name: "Deserter's Jump Hole", hole: true }],
     fields: [{ pos: V3(3500, 0, 3000), r: 2600, n: 140, name: 'Picket Wreckage', pirates: true }],
-    ghosts: true, hostile: .9,
+    wrecks: 5, ghosts: true, hostile: .9,
   },
   solace: {
     name: 'Solace', desc: 'A neutral sanctuary inside a glowing nebula. Pilgrims, healers and scholars; weapons stay cold here.', gal: [1.1, 1.75], col: [0x4a2a6a, 0xffc0e0], neb: [[.18, .08, .3], [.95, .6, .8], [.3, .45, .7]], sun: [0xfff0f8, V3(.4, .6, .65)], amb: 0x4a3a5a,
     planet: { pos: V3(-10000, 2000, -15000), r: 5000, col: [[.4, .55, .45], [.75, .85, .6], [.95, .95, 1]], atm: 0xffc8f0, ring: false },
     stations: [{ id: 'solace_st', name: 'Solace Sanctuary', pos: V3(0, 300, 0), kind: 'research' }],
     lanes: [{ a: V3(900, 300, 900), b: V3(10500, 0, 9500), name: 'Pilgrim Lane' }],
-    gates: [{ to: 'aurora', pos: V3(12000, 0, 10500), name: 'Aurora Jump Gate' }, { to: 'veil', pos: V3(-6000, -200, 14000), name: 'Veil Jump Gate' }],
+    gates: [{ to: 'aurora', pos: V3(12000, 0, 10500), name: 'Aurora Jump Gate' }, { to: 'veil', pos: V3(-6000, -200, 14000), name: 'Veil Jump Gate' }, { to: 'vigil', pos: V3(13500, 0, -8500), name: 'Vigil Jump Gate' }, { to: 'lantern', pos: V3(15500, 200, 2500), name: 'Lantern Jump Gate' }],
     fields: [{ pos: V3(-6000, 0, 4000), r: 1800, n: 80, name: 'Prayer Stones' }],
     hostile: .08,
   },
@@ -146,9 +146,84 @@ const SYS = {
     name: 'The Rift', desc: 'Space itself is torn here. Strange lights move in the tear, the old charts call it the Void, and something answers when you ping it.', gal: [4.1, .9], hidden: true, col: [0x10102a, 0xb080ff], neb: [[.03, .02, .08], [.45, .25, .9], [.05, .3, .35]], sun: [0xd8c8ff, V3(.1, .9, .2)], amb: 0x2a2440,
     planet: { pos: V3(12000, 1000, -14000), r: 4600, col: [[.12, .08, .2], [.3, .2, .45], [.05, .04, .1]], atm: 0xa070ff, ring: true },
     stations: [], lanes: [],
-    gates: [{ to: 'drift', pos: V3(-12000, 0, -6000), name: 'Unstable Jump Hole', hole: true }],
+    gates: [{ to: 'drift', pos: V3(-12000, 0, -6000), name: 'Unstable Jump Hole', hole: true }, { to: 'lantern', pos: V3(-11500, 300, 9000), name: 'Unstable Jump Hole', hole: true }],
     fields: [{ pos: V3(2000, 500, 4000), r: 3600, n: 160, name: 'The Shattered Reach', pirates: true }],
     wrecks: 6, ghosts: true, hostile: .75,
+  },
+  // Dec 11, second expansion: 8 more systems (24 in all). Two rich inner worlds, the far west frontier, the lawless south, and the dark north-east on the way to the Rift.
+  halcyon: {
+    name: 'Halcyon', desc: 'A garden world of white beaches and old money. The Promenade pays well for anything rare and asks no questions about the price.', gal: [-.2, 2.15], col: [0x2a5a9a, 0xffe090], neb: [[.1, .2, .42], [1, .85, .5], [.45, .75, .95]], sun: [0xfff6d8, V3(.5, .5, .7)], amb: 0x40506a,
+    planet: { pos: V3(14000, -2500, -13000), r: 6200, col: [[.1, .4, .6], [.3, .7, .55], [.98, .96, .9]], atm: 0x8ad8ff, ring: false },
+    stations: [{ id: 'halcyon_prom', name: 'Halcyon Promenade', pos: V3(0, 0, 0), kind: 'trade' }],
+    lanes: [{ a: V3(300, 0, -1100), b: V3(2700, 0, -13800), name: 'Promenade Lane' }, { a: V3(-1100, 0, -300), b: V3(-13400, 150, -3100), name: 'Sunward Lane' }],
+    gates: [{ to: 'aurora', pos: V3(3000, 0, -15500), name: 'Aurora Jump Gate' }, { to: 'corona', pos: V3(-15000, 200, -3500), name: 'Corona Jump Gate' }],
+    fields: [{ pos: V3(-5500, 200, 6500), r: 2000, n: 90, name: 'Pearl Shoals' }],
+    hostile: .05,
+  },
+  corona: {
+    name: 'Corona', desc: 'A giant white star that fills half the sky. Sunwell Station studies it from behind heavy shields and buys every crystal you can carry.', gal: [-1.3, 1.9], col: [0x9a6a0a, 0xfff0a0], neb: [[.45, .28, .02], [1, .9, .35], [.6, .85, 1]], sun: [0xffffff, V3(-.2, .35, -.9)], amb: 0x5a5640,
+    planet: { pos: V3(-11000, 1500, 15000), r: 7400, col: [[.3, .45, .8], [.7, .85, 1], [.15, .2, .5]], atm: 0x90b8ff, ring: true },
+    stations: [{ id: 'sunwell', name: 'Sunwell Station', pos: V3(0, 0, 0), kind: 'research' }],
+    lanes: [{ a: V3(1100, 0, 300), b: V3(13400, 0, 3100), name: 'Sunwell Lane' }, { a: V3(-800, 0, -800), b: V3(-9400, 150, -10300), name: 'Coldward Lane' }],
+    gates: [{ to: 'halcyon', pos: V3(15000, 0, 3500), name: 'Halcyon Jump Gate' }, { to: 'lumen', pos: V3(-10500, 200, -11500), name: 'Lumen Jump Gate' }],
+    fields: [{ pos: V3(5000, -300, -7500), r: 2400, n: 130, name: 'Flare Shards' }],
+    hostile: .2,
+  },
+  brink: {
+    name: 'The Brink', desc: 'The last charted system to the west. Farpoint Claim stakes every rock it can reach, and claim jumpers take the rest.', gal: [-3.2, .35], col: [0x4a5a3a, 0xd8e0a0], neb: [[.12, .14, .06], [.55, .6, .35], [.3, .2, .12]], sun: [0xfff2c8, V3(.7, .25, -.65)], amb: 0x44482e,
+    planet: { pos: V3(-9000, -2500, 16500), r: 5800, col: [[.4, .42, .28], [.62, .6, .4], [.22, .22, .16]], atm: 0xd8e0a0, ring: true },
+    stations: [{ id: 'farpoint', name: 'Farpoint Claim', pos: V3(0, 0, 0), kind: 'mining' }],
+    lanes: [{ a: V3(1000, 0, 700), b: V3(11200, 150, 7600), name: 'Claim Lane' }, { a: V3(1000, 0, -700), b: V3(11200, 0, -8100), name: 'Fleet Lane' }],
+    gates: [{ to: 'lumen', pos: V3(12500, 200, 8500), name: 'Lumen Jump Gate' }, { to: 'bastion', pos: V3(12500, 0, -9000), name: 'Bastion Jump Gate' }, { to: 'pale', pos: V3(-10500, -600, -11500), name: 'Uncharted Jump Hole', hole: true }],
+    fields: [{ pos: V3(-6500, 0, 3000), r: 2600, n: 150, name: 'First Strike' }, { pos: V3(2000, -400, -9500), r: 2000, n: 100, name: "Jumper's Reef", pirates: true }],
+    bases: [{ id: 'brink_den', name: "Claim Jumpers' Den", pos: V3(4500, 300, -12500), big: false }],
+    hostile: .5,
+  },
+  pale: {
+    name: 'The Pale', desc: 'Off every chart. A survey fleet went in fifty years ago and its ships still hang in the white dust. Nobody has claimed what they found.', gal: [-4, -.5], hidden: true, col: [0x6a6a72, 0xf0f0ff], neb: [[.1, .1, .13], [.8, .82, .9], [.35, .4, .5]], sun: [0xf4f6ff, V3(-.5, .7, .5)], amb: 0x50525c,
+    planet: { pos: V3(15000, -2000, -11000), r: 5000, col: [[.6, .6, .64], [.86, .86, .9], [.34, .35, .4]], atm: 0xe0e4ff, ring: true },
+    stations: [], lanes: [],
+    gates: [{ to: 'brink', pos: V3(11500, 0, 9500), name: 'Unstable Jump Hole', hole: true }],
+    fields: [{ pos: V3(-1500, 300, -2500), r: 3800, n: 170, name: 'The Lost Survey', pirates: true }],
+    wrecks: 8, hostile: .55,
+  },
+  gloam: {
+    name: 'Gloam', desc: 'A failed star that never lit. Lowlight Bazaar sells whatever fell off a freighter, and nobody here has ever seen a patrol.', gal: [.4, -2.4], col: [0x3a1a4a, 0xff9a50], neb: [[.07, .04, .09], [.36, .2, .3], [1.5, .6, .1]], sun: [0xffb890, V3(.2, -.3, .93)], amb: 0x30222e,
+    planet: { pos: V3(-13000, 3000, -13000), r: 8000, col: [[.22, .1, .2], [.5, .25, .22], [.1, .05, .1]], atm: 0xff8a60, ring: false },
+    stations: [{ id: 'lowlight', name: 'Lowlight Bazaar', pos: V3(1200, 0, 1200), kind: 'free' }],
+    lanes: [{ a: V3(700, 0, 2100), b: V3(-7600, 0, 11900), name: 'Smugglers Run' }, { a: V3(2100, 0, 1900), b: V3(10000, 150, 10500), name: 'Ember Lane' }],
+    gates: [{ to: 'tarn', pos: V3(-8500, 0, 13000), name: 'Tarn Jump Gate' }, { to: 'scorch', pos: V3(11000, 200, 11500), name: 'Scorch Jump Gate' }],
+    fields: [{ pos: V3(6500, 0, -5500), r: 3000, n: 170, name: 'Dimshoal', pirates: true }],
+    bases: [{ id: 'gloam_nest', name: 'Nightjar Nest', pos: V3(9000, -300, -8500), big: false }],
+    hostile: .75,
+  },
+  harrow: {
+    name: 'Harrow', desc: 'Mercenary country. The Red Fang built their keep here, and Harrow Deep hires out guns to anyone who pays up front.', gal: [2.2, -2], col: [0x3a4a1a, 0xc8ff70], neb: [[.1, .14, .04], [.5, .7, .2], [.5, .2, .08]], sun: [0xf0ffd0, V3(-.7, .2, .68)], amb: 0x3a4428,
+    planet: { pos: V3(16000, -3000, -9000), r: 6600, col: [[.3, .36, .16], [.55, .6, .3], [.16, .18, .1]], atm: 0xc8ff70, ring: false },
+    stations: [{ id: 'harrow_deep', name: 'Harrow Deep', pos: V3(0, 0, 0), kind: 'free' }],
+    lanes: [{ a: V3(-1100, 0, 400), b: V3(-13000, 0, 4500), name: 'Blood Money Lane' }, { a: V3(-300, 0, 1100), b: V3(-2700, 150, 13900), name: 'Hollow Road' }],
+    gates: [{ to: 'scorch', pos: V3(-14500, 0, 5000), name: 'Scorch Jump Gate' }, { to: 'hollow', pos: V3(-3000, 200, 15500), name: 'Black Hollow Jump Gate' }, { to: 'ashgate', pos: V3(8000, -700, 12500), name: "Deserter's Jump Hole", hole: true }],
+    fields: [{ pos: V3(5500, 0, -6000), r: 2800, n: 160, name: 'The Teeth', pirates: true }],
+    bases: [{ id: 'harrow_keep', name: 'Red Fang Keep', pos: V3(7500, 400, -10500), big: true }],
+    hostile: .9,
+  },
+  vigil: {
+    name: 'Vigil', desc: 'The Coalition listens to the Dominion from here. The Array hears everything, and Dominion scouts keep coming to find out how.', gal: [2.15, 1.1], col: [0x3a0a1a, 0x40e8ff], neb: [[.3, .04, .1], [.15, .75, .9], [.9, .95, 1]], sun: [0xe8fbff, V3(.3, .8, -.5)], amb: 0x2c4048,
+    planet: { pos: V3(14000, 2500, -12000), r: 7000, col: [[.1, .35, .45], [.4, .8, .9], [.05, .15, .25]], atm: 0x60e0ff, ring: true },
+    stations: [{ id: 'vigil_post', name: 'Vigil Array', pos: V3(0, 0, 0), kind: 'coalition' }],
+    lanes: [{ a: V3(-300, 0, -1100), b: V3(-2200, 0, -13900), name: 'Watch Lane' }, { a: V3(-1000, 0, 600), b: V3(-11600, 0, 7100), name: 'Pilgrim Spur' }],
+    gates: [{ to: 'front', pos: V3(-2500, 0, -15500), name: 'Front Jump Gate' }, { to: 'solace', pos: V3(-13000, 0, 8000), name: 'Solace Jump Gate' }, { to: 'lantern', pos: V3(5000, 200, 14500), name: 'Lantern Jump Gate' }],
+    fields: [{ pos: V3(7000, 0, 3500), r: 2200, n: 110, name: 'Static Belt' }],
+    ghosts: true, hostile: .35,
+  },
+  lantern: {
+    name: 'Lantern', desc: 'The last light before the Void. Scholars at Lantern Deep map the tear in space and pay for anything that came out of it.', gal: [2.5, 2.05], col: [0x2a2a6a, 0xffe08a], neb: [[.07, .05, .2], [.4, .3, .85], [1, .75, .3]], sun: [0xffe8b0, V3(-.4, .5, .75)], amb: 0x363654,
+    planet: { pos: V3(-11000, -2500, 15000), r: 5400, col: [[.2, .18, .4], [.45, .4, .7], [.9, .75, .4]], atm: 0xb0a0ff, ring: true },
+    stations: [{ id: 'lantern_deep', name: 'Lantern Deep', pos: V3(0, 0, 0), kind: 'research' }],
+    lanes: [{ a: V3(-1100, 0, -300), b: V3(-13400, 150, -3100), name: 'Scholars Lane' }, { a: V3(-400, 0, -1100), b: V3(-4500, 0, -13000), name: 'Vigil Lane' }],
+    gates: [{ to: 'vigil', pos: V3(-5000, 0, -14500), name: 'Vigil Jump Gate' }, { to: 'solace', pos: V3(-15000, 200, -3500), name: 'Solace Jump Gate' }, { to: 'rift', pos: V3(12000, -500, -8500), name: 'Unstable Jump Hole', hole: true }],
+    fields: [{ pos: V3(5500, 300, 6000), r: 2400, n: 120, name: 'Glass Reef' }],
+    hostile: .3,
   },
 };
 for (const k in SYS) { SYS[k].id = k; for (const g of SYS[k].gates) g.from = k }
@@ -474,7 +549,7 @@ function planetTex(cols, seed) {
 // The surface is painted once per system by a noise shader into two textures (colour + ocean shine; clouds + night glow),
 // then drawn with a cheap lit shader: a soft day/night line from the system's sun, drifting clouds, ocean glint,
 // city lights or lava glow on the dark side, and air that lights up along the limb.
-const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, hollow: 3, drift: 2, meridian: 1, lumen: 2, bastion: 2, tarn: 0, scorch: 3, ashgate: 0, solace: 1, rift: 3 }; // 0 gas giant, 1 living world, 2 rock, 3 lava
+const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, hollow: 3, drift: 2, meridian: 1, lumen: 2, bastion: 2, tarn: 0, scorch: 3, ashgate: 0, solace: 1, rift: 3, halcyon: 1, corona: 0, brink: 2, pale: 2, gloam: 0, harrow: 2, vigil: 0, lantern: 2 }; // 0 gas giant, 1 living world, 2 rock, 3 lava
 const PL_NOISE = `float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
@@ -561,7 +636,7 @@ function clearWorld() {
 function buildSystem(id) {
   clearWorld();
   const sys = SYS[id];
-  buildSky(sys, ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5));
+  buildSky(sys, ({ haven: 1.3, cinder: 7.7, front: 3.1, veil: 12.4, tarsis: 4.6, aurora: 9.2, hollow: 15.8, drift: 21.3, meridian: 2.6, lumen: 18.4, bastion: 5.9, tarn: 10.7, scorch: 13.3, ashgate: 24.1, solace: 6.8, rift: 27.5, halcyon: 8.4, corona: 16.9, brink: 11.6, pale: 19.7, gloam: 22.6, harrow: 14.5, vigil: 25.8, lantern: 20.2 })[id] ?? ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 29 + .5));
   if (!SUN) { SUN = new THREE.DirectionalLight(0xffffff, 3); scene.add(SUN, SUN.target); HEMI = new THREE.HemisphereLight(0xffffff, 0x000000, 1.35); scene.add(HEMI) }
   SUN.color.set(sys.sun[0]); SUN.position.copy(sys.sun[1]).normalize().multiplyScalar(1000); SUN.intensity = 3.2;
   RIM.value.setRGB(...sys.neb[1]).lerp(new THREE.Color(.6, .8, 1), .4);

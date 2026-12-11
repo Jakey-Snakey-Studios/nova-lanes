@@ -42,7 +42,12 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(68, 1, .5, 120000);
 scene.add(cam);
-const composer = new EffectComposer(renderer);
+/* Studio device profile (set in the page head, the same one Scrap Dome and Storm Talon follow). On the family's iPads and
+   iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
+   The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
+   stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
+const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK ? (JSS_DEV.msaa || 0) : 0;
+const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
@@ -63,7 +68,7 @@ function resize() {
   const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
   a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : '';
   a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520); a.classList.toggle('touch', IS_TOUCH);
-  DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2) * dprScale;
+  DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
   bloom.resolution.set(W * DPR / 2, H * DPR / 2) }

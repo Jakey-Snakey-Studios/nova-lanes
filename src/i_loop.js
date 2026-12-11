@@ -32,7 +32,7 @@ function updEncounters(dt) {
     GAME.encT = rnd(55, 95);
     if (!nearSt && M.random() < S.hostile && SHIPS_LIVE.filter(s => s.team === 1).length < 3) {
       const fw = fwdOf(PLAYER, _v4); const c = PLAYER.pos.clone().addScaledVector(fw, 1700).add(V3(rnd(-500, 500), rnd(-150, 150), rnd(-500, 500)));
-      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); banner('Pirates Inbound', 'They want your cargo');
+      spawnPack(c, 2 + (M.random() < S.hostile * .6 ? 1 : 0), S.ghosts ? 'dom' : 'pir', 'enc'); say('hostile'); S.ghosts ? banner('Dominion Patrol Inbound', 'They shoot on sight') : banner('Pirates Inbound', 'They want your cargo');
     }
   }
   for (const F of CUR.fields) {
@@ -159,11 +159,13 @@ function frame(now) {
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
-  if (frameAvg > 26) { slowT += dt; if (slowT > 2.5) { slowT = 0; if (SAVE.set.glow && !GAME.autoGlowOff) { GAME.autoGlowOff = true } else if (dprScale > .8) { dprScale = M.max(.8, dprScale * .9); resize() } } } else slowT = 0;
+  if (frameAvg > 26) { slowT += dt; if (slowT > 2.5) { slowT = 0; if (SAVE.set.glow && !GAME.autoGlowOff) { GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') } else if (dprScale > .8 && !LOCK) { dprScale = M.max(.8, dprScale * .9); resize() } } } else slowT = 0; // profile devices (LOCK) never change resolution during play
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
   frames++;
 }
+// what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
+window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
 function draw() {
   if (GAME.hangar && HG) { hangarDraw(); return }
   if (SAVE.set.glow && !GAME.autoGlowOff) composer.render(); else renderer.render(scene, cam);
@@ -216,6 +218,10 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
+  'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
+  'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',
+  'Courier jobs pay more the further they go, Dominion patrols are announced as Dominion instead of pirates, and Ashgate now has drifting wrecks',
   'The galaxy doubles: eight new systems to chart, sixteen in all. Meridian, the Coalition capital and its shipyards; the ice farms of Lumen; the fleet anchorage at Bastion; the fuel skimmers of Tarn; lawless Scorch and its Rustmarket; the Dominion pickets at Ashgate; neutral Solace; and one system that is on no chart. Six new stations to trade at, nine new asteroid fields to mine, and D.E.N.I.S.E. has something to say the first time you arrive in each',
   'Fixed: the Black Hollow jump gate in Cinder and Slagpit Outpost in Tarsis were hidden inside their planets. Both now sit in open space',
   'New Log at every station: the story so far with every comms line written out (tap ▶ to hear it again), plus a codex of the characters you\'ve met, the four factions and every system you\'ve charted',

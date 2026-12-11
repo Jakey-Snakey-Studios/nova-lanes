@@ -87,6 +87,14 @@ const MARKET = {
   tarn_skim: { pay: { food: 1.55, parts: 1.5, med: 1.3 }, sell: { ion: .6, nio: .75, gold: .85 } },
   rustmarket: { pay: { scrap: 1.6, arms: 1.5, data: 1.4, lux: 1.3 }, sell: { parts: .6, gold: .7, scrap: .7 } },
   solace_st: { pay: { med: 1.65, food: 1.4, crys: 1.4, data: 1.3 }, sell: { lux: .75, med: .85 } },
+  // second expansion: the rich inner worlds pay for luxuries and rare finds, the frontier pays for supplies, the lawless south pays for guns and contraband
+  halcyon_prom: { pay: { lux: 1.75, gold: 1.5, crys: 1.5, spice: 1.4, food: 1.2 }, sell: { food: .85, med: .8, lux: .9 } },
+  sunwell: { pay: { ion: 1.7, crys: 1.5, data: 1.45, parts: 1.3 }, sell: { data: .8, med: .8 } },
+  farpoint: { pay: { food: 1.7, med: 1.6, parts: 1.55, arms: 1.4, lux: 1.2 }, sell: { iron: .5, nio: .65, gold: .75 } },
+  lowlight: { pay: { stim: 1.6, slugs: 1.6, spice: 1.5, data: 1.45, scrap: 1.4 }, sell: { arms: .7, stim: .8, parts: .75 } },
+  harrow_deep: { pay: { arms: 1.7, slugs: 1.5, med: 1.5, parts: 1.4, alloy: 1.4 }, sell: { scrap: .6, gold: .7, stim: .85 } },
+  vigil_post: { pay: { data: 1.6, parts: 1.4, arms: 1.35, med: 1.3 }, sell: { food: .7, arms: .8 } },
+  lantern_deep: { pay: { crys: 1.75, core: 1.5, data: 1.5, ion: 1.4, food: 1.3 }, sell: { data: .7, med: .8 } },
 };
 const SHIP_CARGO = { striker: 20, bob: 15, dispatcher: 15, challenger: 30, spitfire: 25, executioner: 25, omen: 40, pancake: 60, zenith: 25, insurgent: 50, corsair: 25, delta: 15, reaper: 30, wraith: 20, northstar: 35, lancer: 45 };
 const RAR = [{ n: 'Common', c: '#d8dee6', v: [.82, .86, .9], k: 4 }, { n: 'Rare', c: '#47a8ff', v: [.28, .6, 1], k: 8 }, { n: 'Epic', c: '#b78bff', v: [.7, .45, 1], k: 13 }, { n: 'Legendary', c: '#ffbf3c', v: [1, .75, .2], k: 20 }];
@@ -207,7 +215,10 @@ function clearPods() { for (const o of PODS) scene.remove(o.m); PODS.length = 0 
 const ORE = { 'Mother Lode': ['iron', 'nio', 'gold', 'gold'], 'Glitter Belt': ['nio', 'gold', 'crys'], "Jeweller's Ring": ['gold', 'crys', 'crys'], 'Hollow Rocks': ['iron', 'gold'], 'Warship Graveyard': ['scrap', 'alloy', 'parts', 'data'], 'Kessler Belt': ['iron', 'iron', 'nio'], 'Ember Field': ['nio', 'gold', 'iron'], 'Slag Drift': ['iron', 'gold'], 'Shroud Rocks': ['nio', 'crys', 'crys'], 'Debris Field': ['scrap', 'alloy'],
   // Dec 11 expansion fields: ship-breaking and battle debris give salvage, ice gives ion crystals, the far systems give the rare stuff
   'Breaker Yards': ['scrap', 'alloy', 'parts'], 'Hailstone Ring': ['iron', 'ion', 'ion'], 'Rime Shoal': ['iron', 'nio', 'ion'], 'Gunnery Range': ['scrap', 'iron', 'alloy'], 'Skimmer Debris': ['scrap', 'alloy', 'parts'],
-  'Cinderslag': ['iron', 'nio', 'gold'], 'Picket Wreckage': ['scrap', 'alloy', 'data'], 'Prayer Stones': ['nio', 'crys', 'crys'], 'The Shattered Reach': ['nio', 'crys', 'core'] };
+  'Cinderslag': ['iron', 'nio', 'gold'], 'Picket Wreckage': ['scrap', 'alloy', 'data'], 'Prayer Stones': ['nio', 'crys', 'crys'], 'The Shattered Reach': ['nio', 'crys', 'core'],
+  // second expansion fields
+  'Pearl Shoals': ['nio', 'gold', 'gold'], 'Flare Shards': ['nio', 'ion', 'ion'], 'First Strike': ['iron', 'iron', 'nio', 'gold'], "Jumper's Reef": ['iron', 'nio', 'gold'], 'The Lost Survey': ['scrap', 'data', 'core'],
+  'Dimshoal': ['iron', 'nio', 'ion'], 'The Teeth': ['iron', 'alloy', 'gold'], 'Static Belt': ['iron', 'nio', 'data'], 'Glass Reef': ['ion', 'crys', 'crys'] };
 function markRich(F) { // ~15% of rocks carry glowing ore veins
   const tbl = ORE[F.f.name] || ['iron'], rc = COM[tbl[tbl.length - 1]].c;
   for (const rk of F.rocks) { rk.field = F.f.name; if (M.random() < .15) { rk.rich = true; rk.richC = rc; rk.im.setColorAt(rk.i, new THREE.Color(rc[0] * 1.6 + .4, rc[1] * 1.6 + .4, rc[2] * 1.6 + .4)) } else rk.im.setColorAt(rk.i, new THREE.Color(1, 1, 1)) }

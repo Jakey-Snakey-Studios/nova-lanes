@@ -238,23 +238,37 @@ function drawMap() {
     $('mapT').textContent = 'Sector Map';
     const known = k => !SYS[k].hidden || (SAVE.found && SAVE.found[k]);
     const ks = Object.keys(SYS).filter(known), gx = ks.map(k => SYS[k].gal[0]), gy = ks.map(k => SYS[k].gal[1]);
-    const x0 = M.min(...gx), x1 = M.max(...gx), y0 = M.min(...gy), y1 = M.max(...gy), mw = w * .62, pad = 60;
-    const sc = M.min((mw - pad * 2) / M.max(1, x1 - x0), (h - pad * 2) / M.max(.8, y1 - y0));
-    const P = s => [pad + (s.gal[0] - x0) * sc + (mw - pad * 2 - (x1 - x0) * sc) / 2, pad + (s.gal[1] - y0) * sc + (h - pad * 2 - (y1 - y0) * sc) / 2];
+    // The map fills the whole panel and shrinks its dots and labels a little on small screens, so 24 systems fit on a phone.
+    const x0 = M.min(...gx), x1 = M.max(...gx), y0 = M.min(...gy), y1 = M.max(...gy), padX = w < 520 ? 34 : 56, padT = 26, padB = w < 520 ? 34 : 50;
+    const sc = M.min((w - padX * 2) / M.max(1, x1 - x0), (h - padT - padB) / M.max(.8, y1 - y0)), kz = M.max(.72, M.min(1, sc / 78)), f1 = M.max(11, 14 * kz), f2 = M.max(10, 11 * kz);
+    const P = s => [padX + (s.gal[0] - x0) * sc + (w - padX * 2 - (x1 - x0) * sc) / 2, padT + (s.gal[1] - y0) * sc + (h - padT - padB - (y1 - y0) * sc) / 2];
+    const F1 = `400 ${f1.toFixed(1)}px Orbitron`, F2 = `600 ${f2.toFixed(1)}px "Exo 2"`, law = S => S.battle ? 'Warzone' : S.hostile > .6 ? 'Lawless' : S.hostile > .35 ? 'Some pirates' : 'Patrolled';
     x.lineWidth = 2;
     for (const k of ks) for (const g of SYS[k].gates) { if (!known(g.to) || (g.hole && !holeFound(g))) continue; const [ax, ay] = P(SYS[k]), [bx, by] = P(SYS[g.to]); x.strokeStyle = g.hole ? 'rgba(192,140,255,.7)' : 'rgba(255,191,60,.45)'; x.setLineDash(g.hole ? [6, 6] : []); x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke() }
     x.setLineDash([]);
-    for (const k of ks) {
-      const S = SYS[k], [px, py] = P(S), col = '#' + new THREE.Color(S.col[1]).getHexString();
-      const g = x.createRadialGradient(px, py, 0, px, py, 40); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, 40, 0, TAU); x.fill();
-      x.fillStyle = col; x.beginPath(); x.arc(px, py, 10, 0, TAU); x.fill();
-      if (k === CUR.id) { x.strokeStyle = '#fff'; x.beginPath(); x.arc(px, py, 16, 0, TAU); x.stroke() }
-      x.fillStyle = '#fff'; x.font = '400 14px Orbitron'; x.textAlign = 'center'; x.fillText(S.name, px, py + 32);
-      x.font = '600 11px "Exo 2"'; x.fillStyle = S.battle ? '#ff7a6a' : S.hostile > .6 ? '#ffbf3c' : '#8ea3bd'; x.fillText(S.battle ? 'Warzone' : S.hostile > .6 ? 'Lawless' : S.hostile > .35 ? 'Some pirates' : 'Patrolled', px, py + 46);
+    // Each label goes under its system unless it would cover a neighbour; then it moves above, beside or to a corner, whichever is clear.
+    // On a very small screen there is no room for the second line, so the name takes its colour instead.
+    const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], tight = sc < 50, lh = tight ? f1 + 3 : f1 + f2 + 5;
+    const N = ks.map(k => { const S = SYS[k], [px, py] = P(S); x.font = F1; let tw = x.measureText(S.name).width; if (!tight) { x.font = F2; tw = M.max(tw, x.measureText(law(S)).width) } return { k, S, px, py, tw, dot: [px - 12 * kz, py - 12 * kz, px + 12 * kz, py + 12 * kz], lab: null, side: 0 } });
+    for (let pass = 0; pass < 8; pass++) for (const b of (pass % 2 ? N.slice().reverse() : N)) {
+      const cs = [[b.px - b.tw / 2, b.py + 18 * kz, b.px + b.tw / 2, b.py + 18 * kz + lh], [b.px - b.tw / 2, b.py - 16 * kz - lh, b.px + b.tw / 2, b.py - 16 * kz], [b.px + 16 * kz, b.py - lh / 2, b.px + 16 * kz + b.tw, b.py + lh / 2], [b.px - 16 * kz - b.tw, b.py - lh / 2, b.px - 16 * kz, b.py + lh / 2], [b.px + 11 * kz, b.py + 9 * kz, b.px + 11 * kz + b.tw, b.py + 9 * kz + lh], [b.px - 11 * kz - b.tw, b.py + 9 * kz, b.px - 11 * kz, b.py + 9 * kz + lh], [b.px + 11 * kz, b.py - 9 * kz - lh, b.px + 11 * kz + b.tw, b.py - 9 * kz], [b.px - 11 * kz - b.tw, b.py - 9 * kz - lh, b.px - 11 * kz, b.py - 9 * kz]];
+      let bn = 1e9; cs.forEach((c, ci) => { let n = ci * .1; for (const o of N) { if (o === b) continue; if (hit(c, o.dot)) n += 2; if (o.lab && hit(c, o.lab)) n += 2 } if (c[0] < 2 || c[2] > w - 2 || c[1] < 2 || c[3] > h - 2) n += 3; if (n < bn) { bn = n; b.lab = c; b.side = ci } });
+    }
+    for (const b of N) {
+      const { k, S, px, py } = b, col = '#' + new THREE.Color(S.col[1]).getHexString();
+      const g = x.createRadialGradient(px, py, 0, px, py, 40 * kz); g.addColorStop(0, col + 'aa'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, 40 * kz, 0, TAU); x.fill();
+      x.fillStyle = col; x.beginPath(); x.arc(px, py, 10 * kz, 0, TAU); x.fill();
+      if (k === CUR.id) { x.strokeStyle = '#fff'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
+      if (mapSel && mapSel.sys === k && k !== CUR.id) { x.strokeStyle = '#ffbf3c'; x.beginPath(); x.arc(px, py, 16 * kz, 0, TAU); x.stroke() }
+      const lft = b.side === 2 || b.side === 4 || b.side === 6, rgt = b.side === 3 || b.side === 5 || b.side === 7, tx = lft ? b.lab[0] : rgt ? b.lab[2] : px; x.textAlign = lft ? 'left' : rgt ? 'right' : 'center';
+      const lc = S.battle ? '#ff7a6a' : S.hostile > .6 ? '#ffbf3c' : '#8ea3bd';
+      x.fillStyle = tight && (S.battle || S.hostile > .6) ? lc : '#fff'; x.font = F1; x.fillText(S.name, tx, b.lab[1] + f1);
+      if (!tight) { x.font = F2; x.fillStyle = lc; x.fillText(law(S), tx, b.lab[1] + f1 + f2 + 3) }
       mapItems.push({ x: px, y: py, sys: k });
     }
+    x.textAlign = 'center';
     const sel = mapSel && mapSel.sys;
-    side.innerHTML = sel ? `<h3>${SYS[sel].name}</h3><p>${SYS[sel].desc}</p>${sel !== CUR.id ? `<p class="cy">${sysPath(CUR.id, sel).length - 1} jump${sysPath(CUR.id, sel).length > 2 ? 's' : ''} away</p><button class="btn sm" id="gWp">Plot Route</button><button class="btn am sm" id="gAp">Autopilot</button>` : '<p class="cy">You are here.</p>'}` : '<h3>Sector</h3><p>Systems linked by jump gates. Dashed purple lines are jump holes you have found. Tap one to plot a route.</p>';
+    side.innerHTML = sel ? `<h3>${SYS[sel].name}</h3><p>${SYS[sel].desc}</p><p>${law(SYS[sel])}${SYS[sel].stations[0] ? ' · ' + SYS[sel].stations[0].name : ' · No station'}</p>${sel !== CUR.id ? `<p class="cy">${sysPath(CUR.id, sel).length - 1} jump${sysPath(CUR.id, sel).length > 2 ? 's' : ''} away</p><button class="btn sm" id="gWp">Plot Route</button><button class="btn am sm" id="gAp">Autopilot</button>` : '<p class="cy">You are here.</p>'}` : '<h3>Sector</h3><p>Systems linked by jump gates. Dashed purple lines are jump holes you have found. Tap one to plot a route.</p>';
     const go = (ap) => { const S = SYS[sel]; const dest = S.stations[0] ? S.stations[0].pos.clone().add(V3(0, 0, 420)) : V3(0, 0, -2000); GAME.wp = { sys: sel, pos: dest, label: S.stations[0] ? S.stations[0].name : S.name, kind: S.stations[0] ? 'st' : 'pt' }; if (ap) { GAME.ap = true; apHold = 0 } show('map', false); banner(ap ? 'Autopilot' : 'Route Plotted', SYS[sel].name) };
     const a = $('gWp'), b = $('gAp'); if (a) a.onclick = () => go(false); if (b) b.onclick = () => go(true);
   }
