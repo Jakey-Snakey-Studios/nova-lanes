@@ -15,6 +15,8 @@ Not part of the game. These are the checks and helpers used before an update goe
 - `qa_tour.js` story walk: `#qa-story` plays chapters 8 to 21 in order (opening scene, 16 seconds in the mission area, then the ending scene); `#qa-storyall` starts at chapter 1. Add `-mute` for silence.
 - `?dev=ipad-mini-6` (or another profile id from the table in `src/p1.html`) on any page address runs that device's graphics settings on a computer.
 
+- `stage.sh`: builds, checks the syntax, writes the test page (`next/index.html`) and the layout page (`next/ui.html`) from that build, then restores the public page file. Always stage with this: running the staging tools after restoring the public page puts the old public build on the test page.
+
 Release order: build, `node --check`, `check_glsl.mjs`, `check_galaxy.js`, `check_voice.js`, `check_map.js`, `check_story.js`, stage, look at every changed thing on a real screen, run it on the iPad mini, then ship.
 
 ## Voice Lines (`voice/`)
