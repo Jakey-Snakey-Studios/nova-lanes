@@ -429,7 +429,10 @@ function drawOverlay() {
   // Place names are drawn after and step aside. Before this, these two kinds skipped the overlap check and were drawn over other labels.
   if (GAME.wp) { const n = apNext() || { pos: GAME.wp.pos, label: GAME.wp.label }, [x, y, on] = proj(n.pos); if (on) labFree(`${n.label} · ${fmtD(n.pos.distanceTo(P.pos))}`, x, y - 14) }
   // The locked target's name is drawn unconditionally further down, so its spot is claimed here too: a warship behind your target moves its own label below (or drops it) instead of printing through it.
-  if (GAME.tgt) { const t = GAME.tgt, tp = t.pos || t.wpos, d = tp.distanceTo(P.pos), [x, y, on] = proj(tp); if (on) labFree(`${t.isRock ? t.name : t.pos ? t.name : partName(t)} · ${fmtD(d)}`, x, y - clamp(2600 / d * (t.r || 10) * .6, 14, 70) - 18) }
+  if (GAME.tgt) { const t = GAME.tgt, tp = t.pos || t.wpos, d = tp.distanceTo(P.pos), [x, y, on] = proj(tp); if (on) { const rr = clamp(2600 / d * (t.r || 10) * .6, 14, 70); labFree(`${t.isRock ? t.name : t.pos ? t.name : partName(t)} · ${fmtD(d)}`, x, y - rr - 18);
+    // Its corner brackets, lock ring and the LOCKED and Hull lines under it are claimed as well (rows of the label grid down the whole box).
+    // Before, a warship's label ran through the lock ring and a gate's name ran into LOCKED when they sat behind the target.
+    const ring = rr + (P.lockT > 0 ? 14 : 4); for (let yy = y - ring + 6; yy <= y + rr + 40 * UIZ; yy += 16) LABS.push([x, yy, ring]) } }
   for (const c of CAPS) { c.labY = null; if (!c.alive || c.dying || c.team !== 1) continue; const [x, y, on] = proj(c.pos); if (!on) continue; const tx = `${c.name} · Hull 100% · 9.9 km`; c.labY = labFree(tx, x, y - 20) ? -20 : labFree(tx, x, y + 34 * UIZ) ? 34 * UIZ : null }
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled

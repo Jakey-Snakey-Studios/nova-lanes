@@ -158,7 +158,7 @@ function qDown() {
   while (QL < QSTEPS.length) {
     const s = QSTEPS[QL++], glow = SAVE.set.glow && !GAME.autoGlowOff;
     if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
-    else if (s === 'aa') { if (!glow) continue; const rt = composer.renderTarget2; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
+    else if (s === 'aa') { const rt = composer.renderTarget2; if (!rt.samples) continue; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
     else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
     else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') }
     return true;
@@ -184,16 +184,70 @@ function frame(now) {
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
   if (frameAvg > 26 && !Q_FIXED) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
+  if (TRIM && !GAME.hangar && (trimT += dt) > 20) { trimT = 0; if (gfxMB() > GFX_BUDGET - 10) texTrim(scene) } // in flight: let go of what this system does not use, but only when the count nears the budget
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
   frames++;
 }
 // what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
-window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), q: QL, glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
+window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), q: QL, glow: glowOn(), aa: viaBuffers() ? composer.renderTarget2.samples : 0, gfx: gfxMB(), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
+// ================= graphics memory: hold only what the place on screen draws =================
+// three.js sends a picture to the graphics card the first time something drawn uses it and keeps it there until told to let go. Left
+// alone, the hangar's wall sheets stayed on the card for the whole flight, and every station and ship ever met stayed through the next
+// docking: about 420 MB on an iPad mini by tools/mem_budget.py, against the studio's 250. So on phones and tablets (TRIM):
+//   * going into the hangar lets go of everything only space draws (stations, guns, other ships, hull reflections of the sky, the planet);
+//   * launching lets go of everything only the hangar draws, and puts the reflections and the planet back (under the launch fade);
+//   * changing the ship on the pad lets go of the one before;
+//   * in flight nothing is let go until the count nears the budget; then whatever the system on screen does not use goes.
+// Letting go frees the copy on the card only. The picture stays in ordinary memory and goes back up the next time it is drawn.
+const TRIM = TEXCAP <= 512, GFX_BUDGET = 250;
+let drawHg = false, GFX_OUT = false, trimT = 0;
+function matTex(m, set) {
+  if (!m) return; for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) set.add(v) }
+  const u = m.uniforms; if (u) for (const k in u) { const v = u[k] && u[k].value; if (v && v.isTexture && !v.isRenderTargetTexture) set.add(v) }
+}
+function texIn(root, set) {
+  if (!root) return set; if (root.isScene) for (const k of ['background', 'environment']) { const v = root[k]; if (v && v.isTexture && !v.isRenderTargetTexture) set.add(v) }
+  root.traverse(o => { const ms = o.material; if (ms) for (const m of Array.isArray(ms) ? ms : [ms]) matTex(m, set) }); return set;
+}
+function texAll() { // every file or painted picture the game holds, on the card or not
+  const all = new Set(); for (const r of [scene, HG && HG.S, ...Object.values(MODELS), ...Object.values(PROTO).map(p => p.g)]) texIn(r, all);
+  for (const k in TEX) all.add(TEX[k]); for (const k in SHIPMAT) matTex(SHIPMAT[k], all); for (const k in MAT) matTex(MAT[k], all); if (HG_BD) all.add(HG_BD); return all;
+}
+const texUp = t => !!renderer.properties.get(t).__webglTexture; // is it on the card now?
+function texTrim(...keep) {
+  const src = new Set(); for (const r of keep) for (const t of texIn(r, new Set())) src.add(t.source); // pictures that share one source share one copy on the card
+  let n = 0; for (const t of texAll()) if (!src.has(t.source) && texUp(t)) { t.dispose(); n++ } return n;
+}
+// megabytes on the card right now, counted the way tools/mem_budget.py counts them (JSS_DIAG().gfx)
+function gfxMB() {
+  const P = renderer.properties, seen = new Set(); let b = 0;
+  for (const t of texAll()) { if (seen.has(t.source) || !texUp(t)) continue; seen.add(t.source); const im = t.image; if (im && im.width) b += im.width * im.height * 4 * (t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 4 / 3 : 1) }
+  const rt = (r, bpp, faces = 1) => { if (r && P.get(r).__webglFramebuffer) b += r.width * r.height * bpp * faces * (r.texture.generateMipmaps ? 4 / 3 : 1) };
+  rt(skyRT, SKY8 ? 4 : 8, 6); rt(envSrcRT, 8, 6); rt(envRT, 8); if (HG_ENV && HG_ENV.image) b += HG_ENV.image.width * HG_ENV.image.height * 8;
+  if (PL_RT) for (const r of PL_RT) rt(r, 4);
+  rt(composer.renderTarget1, 8); { const r = composer.renderTarget2, s = r.samples || 0; rt(r, 8 * (1 + s) + 4 * M.max(1, s)) }
+  for (const r of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) rt(r, 8);
+  return M.round((b + renderer.domElement.width * renderer.domElement.height * (LOCK_AA ? 8 : 12)) / 1048576);
+}
+function gfxToHangar() {
+  texTrim(HG.S);
+  if (HG_ENV) { if (envRT) envRT.dispose(); if (PL_RT) for (const r of PL_RT) r.dispose(); GFX_OUT = true } // the hangar has its own reflections and shows no planet. The sky stays: it is seen through the hangar mouth
+}
+function gfxToSpace() {
+  if (GFX_OUT) {
+    GFX_OUT = false; const prev = renderer.getRenderTarget();
+    envCam.update(renderer, skyScene); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; pmremTrim(); envSrcRT.dispose();
+    if (PL_LAST) bakePlanet(...PL_LAST); renderer.setRenderTarget(prev);
+  }
+  texTrim(scene);
+}
 function draw() {
   renderer.info.reset(); // counted by hand (see a_core.js) so the numbers cover the whole frame, not only the last full-screen pass
-  if (GAME.hangar && HG) { hangarDraw(); return }
-  if (SAVE.set.glow && !GAME.autoGlowOff) composer.render(); else renderer.render(scene, cam);
+  const hg = !!(GAME.hangar && HG);
+  if (TRIM && hg !== drawHg) { drawHg = hg; try { hg ? gfxToHangar() : gfxToSpace() } catch (e) { console.warn('gfx', e) } }
+  if (hg) { hangarDraw(); return }
+  if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam);
 }
 
 // ================= boot =================
@@ -227,7 +281,7 @@ async function boot() {
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
     try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp')); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
-      const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
+      const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); pmremTrim(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
@@ -256,6 +310,8 @@ const CHANGES = [
   'Planet night lights are separate points of light: cities with bright centres and towns around them',
   'When frames run slow the game now gives up a lighter glow first, then edge smoothing, and only last the glow itself. Far-off stations skip their guns and parked ships',
   'If an iPad takes the graphics away to free memory, the game saves and reloads instead of flying on with a black sky',
+  'iPad: the hangar and flight no longer hold each other\'s textures, and the sky takes half the memory. Counted from the files the game now fits the iPad mini with room to spare',
+  'Shipyard: the Cargo bar reads in tonnes like the side panel. Fleet Battle: labels step aside from your locked target\'s ring',
   'Trading pays: goods bought cheap at one station now sell for more at another. Before, every trade run lost money',
   'iPad and iPhone: Trade, mission and filter buttons are larger tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',

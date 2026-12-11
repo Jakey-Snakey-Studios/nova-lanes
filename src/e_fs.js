@@ -82,7 +82,20 @@ function kitPiece(name, size, axis) { // a kit piece scaled so its longest side 
   const src = MODELS.hangar_kit.getObjectByName(name); if (!src) return new THREE.Group();
   const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3()), k = size / (axis ? sz[axis] : M.max(sz.x, sz.y, sz.z));
+  if (TRIM) o.traverse(m => { // in space these pieces sit far off: they take half-size copies of the hangar's wall sheets (6 MB on the card instead of 24) and leave the hangar's own off it
+    if (!m.isMesh) return; const one = q => { q = q.clone(); for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (q[key]) q[key] = texSmall(q[key], key === 'map' || key === 'emissiveMap' ? 512 : 256); return q };
+    m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material);
+  });
   o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
+}
+// a smaller copy of a picture, made once and shared (the original is left as it is)
+const _texSmall = new Map();
+function texSmall(t, cap) {
+  const im = t.image; if (!im || !im.width || M.max(im.width, im.height) <= cap) return t;
+  const key = t.uuid + ':' + cap; let s = _texSmall.get(key); if (s) return s;
+  const f = cap / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * f)); c.height = M.max(1, M.round(im.height * f));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+  s = t.clone(); s.source = new THREE.Source(c); s.needsUpdate = true; _texSmall.set(key, s); return s;
 }
 const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 1 } }, vertexShader: BEAM_VS,
   fragmentShader: `uniform float uT, uK; varying vec3 vN, vV; varying vec2 vUv;

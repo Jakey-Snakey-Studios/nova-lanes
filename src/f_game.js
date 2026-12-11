@@ -42,6 +42,7 @@ function enterSystem(id, how) {
     for (let i = 0; i < 3; i++) { const [t, tx] = pick(FAC.trd.ships); const s = spawnShip({ type: t, tex: tx, fac: 'trd', pos: pick(pts).clone().add(V3(rnd(-300, 300), rnd(-60, 60), rnd(-300, 300))), skill: .3 }); s.route = { pts: pts.slice().sort(() => M.random() - .5), i: 0 }; s.wp = s.route.pts[0]; s.cap = 70 }
     if (id === 'haven' || id === 'veil') for (let i = 0; i < 2; i++) { const [t, tx] = pick(FAC.coal.ships); const c = CUR.stations[0].st.pos; const s = spawnShip({ type: t, tex: tx, fac: 'coal', pos: c.clone().add(V3(rnd(-900, 900), rnd(-100, 100), rnd(-900, 900))), home: c, skill: .55, name: 'Coalition Patrol' }); s.wp = c.clone().add(V3(600, 0, 600)) }
   }
+  if (TRIM && !GAME.hangar && gfxMB() > GFX_BUDGET - 40) texTrim(scene); // a new system near the budget: let go of what the last one drew and this one does not
   return CUR;
 }
 function aiMul(fac) { return (fac === 'pir' ? .55 : fac === 'dom' ? .7 : .8) * [.8, 1, 1.15][SAVE.set.diff] }
@@ -301,7 +302,7 @@ function updDock(dt) {
     const lz = P.pos.z - st.st.pos.z, mz = 180; const len = M.max(1, lz - mz);
     st.beam.scale.set(1, len, 1); st.beam.position.set(0, 80, mz + len / 2); st.beam.material.uniforms.uT.value = D.t; st.beam.material.uniforms.uA.value = .38 + .06 * M.sin(D.t * 5);
     if (lz < 150) { if (!D.inT) { D.inT = true; sfx('whoosh', .45, .6) } }
-    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); $('veil').classList.remove('on') }, 450) }
+    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); setTimeout(() => $('veil').classList.remove('on'), 80) }, 450) } // the fade lifts after the hangar's first frame (its pictures go up to the graphics card in that frame)
   }
 }
 // docking port lights: chevrons chase inward, runway beacons ripple toward the mouth

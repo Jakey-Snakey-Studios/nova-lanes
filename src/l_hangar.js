@@ -148,13 +148,14 @@ function hgSetShip(k) {
   H0.flames = [];
   for (const sx of [-1, 1]) { const f = new THREE.Sprite(H0.engMat); f.position.set(sx * sm.w * .2, 0, -sm.l * .5); f.scale.setScalar(sm.w * .22); g.add(f); H0.flames.push(f) }
   if (SAVE.fin) applyFinish(g, SAVE.fin); g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;
+  if (TRIM && drawHg) texTrim(H0.S); // browsing the Shipyard: let go of the ship that was on the pad
 }
 function hgSpark(p, n) { const H0 = HG; for (let i = 0; i < n; i++) { let j = -1; for (let k = 0; k < H0.sparkL.length; k++) if (H0.sparkL[k] <= 0) { j = k; break } if (j < 0) return; H0.sparkP.set([p.x, p.y, p.z], j * 3); H0.sparkV.set([rnd(-8, 8), rnd(2, 12), rnd(-8, 8)], j * 3); H0.sparkL[j] = rnd(.3, .9) } }
 
 // open the hangar. intro: fly in through the bay mouth first
 function hangarOpen(intro) {
   const H0 = buildHangar(); hgSetShip(SAVE.ship);
-  H0.S.background = scene.background; H0.S.environment = HG_ENV || scene.environment; H0.S.environmentIntensity = HG_ENV ? 2.6 : .3;
+  H0.S.background = scene.background; H0.S.backgroundIntensity = scene.backgroundIntensity; H0.S.environment = HG_ENV || scene.environment; H0.S.environmentIntensity = HG_ENV ? 2.6 : .3;
   H0.mode = intro ? 'in' : 'idle'; H0.view = 'hub'; H0.hot = null; H0.mt = 0; H0.off = 0; H0.offT = 0; H0.turn.rotation.y = intro ? M.PI : 0;
   if (intro) { H0.ship.position.set(0, 9, -(H0.fz + 40)); } else H0.ship.position.set(0, H0.PADY, 0);
   // note: during the fly-in the turntable faces backwards, so the ship's local -z is the hangar's +z mouth
@@ -253,7 +254,7 @@ function hgSigns() {
 function hangarDraw() {
   const H0 = HG;
   const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = .95;
-  if (SAVE.set.glow && !GAME.autoGlowOff) { const bs = bloom.strength, bt = bloom.threshold; bloom.strength = .35; bloom.threshold = .95; rpass.scene = H0.S; rpass.camera = H0.C; composer.render(); rpass.scene = scene; rpass.camera = cam; bloom.strength = bs; bloom.threshold = bt } else renderer.render(H0.S, H0.C);
+  if (viaBuffers()) { const bs = bloom.strength, bt = bloom.threshold; bloom.strength = .35; bloom.threshold = .95; bloom.enabled = glowOn(); rpass.scene = H0.S; rpass.camera = H0.C; composer.render(); rpass.scene = scene; rpass.camera = cam; bloom.strength = bs; bloom.threshold = bt } else renderer.render(H0.S, H0.C);
   renderer.toneMappingExposure = ex;
 }
 // drag on the hangar to turn the ship on the pad

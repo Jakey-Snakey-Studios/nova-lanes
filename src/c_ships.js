@@ -48,8 +48,8 @@ function detailMaps(img) {
     const i = (y * S + X) * 4; n.data[i] = (nx * .5 + .5) * 255; n.data[i + 1] = (ny * .5 + .5) * 255; n.data[i + 2] = (nz * .5 + .5) * 255; n.data[i + 3] = 255;
     const lum = L[y * S + X], ro = clamp(.78 - lum * .55 + (M.abs(dx) + M.abs(dy)) * .4, .18, .95) * 255; r.data[i] = r.data[i + 1] = r.data[i + 2] = ro; r.data[i + 3] = 255;
   }
-  const mk = d => { const cc = document.createElement('canvas'); cc.width = cc.height = S; cc.getContext('2d').putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cc); t.flipY = false; t.anisotropy = 4; return t };
-  return { n: mk(n), r: mk(r) };
+  const mk = (d, s2 = S) => { let cc = document.createElement('canvas'); cc.width = cc.height = S; cc.getContext('2d').putImageData(d, 0, 0); if (s2 < S) { const c2 = document.createElement('canvas'); c2.width = c2.height = s2; const x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(cc, 0, 0, s2, s2); cc = c2 } const t = new THREE.CanvasTexture(cc); t.flipY = false; t.anisotropy = 4; return t };
+  return { n: mk(n), r: mk(r, DETCAP < S ? DETCAP : S) }; // the shine map changes slowly across a hull, so phones and tablets keep it at 256 (1 MB less per paint scheme); the bump map keeps 512
 }
 const RIM = { value: new THREE.Color(.4, .7, 1) };
 function shipMat(tex, det = .16, cap = 0) {

@@ -35,7 +35,10 @@ function save() { if (/showcase/.test(location.hash)) return; try { localStorage
 // ================= renderer =================
 const cv = $('cv'), ov = $('ov'), oc = ov.getContext('2d');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !WEAK, powerPreference: 'high-performance' }) }
+const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK && !/[?&]aa=0/.test(location.search) ? (JSS_DEV.msaa || 0) : 0; // ?aa=0 turns the smoothing off for a side-by-side check
+// (Dec 11) Graphics memory. On iPads the edge smoothing lives on the off-screen buffer the scene is drawn into (LOCK_AA, below), so the screen's own
+// smoothing was paid for twice: about 45 MB on an iPad mini for a buffer that only ever received one finished full-screen picture. It is off there now.
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !WEAK && !LOCK_AA, depth: !LOCK_AA, powerPreference: 'high-performance' }) } // iPads always draw the scene into the buffers below, so the screen itself needs no depth buffer (6 MB on an iPad mini)
 catch (e) { $('ldT').textContent = 'This game needs 3D graphics (WebGL), and this device or browser has it turned off.'; throw e }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 // A device can take the graphics context away: iPads do it when memory runs tight or the game sits in the background. Baked planets, the sky and
@@ -63,25 +66,31 @@ scene.add(cam);
    iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
    The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
    stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
-const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK && !/[?&]aa=0/.test(location.search) ? (JSS_DEV.msaa || 0) : 0; // ?aa=0 turns the smoothing off for a side-by-side check
 const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
 renderer.info.autoReset = false; // the frame loop resets the counters once a frame, so draw calls and triangles add up over every pass
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // The scene is always drawn into the composer's second buffer (the passes swap twice a frame); the first only ever takes full-screen passes,
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
 if (LOCK_AA) composer.renderTarget1.samples = 0;
+composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),40): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(40.)),c.a);}' }));
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
+// glowOn: the player's Glow setting, unless the automatic quality steps have switched it off for this session.
+// viaBuffers: whether the frame is drawn through the off-screen buffers. Always with glow; on iPads always, glow or not,
+// because that is where their edge smoothing and their only depth buffer live (the glow pass is simply skipped).
+const glowOn = () => !!(typeof SAVE !== 'undefined' && SAVE.set && SAVE.set.glow && !(typeof GAME !== 'undefined' && GAME.autoGlowOff));
+const viaBuffers = () => glowOn() || LOCK_AA > 0; // iPads: always (their screen has no depth buffer of its own, and edge smoothing lives in the scene buffer)
 function warmCompile(S, C, both) {
   S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
-  const glow = typeof SAVE !== 'undefined' && SAVE.set && SAVE.set.glow && !(typeof GAME !== 'undefined' && GAME.autoGlowOff);
-  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if (both || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+  const glow = viaBuffers();
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
+for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false; // blur buffers: no depth buffer (about 6 MB on an iPad mini)
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;
 function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document.documentElement.clientWidth], hs = [innerHeight, document.documentElement.clientHeight]; if (vv && M.abs((vv.scale || 1) - 1) < .01) { ws.push(vv.width); hs.push(vv.height) } return [M.round(M.min(...ws.filter(v => v > 50))), M.round(M.min(...hs.filter(v => v > 50)))] }
@@ -118,19 +127,22 @@ function toApp(cx, cy) { if (!ROT) return [cx, cy]; const [iw] = vpSize(); retur
 // ================= loaders =================
 const gltfL = new GLTFLoader(), texL = new THREE.TextureLoader();
 { const dr = new DRACOLoader(); dr.setDecoderPath('lib/draco/'); dr.setDecoderConfig({ type: 'wasm' }); gltfL.setDRACOLoader(dr) } // NASA models ship Draco-compressed
-async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = capModelTex(g.scene); return g.scene }
+async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = capModelTex(g.scene, TEXCAP, DETCAP); return g.scene } // stations and their guns: surface-detail maps at the small size
 const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
-async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP); res(g) }, rej)) }
+async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).
 const TEXCAP = (window.JSS_DEV && JSS_DEV.tex) || 1024;
+// (Dec 11) Surface-detail maps (bumps, shine) on station models and hangar props take half the size again on phones and tablets: 256 px.
+// A station module or a crate fills a small part of the screen, and its colour picture keeps the full 512. Ships keep 512 throughout.
+const DETCAP = TEXCAP > 512 ? TEXCAP : 256;
 function capTex(t, cap = TEXCAP) { const im = t.image; if (!im || M.max(im.width, im.height) <= cap) return t; const k = cap / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; return t }
 // Models carry their own textures as well (the hangar kit alone has 14 at 2048 px and 20 at 1024 px: about 430 MB once uploaded, far past an iPad mini).
 // On phones and tablets every one of them comes down to the profile's size at load, and the full-size decoded picture is released straight away.
 // The hangar's wall and floor sheets cover whole walls, so on tablets their colour pictures keep 1024 px (surface-detail maps still drop to 512):
 // about 50 MB for the kit instead of 335 MB. Phones take 512 throughout.
-function capModelTex(root, colCap = TEXCAP) {
+function capModelTex(root, colCap = TEXCAP, detCap = TEXCAP) {
   if (TEXCAP > 512) return root; const seen = new Set();
   root.traverse(o => {
     if (!o.isMesh) return;
@@ -138,7 +150,7 @@ function capModelTex(root, colCap = TEXCAP) {
       if (!m) continue;
       for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'clearcoatNormalMap']) {
         const t = m[k]; if (!t || !t.isTexture || t.isCompressedTexture || seen.has(t)) continue; seen.add(t);
-        const im = t.image; capTex(t, k === 'map' ? colCap : TEXCAP); if (im && t.image !== im && im.close) im.close();
+        const im = t.image; capTex(t, k === 'map' || k === 'emissiveMap' ? colCap : detCap); if (im && t.image !== im && im.close) im.close();
       }
     }
   });

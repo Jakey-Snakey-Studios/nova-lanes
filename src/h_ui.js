@@ -43,7 +43,7 @@ function hgRefresh() {
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
   $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} Owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-In Systems';
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
-  $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
+  $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()} t</b></span>`;
 }
 function hgSection(t) {
   if (t === 'set') { settingsDlg(); return }
@@ -162,9 +162,10 @@ function yardShow() {
   $('yNm').textContent = d.name; $('yCl').textContent = d.cls + (cur ? ' · Flying' : owned ? ' · Owned' : '');
   const mx = { spd: 155, trn: 2.3, sh: 330, hp: 370, dmg: 21, mis: 5 }, me = SHIPS[SAVE.ship];
   const bar = (n, v, m, mine) => `<div class="st"><span>${n}</span><div class="tr"><i style="width:${v / m * 100}%"></i>${!cur ? `<s style="left:${M.min(v, mine) / m * 100}%;width:${M.abs(v - mine) / m * 100}%;background:${v > mine ? 'var(--grn)' : 'var(--red)'}"></s>` : ''}</div><b>${v}</b></div>`;
+  // the Cargo bar reads in tonnes, the same unit as the hangar's side panel and the Trade tab (it used to show a bare hold size, 20 where the panel said 160 t)
   // price and the Buy / Fly button sit beside the description, so they never fall below the stats
   const act = cur ? '<button class="btn alt sm" disabled>Current Ship</button>' : owned ? '<button class="btn sm" id="yUse">Fly This Ship</button>' : rankOf() < SHIP_RANK[k] ? `<span class="am rz yp">${fmt(d.price)} cr</span><button class="btn alt sm" disabled>Requires Rank ${SHIP_RANK[k]}</button>` : `<span class="am rz yp">${fmt(d.price)} cr</span><button class="btn am sm" id="yBuy" ${SAVE.cash < d.price ? 'disabled' : ''}>Buy ${d.name}</button>`;
-  $('yStats').innerHTML = `<div class="yact"><p class="mut">${d.blurb}</p><div class="ybuy">${act}</div></div><div class="sg">${bar('Speed', d.spd, mx.spd, me.spd)}${bar('Agility', +(d.trn * 10).toFixed(0), mx.trn * 10, +(me.trn * 10).toFixed(0))}${bar('Shields', d.sh, mx.sh, me.sh)}${bar('Hull', d.hp, mx.hp, me.hp)}${bar('Guns', d.dmg, mx.dmg, me.dmg)}${bar('Missiles', d.mis, mx.mis, me.mis)}${bar('Cargo', SHIP_CARGO[k], 60, SHIP_CARGO[SAVE.ship])}</div>`;
+  $('yStats').innerHTML = `<div class="yact"><p class="mut">${d.blurb}</p><div class="ybuy">${act}</div></div><div class="sg">${bar('Speed', d.spd, mx.spd, me.spd)}${bar('Agility', +(d.trn * 10).toFixed(0), mx.trn * 10, +(me.trn * 10).toFixed(0))}${bar('Shields', d.sh, mx.sh, me.sh)}${bar('Hull', d.hp, mx.hp, me.hp)}${bar('Guns', d.dmg, mx.dmg, me.dmg)}${bar('Missiles', d.mis, mx.mis, me.mis)}${bar('Cargo', SHIP_CARGO[k] * 8, 480, SHIP_CARGO[SAVE.ship] * 8)}</div>`;
   const u = $('yUse'); if (u) u.onclick = () => { SAVE.ship = k; save(); sfx('alert', .5); yardShow() };
   const b = $('yBuy'); if (b) b.onclick = () => { if (SAVE.cash < d.price) return; dialog('Buy ' + d.name + '?', `<p>${fmt(d.price)} credits. You keep your current ships and upgrades.</p>`, [['Buy', 'am', () => { SAVE.cash -= d.price; SAVE.owned.push(k); SAVE.ship = k; save(); sfx('alert', .6); GAME.mode = 'camp'; setTimeout(() => say('buy_ship', true), 200); stTabSet('yard') }], ['Cancel', 'alt']]) };
   const tr = $('yTree');

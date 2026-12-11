@@ -233,9 +233,9 @@ function gateTo(fromSys, toSys) { return SYS[toSys].gates.find(g => g.to === fro
 // ================= sky: nebula cube rendered once per system =================
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
-  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
+  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, sc: { value: 1 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
   vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs;
+  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs,sc;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
   float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
@@ -252,17 +252,26 @@ const skyMat = new THREE.ShaderMaterial({
     vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;float r3=length(f3);sb+=step(.9993,st3)*(smoothstep(.16,.0,r3)*3.+smoothstep(.45,.0,r3)*.5); // round: bright pin-point plus a soft halo
     col+=vec3(sb)*mix(vec3(.8,.9,1.),vec3(1.,.85,.7),fract(st*13.));
     float sd=max(dot(d,normalize(sunDir)),0.);col+=sunCol*(pow(sd,1400.)*8.+pow(sd,260.)*.25+pow(sd,40.)*.015);
+    /* 8-bit sky (see SKY8): stored at a quarter brightness so stars and the sun keep their punch, with half a step of noise so smooth cloud cannot band */
+    if(sc<1.){vec3 e=pow(max(col*sc,0.),vec3(1./2.2));e+=(h(vec3(gl_FragCoord.xy,seed))-.5)/255.;col=pow(max(e,0.),vec3(2.2));}
     gl_FragColor=vec4(col,1.);}`,
 });
 const skyBox = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), skyMat);
 const skyScene = new THREE.Scene(); skyScene.add(skyBox);
 const SKY_RES = WEAK ? 512 : 1024;
 // The sky is only ever drawn larger than it is stored, so it keeps no smaller copies (mip levels): 50 MB at 1024 instead of 67.
-const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
+// (Dec 11) It is painted by one inside-out ball, so it needs no depth buffer: six of those at 1024 were another 25 MB.
+// (Dec 11) On phones and tablets the sky is stored in 8 bits a colour instead of 16: 24 MB at 1024 instead of 48, the largest single saving
+// left. Eight bits stop at 1.0, and the sky holds stars up to 3.5 and a sun core of 8 that the glow feeds on. So it is painted at a quarter
+// brightness into an sRGB buffer (fine steps in the dark, where the cloud is), with half a step of noise against banding, and drawn back at
+// four times (backgroundIntensity). Only the sun's inner core, above 4, is clipped. Hull reflections are made from their own 16-bit copy.
+// ?sky=hf in the address keeps the 16-bit sky, for a side-by-side look.
+const SKY8 = TEXCAP <= 512 && !/[?&]sky=hf/.test(location.search);
+const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, SKY8 ? { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, depthBuffer: false } : { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, depthBuffer: false });
 const skyCam = new THREE.CubeCamera(1, 100, skyRT); skyScene.add(skyCam);
 // Reflections on hulls come from a small second copy of the sky (256). Built from the full-size sky, the reflection maps alone took
 // about 200 MB of graphics memory; from this copy they take about 13 MB, and a hull cannot show the difference.
-const envSrcRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+const envSrcRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false });
 const envCam = new THREE.CubeCamera(1, 100, envSrcRT); skyScene.add(envCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
@@ -273,11 +282,14 @@ function buildSky(sys, seed) {
   const u = skyMat.uniforms; u.c1.value.setRGB(...sys.neb[0]); u.c2.value.setRGB(...sys.neb[1]); u.c3.value.setRGB(...sys.neb[2]);
   u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.seed.value = seed;
   const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
-  skyCam.update(renderer, skyScene);
-  scene.background = skyRT.texture;
+  u.sc.value = SKY8 ? .25 : 1; skyCam.update(renderer, skyScene); u.sc.value = 1;
+  scene.background = skyRT.texture; scene.backgroundIntensity = SKY8 ? 4 : 1;
   envCam.update(renderer, skyScene);
-  if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2;
+  if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2; pmremTrim(); envSrcRT.dispose(); // the small sky copy has done its job once the reflections are made (4 MB)
+  GFX_OUT = false; // fresh reflections: nothing left to put back after the hangar
 }
+// The reflection maker keeps a work buffer as large as its result (6 MB) between uses. It is only needed while it runs, so it goes after each use.
+function pmremTrim() { const t = pmrem._pingPongRenderTarget; if (t) t.dispose() }
 
 // ================= reusable materials =================
 let MAT = {};
@@ -564,8 +576,9 @@ const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, 
 const PL_NOISE = `float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
-let PL_RT = null, PL_BAKE = null;
+let PL_RT = null, PL_BAKE = null, PL_LAST = null;
 function bakePlanet(p, kind, seed) {
+  PL_LAST = [p, kind, seed]; // kept so the maps can be painted again after the hangar let them go
   const sz = WEAK || TEXCAP <= 512 ? 1024 : 2048; // phones and tablets bake planets at 1024 x 512
   if (!PL_RT) PL_RT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(sz, sz / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); t.texture.anisotropy = 4; return t });
   if (!PL_BAKE) {

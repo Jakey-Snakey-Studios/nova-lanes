@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797004119">
+<meta name="build" content="1797005708">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -629,7 +629,10 @@ function save() { if (/showcase/.test(location.hash)) return; try { localStorage
 // ================= renderer =================
 const cv = $('cv'), ov = $('ov'), oc = ov.getContext('2d');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !WEAK, powerPreference: 'high-performance' }) }
+const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK && !/[?&]aa=0/.test(location.search) ? (JSS_DEV.msaa || 0) : 0; // ?aa=0 turns the smoothing off for a side-by-side check
+// (Dec 11) Graphics memory. On iPads the edge smoothing lives on the off-screen buffer the scene is drawn into (LOCK_AA, below), so the screen's own
+// smoothing was paid for twice: about 45 MB on an iPad mini for a buffer that only ever received one finished full-screen picture. It is off there now.
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !WEAK && !LOCK_AA, depth: !LOCK_AA, powerPreference: 'high-performance' }) } // iPads always draw the scene into the buffers below, so the screen itself needs no depth buffer (6 MB on an iPad mini)
 catch (e) { $('ldT').textContent = 'This game needs 3D graphics (WebGL), and this device or browser has it turned off.'; throw e }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 // A device can take the graphics context away: iPads do it when memory runs tight or the game sits in the background. Baked planets, the sky and
@@ -657,25 +660,31 @@ scene.add(cam);
    iPhones the sharpness is chosen once at launch and never changes during play: resolution steps showed as a shaky picture.
    The iPad mini draws at 1.4x; before this it drew at 2x (twice the pixels) with no edge smoothing on the glow path, then
    stepped the resolution down mid-fight when frames ran slow. Tablets get the profile's edge smoothing on the glow buffer instead. */
-const LOCK = !!(window.JSS_DEV && JSS_DEV.lock), LOCK_AA = LOCK && !WEAK && !/[?&]aa=0/.test(location.search) ? (JSS_DEV.msaa || 0) : 0; // ?aa=0 turns the smoothing off for a side-by-side check
 const composer = LOCK_AA ? new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: LOCK_AA })) : new EffectComposer(renderer);
 renderer.info.autoReset = false; // the frame loop resets the counters once a frame, so draw calls and triangles add up over every pass
 const rpass = new RenderPass(scene, cam); composer.addPass(rpass);
 // The scene is always drawn into the composer's second buffer (the passes swap twice a frame); the first only ever takes full-screen passes,
 // so it does not need edge-smoothing samples. On an iPad mini that is about 33 MB of graphics memory back.
 if (LOCK_AA) composer.renderTarget1.samples = 0;
+composer.renderTarget1.depthBuffer = false; // full-screen passes need no depth buffer either (about 7 MB on an iPad mini)
 // guard before the glow: a light touching a hull can overflow the half-float buffer (Inf), and the bloom blur turns one
 // bad pixel into a fully black frame. Clamp it and zero any NaN/Inf.
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);bvec3 bad=bvec3(isnan(c.r)||isinf(c.r),isnan(c.g)||isinf(c.g),isnan(c.b)||isinf(c.b));if(any(bad))c.rgb=vec3(0.);/* written as min(max(x,0),40): where a graphics driver drops the test above, a not-a-number still comes out as 0 here and not as 40 */gl_FragColor=vec4(min(max(c.rgb,vec3(0.)),vec3(40.)),c.a);}' }));
 // shader warm-up must compile for the buffer the game really draws into: with glow on that is the composer's
 // linear off-screen buffer, with glow off it is the screen. Programs built for the wrong one get rebuilt mid-fight (a hitch)
+// glowOn: the player's Glow setting, unless the automatic quality steps have switched it off for this session.
+// viaBuffers: whether the frame is drawn through the off-screen buffers. Always with glow; on iPads always, glow or not,
+// because that is where their edge smoothing and their only depth buffer live (the glow pass is simply skipped).
+const glowOn = () => !!(typeof SAVE !== 'undefined' && SAVE.set && SAVE.set.glow && !(typeof GAME !== 'undefined' && GAME.autoGlowOff));
+const viaBuffers = () => glowOn() || LOCK_AA > 0; // iPads: always (their screen has no depth buffer of its own, and edge smoothing lives in the scene buffer)
 function warmCompile(S, C, both) {
   S = S || scene; C = C || cam; const prev = renderer.getRenderTarget();
-  const glow = typeof SAVE !== 'undefined' && SAVE.set && SAVE.set.glow && !(typeof GAME !== 'undefined' && GAME.autoGlowOff);
-  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if (both || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
+  const glow = viaBuffers();
+  try { if (both || glow) { renderer.setRenderTarget(composer.readBuffer); renderer.compile(S, C) } if ((both && !LOCK_AA) || !glow) { renderer.setRenderTarget(null); renderer.compile(S, C) } } finally { renderer.setRenderTarget(prev) }
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .4, .88); composer.addPass(bloom);
+for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false; // blur buffers: no depth buffer (about 6 MB on an iPad mini)
 composer.addPass(new OutputPass());
 let W = 1, H = 1, ROT = false, DPR = 1, dprScale = 1;
 function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document.documentElement.clientWidth], hs = [innerHeight, document.documentElement.clientHeight]; if (vv && M.abs((vv.scale || 1) - 1) < .01) { ws.push(vv.width); hs.push(vv.height) } return [M.round(M.min(...ws.filter(v => v > 50))), M.round(M.min(...hs.filter(v => v > 50)))] }
@@ -712,19 +721,22 @@ function toApp(cx, cy) { if (!ROT) return [cx, cy]; const [iw] = vpSize(); retur
 // ================= loaders =================
 const gltfL = new GLTFLoader(), texL = new THREE.TextureLoader();
 { const dr = new DRACOLoader(); dr.setDecoderPath('lib/draco/'); dr.setDecoderConfig({ type: 'wasm' }); gltfL.setDRACOLoader(dr) } // NASA models ship Draco-compressed
-async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = capModelTex(g.scene); return g.scene }
+async function loadGlb(k) { const g = await gltfL.loadAsync('models/' + k + '.glb'); g.scene.userData.anims = g.animations; MODELS[k] = capModelTex(g.scene, TEXCAP, DETCAP); return g.scene } // stations and their guns: surface-detail maps at the small size
 const MODELS = {}, TEX = {};
 // models ship as JSON-wrapped GLB (decoded here, no data: URL fetches)
-async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP); res(g) }, rej)) }
+async function loadModel(k) { const j = await (await fetch('models/' + k + '.json')).json(); const b = atob(j.glb), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Promise((res, rej) => gltfL.parse(u.buffer, '', g => { capModelTex(g.scene, k === 'hangar_kit' && !WEAK ? 1024 : TEXCAP, k === 'hangar_props' ? DETCAP : TEXCAP); res(g) }, rej)) }
 // Graphics memory: the device profile gives a largest texture size (512 on iPhones and iPads, 1024 on computers). Files are 1024, so on those
 // devices each one is scaled down once at load: a quarter of the graphics memory (5.6 MB down to 1.4 MB each, and there are about 25).
 const TEXCAP = (window.JSS_DEV && JSS_DEV.tex) || 1024;
+// (Dec 11) Surface-detail maps (bumps, shine) on station models and hangar props take half the size again on phones and tablets: 256 px.
+// A station module or a crate fills a small part of the screen, and its colour picture keeps the full 512. Ships keep 512 throughout.
+const DETCAP = TEXCAP > 512 ? TEXCAP : 256;
 function capTex(t, cap = TEXCAP) { const im = t.image; if (!im || M.max(im.width, im.height) <= cap) return t; const k = cap / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; return t }
 // Models carry their own textures as well (the hangar kit alone has 14 at 2048 px and 20 at 1024 px: about 430 MB once uploaded, far past an iPad mini).
 // On phones and tablets every one of them comes down to the profile's size at load, and the full-size decoded picture is released straight away.
 // The hangar's wall and floor sheets cover whole walls, so on tablets their colour pictures keep 1024 px (surface-detail maps still drop to 512):
 // about 50 MB for the kit instead of 335 MB. Phones take 512 throughout.
-function capModelTex(root, colCap = TEXCAP) {
+function capModelTex(root, colCap = TEXCAP, detCap = TEXCAP) {
   if (TEXCAP > 512) return root; const seen = new Set();
   root.traverse(o => {
     if (!o.isMesh) return;
@@ -732,7 +744,7 @@ function capModelTex(root, colCap = TEXCAP) {
       if (!m) continue;
       for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap', 'clearcoatNormalMap']) {
         const t = m[k]; if (!t || !t.isTexture || t.isCompressedTexture || seen.has(t)) continue; seen.add(t);
-        const im = t.image; capTex(t, k === 'map' ? colCap : TEXCAP); if (im && t.image !== im && im.close) im.close();
+        const im = t.image; capTex(t, k === 'map' || k === 'emissiveMap' ? colCap : detCap); if (im && t.image !== im && im.close) im.close();
       }
     }
   });
@@ -1166,9 +1178,9 @@ function gateTo(fromSys, toSys) { return SYS[toSys].gates.find(g => g.to === fro
 // ================= sky: nebula cube rendered once per system =================
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
-  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
+  uniforms: { c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() }, c3: { value: new THREE.Color() }, sunDir: { value: V3() }, sunCol: { value: new THREE.Color() }, seed: { value: 0 }, sc: { value: 1 }, up: { value: V3(0, 1, 0) }, sk: { value: new THREE.Vector4(1, 0, 1, .55) }, bs: { value: .35 } },
   vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs;
+  fragmentShader: `varying vec3 vD;uniform vec3 c1,c2,c3,sunCol,sunDir,up;uniform vec4 sk;uniform float seed,bs,sc;
   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
   float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
@@ -1185,17 +1197,26 @@ const skyMat = new THREE.ShaderMaterial({
     vec3 sp3=d*160.;float st3=h(floor(sp3)+7.);vec3 f3=fract(sp3)-.5;float r3=length(f3);sb+=step(.9993,st3)*(smoothstep(.16,.0,r3)*3.+smoothstep(.45,.0,r3)*.5); // round: bright pin-point plus a soft halo
     col+=vec3(sb)*mix(vec3(.8,.9,1.),vec3(1.,.85,.7),fract(st*13.));
     float sd=max(dot(d,normalize(sunDir)),0.);col+=sunCol*(pow(sd,1400.)*8.+pow(sd,260.)*.25+pow(sd,40.)*.015);
+    /* 8-bit sky (see SKY8): stored at a quarter brightness so stars and the sun keep their punch, with half a step of noise so smooth cloud cannot band */
+    if(sc<1.){vec3 e=pow(max(col*sc,0.),vec3(1./2.2));e+=(h(vec3(gl_FragCoord.xy,seed))-.5)/255.;col=pow(max(e,0.),vec3(2.2));}
     gl_FragColor=vec4(col,1.);}`,
 });
 const skyBox = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), skyMat);
 const skyScene = new THREE.Scene(); skyScene.add(skyBox);
 const SKY_RES = WEAK ? 512 : 1024;
 // The sky is only ever drawn larger than it is stored, so it keeps no smaller copies (mip levels): 50 MB at 1024 instead of 67.
-const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
+// (Dec 11) It is painted by one inside-out ball, so it needs no depth buffer: six of those at 1024 were another 25 MB.
+// (Dec 11) On phones and tablets the sky is stored in 8 bits a colour instead of 16: 24 MB at 1024 instead of 48, the largest single saving
+// left. Eight bits stop at 1.0, and the sky holds stars up to 3.5 and a sun core of 8 that the glow feeds on. So it is painted at a quarter
+// brightness into an sRGB buffer (fine steps in the dark, where the cloud is), with half a step of noise against banding, and drawn back at
+// four times (backgroundIntensity). Only the sun's inner core, above 4, is clipped. Hull reflections are made from their own 16-bit copy.
+// ?sky=hf in the address keeps the 16-bit sky, for a side-by-side look.
+const SKY8 = TEXCAP <= 512 && !/[?&]sky=hf/.test(location.search);
+const skyRT = new THREE.WebGLCubeRenderTarget(SKY_RES, SKY8 ? { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, depthBuffer: false } : { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, depthBuffer: false });
 const skyCam = new THREE.CubeCamera(1, 100, skyRT); skyScene.add(skyCam);
 // Reflections on hulls come from a small second copy of the sky (256). Built from the full-size sky, the reflection maps alone took
 // about 200 MB of graphics memory; from this copy they take about 13 MB, and a hull cannot show the difference.
-const envSrcRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+const envSrcRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false });
 const envCam = new THREE.CubeCamera(1, 100, envSrcRT); skyScene.add(envCam);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
@@ -1206,11 +1227,14 @@ function buildSky(sys, seed) {
   const u = skyMat.uniforms; u.c1.value.setRGB(...sys.neb[0]); u.c2.value.setRGB(...sys.neb[1]); u.c3.value.setRGB(...sys.neb[2]);
   u.sunDir.value.copy(sys.sun[1]).normalize(); u.sunCol.value.set(sys.sun[0]); u.seed.value = seed;
   const k = sys.sky || SKY_DEF; u.up.value.set(k[0], k[1], k[2]).normalize(); u.sk.value.set(k[3], k[4], k[5], k[6]); u.bs.value = k[7]; // the shape of this system's nebula
-  skyCam.update(renderer, skyScene);
-  scene.background = skyRT.texture;
+  u.sc.value = SKY8 ? .25 : 1; skyCam.update(renderer, skyScene); u.sc.value = 1;
+  scene.background = skyRT.texture; scene.backgroundIntensity = SKY8 ? 4 : 1;
   envCam.update(renderer, skyScene);
-  if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2;
+  if (envRT) envRT.dispose(); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; scene.environmentIntensity = 1.2; pmremTrim(); envSrcRT.dispose(); // the small sky copy has done its job once the reflections are made (4 MB)
+  GFX_OUT = false; // fresh reflections: nothing left to put back after the hangar
 }
+// The reflection maker keeps a work buffer as large as its result (6 MB) between uses. It is only needed while it runs, so it goes after each use.
+function pmremTrim() { const t = pmrem._pingPongRenderTarget; if (t) t.dispose() }
 
 // ================= reusable materials =================
 let MAT = {};
@@ -1497,8 +1521,9 @@ const PL_KIND = { haven: 1, cinder: 0, front: 0, veil: 0, tarsis: 2, aurora: 1, 
 const PL_NOISE = `float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec3(11.3,7.1,3.7);a*=.5;}return s;}`;
-let PL_RT = null, PL_BAKE = null;
+let PL_RT = null, PL_BAKE = null, PL_LAST = null;
 function bakePlanet(p, kind, seed) {
+  PL_LAST = [p, kind, seed]; // kept so the maps can be painted again after the hangar let them go
   const sz = WEAK || TEXCAP <= 512 ? 1024 : 2048; // phones and tablets bake planets at 1024 x 512
   if (!PL_RT) PL_RT = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(sz, sz / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); t.texture.anisotropy = 4; return t });
   if (!PL_BAKE) {
@@ -1688,8 +1713,8 @@ function detailMaps(img) {
     const i = (y * S + X) * 4; n.data[i] = (nx * .5 + .5) * 255; n.data[i + 1] = (ny * .5 + .5) * 255; n.data[i + 2] = (nz * .5 + .5) * 255; n.data[i + 3] = 255;
     const lum = L[y * S + X], ro = clamp(.78 - lum * .55 + (M.abs(dx) + M.abs(dy)) * .4, .18, .95) * 255; r.data[i] = r.data[i + 1] = r.data[i + 2] = ro; r.data[i + 3] = 255;
   }
-  const mk = d => { const cc = document.createElement('canvas'); cc.width = cc.height = S; cc.getContext('2d').putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cc); t.flipY = false; t.anisotropy = 4; return t };
-  return { n: mk(n), r: mk(r) };
+  const mk = (d, s2 = S) => { let cc = document.createElement('canvas'); cc.width = cc.height = S; cc.getContext('2d').putImageData(d, 0, 0); if (s2 < S) { const c2 = document.createElement('canvas'); c2.width = c2.height = s2; const x2 = c2.getContext('2d'); x2.imageSmoothingQuality = 'high'; x2.drawImage(cc, 0, 0, s2, s2); cc = c2 } const t = new THREE.CanvasTexture(cc); t.flipY = false; t.anisotropy = 4; return t };
+  return { n: mk(n), r: mk(r, DETCAP < S ? DETCAP : S) }; // the shine map changes slowly across a hull, so phones and tablets keep it at 256 (1 MB less per paint scheme); the bump map keeps 512
 }
 const RIM = { value: new THREE.Color(.4, .7, 1) };
 function shipMat(tex, det = .16, cap = 0) {
@@ -2715,7 +2740,20 @@ function kitPiece(name, size, axis) { // a kit piece scaled so its longest side 
   const src = MODELS.hangar_kit.getObjectByName(name); if (!src) return new THREE.Group();
   const o = src.clone(true); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(V3()), k = size / (axis ? sz[axis] : M.max(sz.x, sz.y, sz.z));
+  if (TRIM) o.traverse(m => { // in space these pieces sit far off: they take half-size copies of the hangar's wall sheets (6 MB on the card instead of 24) and leave the hangar's own off it
+    if (!m.isMesh) return; const one = q => { q = q.clone(); for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (q[key]) q[key] = texSmall(q[key], key === 'map' || key === 'emissiveMap' ? 512 : 256); return q };
+    m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material);
+  });
   o.scale.setScalar(k); const w = new THREE.Group(); o.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k); w.add(o); return w;
+}
+// a smaller copy of a picture, made once and shared (the original is left as it is)
+const _texSmall = new Map();
+function texSmall(t, cap) {
+  const im = t.image; if (!im || !im.width || M.max(im.width, im.height) <= cap) return t;
+  const key = t.uuid + ':' + cap; let s = _texSmall.get(key); if (s) return s;
+  const f = cap / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * f)); c.height = M.max(1, M.round(im.height * f));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+  s = t.clone(); s.source = new THREE.Source(c); s.needsUpdate = true; _texSmall.set(key, s); return s;
 }
 const genCoreMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uK: { value: 1 } }, vertexShader: BEAM_VS,
   fragmentShader: `uniform float uT, uK; varying vec3 vN, vV; varying vec2 vUv;
@@ -3914,6 +3952,7 @@ function enterSystem(id, how) {
     for (let i = 0; i < 3; i++) { const [t, tx] = pick(FAC.trd.ships); const s = spawnShip({ type: t, tex: tx, fac: 'trd', pos: pick(pts).clone().add(V3(rnd(-300, 300), rnd(-60, 60), rnd(-300, 300))), skill: .3 }); s.route = { pts: pts.slice().sort(() => M.random() - .5), i: 0 }; s.wp = s.route.pts[0]; s.cap = 70 }
     if (id === 'haven' || id === 'veil') for (let i = 0; i < 2; i++) { const [t, tx] = pick(FAC.coal.ships); const c = CUR.stations[0].st.pos; const s = spawnShip({ type: t, tex: tx, fac: 'coal', pos: c.clone().add(V3(rnd(-900, 900), rnd(-100, 100), rnd(-900, 900))), home: c, skill: .55, name: 'Coalition Patrol' }); s.wp = c.clone().add(V3(600, 0, 600)) }
   }
+  if (TRIM && !GAME.hangar && gfxMB() > GFX_BUDGET - 40) texTrim(scene); // a new system near the budget: let go of what the last one drew and this one does not
   return CUR;
 }
 function aiMul(fac) { return (fac === 'pir' ? .55 : fac === 'dom' ? .7 : .8) * [.8, 1, 1.15][SAVE.set.diff] }
@@ -4173,7 +4212,7 @@ function updDock(dt) {
     const lz = P.pos.z - st.st.pos.z, mz = 180; const len = M.max(1, lz - mz);
     st.beam.scale.set(1, len, 1); st.beam.position.set(0, 80, mz + len / 2); st.beam.material.uniforms.uT.value = D.t; st.beam.material.uniforms.uA.value = .38 + .06 * M.sin(D.t * 5);
     if (lz < 150) { if (!D.inT) { D.inT = true; sfx('whoosh', .45, .6) } }
-    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); $('veil').classList.remove('on') }, 450) }
+    if ((lz < ST_MZ + 45 || D.skip) && !D.closing) { D.closing = true; $('veil').classList.add('on'); setTimeout(() => { st.beam.visible = false; GAME.dock = null; openStation(st, true); setTimeout(() => $('veil').classList.remove('on'), 80) }, 450) } // the fade lifts after the hangar's first frame (its pictures go up to the graphics card in that frame)
   }
 }
 // docking port lights: chevrons chase inward, runway beacons ripple toward the mouth
@@ -4753,7 +4792,10 @@ function drawOverlay() {
   // Place names are drawn after and step aside. Before this, these two kinds skipped the overlap check and were drawn over other labels.
   if (GAME.wp) { const n = apNext() || { pos: GAME.wp.pos, label: GAME.wp.label }, [x, y, on] = proj(n.pos); if (on) labFree(`${n.label} · ${fmtD(n.pos.distanceTo(P.pos))}`, x, y - 14) }
   // The locked target's name is drawn unconditionally further down, so its spot is claimed here too: a warship behind your target moves its own label below (or drops it) instead of printing through it.
-  if (GAME.tgt) { const t = GAME.tgt, tp = t.pos || t.wpos, d = tp.distanceTo(P.pos), [x, y, on] = proj(tp); if (on) labFree(`${t.isRock ? t.name : t.pos ? t.name : partName(t)} · ${fmtD(d)}`, x, y - clamp(2600 / d * (t.r || 10) * .6, 14, 70) - 18) }
+  if (GAME.tgt) { const t = GAME.tgt, tp = t.pos || t.wpos, d = tp.distanceTo(P.pos), [x, y, on] = proj(tp); if (on) { const rr = clamp(2600 / d * (t.r || 10) * .6, 14, 70); labFree(`${t.isRock ? t.name : t.pos ? t.name : partName(t)} · ${fmtD(d)}`, x, y - rr - 18);
+    // Its corner brackets, lock ring and the LOCKED and Hull lines under it are claimed as well (rows of the label grid down the whole box).
+    // Before, a warship's label ran through the lock ring and a gate's name ran into LOCKED when they sat behind the target.
+    const ring = rr + (P.lockT > 0 ? 14 : 4); for (let yy = y - ring + 6; yy <= y + rr + 40 * UIZ; yy += 16) LABS.push([x, yy, ring]) } }
   for (const c of CAPS) { c.labY = null; if (!c.alive || c.dying || c.team !== 1) continue; const [x, y, on] = proj(c.pos); if (!on) continue; const tx = `${c.name} · Hull 100% · 9.9 km`; c.labY = labFree(tx, x, y - 20) ? -20 : labFree(tx, x, y + 34 * UIZ) ? 34 * UIZ : null }
   drawMarks(P);
   // other ships; hostiles off screen get edge arrows, nearest one labelled
@@ -4993,7 +5035,7 @@ function hgRefresh() {
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
   $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} Owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-In Systems';
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
-  $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
+  $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()} t</b></span>`;
 }
 function hgSection(t) {
   if (t === 'set') { settingsDlg(); return }
@@ -5112,9 +5154,10 @@ function yardShow() {
   $('yNm').textContent = d.name; $('yCl').textContent = d.cls + (cur ? ' · Flying' : owned ? ' · Owned' : '');
   const mx = { spd: 155, trn: 2.3, sh: 330, hp: 370, dmg: 21, mis: 5 }, me = SHIPS[SAVE.ship];
   const bar = (n, v, m, mine) => `<div class="st"><span>${n}</span><div class="tr"><i style="width:${v / m * 100}%"></i>${!cur ? `<s style="left:${M.min(v, mine) / m * 100}%;width:${M.abs(v - mine) / m * 100}%;background:${v > mine ? 'var(--grn)' : 'var(--red)'}"></s>` : ''}</div><b>${v}</b></div>`;
+  // the Cargo bar reads in tonnes, the same unit as the hangar's side panel and the Trade tab (it used to show a bare hold size, 20 where the panel said 160 t)
   // price and the Buy / Fly button sit beside the description, so they never fall below the stats
   const act = cur ? '<button class="btn alt sm" disabled>Current Ship</button>' : owned ? '<button class="btn sm" id="yUse">Fly This Ship</button>' : rankOf() < SHIP_RANK[k] ? `<span class="am rz yp">${fmt(d.price)} cr</span><button class="btn alt sm" disabled>Requires Rank ${SHIP_RANK[k]}</button>` : `<span class="am rz yp">${fmt(d.price)} cr</span><button class="btn am sm" id="yBuy" ${SAVE.cash < d.price ? 'disabled' : ''}>Buy ${d.name}</button>`;
-  $('yStats').innerHTML = `<div class="yact"><p class="mut">${d.blurb}</p><div class="ybuy">${act}</div></div><div class="sg">${bar('Speed', d.spd, mx.spd, me.spd)}${bar('Agility', +(d.trn * 10).toFixed(0), mx.trn * 10, +(me.trn * 10).toFixed(0))}${bar('Shields', d.sh, mx.sh, me.sh)}${bar('Hull', d.hp, mx.hp, me.hp)}${bar('Guns', d.dmg, mx.dmg, me.dmg)}${bar('Missiles', d.mis, mx.mis, me.mis)}${bar('Cargo', SHIP_CARGO[k], 60, SHIP_CARGO[SAVE.ship])}</div>`;
+  $('yStats').innerHTML = `<div class="yact"><p class="mut">${d.blurb}</p><div class="ybuy">${act}</div></div><div class="sg">${bar('Speed', d.spd, mx.spd, me.spd)}${bar('Agility', +(d.trn * 10).toFixed(0), mx.trn * 10, +(me.trn * 10).toFixed(0))}${bar('Shields', d.sh, mx.sh, me.sh)}${bar('Hull', d.hp, mx.hp, me.hp)}${bar('Guns', d.dmg, mx.dmg, me.dmg)}${bar('Missiles', d.mis, mx.mis, me.mis)}${bar('Cargo', SHIP_CARGO[k] * 8, 480, SHIP_CARGO[SAVE.ship] * 8)}</div>`;
   const u = $('yUse'); if (u) u.onclick = () => { SAVE.ship = k; save(); sfx('alert', .5); yardShow() };
   const b = $('yBuy'); if (b) b.onclick = () => { if (SAVE.cash < d.price) return; dialog('Buy ' + d.name + '?', `<p>${fmt(d.price)} credits. You keep your current ships and upgrades.</p>`, [['Buy', 'am', () => { SAVE.cash -= d.price; SAVE.owned.push(k); SAVE.ship = k; save(); sfx('alert', .6); GAME.mode = 'camp'; setTimeout(() => say('buy_ship', true), 200); stTabSet('yard') }], ['Cancel', 'alt']]) };
   const tr = $('yTree');
@@ -5497,13 +5540,14 @@ function hgSetShip(k) {
   H0.flames = [];
   for (const sx of [-1, 1]) { const f = new THREE.Sprite(H0.engMat); f.position.set(sx * sm.w * .2, 0, -sm.l * .5); f.scale.setScalar(sm.w * .22); g.add(f); H0.flames.push(f) }
   if (SAVE.fin) applyFinish(g, SAVE.fin); g.position.y = 3.6; g.userData = sm; H0.turn.add(g); H0.ship = g; H0.shipK = k; H0.yaw = 0;
+  if (TRIM && drawHg) texTrim(H0.S); // browsing the Shipyard: let go of the ship that was on the pad
 }
 function hgSpark(p, n) { const H0 = HG; for (let i = 0; i < n; i++) { let j = -1; for (let k = 0; k < H0.sparkL.length; k++) if (H0.sparkL[k] <= 0) { j = k; break } if (j < 0) return; H0.sparkP.set([p.x, p.y, p.z], j * 3); H0.sparkV.set([rnd(-8, 8), rnd(2, 12), rnd(-8, 8)], j * 3); H0.sparkL[j] = rnd(.3, .9) } }
 
 // open the hangar. intro: fly in through the bay mouth first
 function hangarOpen(intro) {
   const H0 = buildHangar(); hgSetShip(SAVE.ship);
-  H0.S.background = scene.background; H0.S.environment = HG_ENV || scene.environment; H0.S.environmentIntensity = HG_ENV ? 2.6 : .3;
+  H0.S.background = scene.background; H0.S.backgroundIntensity = scene.backgroundIntensity; H0.S.environment = HG_ENV || scene.environment; H0.S.environmentIntensity = HG_ENV ? 2.6 : .3;
   H0.mode = intro ? 'in' : 'idle'; H0.view = 'hub'; H0.hot = null; H0.mt = 0; H0.off = 0; H0.offT = 0; H0.turn.rotation.y = intro ? M.PI : 0;
   if (intro) { H0.ship.position.set(0, 9, -(H0.fz + 40)); } else H0.ship.position.set(0, H0.PADY, 0);
   // note: during the fly-in the turntable faces backwards, so the ship's local -z is the hangar's +z mouth
@@ -5602,7 +5646,7 @@ function hgSigns() {
 function hangarDraw() {
   const H0 = HG;
   const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = .95;
-  if (SAVE.set.glow && !GAME.autoGlowOff) { const bs = bloom.strength, bt = bloom.threshold; bloom.strength = .35; bloom.threshold = .95; rpass.scene = H0.S; rpass.camera = H0.C; composer.render(); rpass.scene = scene; rpass.camera = cam; bloom.strength = bs; bloom.threshold = bt } else renderer.render(H0.S, H0.C);
+  if (viaBuffers()) { const bs = bloom.strength, bt = bloom.threshold; bloom.strength = .35; bloom.threshold = .95; bloom.enabled = glowOn(); rpass.scene = H0.S; rpass.camera = H0.C; composer.render(); rpass.scene = scene; rpass.camera = cam; bloom.strength = bs; bloom.threshold = bt } else renderer.render(H0.S, H0.C);
   renderer.toneMappingExposure = ex;
 }
 // drag on the hangar to turn the ship on the pad
@@ -6332,7 +6376,7 @@ function qDown() {
   while (QL < QSTEPS.length) {
     const s = QSTEPS[QL++], glow = SAVE.set.glow && !GAME.autoGlowOff;
     if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
-    else if (s === 'aa') { if (!glow) continue; const rt = composer.renderTarget2; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
+    else if (s === 'aa') { const rt = composer.renderTarget2; if (!rt.samples) continue; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
     else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
     else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') }
     return true;
@@ -6358,16 +6402,70 @@ function frame(now) {
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
   if (frameAvg > 26 && !Q_FIXED) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
+  if (TRIM && !GAME.hangar && (trimT += dt) > 20) { trimT = 0; if (gfxMB() > GFX_BUDGET - 10) texTrim(scene) } // in flight: let go of what this system does not use, but only when the count nears the budget
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
   frames++;
 }
 // what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
-window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), q: QL, glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
+window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), q: QL, glow: glowOn(), aa: viaBuffers() ? composer.renderTarget2.samples : 0, gfx: gfxMB(), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
+// ================= graphics memory: hold only what the place on screen draws =================
+// three.js sends a picture to the graphics card the first time something drawn uses it and keeps it there until told to let go. Left
+// alone, the hangar's wall sheets stayed on the card for the whole flight, and every station and ship ever met stayed through the next
+// docking: about 420 MB on an iPad mini by tools/mem_budget.py, against the studio's 250. So on phones and tablets (TRIM):
+//   * going into the hangar lets go of everything only space draws (stations, guns, other ships, hull reflections of the sky, the planet);
+//   * launching lets go of everything only the hangar draws, and puts the reflections and the planet back (under the launch fade);
+//   * changing the ship on the pad lets go of the one before;
+//   * in flight nothing is let go until the count nears the budget; then whatever the system on screen does not use goes.
+// Letting go frees the copy on the card only. The picture stays in ordinary memory and goes back up the next time it is drawn.
+const TRIM = TEXCAP <= 512, GFX_BUDGET = 250;
+let drawHg = false, GFX_OUT = false, trimT = 0;
+function matTex(m, set) {
+  if (!m) return; for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.isRenderTargetTexture) set.add(v) }
+  const u = m.uniforms; if (u) for (const k in u) { const v = u[k] && u[k].value; if (v && v.isTexture && !v.isRenderTargetTexture) set.add(v) }
+}
+function texIn(root, set) {
+  if (!root) return set; if (root.isScene) for (const k of ['background', 'environment']) { const v = root[k]; if (v && v.isTexture && !v.isRenderTargetTexture) set.add(v) }
+  root.traverse(o => { const ms = o.material; if (ms) for (const m of Array.isArray(ms) ? ms : [ms]) matTex(m, set) }); return set;
+}
+function texAll() { // every file or painted picture the game holds, on the card or not
+  const all = new Set(); for (const r of [scene, HG && HG.S, ...Object.values(MODELS), ...Object.values(PROTO).map(p => p.g)]) texIn(r, all);
+  for (const k in TEX) all.add(TEX[k]); for (const k in SHIPMAT) matTex(SHIPMAT[k], all); for (const k in MAT) matTex(MAT[k], all); if (HG_BD) all.add(HG_BD); return all;
+}
+const texUp = t => !!renderer.properties.get(t).__webglTexture; // is it on the card now?
+function texTrim(...keep) {
+  const src = new Set(); for (const r of keep) for (const t of texIn(r, new Set())) src.add(t.source); // pictures that share one source share one copy on the card
+  let n = 0; for (const t of texAll()) if (!src.has(t.source) && texUp(t)) { t.dispose(); n++ } return n;
+}
+// megabytes on the card right now, counted the way tools/mem_budget.py counts them (JSS_DIAG().gfx)
+function gfxMB() {
+  const P = renderer.properties, seen = new Set(); let b = 0;
+  for (const t of texAll()) { if (seen.has(t.source) || !texUp(t)) continue; seen.add(t.source); const im = t.image; if (im && im.width) b += im.width * im.height * 4 * (t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 4 / 3 : 1) }
+  const rt = (r, bpp, faces = 1) => { if (r && P.get(r).__webglFramebuffer) b += r.width * r.height * bpp * faces * (r.texture.generateMipmaps ? 4 / 3 : 1) };
+  rt(skyRT, SKY8 ? 4 : 8, 6); rt(envSrcRT, 8, 6); rt(envRT, 8); if (HG_ENV && HG_ENV.image) b += HG_ENV.image.width * HG_ENV.image.height * 8;
+  if (PL_RT) for (const r of PL_RT) rt(r, 4);
+  rt(composer.renderTarget1, 8); { const r = composer.renderTarget2, s = r.samples || 0; rt(r, 8 * (1 + s) + 4 * M.max(1, s)) }
+  for (const r of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) rt(r, 8);
+  return M.round((b + renderer.domElement.width * renderer.domElement.height * (LOCK_AA ? 8 : 12)) / 1048576);
+}
+function gfxToHangar() {
+  texTrim(HG.S);
+  if (HG_ENV) { if (envRT) envRT.dispose(); if (PL_RT) for (const r of PL_RT) r.dispose(); GFX_OUT = true } // the hangar has its own reflections and shows no planet. The sky stays: it is seen through the hangar mouth
+}
+function gfxToSpace() {
+  if (GFX_OUT) {
+    GFX_OUT = false; const prev = renderer.getRenderTarget();
+    envCam.update(renderer, skyScene); envRT = pmrem.fromCubemap(envSrcRT.texture); scene.environment = envRT.texture; pmremTrim(); envSrcRT.dispose();
+    if (PL_LAST) bakePlanet(...PL_LAST); renderer.setRenderTarget(prev);
+  }
+  texTrim(scene);
+}
 function draw() {
   renderer.info.reset(); // counted by hand (see a_core.js) so the numbers cover the whole frame, not only the last full-screen pass
-  if (GAME.hangar && HG) { hangarDraw(); return }
-  if (SAVE.set.glow && !GAME.autoGlowOff) composer.render(); else renderer.render(scene, cam);
+  const hg = !!(GAME.hangar && HG);
+  if (TRIM && hg !== drawHg) { drawHg = hg; try { hg ? gfxToHangar() : gfxToSpace() } catch (e) { console.warn('gfx', e) } }
+  if (hg) { hangarDraw(); return }
+  if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam);
 }
 
 // ================= boot =================
@@ -6401,7 +6499,7 @@ async function boot() {
     { const ws = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), fsShellMat); ws.position.copy(cam.position).add(V3(0, 0, -70)); ws.frustumCulled = false; scene.add(ws); warmCompile(scene, cam, true); scene.remove(ws) } for (const e of SHB) e.m.visible = false;
     try { const fa = capTex(await texL.loadAsync('tex/fx_atlas.webp')); fa.flipY = false; fa.generateMipmaps = true; fa.minFilter = THREE.LinearMipmapLinearFilter; pMat.uniforms.map.value = fa; pMat.uniforms.atlas.value = 1 } catch (e) { console.warn('fx atlas', e) }
     try { // hangar image-based lighting: the CC0 'warehouse' HDRI (pmndrs/assets)
-      const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
+      const et = await texL.loadAsync('tex/env_warehouse.png'); et.colorSpace = THREE.SRGBColorSpace; et.mapping = THREE.EquirectangularReflectionMapping; HG_ENV = pmrem.fromEquirectangular(et).texture; et.dispose(); pmremTrim(); // 8-bit copy (scaled 1/4) so iPhones light it the same as desktop
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
@@ -6430,6 +6528,8 @@ const CHANGES = [
   'Planet night lights are separate points of light: cities with bright centres and towns around them',
   'When frames run slow the game now gives up a lighter glow first, then edge smoothing, and only last the glow itself. Far-off stations skip their guns and parked ships',
   'If an iPad takes the graphics away to free memory, the game saves and reloads instead of flying on with a black sky',
+  'iPad: the hangar and flight no longer hold each other\'s textures, and the sky takes half the memory. Counted from the files the game now fits the iPad mini with room to spare',
+  'Shipyard: the Cargo bar reads in tonnes like the side panel. Fleet Battle: labels step aside from your locked target\'s ring',
   'Trading pays: goods bought cheap at one station now sell for more at another. Before, every trade run lost money',
   'iPad and iPhone: Trade, mission and filter buttons are larger tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',

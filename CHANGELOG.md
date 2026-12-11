@@ -17,7 +17,7 @@ Fixes from the second look on a laptop graphics card (Dec 11):
 - Engine trails: at high frame rates the trail behind your ship was drawn as wide, white, stippled columns. A trail is now the same length at every frame rate, splits its brightness between a ship's engines, and fades out well before it reaches the camera.
 - iPad graphics: engine trails, flames, shields and other glow effects could blow out to solid white along their edges with the iPad's smoothing on. Each of those effects now keeps its brightness in range.
 - Offline play: the game now keeps its page and all of its files on the device after the first visit, so it opens and plays with no connection, from Safari or the Home Screen. The title screen shows the progress and then Offline Play: Ready. A newer build downloads only the files that changed and takes over while you are on the title screen, never in flight. Before, the game had no offline copy and needed a connection every time.
-- iPad and iPhone graphics memory, about 580 MB down to about 250 MB by estimate: textures follow the device profile (512 px on iPads and iPhones), reflections come from a small copy of the sky, the sky keeps no smaller copies, and planets are painted at half size on tablets.
+- iPad and iPhone graphics memory, first pass (a later count put the result of this pass near 470 MB; see the fourth look below): textures follow the device profile (512 px on iPads and iPhones), reflections come from a small copy of the sky, the sky keeps no smaller copies, and planets are painted at half size on tablets.
 - Station screens on iPad: the ten tabs sit in two rows of five, so none is cut off or can scroll out of sight. Rows that scroll sideways fade at the right edge to show there is more.
 - The tag for an upgrade you cannot afford yet is always two tidy lines.
 - The loot list no longer draws over the radar on tablets and computers.
@@ -59,6 +59,19 @@ Performance and release checks (Dec 11; built, not yet seen on a graphics card):
 - The title screen's camera follows the better-looking ships and leaves the Spitfire in the background.
 - Skies: Lantern, Gloam, Halcyon, Lumen, Scorch and Ashgate changed so that these pairs no longer look alike: Gloam and Lantern, Halcyon and Lumen, Scorch and Tarsis, Ashgate and The Pale.
 - Crash Notes count draw calls for the whole frame. Before, they always read 1.
+
+Fixes from the fourth look on the laptop graphics card (Dec 11; built, not yet seen on a graphics card):
+
+- iPad mini graphics memory fits the studio's 250 MB budget by count: about 218 MB in the hangar, about 203 MB in an ordinary system and about 249 MB in the busiest fleet battle. The laptop warned the real total could be over. Counted properly from the files it was about 385 MB once every model had been seen, and about 470 MB before that day's trims. What changed:
+  - The hangar and flight no longer hold each other's textures. Docking lets go of stations, guns and other ships; launching lets go of the hangar; changing the ship on the pad lets go of the one before. In flight nothing is let go until the count nears the budget. The first frame after docking or launching sends the needed textures back to the graphics card under the black fade.
+  - The sky is stored in 8 bits a colour on phones and tablets, painted at a quarter brightness with fine noise so stars and the sun keep their glow and smooth cloud does not band (24 MB instead of 48). `?sky=hf` in the address keeps the old sky for a side-by-side look.
+  - iPads no longer ask for screen smoothing they never used (their smoothing is in the scene buffer), and the sky, glow and full-screen buffers carry no depth buffers.
+  - Bump and shine maps on stations, station guns and hangar props are 256 px on phones and tablets. Their colour pictures keep 512 px, and ships keep 512 px throughout. Shield generator platforms use half-size copies of the hangar's wall sheets.
+  - The reflection maker's work buffers are handed back after each use.
+- The game counts its own graphics memory. `JSS_DIAG().gfx` in the console gives megabytes on the card now, counted the same way as `tools/mem_budget.py`.
+- Shipyard: the Cargo bar reads in tonnes, the same as the side panel. It read 20 where the panel said 160 t.
+- Fleet Battle: labels step aside from your locked target's whole ring and its Locked tag. A warship's label ran through the ring, and a gate's name ran into the tag.
+- Docking: the black fade lifts after the hangar's first frame is drawn, not before.
 
 Not seen on a real screen or heard by a person when this was written: everything in this build. See BACKLOG.md.
 
