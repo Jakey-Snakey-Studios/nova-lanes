@@ -279,7 +279,7 @@ function updHud(dt) {
   if (hudT <= 0) {
     hudT = .15;
     $('cash').textContent = fmt(SAVE.cash) + ' cr';
-    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; const rp = P.repCd > 0 ? M.ceil(P.repCd) + 's' : 'Ready'; $('kRep').textContent = rp;
+    $('kMis').textContent = P.misN; $('kCar').textContent = M.round(cargoUsed()) + '/' + cargoCap() + 't'; { const cs = $('kCar').parentNode, cd = GAME.mode === 'camp' ? '' : 'none'; if (cs.style.display !== cd) cs.style.display = cd } /* no cargo to carry in a Fleet Battle, so the figure is hidden there */ const rp = P.repCd > 0 ? M.ceil(P.repCd) + 's' : 'Ready'; $('kRep').textContent = rp;
     $('bMisN').textContent = P.misN; $('bRepN').textContent = P.repCd > 0 ? M.ceil(P.repCd) : '✓'; $('bRep').classList.toggle('cd', P.repCd > 0);
     const sp = $('spd'); sp.innerHTML = `${M.round(P.vel.length())}<small>M/S${GAME.lane ? ' · LANE' : P.cruise === 2 ? ' · CRUISE' : P.cruise === 1 ? ' · CHARGING' : ''}</small>`; sp.classList.toggle('cruise', P.cruise > 0 || !!GAME.lane);
     { const sb = appRect($('stat')), cb = $('bCruise'), top = M.round(sb[3] + 10) + 'px'; if (sb[3] > sb[1] && cb.style.top !== top) cb.style.top = top } // sit just under the status panel, never on it

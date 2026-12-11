@@ -86,6 +86,8 @@ Fixes from a walk through every station screen at iPad mini and phone size (Dec 
 - Phones: the ship's stats in the hangar sit on one line each. The Cargo figure wrapped, leaving its t on a line of its own.
 - Trade: an empty hold no longer shows a lone All filter, and its hint is the same size as the rest of the text.
 - Held upright: the game turns itself a quarter when a phone or iPad is held upright, but sizes in the style sheet still followed the upright screen, so the title's name wrapped and its buttons were half width and cut off. Those sizes now follow the turned game. Nothing changes when the device is held sideways.
+- Maps: system, station and gate names have a dark edge, so a gate line or trade lane behind a name no longer cuts through its letters.
+- Fleet Battle: the cargo figure is hidden, since there is nothing to carry there.
 
 Not seen on a real screen or heard by a person when this was written: everything in this build. See BACKLOG.md.
 
