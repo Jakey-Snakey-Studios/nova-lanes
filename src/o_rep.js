@@ -39,7 +39,7 @@ function repPrice(stationSells) { // Trade Guild standing moves every price at t
 }
 function repNeeds(m) { return m.kind === 'assault' ? ['coal', 25] : m.risk === 'High' && m.kind === 'bounty' ? ['coal', 0] : null }
 function repOk(m) { const r = repNeeds(m); return !r || repOf(r[0]) >= r[1] }
-function repDockBlocked(st) { return GAME.mode === 'camp' && repOf('coal') <= -40 && st.st.id !== 'freeport' }
+function repDockBlocked(st) { return GAME.mode === 'camp' && repOf('coal') <= -40 && st.st.kind !== 'free' }
 function pirFriendly() { return GAME.mode === 'camp' && repOf('pir') >= 25 }
 function repHTML() {
   return `<p class="mut" style="margin:0 0 10px;font-size:13.5px">Every kill, contract and rescue changes how the factions see you. Help the law and pirates hunt you. Raid traders and the Navy turns on you.</p>

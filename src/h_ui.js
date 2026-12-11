@@ -91,7 +91,7 @@ function stTabSet(t) {
     B.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k, c = cost(SAVE.upg[k], k); if (SAVE.cash < c) return; SAVE.cash -= c; SAVE.upg[k]++; save(); sfx('alert', .5); say('upgrade', true); stTabSet('upg') });
   } else if (t === 'trade') {
     // the hold works like a Fallout pack: everything you've picked up, sorted by type, weighed in tonnes
-    const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, lawless = STN.st.id === 'freeport';
+    const mk = MARKET[STN.st.id] || { pay: {}, sell: {} }, lawless = STN.st.kind === 'free';
     const catMul = k => COM[k].cat === 'Contraband' ? (lawless ? 1.7 : .55) : 1;
     // Fallout-style trading: a station pays only part of an item's value (more with Barter), and it only has so many credits on hand
     const SELLF = .25 + .06 * perk('bar'), pu = stPurse(STN.st.id);
