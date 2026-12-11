@@ -89,7 +89,7 @@ function resize() {
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
-  bloom.resolution.set(W * DPR / 2, H * DPR / 2) }
+  bloom.resolution.set(W * DPR / 2, H * DPR / 2); if (resize.lean) bloom.setSize(W * DPR / 2, H * DPR / 2) } // lean glow (a quality step, see i_loop.js): the glow is blurred at half its usual size
   cam.aspect = W / H; cam.updateProjectionMatrix();
   const od = M.min(window.devicePixelRatio || 1, 3); if (ov.width !== M.floor(W * od) || ov.height !== M.floor(H * od)) { ov.width = W * od; ov.height = H * od } oc.setTransform(ov.width / W, 0, 0, ov.height / H, 0, 0);
 }

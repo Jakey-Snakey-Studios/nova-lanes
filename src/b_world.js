@@ -407,8 +407,9 @@ function buildStation(st) {
     return null;
   }
   // freighters parked alongside the station (real ship models)
+  const parked = [];
   for (const [x, z, m, len, tx] of [[-150, L0 + (L1 - L0) * .45, 'Insurgent', 70, 'insurgent_blue'], [160, L0 + (L1 - L0) * .65, 'Pancake', 52, 'pancake_orange']]) {
-    const sm = shipMesh({ model: m, len, tex: tx }, tx).m; sm.position.set(x, ST_PY + rnd(-10, 10), z); sm.rotation.y = x < 0 ? .08 : -.08; g.add(sm);
+    const sm = shipMesh({ model: m, len, tex: tx }, tx).m; sm.position.set(x, ST_PY + rnd(-10, 10), z); sm.rotation.y = x < 0 ? .08 : -.08; g.add(sm); parked.push(sm);
   }
   // floodlights so the white station reads against any sky
   const fl1 = new THREE.PointLight(0xcfe4ff, 1.6e4, 1400, 1.6); fl1.position.set(380, 240, 300); g.add(fl1);
@@ -457,7 +458,7 @@ function buildStation(st) {
     beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
   }
   const dock = st.pos.clone().add(V3(0, ST_PY, 470));
-  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, ST_PY, ST_MZ - 40)), mouth: st.pos.clone().add(V3(0, ST_PY, ST_MZ + 50)), axisY: st.pos.y + ST_PY, chase: [], runway, nav, beam, tur, beams, stc: { team: 0, pos: st.pos }, rot: rnd(0, TAU) };
+  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, ST_PY, ST_MZ - 40)), mouth: st.pos.clone().add(V3(0, ST_PY, ST_MZ + 50)), axisY: st.pos.y + ST_PY, chase: [], runway, nav, beam, tur, beams, parked, stc: { team: 0, pos: st.pos }, rot: rnd(0, TAU) };
 }
 
 

@@ -41,7 +41,7 @@ function hgRefresh() {
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-in systems';
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} Owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-In Systems';
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
   $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }

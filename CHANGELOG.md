@@ -40,6 +40,14 @@ Fixes from the third look on the laptop graphics card (Dec 11):
 - Fleet Battle: the Hero Ship meter is a label over a thin track with no box until it is ready.
 - Your target's name claims its spot first, so a warship behind your target no longer prints its label through it.
 - Gloam's sky is deep indigo with ember light. Its magenta cloud looked like a second Solace.
+
+Performance and release checks (Dec 11; built, not yet seen on a graphics card):
+
+- Automatic quality steps: when frames run slow for a few seconds the game gives up the cheapest thing first. A lighter glow, then edge smoothing on iPads (computers lower sharpness a little instead), and only last the glow itself. Before, the first step switched the glow off outright. A step never comes back during a session, so the picture does not flicker between settings.
+- Far-off stations: past about 9.5 km a station no longer draws its guns, beam mounts and parked freighters, which were most of its draw work and too small to see at that range.
+- iPad tap sizes: the Sell and Buy buttons on the Trade tab, the Accept buttons on the mission list, the filter chips and the Log's Play button are 44 px tall on the iPad (they were 34 to 39).
+- Two small flight screen labels are larger on the iPad (the sub-system names and the speed unit).
+- Title Case: the Log's chapter and chart counts and two Hangar tile captions.
 - The title screen's camera follows the better-looking ships and leaves the Spitfire in the background.
 - Skies: Lantern, Gloam, Halcyon, Lumen, Scorch and Ashgate changed so that these pairs no longer look alike: Gloam and Lantern, Halcyon and Lumen, Scorch and Tarsis, Ashgate and The Pale.
 - Crash Notes count draw calls for the whole frame. Before, they always read 1.

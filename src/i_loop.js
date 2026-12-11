@@ -45,6 +45,9 @@ function updEncounters(dt) {
 function updTurrets(dt) {
   if (!CUR) return;
   for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt); if (pt.state !== pt._ps) { if (pt.state === 'charge' && PLAYER && PLAYER.pos.distanceTo(pt.wpos) < 3500) say('stn_beam'); pt._ps = pt.state } }
+  // far-away stations: past 9.5 km a gun is under 5 pixels and a parked freighter under 6, so they are not drawn (about 170 of a station's 230 draw calls
+  // and most of its triangles). They come back inside 9 km; the gap between the two distances stops them flickering at the edge.
+  for (const st of CUR.stations) { const d2 = st.st.pos.distanceToSquared(cam.position), far = st.isFar ? d2 > 81e6 : d2 > 9500 * 9500; if (far !== !!st.isFar) { st.isFar = far; for (const t of st.tur) t.obj.visible = !far && t.alive !== false; for (const pt of st.beams || []) pt.mount.visible = !far; for (const m of st.parked || []) m.visible = !far } }
   for (const st of CUR.stations) if (st.st.pos.distanceToSquared(cam.position) < 6000 * 6000) { for (const t of st.tur) { const mx = t.obj.userData.mixer; if (mx) mx.update(dt) } for (const pt of st.beams || []) { const mx = pt.obj.userData.mixer; if (mx) mx.update(dt) } } // Sketchfab gun animations
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
@@ -141,6 +144,27 @@ function step(dt) {
 
 // ================= main loop =================
 let last = performance.now(), slowT = 0, frameAvg = 16, frames = 0, frozenDrawn = false;
+// ---- automatic quality steps (Dec 11) ----
+// When frames run slow for 2.5 s the game gives up one thing at a time, least visible first, and never climbs back during a session
+// (a picture that keeps changing reads as shaky). Before this the first and only step on an iPad was to switch the glow off.
+//   lean : the glow is blurred at half its usual size (about a quarter of the glow's fill cost), tightened so it keeps its width
+//   aa   : profile tablets only: edge smoothing on the glow buffer off
+//   r9/r8: computers and unknown phones only: resolution to 90%, then 80%. Profile devices (LOCK) never change resolution during play
+//   glow : glow off, with a note on screen
+// ?q=N in the address starts at step N and holds it there, for a side-by-side look.
+const QSTEPS = ['lean', ...(LOCK ? (LOCK_AA ? ['aa'] : []) : ['r9', 'r8']), 'glow'];
+let QL = 0; const Q_FIXED = /[?&]q=\d/.test(location.search);
+function qDown() {
+  while (QL < QSTEPS.length) {
+    const s = QSTEPS[QL++], glow = SAVE.set.glow && !GAME.autoGlowOff;
+    if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
+    else if (s === 'aa') { if (!glow) continue; const rt = composer.renderTarget2; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
+    else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
+    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') }
+    return true;
+  }
+  return false;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (dt > .25) dt = 1 / 60; dt = M.min(dt, 1 / 24);
@@ -159,13 +183,13 @@ function frame(now) {
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
-  if (frameAvg > 26) { slowT += dt; if (slowT > 2.5) { slowT = 0; if (SAVE.set.glow && !GAME.autoGlowOff) { GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') } else if (dprScale > .8 && !LOCK) { dprScale = M.max(.8, dprScale * .9); resize() } } } else slowT = 0; // profile devices (LOCK) never change resolution during play
+  if (frameAvg > 26 && !Q_FIXED) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
   frames++;
 }
 // what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
-window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
+window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), q: QL, glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
 function draw() {
   renderer.info.reset(); // counted by hand (see a_core.js) so the numbers cover the whole frame, not only the last full-screen pass
   if (GAME.hangar && HG) { hangarDraw(); return }
@@ -207,6 +231,7 @@ async function boot() {
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
+    { const m = /[?&]q=(\d)/.exec(location.search); if (m) for (let i = +m[1]; i-- > 0;) qDown() }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
   requestAnimationFrame(t => { last = t; frame(t) });
@@ -228,6 +253,8 @@ const CHANGES = [
   'The waypoint and warship labels no longer sit on top of place names. Planet night lights are small towns. Six systems have retuned skies so no two look alike',
   'iPad: the hangar uses far less graphics memory, memory no longer grows with each jump, and the Shipyard shows all seven stat bars at once',
   'Planet night lights are separate points of light: cities with bright centres and towns around them',
+  'When frames run slow the game now gives up a lighter glow first, then edge smoothing, and only last the glow itself. Far-off stations skip their guns and parked ships',
+  'iPad: Trade, mission and filter buttons are full-size tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
   'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
   'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',

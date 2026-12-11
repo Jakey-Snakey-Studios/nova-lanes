@@ -44,9 +44,9 @@ function logTab(B) {
   const sys = Object.keys(SYS).map(k => seen[k] ? `<div class="lgS"><b>${SYS[k].name}</b><p>${SYS[k].desc}</p></div>` : `<div class="lgS off"><b>Uncharted</b><p>Jump in to chart this system.</p></div>`).join('');
   const nSeen = Object.keys(SYS).filter(k => seen[k]).length;
   B.innerHTML = `${head}
-  <h3 class="lgH">Story So Far <span class="mut">${done} of ${STORY.length} chapters</span></h3>${story || '<p class="mut">Nothing logged yet. Your first chapter is waiting on the Missions board.</p>'}
+  <h3 class="lgH">Story So Far <span class="mut">${done} of ${STORY.length} Chapters</span></h3>${story || '<p class="mut">Nothing logged yet. Your first chapter is waiting on the Missions board.</p>'}
   <h3 class="lgH">Characters</h3><div class="lgG">${cast}</div>
   <h3 class="lgH">Factions</h3><div class="lgG">${fac}</div>
-  <h3 class="lgH">Systems <span class="mut">${nSeen} of ${Object.keys(SYS).length} charted</span></h3><div class="lgG">${sys}</div>`;
+  <h3 class="lgH">Systems <span class="mut">${nSeen} of ${Object.keys(SYS).length} Charted</span></h3><div class="lgG">${sys}</div>`;
   B.querySelectorAll('.lgP').forEach(b => b.onclick = () => { logPlay(b.dataset.w, b.dataset.k); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 900) });
 }

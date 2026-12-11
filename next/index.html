@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><base href="../"><script>window.JSS_SW='next/sw.js';try{(function(){var S=Storage.prototype,s=S.setItem,g=S.getItem,r=S.removeItem,ok=function(k){return String(k).indexOf('jss.diag')===0};S.setItem=function(k,v){if(ok(k))s.call(this,k,v)};S.getItem=function(k){return ok(k)?g.call(this,k):null};S.removeItem=function(k){if(ok(k))r.call(this,k)}})()}catch(e){}</script>
-<meta name="build" content="1797001524">
+<meta name="build" content="1797002843">
 <script>/* a phone or Home Screen app can hold an old copy for a while: check for a newer build and reload into it once */
 (function(){try{if(!/github\.io$/.test(location.hostname))return;if(navigator.serviceWorker&&navigator.serviceWorker.controller)return;/* the offline cache brings newer builds in itself */var cur=document.querySelector('meta[name=build]').content;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="build" content="(\d+)"/);if(!m||m[1]===cur){sessionStorage.removeItem('vaReload');return}if(sessionStorage.getItem('vaReload')===m[1])return;sessionStorage.setItem('vaReload',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
@@ -183,11 +183,11 @@ h1,h2,h3,.rz,.btn,.tabs button,.seg button,.cbtn{font-family:Orbitron,Impact,"Ar
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #radar{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 54px);width:clamp(100px,calc(12.5vw / var(--z,1)),140px);aspect-ratio:1}
 #spd{position:absolute;right:max(10px,var(--sr));top:calc(max(8px,var(--st)) + 58px + clamp(100px,calc(12.5vw / var(--z,1)),140px));width:clamp(100px,calc(12.5vw / var(--z,1)),140px);text-align:center;font:400 14px Orbitron;color:var(--cy);font-variant-numeric:tabular-nums;white-space:nowrap}
-#spd small{color:var(--mut);font-size:10px;letter-spacing:.12em;margin-left:3px}
+#spd small{color:var(--mut);font-size:10.5px;letter-spacing:.12em;margin-left:3px}
 #spd.cruise{color:var(--am)}
 #msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font:400 clamp(16px,calc(2.6vw / var(--z,1)),26px) Orbitron;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 14px #000,0 2px 0 #000;opacity:0;transition:opacity .3s;white-space:nowrap}
 #msg.on{opacity:1}#msg small{display:block;font:600 14px 'Exo 2';letter-spacing:0;text-transform:none;color:var(--mut)}
-#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(40vw / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 9px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(38vw / var(--z,1));padding:2px 8px 3px}
+#sub{position:absolute;left:50%;bottom:calc(max(8px,var(--sb)) + 96px);transform:translateX(-50%);width:max-content;max-width:min(calc(40vw / var(--z,1)),420px);text-align:center;font:600 13px/1.25 'Exo 2';color:#eef4ff;background:#060b16a8;padding:3px 10px 4px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px #000}#sub.on{opacity:1}#sub b{font:400 10.5px Orbitron;letter-spacing:.12em;color:var(--am);margin-right:6px;vertical-align:1px}.short #sub{bottom:calc(max(6px,var(--sb)) + 100px);font-size:11.5px;max-width:calc(38vw / var(--z,1));padding:2px 8px 3px}
 #feed{position:absolute;right:calc(max(10px,var(--sr)) + clamp(108px,calc(13.5vw / var(--z,1)),150px));top:calc(max(8px,var(--st)) + 56px);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 #feed div{font:400 13px Orbitron;background:#060b16b0;padding:3px 10px;animation:fin .25s ease-out;letter-spacing:.03em}
 #feed div b{color:var(--am)}
@@ -299,6 +299,8 @@ input[type=text]{background:#0a1426;border:1px solid var(--line);color:#fff;padd
 .short #map .mbody{grid-template-columns:minmax(0,1fr) 190px}
 .short .btn{min-height:42px;font-size:15px}
 .short .mis{padding:6px 10px;gap:3px}.short .mis h3{font-size:13px}.short .mis p{font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.short .grid2{gap:6px}.short .mis .btn.sm{min-height:32px;padding:3px 13px}
+/* Tablets: the small buttons in Trade and mission lists, the filter chips and the log's Play button are drawn at 34 px so they are 44 px on screen after the tablet scale */
+.uiz .itB .btn.sm,.uiz .mis .kv .btn.sm{min-height:34px}.uiz .chip{min-height:34px;padding:4px 14px}.uiz .lgP{width:34px;height:34px;font-size:12px}
 /* Phone Shipyard: price and the stat bars come first so they show without scrolling; the ship's description follows below */
 .short .stats{gap:5px}.short .yact{display:contents}.short .ybuy{order:1}.short .ybuy .btn{min-height:36px}.short .ybuy .yp{font-size:16px}.short .sg{order:2;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 14px}.short .st{font-size:12px;grid-template-columns:54px 1fr 28px;gap:6px}.short .yact p{order:3;flex:none;font-size:12.5px;margin-top:3px}.short .tree{padding:4px 2px 5px;scrollbar-width:none}.short .tree::-webkit-scrollbar{display:none}.short .ytree{gap:3px}.short .tn i{width:30px;height:30px}.short .tn:not(:last-child)::after{top:15px;left:calc(50% + 15px);width:calc(100% - 30px)}
 .short .upg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.short .up{padding:6px 9px;gap:4px}.short .up p{display:none}.short .up h3{font-size:12.5px}.short .up .btn.sm{min-height:32px;font-size:12.5px;padding:3px 10px}
@@ -681,7 +683,7 @@ function resize() {
   DPR = M.min(window.devicePixelRatio || 1, IS_PC ? 2 : WEAK ? 1.5 : 2, LOCK ? JSS_DEV.dpr : 9) * dprScale; // dprScale stays 1 on profile devices
   const rk = W + 'x' + H + '@' + DPR; if (rk !== resize.k) { resize.k = rk;   // setting a canvas size blanks it: only when it really changes
   renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); composer.setPixelRatio(DPR); composer.setSize(W, H);
-  bloom.resolution.set(W * DPR / 2, H * DPR / 2) }
+  bloom.resolution.set(W * DPR / 2, H * DPR / 2); if (resize.lean) bloom.setSize(W * DPR / 2, H * DPR / 2) } // lean glow (a quality step, see i_loop.js): the glow is blurred at half its usual size
   cam.aspect = W / H; cam.updateProjectionMatrix();
   const od = M.min(window.devicePixelRatio || 1, 3); if (ov.width !== M.floor(W * od) || ov.height !== M.floor(H * od)) { ov.width = W * od; ov.height = H * od } oc.setTransform(ov.width / W, 0, 0, ov.height / H, 0, 0);
 }
@@ -1321,8 +1323,9 @@ function buildStation(st) {
     return null;
   }
   // freighters parked alongside the station (real ship models)
+  const parked = [];
   for (const [x, z, m, len, tx] of [[-150, L0 + (L1 - L0) * .45, 'Insurgent', 70, 'insurgent_blue'], [160, L0 + (L1 - L0) * .65, 'Pancake', 52, 'pancake_orange']]) {
-    const sm = shipMesh({ model: m, len, tex: tx }, tx).m; sm.position.set(x, ST_PY + rnd(-10, 10), z); sm.rotation.y = x < 0 ? .08 : -.08; g.add(sm);
+    const sm = shipMesh({ model: m, len, tex: tx }, tx).m; sm.position.set(x, ST_PY + rnd(-10, 10), z); sm.rotation.y = x < 0 ? .08 : -.08; g.add(sm); parked.push(sm);
   }
   // floodlights so the white station reads against any sky
   const fl1 = new THREE.PointLight(0xcfe4ff, 1.6e4, 1400, 1.6); fl1.position.set(380, 240, 300); g.add(fl1);
@@ -1371,7 +1374,7 @@ function buildStation(st) {
     beams.push({ kind: 'beam', stn: true, big: false, mount: mg, obj, tip, wpos: V3(), r: 30, alive: true, state: 'idle', st: 0, cd: rnd(2, 5), col: [.45, .95, 1.3], team: 0 });
   }
   const dock = st.pos.clone().add(V3(0, ST_PY, 470));
-  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, ST_PY, ST_MZ - 40)), mouth: st.pos.clone().add(V3(0, ST_PY, ST_MZ + 50)), axisY: st.pos.y + ST_PY, chase: [], runway, nav, beam, tur, beams, stc: { team: 0, pos: st.pos }, rot: rnd(0, TAU) };
+  return { st, g, dock, bayPos: st.pos.clone().add(V3(0, ST_PY, ST_MZ - 40)), mouth: st.pos.clone().add(V3(0, ST_PY, ST_MZ + 50)), axisY: st.pos.y + ST_PY, chase: [], runway, nav, beam, tur, beams, parked, stc: { team: 0, pos: st.pos }, rot: rnd(0, TAU) };
 }
 
 
@@ -4933,7 +4936,7 @@ function hgRefresh() {
   const nextShip = SHIP_ORDER.find(k => !SAVE.owned.includes(k));
   $('hgYardS').textContent = `${SAVE.owned.length} owned${nextShip ? ` · next: ${SHIPS[nextShip].name}` : ' · all ships'}`;
   const lv = Object.values(u).reduce((a, b) => a + b, 0); $('hgUpgS').textContent = `${lv}/30 levels installed`;
-  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-in systems';
+  $('hgTrS').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsMis').textContent = SAVE.mission ? 'Active job' : `${MIS_LIST.length} contracts`; $('hsYard').textContent = `${SAVE.owned.length} Owned`; $('hsTr').textContent = `Hold ${M.round(cargoUsed())}/${cargoCap()} t`; $('hsSup').textContent = 'Repairs · Tail Gun'; $('hgSupS').textContent = 'Built-In Systems';
   $('hgShipNm').textContent = d.name; $('hgShipCl').textContent = d.cls;
   $('hgShipSt').innerHTML = `<span>Shields <b>${M.round(d.sh * (1 + .15 * u.shd))}</b></span><span>Hull <b>${M.round(d.hp * (1 + .15 * u.hull))}</b></span><span>Speed <b>${d.spd + u.eng * 6}</b></span><span>Cargo <b>${cargoCap()}t</b></span>`;
 }
@@ -5963,10 +5966,10 @@ function logTab(B) {
   const sys = Object.keys(SYS).map(k => seen[k] ? `<div class="lgS"><b>${SYS[k].name}</b><p>${SYS[k].desc}</p></div>` : `<div class="lgS off"><b>Uncharted</b><p>Jump in to chart this system.</p></div>`).join('');
   const nSeen = Object.keys(SYS).filter(k => seen[k]).length;
   B.innerHTML = `${head}
-  <h3 class="lgH">Story So Far <span class="mut">${done} of ${STORY.length} chapters</span></h3>${story || '<p class="mut">Nothing logged yet. Your first chapter is waiting on the Missions board.</p>'}
+  <h3 class="lgH">Story So Far <span class="mut">${done} of ${STORY.length} Chapters</span></h3>${story || '<p class="mut">Nothing logged yet. Your first chapter is waiting on the Missions board.</p>'}
   <h3 class="lgH">Characters</h3><div class="lgG">${cast}</div>
   <h3 class="lgH">Factions</h3><div class="lgG">${fac}</div>
-  <h3 class="lgH">Systems <span class="mut">${nSeen} of ${Object.keys(SYS).length} charted</span></h3><div class="lgG">${sys}</div>`;
+  <h3 class="lgH">Systems <span class="mut">${nSeen} of ${Object.keys(SYS).length} Charted</span></h3><div class="lgG">${sys}</div>`;
   B.querySelectorAll('.lgP').forEach(b => b.onclick = () => { logPlay(b.dataset.w, b.dataset.k); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 900) });
 }
 
@@ -6151,6 +6154,9 @@ function updEncounters(dt) {
 function updTurrets(dt) {
   if (!CUR) return;
   for (const st of CUR.stations) if (st.beams && st.st.pos.distanceToSquared(cam.position) < 9000 * 9000) for (const pt of st.beams) { pt.mount.getWorldPosition(pt.wpos); updBeamPart(st.stc, pt, dt); if (pt.state !== pt._ps) { if (pt.state === 'charge' && PLAYER && PLAYER.pos.distanceTo(pt.wpos) < 3500) say('stn_beam'); pt._ps = pt.state } }
+  // far-away stations: past 9.5 km a gun is under 5 pixels and a parked freighter under 6, so they are not drawn (about 170 of a station's 230 draw calls
+  // and most of its triangles). They come back inside 9 km; the gap between the two distances stops them flickering at the edge.
+  for (const st of CUR.stations) { const d2 = st.st.pos.distanceToSquared(cam.position), far = st.isFar ? d2 > 81e6 : d2 > 9500 * 9500; if (far !== !!st.isFar) { st.isFar = far; for (const t of st.tur) t.obj.visible = !far && t.alive !== false; for (const pt of st.beams || []) pt.mount.visible = !far; for (const m of st.parked || []) m.visible = !far } }
   for (const st of CUR.stations) if (st.st.pos.distanceToSquared(cam.position) < 6000 * 6000) { for (const t of st.tur) { const mx = t.obj.userData.mixer; if (mx) mx.update(dt) } for (const pt of st.beams || []) { const mx = pt.obj.userData.mixer; if (mx) mx.update(dt) } } // Sketchfab gun animations
   for (const st of CUR.stations) for (const t of st.tur) {
     t.obj.getWorldPosition(t.wpos);
@@ -6247,6 +6253,27 @@ function step(dt) {
 
 // ================= main loop =================
 let last = performance.now(), slowT = 0, frameAvg = 16, frames = 0, frozenDrawn = false;
+// ---- automatic quality steps (Dec 11) ----
+// When frames run slow for 2.5 s the game gives up one thing at a time, least visible first, and never climbs back during a session
+// (a picture that keeps changing reads as shaky). Before this the first and only step on an iPad was to switch the glow off.
+//   lean : the glow is blurred at half its usual size (about a quarter of the glow's fill cost), tightened so it keeps its width
+//   aa   : profile tablets only: edge smoothing on the glow buffer off
+//   r9/r8: computers and unknown phones only: resolution to 90%, then 80%. Profile devices (LOCK) never change resolution during play
+//   glow : glow off, with a note on screen
+// ?q=N in the address starts at step N and holds it there, for a side-by-side look.
+const QSTEPS = ['lean', ...(LOCK ? (LOCK_AA ? ['aa'] : []) : ['r9', 'r8']), 'glow'];
+let QL = 0; const Q_FIXED = /[?&]q=\d/.test(location.search);
+function qDown() {
+  while (QL < QSTEPS.length) {
+    const s = QSTEPS[QL++], glow = SAVE.set.glow && !GAME.autoGlowOff;
+    if (s === 'lean') { if (!glow) continue; resize.lean = true; bloom.radius = .15; bloom.setSize(W * DPR / 2, H * DPR / 2) }
+    else if (s === 'aa') { if (!glow) continue; const rt = composer.renderTarget2; rt.samples = 0; rt.dispose() } // the buffer is rebuilt without samples the next time it is drawn into
+    else if (s === 'r9' || s === 'r8') { dprScale = s === 'r9' ? .9 : .8; resize() }
+    else { if (!glow) continue; GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') }
+    return true;
+  }
+  return false;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (dt > .25) dt = 1 / 60; dt = M.min(dt, 1 / 24);
@@ -6265,13 +6292,13 @@ function frame(now) {
   if (GAME.hangar) hangarTick(dt); // the hangar keeps moving while its panels are open
   PRESS.clear();
   // keep it smooth: lower the resolution if frames run slow (before drawing, so a resize never shows a blank frame)
-  if (frameAvg > 26) { slowT += dt; if (slowT > 2.5) { slowT = 0; if (SAVE.set.glow && !GAME.autoGlowOff) { GAME.autoGlowOff = true; window.JSS_NOTE && JSS_NOTE('Glow Off (Slow Frames)') } else if (dprScale > .8 && !LOCK) { dprScale = M.max(.8, dprScale * .9); resize() } } } else slowT = 0; // profile devices (LOCK) never change resolution during play
+  if (frameAvg > 26 && !Q_FIXED) { slowT += dt; if (slowT > 2.5) { slowT = 0; qDown() } } else slowT = 0;
   if (!paused || !frames || GAME.hangar) draw();
   if (!paused) drawOverlay();
   frames++;
 }
 // what the game is doing, for the Crash Notes screen (three-finger tap): it is saved every 2 s, so it survives a crash
-window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
+window.JSS_DIAG = () => ({ sys: CUR && CUR.id, mode: GAME.mode, ms: +frameAvg.toFixed(1), dpr: +DPR.toFixed(2), q: QL, glow: !!(SAVE.set.glow && !GAME.autoGlowOff), tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, draws: renderer.info.render.calls, tris: renderer.info.render.triangles, ships: SHIPS_LIVE.length });
 function draw() {
   renderer.info.reset(); // counted by hand (see a_core.js) so the numbers cover the whole frame, not only the last full-screen pass
   if (GAME.hangar && HG) { hangarDraw(); return }
@@ -6313,6 +6340,7 @@ async function boot() {
     } catch (e) { console.warn('hangar env', e) }
     try { HG_BD = await texL.loadAsync('tex/hangar_haven.webp'); HG_BD.colorSpace = THREE.SRGBColorSpace } catch (e) { HG_BD = null } // pre-rendered hangar backdrop
     try { buildHangar(); hgSetShip(SAVE.ship); HG.S.environment = HG_ENV || scene.environment; warmCompile(HG.S, HG.C, true) } catch (e) { console.warn(e) }
+    { const m = /[?&]q=(\d)/.exec(location.search); if (m) for (let i = +m[1]; i-- > 0;) qDown() }
     setP(1); rmApply(); if (/watch/.test(location.hash) || window.FORCE_WATCH) setTimeout(startWatch, 400); else if (/showcase/.test(location.hash)) setTimeout(startShowcase, 400);
   } catch (e) { console.error(e); T.textContent = 'Something failed to load. Check your connection and reload. (' + (e && e.message || e) + ')'; return }
   requestAnimationFrame(t => { last = t; frame(t) });
@@ -6334,6 +6362,8 @@ const CHANGES = [
   'The waypoint and warship labels no longer sit on top of place names. Planet night lights are small towns. Six systems have retuned skies so no two look alike',
   'iPad: the hangar uses far less graphics memory, memory no longer grows with each jump, and the Shipyard shows all seven stat bars at once',
   'Planet night lights are separate points of light: cities with bright centres and towns around them',
+  'When frames run slow the game now gives up a lighter glow first, then edge smoothing, and only last the glow itself. Far-off stations skip their guns and parked ships',
+  'iPad: Trade, mission and filter buttons are full-size tap targets',
   'Eight more systems, twenty-four in all. Halcyon, a garden world with a rich Promenade; Corona and its giant white star; The Brink, the last charted system to the west; lawless Gloam and its Lowlight Bazaar; Harrow, home of the Red Fang keep; Vigil, the Coalition listening post; Lantern, the last light before the Void; and one more system that is on no chart. Seven new stations, nine new asteroid fields, three new pirate bases, and D.E.N.I.S.E. has a line for each arrival',
   'Built for the iPad mini: voices now load one line at a time instead of all at once, which frees a large amount of memory, and the picture keeps one steady sharpness during play instead of changing resolution',
   'Sector Map redrawn: it uses the whole panel, and labels move out of each other\'s way so all 24 systems read clearly on a phone',
