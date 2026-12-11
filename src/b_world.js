@@ -16,7 +16,7 @@ const SYS = {
     planet: { pos: V3(14000, 2500, -15000), r: 6500, col: [[.55, .25, .1], [.85, .55, .3], [.35, .12, .06]], atm: 0xff8a40, ring: true },
     stations: [{ id: 'freeport', name: 'Freeport Cinder', pos: V3(2500, 0, -2500), kind: 'free' }],
     lanes: [{ a: V3(1800, 0, -1000), b: V3(-9800, 0, 9600), name: 'Cinder Run' }],
-    gates: [{ to: 'haven', pos: V3(-11000, 0, 11000), name: 'Haven Jump Gate' }, { to: 'front', pos: V3(13500, -300, 6000), name: 'Frontline Jump Gate' }, { to: 'hollow', pos: V3(9000, 200, -13000), name: 'Black Hollow Jump Gate' }, { to: 'scorch', pos: V3(-5000, -200, -15000), name: 'Scorch Jump Gate' }],
+    gates: [{ to: 'haven', pos: V3(-11000, 0, 11000), name: 'Haven Jump Gate' }, { to: 'front', pos: V3(13500, -300, 6000), name: 'Frontline Jump Gate' }, { to: 'hollow', pos: V3(6500, 200, -12000), name: 'Black Hollow Jump Gate' }, { to: 'scorch', pos: V3(-5000, -200, -15000), name: 'Scorch Jump Gate' }],
     fields: [{ pos: V3(6500, 0, 2500), r: 3200, n: 200, name: 'Ember Field', pirates: true }, { pos: V3(-3500, 0, -6500), r: 2200, n: 110, name: 'Slag Drift', pirates: true }],
     bases: [{ id: 'ember_out', name: 'Ember Outpost', pos: V3(9800, 300, 4200), big: false }],
     hostile: .8,
@@ -46,7 +46,7 @@ const SYS = {
     lanes: [{ a: V3(1200, 0, 900), b: V3(11500, 0, 9000), name: 'Tarsis Haul Lane' }],
     gates: [{ to: 'haven', pos: V3(13000, 0, 10000), name: 'Haven Jump Gate' }, { to: 'hollow', pos: V3(-11000, 300, 9500), name: 'Smuggler\'s Jump Hole', hole: true }, { to: 'bastion', pos: V3(4000, 300, -15500), name: 'Bastion Jump Gate' }, { to: 'tarn', pos: V3(12500, -200, -9000), name: 'Tarn Jump Gate' }],
     fields: [{ pos: V3(-6000, 0, -3500), r: 3400, n: 230, name: 'Mother Lode', pirates: true }, { pos: V3(5500, -200, -7000), r: 2400, n: 140, name: 'Glitter Belt' }],
-    bases: [{ id: 'slagpit', name: 'Slagpit Outpost', pos: V3(-9800, 200, -7600), big: false }],
+    bases: [{ id: 'slagpit', name: 'Slagpit Outpost', pos: V3(-7550, 200, -8350), big: false }],
     hostile: .55,
   },
   aurora: {

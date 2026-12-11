@@ -204,7 +204,10 @@ function spawnCaches(id) {
 function clearPods() { for (const o of PODS) scene.remove(o.m); PODS.length = 0 }
 
 // ----- mining: shoot asteroids; ore-rich rocks glow and drop the good stuff -----
-const ORE = { 'Mother Lode': ['iron', 'nio', 'gold', 'gold'], 'Glitter Belt': ['nio', 'gold', 'crys'], "Jeweller's Ring": ['gold', 'crys', 'crys'], 'Hollow Rocks': ['iron', 'gold'], 'Warship Graveyard': ['scrap', 'alloy', 'parts', 'data'], 'Kessler Belt': ['iron', 'iron', 'nio'], 'Ember Field': ['nio', 'gold', 'iron'], 'Slag Drift': ['iron', 'gold'], 'Shroud Rocks': ['nio', 'crys', 'crys'], 'Debris Field': ['scrap', 'alloy'] };
+const ORE = { 'Mother Lode': ['iron', 'nio', 'gold', 'gold'], 'Glitter Belt': ['nio', 'gold', 'crys'], "Jeweller's Ring": ['gold', 'crys', 'crys'], 'Hollow Rocks': ['iron', 'gold'], 'Warship Graveyard': ['scrap', 'alloy', 'parts', 'data'], 'Kessler Belt': ['iron', 'iron', 'nio'], 'Ember Field': ['nio', 'gold', 'iron'], 'Slag Drift': ['iron', 'gold'], 'Shroud Rocks': ['nio', 'crys', 'crys'], 'Debris Field': ['scrap', 'alloy'],
+  // Dec 11 expansion fields: ship-breaking and battle debris give salvage, ice gives ion crystals, the far systems give the rare stuff
+  'Breaker Yards': ['scrap', 'alloy', 'parts'], 'Hailstone Ring': ['iron', 'ion', 'ion'], 'Rime Shoal': ['iron', 'nio', 'ion'], 'Gunnery Range': ['scrap', 'iron', 'alloy'], 'Skimmer Debris': ['scrap', 'alloy', 'parts'],
+  'Cinderslag': ['iron', 'nio', 'gold'], 'Picket Wreckage': ['scrap', 'alloy', 'data'], 'Prayer Stones': ['nio', 'crys', 'crys'], 'The Shattered Reach': ['nio', 'crys', 'core'] };
 function markRich(F) { // ~15% of rocks carry glowing ore veins
   const tbl = ORE[F.f.name] || ['iron'], rc = COM[tbl[tbl.length - 1]].c;
   for (const rk of F.rocks) { rk.field = F.f.name; if (M.random() < .15) { rk.rich = true; rk.richC = rc; rk.im.setColorAt(rk.i, new THREE.Color(rc[0] * 1.6 + .4, rc[1] * 1.6 + .4, rc[2] * 1.6 + .4)) } else rk.im.setColorAt(rk.i, new THREE.Color(1, 1, 1)) }
