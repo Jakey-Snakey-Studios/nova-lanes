@@ -36,7 +36,8 @@ Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is 
 - [ ] Jacob's frame-time recording for Visual Editor Review 2
 - [x] 0.11.0: Story Acts 2 and 3 written, built and voiced (14 chapters, 120 lines, two new voices). `tools/check_story.js` passes
 - [ ] Story Acts 2 and 3 played through on a real screen (`#qa-story` walks chapters 8 to 21), and Jacob listens to the new lines, above all the two new voices (Dr. Lys Arden, V.E.R.A.). No new line has been heard by a person
-- [ ] Story balance: story pay alone trails the rank a chapter needs by up to about 5,000 XP through Act 2 (same as Act 1), so a player does a few side jobs between chapters. Confirm that feels right in play
+- [x] 0.11.0: Story balance checked in the numbers (`tools/story_sim.js`): the story's own pay and kills carry a player to every chapter's rank except three in Act 1 (Hold The Line, Ghosts In The Veil, The Tyrant), which need about six ordinary contracts between them. Acts 2 and 3 never wait on rank, even with no kill XP. The story ends near Rank 15 to 17 with about 3.7 million credits of story pay, enough for three or four ships; the rest come from loot, trade and contracts. No change made
+- [ ] Story pace felt in play: Act 1 asks for about two side contracts before each of its last three chapters. Confirm that feels right on the iPad
 - [x] 0.11.0: Offline copy of the game (page and all files kept on the device, updates bring only changed files). Passes the pretend-browser check (`tools/check_offline.mjs`); not yet run in a real browser
 - [ ] Offline play and offline save confirmed on a Home Screen install on the iPad mini: open once online, wait for Offline Play: Ready on the title screen, turn on Airplane Mode, open again, fly, dock, close, reopen, Continue Campaign
 - [ ] Jacob's device sign-off (Beta gate), then Showcase listing and version 1.0.0
