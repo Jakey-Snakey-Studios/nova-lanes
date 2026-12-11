@@ -370,6 +370,8 @@ html.jssc-void #stick i{border-radius:0!important;clip-path:polygon(29% 0,71% 0,
 .tree,.short .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
 /* "can't afford yet" tag: always two tidy lines (price, then what is missing) instead of wrapping word by word in narrow cards */
 .mkTag.cash{flex-direction:column;gap:1px;white-space:nowrap}
+/* if a Dock prompt is showing above the hint bar, the charging meter steps up out of its way */
+#ctxB:not(.hide):not(.low)~#heroBtn:not(.ready){bottom:calc(max(8px,var(--sb)) + 100px)}
 /* status panel on tablets: wide enough that missiles, repair and cargo never run into each other */
 .uiz #stat{width:222px}
 /* speed readout: a dark backing so it reads on bright skies */
