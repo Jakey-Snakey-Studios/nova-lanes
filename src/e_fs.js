@@ -7,25 +7,44 @@ renderer.localClippingEnabled = true;
 // ----- beam visuals: a white-hot core inside a coloured glow, with energy rippling along it -----
 const BEAM_VS = `varying vec3 vN, vV; varying vec2 vUv;
   void main(){ vec4 wp = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - wp.xyz); vUv = uv; gl_Position = projectionMatrix * viewMatrix * wp; }`;
-const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true); beamGeo.rotateX(M.PI / 2); beamGeo.translate(0, 0, .5);
-function beamMat(core) {
-  return new THREE.ShaderMaterial({
-    uniforms: { uC: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 } },
-    vertexShader: BEAM_VS,
-    fragmentShader: `uniform vec3 uC; uniform float uA, uT, uL; varying vec3 vN, vV; varying vec2 vUv;
-      void main(){ float f = abs(dot(normalize(vN), normalize(vV)));
-        float ripple = .75 + .25 * sin(vUv.y * uL * .05 - uT * 38.) * sin(vUv.y * uL * .013 + uT * 11.);
-        float ends = smoothstep(0., .015, vUv.y) * smoothstep(1., .9, vUv.y);
-        ${core ? 'float a = smoothstep(.15, .95, f) * ends; vec3 c = mix(uC, vec3(2.6), .7);' : 'float a = pow(f, 1.6) * ends * ripple * .8; vec3 c = uC * 1.6;'}
-        a *= uA; gl_FragColor = vec4(c * a, a); }`,
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-  });
-}
-const BEAMFX = [];
-for (let i = 0; i < 10; i++) {
-  const g = new THREE.Group(), core = new THREE.Mesh(beamGeo, beamMat(true)), glow = new THREE.Mesh(beamGeo, beamMat(false));
-  g.add(glow); g.add(core); g.visible = false; core.frustumCulled = glow.frustumCulled = false; scene.add(g);
+// Beams as glowing strips (XCOM trick, Dec 12): every beam on screen is one camera-facing strip in a single instanced draw.
+// The strip paints the same white-hot core inside a coloured glow that the two see-through cylinders used to (2 draws per beam).
+// BEAMFX keeps its old shape (g, core, glow with scale and uniforms) so the beam code drives it exactly as before.
+const BEAM_N = 10, BEAMFX = [];
+const beamStrip = (() => {
+  const q = new THREE.InstancedBufferGeometry(), P = [], I = [];
+  for (let j = 0; j <= 24; j++) { const v = j / 24; P.push(-1, v, 0, 1, v, 0); if (j) { const k = j * 2; I.push(k - 2, k - 1, k, k - 1, k + 1, k) } }
+  q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setIndex(I);
+  const iA = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_N * 4), 4).setUsage(THREE.DynamicDrawUsage), iB = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_N * 4), 4).setUsage(THREE.DynamicDrawUsage), iC = new THREE.InstancedBufferAttribute(new Float32Array(BEAM_N * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  q.setAttribute('iA', iA); q.setAttribute('iB', iB); q.setAttribute('iC', iC); q.instanceCount = 0;
+  const mat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } },
+    vertexShader: `attribute vec4 iA, iB, iC; varying vec2 vQ; varying vec4 vC; varying float vL;
+      void main(){ vec3 P = iA.xyz + iB.xyz * iB.w * position.y; vec3 s = cross(iB.xyz, cameraPosition - P); float sl = length(s); s = sl > 1e-4 ? s / sl : vec3(0., 1., 0.);
+        vQ = position.xy; vC = iC; vL = iB.w; gl_Position = projectionMatrix * viewMatrix * vec4(P + s * position.x * iA.w, 1.); }`,
+    fragmentShader: `uniform float uT; varying vec2 vQ; varying vec4 vC; varying float vL;
+      void main(){ float x = abs(vQ.x), v = vQ.y; float ends = smoothstep(0., .015, v) * smoothstep(1., .9, v);
+        float ripple = .75 + .25 * sin(v * vL * .05 - uT * 38.) * sin(v * vL * .013 + uT * 11.);
+        float fg = sqrt(max(0., 1. - x * x)), ag = pow(fg, 1.6) * ends * ripple * .8 * vC.a; vec3 c = vC.rgb * 1.6 * ag * ag;
+        float xc = x * 3.4; if (xc < 1.) { float ac = smoothstep(.15, .95, sqrt(1. - xc * xc)) * ends * vC.a; c += mix(vC.rgb, vec3(2.6), .7) * ac * ac; }
+        gl_FragColor = vec4(c * 2., 1.); }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const m = new THREE.Mesh(q, mat); m.frustumCulled = false; m.renderOrder = 2; scene.add(m);
+  return { m, q, iA, iB, iC, mat };
+})();
+const beamU = () => ({ uC: { value: new THREE.Color() }, uA: { value: 0 }, uT: { value: 0 }, uL: { value: 1 } });
+for (let i = 0; i < BEAM_N; i++) {
+  const g = new THREE.Object3D(); g.visible = false; // not in the scene: only its position and facing are read
+  const core = { scale: V3(1, 1, 1), material: { uniforms: beamU() } }, glow = { scale: V3(1, 1, 1), material: { uniforms: beamU() } };
   BEAMFX.push({ g, core, glow, busy: false });
+}
+const _bsD = V3();
+function updBeamStrips() { // copy the live beams into the strip buffers, once per frame before drawing
+  const S = beamStrip; let n = 0;
+  for (const b of BEAMFX) { if (!b.busy || !b.g.visible) continue; const u = b.core.material.uniforms; if (u.uA.value <= 0) continue;
+    _bsD.set(0, 0, 1).applyQuaternion(b.g.quaternion); const p = b.g.position;
+    S.iA.setXYZW(n, p.x, p.y, p.z, b.glow.scale.x); S.iB.setXYZW(n, _bsD.x, _bsD.y, _bsD.z, b.core.scale.z); S.iC.setXYZW(n, u.uC.value.r, u.uC.value.g, u.uC.value.b, u.uA.value); n++ }
+  S.q.instanceCount = n; S.m.visible = n > 0; S.mat.uniforms.uT.value = performance.now() / 1000;
+  if (n) { S.iA.needsUpdate = S.iB.needsUpdate = S.iC.needsUpdate = true }
 }
 // charge-up glow at a beam cannon's muzzle
 const chargeMat = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, '#ffffffaa'); gr.addColorStop(1, '#fff0'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
@@ -202,7 +221,13 @@ function hullHit(c, dmg, by, at) {
   c.hull -= dmg * (capShieldsUp(c) ? .2 : 1);
   if (by && by.player) HUDS.hitMark = .12;
   if (M.random() < .08) c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: rnd(6, 14) }); // hits start fires on the hull
+  if (c.secQ === undefined) c.secQ = 4; const q4 = M.max(0, M.floor(c.hull / c.hullMax * 4)); if (q4 < c.secQ && c.hull > 0) { c.secQ = q4; capSection(c, at) }
   if (c.hull <= 0) { c.hull = 0; capDie(c, by) }
+}
+// each quarter of hull lost blows a pre-made section of plating off where the ship was hit: big pooled chunks, a burst and a fire
+function capSection(c, at) {
+  const out = V3().copy(at).sub(c.pos).normalize(); boom(at, 3.2, true); sfx('capboom', .5, 1.3, at);
+  capChunks(c, at, 12, 6, 18, out); c.fires.push({ off: V3().copy(at).sub(c.pos).applyQuaternion(_q1.copy(c.q).invert()), t: 40 });
 }
 
 // ----- flak: invisible shells that burst near fighters -----
@@ -346,7 +371,9 @@ function capBreak(c) {
   // two burning halves, cut where the hull gave way, drifting apart and tumbling
   const halves = [];
   for (const s of [1, -1]) {
-    const g = c.g.clone(true); g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
+    // pre-broken swap: each half is the baked hull plus the baked fittings (a few draws), not a copy of every part
+    let g; if (c.hullBake) { g = new THREE.Group(); g.add(new THREE.Mesh(c.hullBake.geometry, c.hullBake.material)); if (c.far) for (const m of c.far.children) g.add(new THREE.Mesh(m.geometry, m.material)) } else g = c.g.clone(true);
+    g.position.copy(p); g.quaternion.copy(c.q); scene.add(g);
     const plane = new THREE.Plane();
     g.traverse(o => { if (o.userData.capFx) { o.visible = false; return } if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [plane]; o.material.side = THREE.DoubleSide } if (o.isSprite) o.visible = false });
     halves.push({ g, s, plane, v: fw.clone().multiplyScalar(s * rnd(14, 24)).addScaledVector(up, rnd(-6, 6)), w: V3(rnd(-.08, .08), rnd(-.05, .05), rnd(-.12, .12)), cut });

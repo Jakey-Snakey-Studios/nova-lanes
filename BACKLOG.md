@@ -1,7 +1,7 @@
 # Void Ace: Backlog
 
 Stage: Alpha (content still growing)
-Current version: 0.11.0 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
+Current version: 0.11.1 (on the test page; the public game is 0.9.0 until the iPad mini test passes)
 Live: https://jakey-snakey-studios.github.io/void-ace/
 
 ## P1: Needed For 1.0
@@ -10,6 +10,8 @@ Jacob's rule (Dec 11): get the graphics right. The studio does not go for realis
 
 Jacob's rule (Dec 11): every game has to run flawlessly on the iPad mini. It is the target device and his final test. No build changes the public page until it has run on his iPad mini from the test page.
 
+- [x] 0.11.1: Performance pass (Jacob, Dec 12: XCOM tricks): far warships swap to a baked stand-in, beams are one instanced strip, hull sections blow off as pooled chunks, wreck halves use the baked pieces, title fleet no longer built twice. Fleet Battle 326 to ~125 draw calls, title 249 to 109 (iPad mini profile, laptop software graphics)
+- [ ] Look at 0.11.1 on a graphics card: a beam head-on and side-on (strip edges must not show), a warship crossing the 2.5 km stand-in edge (no pop worth noticing), a shot-off turret's chunks, the wreck halves. Graphics memory with `JSS_DIAG().gfx` in Fleet Battle (the stand-in adds about 6 MB)
 - [ ] iPad mini test of 0.11.0 from the test page: title, hangar, launch, a jump through three systems, a station dock, the Sector Map, a spoken line. Nothing in 0.10.0 has been seen or heard on a real device yet
 - [x] 0.10.0 test build only (never public): planets drew blank on the laptop's graphics card because the new night-lights shader named a variable with a word GLSL reserves. Renamed it, and added `tools/check_glsl.mjs`, which compiles every shader before a build is staged.
 - [ ] Real-screen look at the graphics-check fixes (all built without a graphics card to look at them): planet night lights, the air rim, label outlines, the phone camera width and ship size, the Dock button position, the larger iPad menus and HUD. The menus and HUD were looked at on the layout page (next/ui.html) at iPad mini and phone sizes; planets and flight were not seen.

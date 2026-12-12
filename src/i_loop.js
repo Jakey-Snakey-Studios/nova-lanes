@@ -247,6 +247,7 @@ function draw() {
   const hg = !!(GAME.hangar && HG);
   if (TRIM && hg !== drawHg) { drawHg = hg; try { hg ? gfxToHangar() : gfxToSpace() } catch (e) { console.warn('gfx', e) } }
   if (hg) { hangarDraw(); return }
+  updBeamStrips();
   if (viaBuffers()) { bloom.enabled = glowOn(); composer.render() } else renderer.render(scene, cam);
 }
 
@@ -274,7 +275,7 @@ async function boot() {
     T.textContent = 'Detailing hulls…'; for (const k of tex) { shipMat(k); await new Promise(r => setTimeout(r, 0)) }
     T.textContent = 'Building the sector…';
     await new Promise(r => setTimeout(r, 30));
-    enterSystem('front'); startBattle(true); GAME.battle.demo = true; GAME.mode = 'title';
+    enterSystem('front'); clearShips(); clearCaps(); startBattle(true); GAME.battle.demo = true; GAME.mode = 'title'; // enterSystem already started a battle: without the clear the title drew two full fleets on top of each other
     for (let i = 0; i < 30; i++) step(1 / 60);
     // warm up effect shaders so the first hit and kill don't hitch
     for (const e of SHB) { e.m.visible = true; e.m.position.copy(cam.position).add(V3(0, 0, -50)); e.m.scale.setScalar(.01) } shockwave(cam.position.clone().add(V3(0, 0, -60)), .01, [1, 1, 1]);
@@ -298,6 +299,10 @@ Object.assign(window, { extraMissions, acceptMission, rankOf });
 // ================= preview: watch mode (#watch) =================
 // Opens straight into a Fleet Battle flown by the computer, with a short list of what's new in this build.
 const CHANGES = [
+  'iPad mini speed: a far-off warship swaps its turrets, shield generators and reactor for one baked stand-in, and swaps the real parts back as you close in. Fleet Battle draws about 60% less',
+  'Beams are glowing strips: every beam on screen is drawn in one go, with the same white-hot core and coloured glow',
+  'A turret or generator shot off a warship throws off chunks of plating, and every quarter of hull lost blows a section of plating off where it was hit. A destroyed warship breaks in two far more cheaply',
+  'Title screen: the fleet behind the menu was built twice, one copy on top of the other. Now there is one',
   'The story is complete. Act 2, The Long Way Round: the Dominion turns on its hired pirates, Vex changes sides and the trail leads to Dr. Lys Arden at Solace. Act 3, The Mind: V.E.R.A., the Dominion fleet\'s guiding mind, and the system that is on no chart. Fourteen new chapters, 120 new spoken lines and two new voices',
   'The Log groups the story by act. Story chapters no longer need faction standing',
   'Planets are solid: fly at one and your ship levels off above its air instead of passing through. The autopilot goes round. Planets show fine ground detail close up',

@@ -2,6 +2,18 @@
 
 Newest first. Plain language: what a player would notice.
 
+## 0.11.1 (Dec 12, 2026; on the test page, not public until it passes on the iPad mini)
+
+Performance pass for the iPad mini, using the tricks XCOM uses on small devices: baked pieces instead of many small ones, and detail only where you can see it.
+
+- Far-off warships: past about 2.5 km a warship's turrets, beam cannons, flak guns, shield generators and reactor are swapped for one baked stand-in (one lit piece and one glow piece, same colours and finish). Close in and the real parts come back, with a gap so it never flickers at the edge. A part you shoot off is taken out of the stand-in too, so near and far always match.
+- Beams: every beam on screen is now one glowing strip drawn together in a single pass, with the same white-hot core, coloured glow and ripple. Before, each beam was two see-through tubes.
+- Hull sections: a subsystem shot off a warship throws off chunks of plating, and each quarter of hull lost blows a large section of plating off where it was hit, with a burst and a fire. The chunks come from the same pooled debris as a breaking warship, so they cost nothing extra to draw.
+- A destroyed warship breaks in two using the baked hull and stand-in parts (a few pieces per half) instead of a copy of every part (about 200 pieces per half).
+- Title screen: the fleet battle behind the menu was built twice, one copy exactly on top of the other. It is built once now.
+
+Measured on the iPad mini profile (laptop, software graphics, median per frame): title 249 to 109 draw calls and 274k to 174k triangles; Fleet Battle 326 to about 125 draw calls, triangles about the same (338k to 346k). The stand-in adds about 6 MB of geometry for the Dominion warship.
+
 ## 0.11.0 (Dec 11, 2026; on the test page, not public until it passes on the iPad mini)
 
 The story is complete: three acts, 22 chapters. This build also fixes what the second look on a real graphics card found in 0.10.0.

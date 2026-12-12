@@ -30,6 +30,7 @@ function buildCap(o) {
   c.hangar = V3(0, -h * .45, L * .1);
   fsDress(c, o);
   capEngines(c, def.model); capNavLights(c);
+  capBake(c);
   CAPS.push(c);
   return c;
 }
@@ -104,12 +105,88 @@ function capNavLights(c) {
 function updCapFx(dt) {
   CAPFX_U.t.value += dt; const t = CAPFX_U.t.value; CAP_LIGHT_MAT.uniforms.vh.value = renderer.domElement.height;
   for (const c of CAPS) {
+    capLod(c);
     const dead = c.dying > 0, k = dead ? M.max(0, c.dying / 7) : 1;
     if (c.engFx) for (const e of c.engFx) { // engines sputter and die as the ship breaks up
       const on = dead ? (M.random() < k * .8 ? k : 0) : 1; e.pl.scale.z = e.len * (.94 + .06 * M.sin(t * 9 + e.len)) * on; e.pl.visible = on > 0; e.core.visible = on > 0;
     }
     if (c.lights) c.lights.visible = !dead || M.random() < k;
   }
+}
+// ----- XCOM tricks for warships (Dec 12): baked meshes and far stand-ins -----
+// The hull model is many small meshes that all wear one material: it is baked into one mesh (one draw instead of dozens).
+// Every turret, shield generator and the reactor is also baked, once, into a plain stand-in (one lit mesh plus one glow mesh)
+// that takes their place when the ship is far away, where their detail is a few pixels. Close up the real parts come back.
+// A part that is shot off is collapsed out of the stand-in, so near and far always agree.
+const _bkM = new THREE.Matrix4(), _bkI = new THREE.Matrix4(), _bkC = new THREE.Color(), _bkN = new THREE.Matrix3();
+function bakeMerge(list, withUv, withCol) { // list: [{ g: geometry, m: matrix into ship space, c: colour, tag }]
+  let nv = 0; for (const it of list) nv += it.g.attributes.position.count;
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = withUv ? new Float32Array(nv * 2) : null, C = withCol ? new Float32Array(nv * 3) : null, I = [], ranges = [];
+  const small = withCol === 'u8'; // the lit stand-in keeps its normals and colours in bytes (a third of the memory)
+  let o = 0; const v = V3();
+  for (const it of list) {
+    const g = it.g, pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv, n = pa.count; _bkN.getNormalMatrix(it.m);
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(it.m); P.set([v.x, v.y, v.z], (o + i) * 3);
+      if (na) { v.fromBufferAttribute(na, i).applyMatrix3(_bkN).normalize(); N.set([v.x, v.y, v.z], (o + i) * 3) }
+      if (U && ua) { U[(o + i) * 2] = ua.getX(i); U[(o + i) * 2 + 1] = ua.getY(i) }
+      if (C) C.set([it.c.r, it.c.g, it.c.b], (o + i) * 3);
+    }
+    if (g.index) { const ix = g.index; for (let i = 0; i < ix.count; i++) I.push(ix.getX(i) + o) } else for (let i = 0; i < n; i++) I.push(i + o);
+    ranges.push({ tag: it.tag, s: o, n }); o += n;
+  }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  out.setAttribute('normal', small ? new THREE.BufferAttribute(Int8Array.from(N, x => M.round(x * 127)), 3, true) : new THREE.BufferAttribute(N, 3));
+  if (U) out.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  if (C) out.setAttribute('color', small ? new THREE.BufferAttribute(Uint8Array.from(C, x => M.round(M.min(1, x) * 255)), 3, true) : new THREE.BufferAttribute(C, 3));
+  out.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); out.computeBoundingSphere();
+  return { geo: out, ranges };
+}
+const capFarMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .75, roughness: .32, envMapIntensity: 1.4 }); // same finish hpTint gives the real parts
+const _avgT = new Map();
+function texAvg(t) { // the average colour of a picture (linear), so a stand-in part keeps the colour its texture gave it
+  if (!t || !t.image || !t.image.width) return null; let c = _avgT.get(t.uuid); if (c) return c;
+  try { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(t.image, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2] }
+    c = new THREE.Color().setRGB(r / 64 / 255, g / 64 / 255, b / 64 / 255, t.colorSpace === THREE.SRGBColorSpace ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace) } catch (e) { c = new THREE.Color(.5, .5, .5) }
+  _avgT.set(t.uuid, c); return c;
+}
+const capFarGlowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+function capBake(c) {
+  c.g.updateMatrixWorld(true); _bkI.copy(c.g.matrixWorld).invert();
+  const rel = o => new THREE.Matrix4().multiplyMatrices(_bkI, o.matrixWorld);
+  // the hull: one mesh, same material (scorch, paint and plating all still work)
+  const hl = []; let hullMat = null; c.hullObj.traverse(o => { if (o.isMesh && o.geometry.attributes.position) { hl.push({ g: o.geometry, m: rel(o) }); hullMat = o.material } });
+  if (hl.length > 1 && hullMat) {
+    const b = bakeMerge(hl, true, false); const hm = new THREE.Mesh(b.geo, hullMat); hm.userData.capBake = 1; c.g.add(hm);
+    c.hullObj.visible = false; c.hullBake = hm; // the real hull stays for the hit and mounting ray casts
+  }
+  // the fittings stand-in
+  const lit = [], glow = [];
+  c.parts.forEach((pt, k) => { if (!pt.mount) return; pt.mount.traverse(o => {
+    if (!(o.isMesh && o.geometry.attributes.position)) return; const mt = o.material, m = rel(o);
+    if (mt.isShaderMaterial) glow.push({ g: o.geometry, m, c: new THREE.Color(.4, 1.1, 2), tag: k });
+    else if (mt.isMeshBasicMaterial) glow.push({ g: o.geometry, m, c: mt.color.clone(), tag: k });
+    else if (mt.emissive && mt.emissiveIntensity > 1) glow.push({ g: o.geometry, m, c: mt.emissive.clone().multiplyScalar(mt.emissiveIntensity), tag: k });
+    else if (mt.color) { const c2 = mt.color.clone(), a = texAvg(mt.map); if (a) c2.multiply(a); lit.push({ g: o.geometry, m, c: c2, tag: k }) }
+  }) });
+  const far = new THREE.Group(); far.visible = false; far.userData.capFx = 1; c.g.add(far); c.far = far; c.farR = [];
+  for (const [list, mat] of [[lit, capFarMat], [glow, capFarGlowMat]]) { if (!list.length) continue; const b = bakeMerge(list, false, mat === capFarMat ? 'u8' : true); far.add(new THREE.Mesh(b.geo, mat)); c.farR.push(b) }
+  c.isFar = false;
+}
+function capFarPartGone(c, pt) { // collapse a destroyed part out of the stand-in
+  const k = c.parts.indexOf(pt); if (k < 0 || !c.farR) return; let i = 0;
+  for (const b of c.farR) { const pa = b.geo.attributes.position; let hit = 0; for (const r of b.ranges) if (r.tag === k) { pa.array.fill(0, r.s * 3, (r.s + r.n) * 3); hit = 1 } if (hit) pa.needsUpdate = true; i++ }
+}
+function capLod(c) { // swap real fittings and the stand-in by distance, with a gap so it never flickers at the edge
+  if (!c.far) return; const d = c.pos.distanceTo(cam.position), edge = window.__capFarEdge || M.max(2400, c.L * 4.5); // __capFarEdge: test hook to compare the stand-in close up
+  const want = c.isFar ? d > edge * .85 : d > edge; if (want === c.isFar) return; c.isFar = want;
+  c.far.visible = want; for (const pt of c.parts) if (pt.mount) pt.mount.visible = !want;
+}
+// a hardpoint shot off: the part is swapped for pre-made plating chunks from the pooled debris field (no live physics)
+function capChunks(c, at, n, s0, s1, out) {
+  for (let i = 0; i < n; i++) { if (DEBS.length >= DEB_N) DEBS.shift();
+    const v = V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(20, 60)); if (out) v.addScaledVector(out, rnd(30, 70));
+    DEBS.push({ p: at.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(s1)), v, q: new THREE.Quaternion().random(), w: V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(rnd(.5, 2.5)), s: rnd(s0, s1), burn: M.random() < .5 ? rnd(3, 9) : 0, t: 0 }) }
 }
 function capWorld(c, off, out) { return out.copy(off).applyQuaternion(c.q).add(c.pos) }
 function capShieldsUp(c) { return c.parts.some(p => p.kind === 'shield' && p.alive) }
@@ -123,7 +200,7 @@ function hitPart(pt, dmg, by, at) {
   if (pt.hp <= 0) {
     pt.alive = false; capWorld(c, pt.off, _v1);
     boom(_v1, pt.kind === 'reactor' ? 5 : 2.6, true);
-    if (pt.obj) { pt.obj.visible = false }
+    if (pt.obj) { pt.obj.visible = false } capFarPartGone(c, pt); capChunks(c, _v1, pt.kind === 'reactor' ? 10 : 6, 3, pt.kind === 'shield' ? 12 : 8, pt.mount ? V3(0, 1, 0).applyQuaternion(pt.mount.quaternion).applyQuaternion(c.q) : null);
     if (by && by.player) onPartKill(pt);
     if (pt.team === 1 && GAME.mode !== 'title') capLoot(pt);
     if (pt.kind === 'shield' && !capShieldsUp(c)) { shellDown(c); GAME.onShieldsDown && GAME.onShieldsDown(c) }
